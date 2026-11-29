@@ -2557,6 +2557,7 @@ def minutes_test_export(pred: pd.DataFrame, path: str = os.environ.get("FPL_MINT
     for pid, g in d.groupby("pid", sort=False):
         r = g.iloc[-1]
         players.append({"n": str(r.get("name", pid)), "t": str(r.get("team", "")), "p": str(r.get("position", "")),
+                        "pts": int(g["total_points"].fillna(0).sum()) if "total_points" in g else 0,
                         "m": [[int(gw), int(xm), int(mi), int(st) if st == st else 0, int(ab), str(op)]
                               for gw, xm, mi, st, ab, op in zip(g["GW"], g["xm"], g["minutes"].fillna(0), g["starts"] if "starts" in g else np.zeros(len(g)),
                                                                 absent.loc[g.index], g["opp"] if "opp" in g else [""] * len(g))]})

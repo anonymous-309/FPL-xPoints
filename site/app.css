@@ -837,3 +837,7 @@ table.stats thead tr:nth-child(2) th:first-child { z-index: 5; }
 .mt-table td.player { min-width: 104px; }
 .mt-table td.player .meta { display: block; }
 .mt-table th button { padding: 8px 4px; }
+.minutes td.past small.mt-xmin { font-size: 10px; color: var(--turf); margin-top: 1px; }
+.mt-sum { margin: 0 0 8px; }
+.minutes td.mt-num { text-align: center; }
+.mt-grid td.past, .mt-grid th.past { text-align: center; }
