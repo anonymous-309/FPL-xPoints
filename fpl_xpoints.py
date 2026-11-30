@@ -1816,6 +1816,8 @@ def build_features(df: pd.DataFrame, fm_oop: dict | None = None) -> pd.DataFrame
                 df.loc[rows, c] = (1 - sh) * df.loc[rows, c] + sh * m
             df.loc[rows, "oop_share"] = sh
 
+    if ROLE6:
+        role6_mix(df, roll)
     if USE_SK_PRIOR and "SK_shots" in df:
         den = df["SK_boxn90"].fillna(0.0)
         hist = ~df["future"] & (den >= 1)
@@ -1879,6 +1881,10 @@ def build_features(df: pd.DataFrame, fm_oop: dict | None = None) -> pd.DataFrame
         df["p_dc"] = m2["p"].fillna(df["p_dc"])
         last = lr[lr["tf"] == lr["tf"].max()]
         print("DefCon averages per 90 by role now: " + ", ".join(f"{r_} {v:.2f}" for r_, v in zip(last["dc_role"], last["p"])))
+    if ROLE6 and "p6_dc" in df:  # DefCon average from the six roles' mix replaces the split above where known
+        ok6 = df["p6_dc"].notna() & (df["position"] != "GK")
+        df.loc[ok6, "p_dc"] = df.loc[ok6, "p6_dc"]
+        df.loc[ok6, "dc_role"] = df.loc[ok6, "role6"]
     grp_col = "dc_role" if DC_SPLIT else "role"
     if DC_TEAM_PRIOR:
         # the DefCon average to pad with: his club's players in his role (decayed by gameweek, half-life HL_DC),
@@ -2018,6 +2024,10 @@ def card_minutes(m):
 # record settles fast)
 K_DC = float(os.environ.get("FPL_K_DC", "1"))  # 5, 2, 1 and 0.3 tried on 2025-26: 1 and 2 about level, 1 fits 40-60% chances better
 HL_DC = float(os.environ.get("FPL_HL_DC", str(HL_LONG)))  # half-life of his DefCon record, in matches (6 and 8 tried: worse)
+ROLE6 = os.environ.get("FPL_ROLE6", "0") != "0"  # baselines from six roles mixed by his latest starts (role6_mix); 2025-26: goals a little better, assists and DefCon a little worse: off
+ROLE6_LAST = int(os.environ.get("FPL_ROLE6_LAST", "5"))  # starts the mix is taken from
+ROLE6_MIN90 = 30.0  # 90s a role needs before its average is used (else the older average stays)
+ROLES6 = ["GK", "CB", "FB", "DM", "AM", "FWD"]
 DC_MID_SPLIT = os.environ.get("FPL_DC_MIDSPLIT", "1") != "0"  # midfielders' DefCon average by central / other (2025-26: skill 0.124 -> 0.126)
 DC_SPLIT = os.environ.get("FPL_DC_SPLIT", "1") != "0"  # defenders' DefCon average by centre-back / full-back (tried on 2025-26: better)
 DC_TEAM_PRIOR = os.environ.get("FPL_DC_TEAM", "0") != "0"  # pad with his club's average in his role (tried on 2025-26: slightly worse, off)
@@ -2451,6 +2461,74 @@ def _one(name: str, pool: list) -> int | None:
 # was in one of its squads earlier and in one later that season, but in neither the starters nor the substitutes of
 # this match, counts as out for it (reason not known: not an injury). Not used for the current season.
 SQUAD_ABSENT_SEASONS = tuple(x for x in os.environ.get("FPL_SQUAD_ABSENT", "2025-26").split(",") if x)
+
+
+def role6_of(pos: pd.Series) -> pd.Series:
+    """Six roles from FotMob's starting place: goalkeeper, centre-back, full-back or wing-back, holding / central /
+    box-to-box midfielder, attacking midfielder or winger, forward."""
+    p = pos.to_numpy(float)
+    out = np.select([p == 11, (p >= 33) & (p <= 37), np.isin(p, [32, 38, 51, 52, 58, 59, 62, 68]),
+                     ((p >= 63) & (p <= 67)) | ((p >= 73) & (p <= 77)), np.isin(p, [71, 72, 78, 79]) | ((p >= 81) & (p <= 89)), p >= 100],
+                    ROLES6, default="")
+    return pd.Series(np.where(out == "", None, out), index=pos.index, dtype=object)
+
+
+def role6_mix(df: pd.DataFrame, roll: pd.DataFrame) -> None:
+    """Goals, assists, xG, xA and DefCon averages to pad each player with: the six roles' league averages (per 90,
+    before the gameweek) mixed by where he started his latest ROLE6_LAST matches (3 as attacking midfielder and 2 as
+    holding midfielder: 60% and 40%). No start yet: the role of his FPL position. Sets p_g, p_a, p_xg, p_xa where the
+    averages are known (FotMob line-ups: from 2025-26), and p6_dc / role6 for DefCon."""
+    r6 = role6_of(fm_start_positions(df))
+    df["start6"] = r6
+    hist = ~df["future"] & r6.notna()
+    # league averages by role, before each gameweek (all minutes of the matches he started in that role)
+    stats = pd.DataFrame({"n90": roll["n90"], "g": roll["g"], "a": roll["a"], "xg": roll["xg"], "xa": roll["xa"],
+                          "dcs": roll["dcs"], "dcn": roll["dcn"]}, index=df.index)[hist.to_numpy()]
+    t = stats.groupby([r6[hist], df.loc[hist, "tf"]]).sum()
+    tfs = sorted(df["tf"].unique())
+    t = t.reindex(pd.MultiIndex.from_product([ROLES6, tfs]), fill_value=0.0)
+    t = t.groupby(level=0).cumsum().groupby(level=0).shift(1).fillna(0.0)
+    avg = {}
+    for c in ("g", "a", "xg", "xa"):
+        avg[c] = (t[c] / t["n90"].where(t["n90"] >= ROLE6_MIN90)).unstack(0)
+    avg["dc"] = (t["dcs"] / t["dcn"].where(t["dcn"] >= ROLE6_MIN90)).unstack(0)
+    # each player's mix: his latest starts before the gameweek
+    st = pd.DataFrame({"pid": df.loc[hist, "pid"], "tf": df.loc[hist, "tf"], "k": pd.to_datetime(df.loc[hist, "kickoff_time"], errors="coerce", utc=True), "r": r6[hist]}).sort_values(["pid", "tf", "k"])
+    by_pid = {pid: (g["tf"].to_numpy(float), g["r"].to_numpy(object)) for pid, g in st.groupby("pid")}
+    keys = df[["pid", "tf"]].drop_duplicates()
+    fb = {"GK": "GK", "DEF": "CB", "MID": "DM", "FWD": "FWD"}
+    pos_of = df.groupby("pid")["position"].last()
+    W = np.zeros((len(keys), len(ROLES6)))
+    for i, (pid, tf_) in enumerate(zip(keys["pid"], keys["tf"].astype(float))):
+        tf_arr, rs = by_pid.get(pid, (np.array([]), np.array([])))
+        j = np.searchsorted(tf_arr, tf_, side="left")
+        last = rs[max(0, j - ROLE6_LAST):j]
+        if len(last):
+            for r in last:
+                W[i, ROLES6.index(r)] += 1 / len(last)
+        else:
+            W[i, ROLES6.index(fb.get(pos_of.get(pid), "DM"))] = 1.0
+    wk = pd.DataFrame(W, columns=ROLES6)
+    wk["pid"], wk["tf"] = keys["pid"].to_numpy(), keys["tf"].to_numpy()
+    m = df[["pid", "tf"]].reset_index().merge(wk, on=["pid", "tf"], how="left").set_index("index").reindex(df.index)
+    w = m[ROLES6].to_numpy(float)
+    df["role6"] = [" ".join(f"{r} {x:.0%}" for r, x in zip(ROLES6, row) if x > 0) for row in w]
+    tf_idx = df["tf"].to_numpy()
+    n_set = 0
+    for c in ("g", "a", "xg", "xa", "dc"):
+        A = avg[c].reindex(index=tfs, columns=ROLES6)
+        vals = A.reindex(tf_idx).to_numpy(float)  # rows: this row's gameweek
+        known = np.where(w > 0, np.isfinite(vals), True).all(axis=1)
+        mix = np.nansum(np.where(w > 0, w * np.nan_to_num(vals), 0.0), axis=1)
+        if c == "dc":
+            df["p6_dc"] = np.where(known, mix, np.nan)
+        else:
+            col = f"p_{c}"
+            df[col] = np.where(known & (df["position"] != "GK"), np.maximum(mix, EPS), df[col])
+            n_set = int((known & (df["position"] != "GK")).sum())
+    last_tf = tfs[-1]
+    print(f"Six roles: {n_set} rows use the mixed averages; now per 90 " + "; ".join(
+        f"{r} xG {avg['xg'].at[last_tf, r]:.3f} xA {avg['xa'].at[last_tf, r]:.3f} DefCon {avg['dc'].at[last_tf, r]:.2f}" for r in ROLES6 if r in avg["xg"].columns))
 
 
 def fm_start_positions(df: pd.DataFrame) -> pd.Series:
@@ -4516,6 +4594,7 @@ def player_steps(res: pd.DataFrame) -> dict:
         dco = float(np.clip(np.nan_to_num(float(r.get("opp_dc_allowed", 1.0) or 1.0), nan=1.0), 0.5, 2.0))
         p["m"].append({
             "gw": int(r["GW"]), "opp": opp_lab,
+            "role6": str(r.get("role6") or ""),
             "g": {"n90": v(n90, 1), "ownXg": v(r["L_xg"] / n90) if n90 > 0 else None, "ownG": v(r.get("L_g", np.nan) / n90) if n90 > 0 else None,
                   "prior": v(r.get("p_xg")), "shrunk": v(r.get("r_xg")), "start": v(r.get("g_int"), 4), "f": factors(r, "g", gfe),
                   "glm": v(r.get("g90_glm")), "ts": v(r.get("tscale")), "final": v(float(r.get("g90_glm", np.nan)) * float(r.get("tscale", 1.0)))},
