@@ -1683,7 +1683,7 @@ def build_features(df: pd.DataFrame, fm_oop: dict | None = None) -> pd.DataFrame
     for c in ["n90", "g", "a", "xg", "xa", "bon", "bps", "sv", "yc", "rc", "ps", "pm", "og"]:
         p[f"L_{c}"] = decayed_pre(keys, p[c].to_numpy(float), HL_LONG)
         p[f"S_{c}"] = decayed_pre(keys, p[c].to_numpy(float), HL_SHORT)
-    p["L_dcs"], p["L_dcn"] = decayed_pre(keys, p["dcs"].to_numpy(float), HL_LONG), decayed_pre(keys, p["dcn"].to_numpy(float), HL_LONG)
+    p["L_dcs"], p["L_dcn"] = decayed_pre(keys, p["dcs"].to_numpy(float), HL_DC), decayed_pre(keys, p["dcn"].to_numpy(float), HL_DC)
     for c in ("ptk", "pmk"):  # penalties taken and missed, equal weights over the latest 114 matches
         p[f"Q_{c}"] = decayed_pre(keys, p[c].to_numpy(float), 1e9, 114)
     for c, (hl, cap, _) in RARE_MEMORY.items():
@@ -1831,7 +1831,7 @@ def build_features(df: pd.DataFrame, fm_oop: dict | None = None) -> pd.DataFrame
         df[f"f_{c}"] = (df[f"S_{c}"] + K_SHORT * df[f"r_{c}"]) / (df["S_n90"] + K_SHORT)
     df["defcon_rate"] = (df["X_dh"] + K_PLAYER * df["p_dh"]) / (df["X_do"] + K_PLAYER)
     # Defensive actions per 90 (the DefCon count), shrunk to the role average.
-    df["r_dc"] = (df["L_dcs"].fillna(0) + K_PLAYER * df["p_dc"].fillna(DC_PRIOR_DEFAULT)) / (df["L_dcn"].fillna(0) + K_PLAYER)
+    df["r_dc"] = (df["L_dcs"].fillna(0) + K_DC * df["p_dc"].fillna(DC_PRIOR_DEFAULT)) / (df["L_dcn"].fillna(0) + K_DC)
     df["l_dc"] = np.log(df["r_dc"].clip(lower=0.1))
     # Bonus goes to the top 3 BPS in a match: his BPS rate against the best 3 regulars in the same fixture.
     top3 = (df[df["min_long"].fillna(0) >= 60].groupby(["season", "fixture"])["r_bps"]
@@ -1923,6 +1923,12 @@ YC_EXTRA = float(os.environ.get("FPL_YC_EXTRA", "22"))
 def card_minutes(m):
     m = np.clip(np.asarray(m, float), 0, 90)
     return np.where(m > 0, m + YC_EXTRA * (1 - m / 90), 0.0)
+
+
+# DefCon actions per 90: padded with K_DC 90s at the role average (dozens of actions a match, so a player's own
+# record settles fast)
+K_DC = float(os.environ.get("FPL_K_DC", "2"))  # 5 (as other rates) and 2 tried on 2025-26: 2 better
+HL_DC = float(os.environ.get("FPL_HL_DC", str(HL_LONG)))  # half-life of his DefCon record, in matches (6 tried: worse)
 
 
 def _fit_rate(train: pd.DataFrame, target: str, feats: list[str], cards: bool = False):
