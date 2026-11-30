@@ -2732,6 +2732,19 @@ def full90_report(played: pd.DataFrame, real_minutes: bool = False) -> None:
             if len(x) >= 10:
                 lab = f"{iv.left:.2f}+" if iv.right >= 5 else f"{max(iv.left, 0):.2f}-{iv.right:.2f}"
                 bands_out.append(f"{short} | {lab} | {x['p'].mean():.3f} | {x['h'].mean():.3f} | {len(x)}")
+    # DefCon actions (outfield players): the expected number against the real number
+    if "dc_mu90" in fd and len(fd):
+        pred_n = fd["dc_mu90"].to_numpy(float) * fdf
+        real_n = fd["defensive_contribution"].to_numpy(float)
+        base = pd.Series(real_n).groupby(fd["position"].to_numpy()).transform("mean").to_numpy()
+        skill = 1 - np.mean((pred_n - real_n) ** 2) / np.mean((base - real_n) ** 2)
+        corr = float(np.corrcoef(pred_n, real_n)[0, 1]) if np.std(pred_n) > 0 else float("nan")
+        print(f"Predicted DefCon actions | {len(real_n)} | {pred_n.mean():.2f} | {real_n.mean():.2f} | {skill:+.3f} | corr {corr:.3f}")
+        b_ = pd.cut(pred_n, [0, 2, 4, 6, 8, 10, 12, 14, 99], include_lowest=True)
+        for iv, x in pd.DataFrame({"p": pred_n, "h": real_n, "b": b_}).groupby("b", observed=True):
+            if len(x) >= 10:
+                lab = f"{iv.left:.0f}+" if iv.right >= 99 else f"{max(iv.left, 0):.0f}-{iv.right:.0f}"
+                bands_out.append(f"Predicted DefCon actions | {lab} | {x['p'].mean():.2f} | {x['h'].mean():.2f} | {len(x)}")
     # Saves (goalkeepers, full 90): expected saves against real saves, and the save points (1 per 3 saves)
     if len(gk) and "saves90" in gk:
         ps_, rs_ = gk["saves90"].to_numpy(float) * fgk, gk["saves"].fillna(0).to_numpy(float)
