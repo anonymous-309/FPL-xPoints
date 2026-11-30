@@ -342,22 +342,6 @@
       block('Chance 90min on full-90 matches', 'How accurate the Chance 90min figures are: full-90 matches only', [
         'Only matches where the player played the full 90 minutes are used, because that is exactly what this page shows (every column assumes 90 minutes), so no minutes guess gets in the way.', explain]),
     ].filter(Boolean);
-    // The three main figures, step by step: what each step of the formula adds (every match he played, at his real minutes)
-    const steps = (sec['Step by step'] || []).slice(1);
-    const stepCard = steps.length ? el('section', { className: 'acc-card' },
-      el('h2', { textContent: 'Step by step: NP goals, fantasy assists, DefCon actions' }),
-      el('p', { textContent: 'Each figure is built in steps. Every row checks the figure as it stands after that step, on every match of last season (2025-26) where the player played, worked out before the match and scaled to the minutes he really played. If a step makes Skill or Corr. go down, that step hurts.' }),
-      el('p', { className: 'meta', textContent: 'Predicted / Real: average per match. Skill: how much better than giving every player his position\'s average (0 = no better, below 0 = worse); it also drops when the level is off (predicted too high or too low on average). Corr.: how well the predicted numbers follow the real ones, match by match, whatever the level (0 = not at all, 1 = exactly).' }),
-      ...['NP goals', 'Fantasy assists', 'DefCon actions'].flatMap((m) => {
-        const rows = steps.filter((r) => r[0] === m).map((r) => [r[1], r[3], r[4], r[5], r[6]]);
-        return rows.length ? [el('h3', { textContent: `${m} (${steps.find((r) => r[0] === m)[2]} matches)` }), table(['Step', 'Predicted', 'Real', 'Skill', 'Corr.'], rows)] : [];
-      })) : null;
-    if (stepCard) {
-      // everything else is secondary: folded away under the step-by-step tables
-      const more = el('details', { className: 'acc-more' }, el('summary', { textContent: 'Other figures (chances, bands, yellow cards, saves)' }), ...cards);
-      $('accBox').replaceChildren(stepCard, more);
-      return;
-    }
     if (!cards.length) { $('accBox').replaceChildren(el('p', { className: 'meta', textContent: 'No accuracy figures yet.' })); return; }
     if (cards.length > 1) {
       // two tests on this tab: say so at the top, with a jump to the second
