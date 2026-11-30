@@ -1,7 +1,7 @@
 """Keep FotMob's per-player match stats for every Premier League match of a season, in case FotMob stops being
 readable: archive/fotmob/<season>.json.gz = {match id: {"round", "home", "away", "players": [[name, team id, {stat key: value}]],
 "unavailable": {"home": [[FotMob id, name, type, expected return]], "away": [...]} (who FotMob listed as missing),
-"lineup": {"home": {"starters": [[FotMob id, name]], "subs": [[FotMob id, name, came on 1/0]]}, "away": {...}}}}
+"lineup": {"home": {"starters": [[FotMob id, name, FotMob position id]], "subs": [[FotMob id, name, came on 1/0]]}, "away": {...}}}}
 (the matchday squad: anyone of the club not in it did not play, for whatever reason).
 Only new finished matches are read (the file is kept between runs), and older ones without the missing players or line-ups once. Usage: python tools/fotmob_archive.py 2025-26 [2026-27 ...]"""
 import gzip, json, sys, time
@@ -56,9 +56,15 @@ def lineup(d: dict) -> dict:
     lu = (d.get("content") or {}).get("lineup") or {}
     def side(t):
         x = lu.get(t) or {}
-        return {"starters": [[p.get("id"), p.get("name")] for p in x.get("starters") or []],
+        return {"starters": [[p.get("id"), p.get("name"), p.get("positionId")] for p in x.get("starters") or []],
                 "subs": [[p.get("id"), p.get("name"), 1 if (p.get("performance") or {}).get("substitutionEvents") else 0] for p in x.get("subs") or []]}
     return {"home": side("homeTeam"), "away": side("awayTeam")}
+
+
+def has_positions(m: dict) -> bool:
+    """Line-up kept with each starter's position (FotMob position id), or a match without a line-up."""
+    st = ((m.get("lineup") or {}).get("home") or {}).get("starters") or []
+    return not st or len(st[0]) >= 3
 
 
 def run(season: str) -> None:
@@ -69,7 +75,7 @@ def run(season: str) -> None:
     new = 0
     for m in matches:
         mid = str(m["id"])
-        if mid in store and "unavailable" in store[mid] and "lineup" in store[mid]:
+        if mid in store and "unavailable" in store[mid] and "lineup" in store[mid] and has_positions(store[mid]):
             continue
         try:
             d = F._fotmob_get("matchDetails", {"matchId": mid})
