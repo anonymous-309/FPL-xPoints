@@ -70,7 +70,7 @@
    "xDefcon": [
     "DefCon actions",
     "Defensive actions FPL counts (clearances, blocks, interceptions, tackles; recoveries too for MID and FWD)",
-    "His own DefCon actions per 90 (recent matches count more: half as much 12 matches later; padded with 2 matches at his position's average) × the opponent ratio to the power 0.5 (how many DefCon actions sides make against that opponent, over the league average: Arsenal above 1, Sunderland below; data from 2025-26)",
+    "His own DefCon actions per 90 (recent matches count more: half as much 12 matches later; padded with 1 match at his position's average) × the opponent ratio to the power 0.5 (how many DefCon actions sides make against that opponent, over the league average: Arsenal above 1, Sunderland below; data from 2025-26)",
     "Used for DefCon"
    ],
    "pDefcon": [

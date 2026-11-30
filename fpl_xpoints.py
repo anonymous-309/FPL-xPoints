@@ -1672,7 +1672,7 @@ def build_features(df: pd.DataFrame, fm_oop: dict | None = None) -> pd.DataFrame
         started = (mins >= 60).astype(float)
 
     roll = pd.DataFrame({
-        "pid": df["pid"], "tf": df["tf"], "position": df["position"], "future": df["future"],
+        "pid": df["pid"], "tf": df["tf"], "position": df["position"], "future": df["future"], "team": df["team"],
         "mins": mins, "n90": mins / 90, "g": df["np_goals"], "a": df["assists"],
         "xg": df["np_xg"], "xa": df["expected_assists"], "bon": df["bonus"], "bps": df["bps"],
         "sv": df["saves"], "yc": df["yellow_cards"], "rc": df["red_cards"], "xgot": df["np_xgot"], "xgk": df["np_xg_known"], "ps": df["penalties_saved"], "pm": df["penalties_missed"], "og": df["own_goals"], "pts": df["total_points"],
@@ -1843,7 +1843,30 @@ def build_features(df: pd.DataFrame, fm_oop: dict | None = None) -> pd.DataFrame
         df[f"f_{c}"] = (df[f"S_{c}"] + K_SHORT * df[f"r_{c}"]) / (df["S_n90"] + K_SHORT)
     df["defcon_rate"] = (df["X_dh"] + K_PLAYER * df["p_dh"]) / (df["X_do"] + K_PLAYER)
     # Defensive actions per 90 (the DefCon count), shrunk to the role average.
-    df["r_dc"] = (df["L_dcs"].fillna(0) + K_DC * df["p_dc"].fillna(DC_PRIOR_DEFAULT)) / (df["L_dcn"].fillna(0) + K_DC)
+    if DC_TEAM_PRIOR:
+        # the DefCon average to pad with: his club's players in his role (decayed by gameweek, half-life HL_DC),
+        # padded with K_DC_TEAM 90s at the league's role average
+        tr = roll[~roll["future"]].groupby(["team", "role", "tf"])[["dcs", "dcn"]].sum().reset_index().sort_values("tf")
+        d = 0.5 ** (1 / HL_DC)
+        rows = []
+        for (tm, rl), g in tr.groupby(["team", "role"]):
+            s_ = n_ = 0.0
+            for tf_, a, b in zip(g["tf"], g["dcs"], g["dcn"]):
+                rows.append((tm, rl, tf_, s_, n_))  # before this gameweek
+                s_, n_ = d * s_ + a, d * n_ + b
+            rows.append((tm, rl, np.inf, s_, n_))  # after the last one
+        tp = pd.DataFrame(rows, columns=["team", "role", "tf", "ts", "tn"]).sort_values("tf")
+        key = df[["team", "role", "tf"]].reset_index().assign(tf=lambda x: x["tf"].astype(float)).sort_values("tf")
+        tp["tf"] = tp["tf"].astype(float)
+        tp["tf"] = tp["tf"].replace(np.inf, 1e12)
+        m = pd.merge_asof(key, tp, on="tf", by=["team", "role"], direction="forward", allow_exact_matches=True)
+        m = m.set_index("index").reindex(df.index)
+        base = df["p_dc"].fillna(DC_PRIOR_DEFAULT)
+        df["p_dc_team"] = ((m["ts"].fillna(0) + K_DC_TEAM * base) / (m["tn"].fillna(0) + K_DC_TEAM)).fillna(base)
+        prior = df["p_dc_team"]
+    else:
+        prior = df["p_dc"].fillna(DC_PRIOR_DEFAULT)
+    df["r_dc"] = (df["L_dcs"].fillna(0) + K_DC * prior) / (df["L_dcn"].fillna(0) + K_DC)
     df["l_dc"] = np.log(df["r_dc"].clip(lower=0.1))
     # Bonus goes to the top 3 BPS in a match: his BPS rate against the best 3 regulars in the same fixture.
     top3 = (df[df["min_long"].fillna(0) >= 60].groupby(["season", "fixture"])["r_bps"]
@@ -1948,8 +1971,10 @@ def card_minutes(m):
 
 # DefCon actions per 90: padded with K_DC 90s at the role average (dozens of actions a match, so a player's own
 # record settles fast)
-K_DC = float(os.environ.get("FPL_K_DC", "2"))  # 5 (as other rates) and 2 tried on 2025-26: 2 better
-HL_DC = float(os.environ.get("FPL_HL_DC", str(HL_LONG)))  # half-life of his DefCon record, in matches (6 tried: worse)
+K_DC = float(os.environ.get("FPL_K_DC", "1"))  # 5, 2, 1 and 0.3 tried on 2025-26: 1 and 2 about level, 1 fits 40-60% chances better
+HL_DC = float(os.environ.get("FPL_HL_DC", str(HL_LONG)))
+DC_TEAM_PRIOR = os.environ.get("FPL_DC_TEAM", "0") != "0"  # pad with his club's average in his role (tried on 2025-26: slightly worse, off)
+K_DC_TEAM = float(os.environ.get("FPL_K_DC_TEAM", "5"))  # half-life of his DefCon record, in matches (6 tried: worse)
 
 
 def _fit_rate(train: pd.DataFrame, target: str, feats: list[str], cards: bool = False):
@@ -2206,6 +2231,13 @@ class XPointsModel:
             # times the opponent's DefCon-allowed ratio to the power DC_SIMPLE
             opp = df["opp_dc_allowed"].astype(float).fillna(1.0).clip(0.5, 2.0).to_numpy() if "opp_dc_allowed" in df else np.ones(len(df))
             dc90 = df["r_dc"].astype(float).to_numpy() * opp ** DC_SIMPLE
+            tr = os.environ.get("FPL_TRACE")
+            if tr and "web_name" in df:
+                for nm in tr.split("|"):
+                    for i in np.where((df["web_name"].astype(str).str.contains(nm) & df["future"]).to_numpy())[0][:1]:
+                        r = df.iloc[i]
+                        print(f"TRACE dcs {r['web_name']} {r.get('team')} {r.get('role')} GW{r.get('GW')} v {r.get('opp')}: own {float(r['L_dcs']) / max(float(r['L_dcn']), 1e-9):.2f} over {float(r['L_dcn']):.1f}, "
+                              f"league role avg {float(r['p_dc']):.2f}, club role avg {float(r.get('p_dc_team', np.nan)):.2f}, K {K_DC} -> {float(r['r_dc']):.2f}; x{opp[i] ** DC_SIMPLE:.3f} -> {dc90[i]:.2f}")
         # DefCon: his expected defensive actions over 90 x his minutes / 90, then the chance of reaching 10 (DEF) or 12
         # with that many (a Poisson count), for a match of 60+ (m60 minutes) and a short one (m1 minutes)
         thr = pos.map(DEFCON_THRESHOLD).fillna(12).to_numpy(float)
