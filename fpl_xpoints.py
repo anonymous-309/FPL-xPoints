@@ -1918,6 +1918,8 @@ BPS_FEATS = ["l_bps", "form_bps", "rel_bps", "l_team_att", "gap_team_att", "l_te
 DC_FEATS = ["l_dc", "l_opp_att", "gap_opp_att", "l_team_att", "gap_team_att", "was_home", "is_MID", "is_FWD"]
 # Opponent for DefCon: how many DefCon actions sides make against him (a side that keeps the ball, like Arsenal, gets
 # more made against it; Sunderland fewer). "add": beside the xG inputs; "swap": in place of the opponent's xG inputs.
+_dcs = os.environ.get("FPL_DC_SIMPLE", "0.5")  # fitted model, 0.5 and 1 tried on 2025-26: 0.5 best
+DC_SIMPLE = float(_dcs) if _dcs else None  # set: DefCon per 90 = own rate x opponent ratio ** this, no fitted model
 DC_OPP = os.environ.get("FPL_DC_OPP", "swap")  # none, add and swap tried on 2025-26: swap best
 if DC_OPP == "add":
     DC_FEATS = DC_FEATS + ["l_opp_dc_allowed"]
@@ -2199,6 +2201,11 @@ class XPointsModel:
             full_save[gk] = sum(poisson.sf(3 * j - 1, mu) for j in range(1, 11))  # E[floor(S/3)] over 90
         pts_save = full_save * n90
         dc90 = self.dc.predict(df[DC_FEATS]) if self.dc is not None else df["r_dc"].to_numpy(float)
+        if DC_SIMPLE is not None:
+            # simple form: his own DefCon per 90 (decayed, padded with the role average when he has little data),
+            # times the opponent's DefCon-allowed ratio to the power DC_SIMPLE
+            opp = df["opp_dc_allowed"].astype(float).fillna(1.0).clip(0.5, 2.0).to_numpy() if "opp_dc_allowed" in df else np.ones(len(df))
+            dc90 = df["r_dc"].astype(float).to_numpy() * opp ** DC_SIMPLE
         # DefCon: his expected defensive actions over 90 x his minutes / 90, then the chance of reaching 10 (DEF) or 12
         # with that many (a Poisson count), for a match of 60+ (m60 minutes) and a short one (m1 minutes)
         thr = pos.map(DEFCON_THRESHOLD).fillna(12).to_numpy(float)
