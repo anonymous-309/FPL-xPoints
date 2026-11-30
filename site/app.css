@@ -851,3 +851,9 @@ table.stats thead tr:nth-child(2) th:first-child { z-index: 5; }
 .pen-actions { margin: 8px 0 0 !important; }
 .pen-card.handled { background: transparent; }
 .pen-status { font-size: 0.75rem; font-weight: 700; text-transform: uppercase; color: var(--muted); }
+.acc-more { margin: 16px; }
+.acc-more > summary { cursor: pointer; font-weight: 650; padding: 8px 0; }
+.acc-table td:first-child { white-space: normal; }
+.step-table td:first-child { white-space: normal; }
+.step-table tr.step-total td { font-weight: 700; border-top: 1px solid var(--line); }
+.step-pick { padding: 0 0 8px; }

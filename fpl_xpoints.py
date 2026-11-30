@@ -1968,6 +1968,10 @@ GLMS = {
     "bonus": ("bonus", ["l_bon", "l_bps", "form_bps", "rel_bps", "l_team_att", "gap_team_att", "l_opp_def", "gap_opp_def", "l_opp_att", "gap_opp_att", "was_home"] + PDUM),
     "yellow": ("yellow_cards", ["l_yc", "was_home"] + PDUM),
 }
+# Assist inputs left out (experiments). On 2025-26 leaving out shots and key passes (chances created) was a little
+# better (skill 0.035 -> 0.036, corr 0.215 -> 0.217); not applied yet.
+_ad = [x for x in os.environ.get("FPL_AST_DROP", "").split(",") if x]
+GLMS["assists"] = (GLMS["assists"][0], [f for f in GLMS["assists"][1] if f not in _ad])
 TEAM_FEATS_LEARNED = ["l_team_def", "gap_team_def", "l_opp_att", "gap_opp_att", "was_home"]
 # Clean sheets and goals conceded: real goals weighted 70%, xG 30%, with one home/away factor for all teams.
 TEAM_FEATS_DEFAULT = ["cs_def_mix70", "cs_att_mix70", "was_home"]
@@ -2238,9 +2242,26 @@ class XPointsModel:
         # His own miss rate over recent seasons, pulled to the league's (a saved penalty counts as a miss).
         miss = df["pen_miss_rate"].fillna(1 - PEN_CONVERSION).to_numpy(float) if "pen_miss_rate" in df else np.full(len(df), 1 - PEN_CONVERSION)
         conc = self.conceded.predict(df[TEAM_FEATS])
+        g_glm, a_glm = rate90["goals"].copy(), rate90["assists"].copy()  # before the team scale (Accuracy, step by step)
+        tscale = np.ones(len(df))
         if TEAM_SCALE > 0:
             f = team_goal_scale(df, conc, rate90["goals"] * n90 + pen90 * (1 - miss) * n90)
+            tscale = np.asarray(f, float)
             rate90["goals"], rate90["assists"] = rate90["goals"] * f, rate90["assists"] * f
+        # Each model input's factor (one player, step by step, on the Accuracy tab): the model's start for an average
+        # player, times exp(coefficient x his standardised value) for every input; their product is the model figure.
+        contrib = {}
+        for k, tag in (("goals", "g"), ("assists", "a")):
+            glm, feats = self.rates[k], GLMS[k][1]
+            steps_ = glm.named_steps if hasattr(glm, "named_steps") else {}
+            reg = steps_.get("poissonregressor")
+            sc = next((v for n_, v in steps_.items() if n_ != "poissonregressor"), None)
+            if reg is None:
+                continue
+            z = sc.transform(df[feats]) if sc is not None and hasattr(sc, "transform") else df[feats].to_numpy(float)
+            contrib[f"{tag}_int"] = np.full(len(df), float(np.exp(reg.intercept_)))
+            for j, c in enumerate(feats):
+                contrib[f"{tag}c_{c}"] = np.exp(np.asarray(z)[:, j] * reg.coef_[j])
         rate90["goals"] = rate90["goals"] + pen90 * (1 - miss)
         lam = {k: rate90[k] * n90 for k in rate90}
         red90 = df["r_rc"].to_numpy(float)
@@ -2302,7 +2323,7 @@ class XPointsModel:
         pts_card = -lam["yellow"] - 3 * red90 * n90
         out = pd.DataFrame({
             "xmin": xmin, "p_play": p_play, "p_60": p_60, "xg": lam["goals"], "xa": lam["assists"],
-            "xbonus": lam["bonus"], "p_cs": pcs, "g90": rate90["goals"], "a90": rate90["assists"], "y90": rate90["yellow"], "r90": red90, "bonus90": rate90["bonus"], "pen90": pen90, "pen_cond_used": pen_cond, "team_pens": team_pens, "pts_app": pts_app, "pts_goal": pts_goal, "pts_ast": pts_ast,
+            "xbonus": lam["bonus"], "p_cs": pcs, "g90": rate90["goals"], "a90": rate90["assists"], "g90_glm": g_glm, "a90_glm": a_glm, "y90": rate90["yellow"], "r90": red90, "bonus90": rate90["bonus"], "pen90": pen90, "pen_cond_used": pen_cond, "team_pens": team_pens, "pts_app": pts_app, "pts_goal": pts_goal, "pts_ast": pts_ast,
             "pts_bonus": lam["bonus"], "pts_cs": pts_cs, "pts_conc": pts_conc, "pts_save": pts_save, "pts_pensave": pts_pensave, "pts_penmiss": pts_penmiss, "pts_own": pts_own, "pm90": pm90, "og90": og90, "saves90": saves90, "conc90": conc, "ps90": ps90,
             "pts_defcon": pts_def, "pts_card": pts_card,
         }, index=df.index)
@@ -2316,6 +2337,9 @@ class XPointsModel:
         out["p_defcon"] = (~gk) * p_def  # if he plays the full 90
         out["p_defcon_60"] = (~gk) * p_def60  # in a match where he plays 60+ (his usual minutes then)
         out["m60"], out["p_cs_on"], out["dc_mu90"] = m60, pcs_on, (~gk) * dc_mu90
+        out["tscale"] = tscale
+        for k_, v_ in contrib.items():
+            out[k_] = v_
         out["m1"] = m1
         out["m60_raw"], out["m1_raw"] = base["m60"], base["m1"]
         out["p60_usual"], out["p1_usual"] = base["p60"], base["p1"]
@@ -2779,6 +2803,60 @@ def minutes_chance_report(pred: pd.DataFrame) -> None:
     print("\n".join(bands))
 
 
+def step_report(played: pd.DataFrame) -> None:
+    """The three main figures built up step by step, each step checked on every match he played (per-90 figures
+    scaled to his real minutes), for the Accuracy tab: what each step of the formula adds."""
+    d = played[played["minutes"] > 0]
+    if d.empty:
+        return
+    f = (d["minutes"].clip(upper=90) / 90.0).to_numpy(float)
+    num = lambda c: pd.to_numeric(d[c], errors="coerce").to_numpy(float) if c in d else np.full(len(d), np.nan)
+    def raw(a, n, fallback):  # his own decayed total over his decayed 90s; the prior where he has none
+        a_, n_ = num(a), num(n)
+        return np.where(n_ > 0, a_ / np.maximum(n_, 1e-9), num(fallback))
+    pos = d["position"].to_numpy()
+    out = []
+    def check(metric, step, per90, real, rows=None):
+        per90, real, ff, grp = per90, real, f, pos
+        if rows is not None:
+            per90, real, ff, grp = per90[rows], real[rows], f[rows], pos[rows]
+        pred = np.nan_to_num(per90) * ff
+        base = pd.Series(real).groupby(grp).transform("mean").to_numpy()
+        skill = 1 - np.mean((pred - real) ** 2) / np.mean((base - real) ** 2)
+        corr = float(np.corrcoef(pred, real)[0, 1]) if np.std(pred) > 0 else float("nan")
+        out.append(f"{metric} | {step} | {len(real)} | {pred.mean():.3f} | {real.mean():.3f} | {skill:+.3f} | {corr:.3f}")
+    # Non-penalty goals
+    g = d["np_goals"].fillna(0).to_numpy(float)
+    pos_g = pd.Series(g / np.maximum(f, 1e-9) * f).groupby(pos).transform("mean").to_numpy() / np.maximum(pd.Series(f).groupby(pos).transform("mean").to_numpy(), 1e-9)
+    check("NP goals", "1. Position average", pos_g, g)
+    check("NP goals", "2. His own npxG per 90 (recent matches count more)", raw("L_xg", "L_n90", "p_xg"), g)
+    check("NP goals", "3. Padded with his position's average (few minutes: closer to it)", num("r_xg"), g)
+    check("NP goals", "4. Model: blend of goals / xG / xGOT, form, team, opponent, home", num("g90_glm"), g)
+    np_final = (num("g90") - (np.nan_to_num(num("pen90")) - np.nan_to_num(num("pm90")))).clip(0)
+    check("NP goals", "5. Scaled to his team's expected goals (final)", np_final, g)
+    # Fantasy assists
+    a = d["assists"].fillna(0).to_numpy(float)
+    pos_a = pd.Series(a).groupby(pos).transform("mean").to_numpy() / np.maximum(pd.Series(f).groupby(pos).transform("mean").to_numpy(), 1e-9)
+    check("Fantasy assists", "1. Position average", pos_a, a)
+    check("Fantasy assists", "2. His own xA per 90 (recent matches count more)", raw("L_xa", "L_n90", "p_xa"), a)
+    check("Fantasy assists", "3. Padded with his position's average (few minutes: closer to it)", num("r_xa"), a)
+    check("Fantasy assists", "4. Model: xA turned into fantasy assists, form, team, opponent, home", num("a90_glm"), a)
+    check("Fantasy assists", "5. Scaled to his team's expected goals (final)", num("a90"), a)
+    # DefCon actions (outfield players with the count)
+    ok = (d["position"] != "GK").to_numpy() & d["defensive_contribution"].notna().to_numpy()
+    if ok.any() and "dc_mu90" in d:
+        dc = d["defensive_contribution"].fillna(0).to_numpy(float)
+        pos_dc = pd.Series(np.where(ok, dc, np.nan)).groupby(pos).transform("mean").to_numpy() / np.maximum(pd.Series(np.where(ok, f, np.nan)).groupby(pos).transform("mean").to_numpy(), 1e-9)
+        check("DefCon actions", "1. Position average", pos_dc, dc, ok)
+        check("DefCon actions", "2. His own DefCon actions per 90 (recent matches count more)", raw("L_dcs", "L_dcn", "p_dc"), dc, ok)
+        check("DefCon actions", "3. Padded with 1 match at his role's average", num("r_dc"), dc, ok)
+        check("DefCon actions", "4. x opponent's DefCon-allowed ratio ^0.5 (final)", num("dc_mu90"), dc, ok)
+    print("\n=== Step by step ===")
+    print("figure | step | matches | predicted | real | skill | corr")
+    for line in out:
+        print(line)
+
+
 def full90_report(played: pd.DataFrame, real_minutes: bool = False) -> None:
     """The Chance 90min figures on the matches where he played the full 90 (what the page shows), for the page's
     Accuracy tab: one row per figure, then the predicted chance in bands against the real share.
@@ -2932,6 +3010,7 @@ def chance_report(pred: pd.DataFrame) -> None:
     print("Skill: 1 - error / error of the position average (0 = no better, 1 = perfect). AUC: 0.5 = coin flip, 1 = perfect order; ceiling: the AUC if every chance were exactly right.")
     print(t.to_string(index=False, formatters={"predicted": "{:.2%}".format, "actual": "{:.2%}".format, "Brier skill": "{:+.3f}".format,
                                                  "log-loss skill": "{:+.3f}".format, "AUC": "{:.3f}".format, "AUC ceiling": "{:.3f}".format}))
+    step_report(played)
     full90_report(played)
     full90_report(played, real_minutes=True)
     minutes_chance_report(pred)
@@ -4390,6 +4469,42 @@ PART_NAMES = {"pts_app": "app", "pts_goal": "goal", "pts_ast": "assist", "pts_bo
               "pts_conc": "conceded", "pts_save": "saves", "pts_pensave": "pensave", "pts_penmiss": "penmiss", "pts_own": "own", "pts_defcon": "defcon", "pts_card": "cards"}
 
 
+def player_steps(res: pd.DataFrame) -> dict:
+    """For each player and upcoming match: the steps from his own record to the figures shown (per 90)."""
+    def v(x, nd=3):
+        try:
+            x = float(x)
+        except (TypeError, ValueError):
+            return None
+        return round(x, nd) if np.isfinite(x) else None
+    def factors(r, tag, feats):  # [his value, factor] per input, in the order of the "gf" / "af" lists
+        return [[v(r.get(c), 2), v(r.get(f"{tag}c_{c}"), 2)] for c in feats]
+    gfe, afe = GLMS["goals"][1], GLMS["assists"][1]
+    out = {}
+    gws = sorted(res["GW"].unique())[:STEP_GWS]
+    for r in res[res["GW"].isin(gws)].sort_values(["GW", "fixture"]).to_dict("records"):
+        p = out.setdefault(r["pid"], {"name": r["web_name"], "team": r["team_short"], "position": r["position"], "m": []})
+        n90 = float(r.get("L_n90") or 0)
+        dcn = float(r.get("L_dcn") or 0)
+        opp_lab = str(r["opp_short"]).upper() if r["was_home"] else str(r["opp_short"]).lower()
+        dco = float(np.clip(np.nan_to_num(float(r.get("opp_dc_allowed", 1.0) or 1.0), nan=1.0), 0.5, 2.0))
+        p["m"].append({
+            "gw": int(r["GW"]), "opp": opp_lab,
+            "g": {"n90": v(n90, 1), "ownXg": v(r["L_xg"] / n90) if n90 > 0 else None, "ownG": v(r.get("L_g", np.nan) / n90) if n90 > 0 else None,
+                  "prior": v(r.get("p_xg")), "shrunk": v(r.get("r_xg")), "start": v(r.get("g_int"), 4), "f": factors(r, "g", gfe),
+                  "glm": v(r.get("g90_glm")), "ts": v(r.get("tscale")), "final": v(float(r.get("g90_glm", np.nan)) * float(r.get("tscale", 1.0)))},
+            "a": {"n90": v(n90, 1), "ownXa": v(r["L_xa"] / n90) if n90 > 0 else None, "ownA": v(r.get("L_a", np.nan) / n90) if n90 > 0 and "L_a" in r else None,
+                  "prior": v(r.get("p_xa")), "shrunk": v(r.get("r_xa")), "start": v(r.get("a_int"), 4), "f": factors(r, "a", afe),
+                  "glm": v(r.get("a90_glm")), "ts": v(r.get("tscale")), "final": v(r.get("a90"))},
+            "dc": None if r["position"] == "GK" else {"role": str(r.get("dc_role", r.get("role", ""))), "n": v(dcn, 1), "own": v(float(r.get("L_dcs") or 0) / dcn, 2) if dcn > 0 else None,
+                  "avg": v(r.get("p_dc"), 2), "k": K_DC, "shrunk": v(r.get("r_dc"), 2), "opp": v(dco), "pow": DC_SIMPLE, "final": v(r.get("dc_mu90"), 2)},
+        })
+    return {"gf": gfe, "af": afe, "players": out}
+
+
+STEP_GWS = 6  # upcoming gameweeks in steps.json
+
+
 def set_piece_table(res: pd.DataFrame, gw: int) -> dict:
     """Set piece takers per team for one gameweek, with each penalty taker's share of team penalties."""
     rows = res[res["GW"] == gw].sort_values("fixture").drop_duplicates(["pid"])
@@ -4755,6 +4870,10 @@ def export_site(data_dir: Path, seasons: list[str], horizon: int, out_dir: Path,
         except Exception as e:
             print(f"International minutes not added ({e})")
     (out_dir / "data.json").write_text(json.dumps(payload, ensure_ascii=False, allow_nan=False, separators=(",", ":")), encoding="utf-8")
+    try:  # every player's NP goals, fantasy assists and DefCon actions built step by step (Chance 90min > Accuracy)
+        (out_dir / "steps.json").write_text(json.dumps(player_steps(res), ensure_ascii=False, allow_nan=False, separators=(",", ":")), encoding="utf-8")
+    except Exception as e:  # never stop the site for this
+        print(f"Steps not written ({e})")
     try:
         if REPLAY_GW:
             raise RuntimeError("replay: team news is only live")
