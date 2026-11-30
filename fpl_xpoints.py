@@ -59,7 +59,7 @@ DC_MIN_POWER = 5.5
 # DefCon in m minutes: his chance over 90 is turned into an equal number of defensive actions over 90 (a negative
 # binomial count with this spread, size r; smaller r = more spread), that number x m/90, then the chance of reaching
 # the threshold with it. A player far above the threshold keeps more of it in fewer minutes than one near it.
-DC_SIZE = 12.0  # spread of the DefCon count (negative binomial size; 0 = Poisson): sizes 3-20 tried on 2025-26 full-90 matches, 12 best
+DC_SIZE = 0.0  # spread of the DefCon count (negative binomial size; 0 = Poisson). Size 12 fitted 2025-26 best overall, but Poisson fits players above the threshold (the ones worth having), so Poisson
 
 
 def _nb_sf(thr: np.ndarray, mu: np.ndarray, r: float | None) -> np.ndarray:
@@ -2694,7 +2694,7 @@ def full90_report(played: pd.DataFrame, real_minutes: bool = False) -> None:
     fdf = (fd["minutes"].clip(upper=90) / 90.0).to_numpy(float) if real_minutes else np.ones(len(fd))
     fgk = (gk["minutes"].clip(upper=90) / 90.0).to_numpy(float) if real_minutes else np.ones(len(gk))
     if real_minutes and "dc_mu90" in fd:
-        pdc = _nb_sf(fd["position"].map(DEFCON_THRESHOLD).fillna(12).to_numpy(float), fd["dc_mu90"].to_numpy(float) * fdf, DC_SIZE)
+        pdc = _nb_sf(fd["position"].map(DEFCON_THRESHOLD).fillna(12).to_numpy(float), fd["dc_mu90"].to_numpy(float) * fdf, DC_SIZE or None)
     else:
         pdc = fd["p_defcon"].to_numpy(float)
     # (goals and assists are tested as expected numbers below, as the page shows them)
