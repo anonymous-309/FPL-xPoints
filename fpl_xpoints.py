@@ -1849,13 +1849,21 @@ def build_features(df: pd.DataFrame, fm_oop: dict | None = None) -> pd.DataFrame
         pos = fm_start_positions(df)
         cls = pd.Series(np.where(pos.between(33, 37), "CB", np.where(pos.isin([32, 38, 51, 52, 58, 59, 62, 68, 71, 72, 78, 79]), "FB", None)), index=df.index)
         ok = cls.notna() & (df["position"] == "DEF")
+        if DC_MID_SPLIT:
+            # midfielders: central (holding and central places) or other (wide, attacking, up front)
+            mcls = pd.Series(np.where(pos.between(63, 67) | pos.between(73, 77), "CM", np.where(pos.notna() & (pos > 11), "OM", None)), index=df.index)
+            mid = (df["position"] == "MID") & mcls.notna()
+            cls = cls.where(~mid, mcls)
+            ok = ok | mid
         maj = cls[ok].groupby([df.loc[ok, "pid"], df.loc[ok, "season"]]).agg(lambda x: x.value_counts().idxmax())
         key_now = list(zip(df["pid"], df["season"]))
         seasons = sorted(df["season"].dropna().unique())
         prev = {s_: seasons[i - 1] if i else None for i, s_ in enumerate(seasons)}
         md = maj.to_dict()
         place = [md.get((p_, s_)) or md.get((p_, prev.get(s_))) for p_, s_ in key_now]
-        df["dc_role"] = np.where(df["position"] == "DEF", pd.Series(place, index=df.index).fillna("DEF"), df["role"])
+        placed = pd.Series(place, index=df.index)
+        df["dc_role"] = np.where(df["position"] == "DEF", placed.fillna("DEF"),
+                                 np.where((df["position"] == "MID") & DC_MID_SPLIT, placed.fillna("MID"), df["role"]))
         roll["dc_role"] = df["dc_role"].to_numpy()
         n_cb, n_fb = int((df["dc_role"] == "CB").sum()), int((df["dc_role"] == "FB").sum())
         print(f"DefCon roles: {n_cb} centre-back rows, {n_fb} full-back rows, {int(((df['dc_role'] == 'DEF')).sum())} defenders unplaced")
@@ -1969,7 +1977,7 @@ BPS_FEATS = ["l_bps", "form_bps", "rel_bps", "l_team_att", "gap_team_att", "l_te
 DC_FEATS = ["l_dc", "l_opp_att", "gap_opp_att", "l_team_att", "gap_team_att", "was_home", "is_MID", "is_FWD"]
 # Opponent for DefCon: how many DefCon actions sides make against him (a side that keeps the ball, like Arsenal, gets
 # more made against it; Sunderland fewer). "add": beside the xG inputs; "swap": in place of the opponent's xG inputs.
-_dcs = os.environ.get("FPL_DC_SIMPLE", "0.5")  # fitted model, 0.5 and 1 tried on 2025-26: 0.5 best
+_dcs = os.environ.get("FPL_DC_SIMPLE", "0.5")  # opponent pull; 0, 0.25, 0.5, 0.75, 1 tried on 2025-26: all within 0.002, 0.5 kept
 DC_SIMPLE = float(_dcs) if _dcs else None  # set: DefCon per 90 = own rate x opponent ratio ** this, no fitted model
 DC_OPP = os.environ.get("FPL_DC_OPP", "swap")  # none, add and swap tried on 2025-26: swap best
 if DC_OPP == "add":
@@ -2001,6 +2009,7 @@ def card_minutes(m):
 # record settles fast)
 K_DC = float(os.environ.get("FPL_K_DC", "1"))  # 5, 2, 1 and 0.3 tried on 2025-26: 1 and 2 about level, 1 fits 40-60% chances better
 HL_DC = float(os.environ.get("FPL_HL_DC", str(HL_LONG)))  # half-life of his DefCon record, in matches (6 and 8 tried: worse)
+DC_MID_SPLIT = os.environ.get("FPL_DC_MIDSPLIT", "1") != "0"  # midfielders' DefCon average by central / other (2025-26: skill 0.124 -> 0.126)
 DC_SPLIT = os.environ.get("FPL_DC_SPLIT", "1") != "0"  # defenders' DefCon average by centre-back / full-back (tried on 2025-26: better)
 DC_TEAM_PRIOR = os.environ.get("FPL_DC_TEAM", "0") != "0"  # pad with his club's average in his role (tried on 2025-26: slightly worse, off)
 K_DC_TEAM = float(os.environ.get("FPL_K_DC_TEAM", "5"))
