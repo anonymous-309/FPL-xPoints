@@ -4494,7 +4494,7 @@ def pen_check(df: pd.DataFrame, res: pd.DataFrame, pens: dict) -> list[dict]:
             on_pitch.sort(key=lambda x: (x["order"] is None, x["order"] or 0, x["name"]))
             mine = cur.get(taker)
             above = [x for x in on_pitch if x["order"] is not None and x["id"] != taker and (mine is None or x["order"] < mine)]
-            if not above:
+            if not above and not status:  # approved or ignored matches stay listed (Handled), even once the order fits
                 continue
             listed = sorted(cur.items(), key=lambda kv: kv[1])
             out.append({"key": key, "gw": int(gw_of.get(f, 0)), "team": short, "teamName": team,
