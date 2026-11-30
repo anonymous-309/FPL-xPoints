@@ -10,6 +10,14 @@
   const state = { data: [], slots: [], pos: '', sort: 'pts', dir: -1 };
   const avg = (a) => (a.length ? a.reduce((x, y) => x + y, 0) / a.length : 0);
   const sign = (v) => (v >= 0 ? '+' : '') + v.toFixed(0);
+  // short names as FPL writes them: "Erling Haaland" E.Haaland, "Virgil van Dijk" V.van Dijk
+  const shortName = (n) => {
+    const w = String(n).trim().split(/\s+/);
+    if (w.length < 2) return n;
+    let i = w.length - 1;
+    while (i > 1 && /^(van|von|de|da|do|dos|das|del|della|di|le|la|el|al|ter|ten|bin|ben)$/i.test(w[i - 1])) i -= 1;
+    return `${w[0][0]}.${w.slice(i).join(' ')}`;
+  };
   const CUP_NAME = { UCL: 'Champions League', UEL: 'Europa League', UECL: 'Conference League', EFL: 'EFL Cup', FAC: 'FA Cup', INT: 'International' };
   const COMP_BTNS = Object.entries(CUP_NAME);
   let compsOn = new Set(Object.keys(CUP_NAME));
@@ -109,7 +117,7 @@
 
   function row(p) {
     return el('tr', {},
-      el('td', { className: 'player' }, el('b', { textContent: p.n }), el('span', { textContent: `${p.t} ${p.p}` })),
+      el('td', { className: 'player', title: p.n }, el('b', { textContent: shortName(p.n) }), el('span', { textContent: `${p.t} ${p.p}` })),
       el('td', { className: 'usual keycol', textContent: p.pts ?? '–' }),
       el('td', { className: 'mt-num', textContent: p.xm.toFixed(0) }),
       el('td', { className: 'mt-num', textContent: p.mi.toFixed(0) }),

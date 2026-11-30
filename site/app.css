@@ -841,3 +841,5 @@ table.stats thead tr:nth-child(2) th:first-child { z-index: 5; }
 .mt-sum { margin: 0 0 8px; }
 .minutes td.mt-num { text-align: center; }
 .mt-grid td.past, .mt-grid th.past { text-align: center; }
+.mt-grid td.player { min-width: 92px; max-width: 120px; white-space: normal; }
+.mt-grid td.player b { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
