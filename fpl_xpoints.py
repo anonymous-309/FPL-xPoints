@@ -1972,9 +1972,9 @@ def card_minutes(m):
 # DefCon actions per 90: padded with K_DC 90s at the role average (dozens of actions a match, so a player's own
 # record settles fast)
 K_DC = float(os.environ.get("FPL_K_DC", "1"))  # 5, 2, 1 and 0.3 tried on 2025-26: 1 and 2 about level, 1 fits 40-60% chances better
-HL_DC = float(os.environ.get("FPL_HL_DC", str(HL_LONG)))
+HL_DC = float(os.environ.get("FPL_HL_DC", str(HL_LONG)))  # half-life of his DefCon record, in matches (6 and 8 tried: worse)
 DC_TEAM_PRIOR = os.environ.get("FPL_DC_TEAM", "0") != "0"  # pad with his club's average in his role (tried on 2025-26: slightly worse, off)
-K_DC_TEAM = float(os.environ.get("FPL_K_DC_TEAM", "5"))  # half-life of his DefCon record, in matches (6 tried: worse)
+K_DC_TEAM = float(os.environ.get("FPL_K_DC_TEAM", "5"))
 
 
 def _fit_rate(train: pd.DataFrame, target: str, feats: list[str], cards: bool = False):
