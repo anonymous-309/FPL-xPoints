@@ -59,7 +59,7 @@ DC_MIN_POWER = 5.5
 # DefCon in m minutes: his chance over 90 is turned into an equal number of defensive actions over 90 (a negative
 # binomial count with this spread, size r; smaller r = more spread), that number x m/90, then the chance of reaching
 # the threshold with it. A player far above the threshold keeps more of it in fewer minutes than one near it.
-DC_SIZE = 0.0  # spread of the DefCon count (negative binomial size; 0 = Poisson). Size 12 fitted 2025-26 best overall, but Poisson fits players above the threshold (the ones worth having), so Poisson
+DC_SIZE = 12.0  # spread of the DefCon count (negative binomial size; 0 = Poisson): sizes 3-20 tried on 2025-26 full-90 matches, 12 best; Poisson tried too: worse before the match (it leaves out how unsure his expected actions are)
 
 
 def _nb_sf(thr: np.ndarray, mu: np.ndarray, r: float | None) -> np.ndarray:
