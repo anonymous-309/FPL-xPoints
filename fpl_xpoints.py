@@ -2408,8 +2408,27 @@ def _club_full(s) -> str:
 def _club(s) -> str:
     s = _plain(s).replace("afc ", "").replace(" fc", "")
     alias = {"manchester city": "man city", "manchester united": "man utd", "tottenham hotspur": "spurs", "nottingham forest": "nottm forest",
-             "brighton hove albion": "brighton", "wolverhampton wanderers": "wolves"}
+             "brighton hove albion": "brighton", "wolverhampton wanderers": "wolves", "nott m forest": "nottm forest"}
     return alias.get(s, s).split()[0]
+
+
+def _one_web(name: str, rows: pd.DataFrame, web: pd.Series | None = None) -> int | None:
+    """Like _one, trying FPL's short name first: FotMob writes some players by one name ("Gabriel", "Murillo"),
+    which several full names contain. web: short names by row (past seasons have none: taken from the player's id)."""
+    n = _plain(name)
+    if web is not None:
+        hit = [i for i, w in zip(rows.index, web.reindex(rows.index)) if isinstance(w, str) and _plain(w) == n]
+        if len(hit) == 1:
+            return hit[0]
+    return _one(name, list(zip(rows.index, rows["name"])))
+
+
+def _web_names(df: pd.DataFrame) -> pd.Series:
+    """Each row's FPL short name, from any season that has it for the same player."""
+    if "web_name" not in df:
+        return pd.Series(np.nan, index=df.index, dtype=object)
+    by = df.dropna(subset=["web_name"]).groupby("pid")["web_name"].last()
+    return df["web_name"].where(df["web_name"].notna(), df["pid"].map(by))
 
 
 def _one(name: str, pool: list) -> int | None:
@@ -2438,6 +2457,7 @@ def fm_start_positions(df: pd.DataFrame) -> pd.Series:
     """FotMob position id where each player started (archive/fotmob line-ups), by row; NaN if he did not start or the
     match is not archived."""
     out = pd.Series(np.nan, index=df.index)
+    web = _web_names(df)
     for season in sorted(df["season"].dropna().unique()):
         path = Path("archive/fotmob") / f"{season}.json.gz"
         s = df[(df["season"] == season) & ~df["future"]]
@@ -2454,10 +2474,9 @@ def fm_start_positions(df: pd.DataFrame) -> pd.Series:
                 continue
             for side, home in (("home", 1), ("away", 0)):
                 rows = s[(s["fixture"] == f) & (s["was_home"] == home)]
-                pool = list(zip(rows.index, rows["name"]))
                 for st in lu[side]["starters"]:
                     if len(st) >= 3 and st[2] is not None:
-                        i = _one(st[1], pool)
+                        i = _one_web(st[1], rows, web)
                         if i is not None:
                             out.at[i] = float(st[2])
     return out
@@ -2465,6 +2484,7 @@ def fm_start_positions(df: pd.DataFrame) -> pd.Series:
 
 def squad_absent(df: pd.DataFrame) -> None:
     n = 0
+    web = _web_names(df)
     for season in SQUAD_ABSENT_SEASONS:
         path = Path("archive/fotmob") / f"{season}.json.gz"
         s = df[(df["season"] == season) & ~df["future"]]
@@ -2485,9 +2505,8 @@ def squad_absent(df: pd.DataFrame) -> None:
             for side, home in (("home", 1), ("away", 0)):
                 rows = s[(s["fixture"] == f) & (s["was_home"] == home)]
                 covered.loc[rows.index] = True
-                pool = list(zip(rows.index, rows["name"]))
                 for p in lu[side]["starters"] + lu[side]["subs"]:
-                    i = _one(p[1], pool)
+                    i = _one_web(p[1], rows, web)
                     if i is not None:
                         in_squad.at[i] = True
                         fm.at[i] = str(p[0])
@@ -2520,6 +2539,7 @@ def historic_absences(df: pd.DataFrame, folder: Path = INJURY_ARCHIVE) -> pd.Dat
       hist_back  his first match after an injury absence
       hist_ret   his share of usual minutes back from injury (the site's return rule, RETURN_RULES)
     Seasons with no archive are left as they are."""
+    web = _web_names(df)
     df["hist_out"] = False
     df["hist_skip"] = False
     df["hist_back"] = False
@@ -2541,9 +2561,8 @@ def historic_absences(df: pd.DataFrame, folder: Path = INJURY_ARCHIVE) -> pd.Dat
                 continue
             for side, home in (("homeUnavailable", 1), ("awayUnavailable", 0)):
                 rows = s[(s["fixture"] == f) & (s["was_home"] == home)]
-                pool = list(zip(rows.index, rows["name"]))
                 for u in m.get(side) or []:
-                    i = _one(u.get("name"), pool)
+                    i = _one_web(u.get("name"), rows, web)
                     if i is not None:
                         df.at[i, "hist_out"] = True
                         inj.at[i] = inj.at[i] or ((u.get("unavailability") or {}).get("type") == "injury")
@@ -4346,7 +4365,7 @@ def pen_check(df: pd.DataFrame, res: pd.DataFrame, pens: dict) -> list[dict]:
             short = to_short.get(team)
             if short is None:
                 continue
-            pool = list(zip(rows["pid"], rows["name"]))
+            web = _web_names(rows)
             squad = {int(x[0]): x[1] for x in lu[side]["starters"] + lu[side]["subs"] if x[0] is not None}
             at = t * 100 + add
             on = {int(x[0]) for x in lu[side]["starters"] if x[0] is not None}
@@ -4362,7 +4381,9 @@ def pen_check(df: pd.DataFrame, res: pd.DataFrame, pens: dict) -> list[dict]:
             for rt, ra, rh, rid in ev.get("reds", []):
                 if rh == home and rt * 100 + ra < at and rid is not None:
                     on.discard(int(rid))
-            pid_of = lambda i: _one(squad.get(i, ""), pool)
+            def pid_of(i, rows=rows, web=web):
+                j = _one_web(squad.get(i, ""), rows, web)
+                return None if j is None else rows.at[j, "pid"]
             taker = pid_of(int(fid)) if fid is not None else None
             if taker is None or taker not in names:
                 continue
