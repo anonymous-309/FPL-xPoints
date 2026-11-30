@@ -2264,6 +2264,16 @@ def _plain(s) -> str:
     return " ".join(re.sub(r"[^a-z ]", "", re.sub(r"[-.']", " ", s)).split())
 
 
+def _club_full(s) -> str:
+    """A club's name as FPL and FotMob can both give it: "Manchester United" and "Man Utd" are "man utd"."""
+    s = _plain(s).replace("afc ", "").replace(" fc", "")
+    alias = {"manchester city": "man city", "manchester united": "man utd", "tottenham hotspur": "spurs", "tottenham": "spurs",
+             "nottingham forest": "nottm forest", "brighton hove albion": "brighton", "wolverhampton wanderers": "wolves",
+             "newcastle united": "newcastle", "west ham united": "west ham", "leeds united": "leeds", "leicester city": "leicester",
+             "ipswich town": "ipswich", "nott m forest": "nottm forest"}
+    return alias.get(s, s)
+
+
 def _club(s) -> str:
     s = _plain(s).replace("afc ", "").replace(" fc", "")
     alias = {"manchester city": "man city", "manchester united": "man utd", "tottenham hotspur": "spurs", "nottingham forest": "nottm forest",
@@ -2305,6 +2315,7 @@ def squad_absent(df: pd.DataFrame) -> None:
             continue
         fx = {(_club(h), _club(a)): f for f, h, a in zip(sides.index, sides[1], sides[0])}
         in_squad = pd.Series(False, index=s.index)
+        fm = pd.Series(None, index=s.index, dtype=object)  # his FotMob id, for the Minutes test page
         covered = pd.Series(False, index=s.index)  # rows of matches with a line-up
         for m in json.loads(gzip.decompress(path.read_bytes())).values():
             lu = m.get("lineup")
@@ -2319,7 +2330,11 @@ def squad_absent(df: pd.DataFrame) -> None:
                     i = _one(p[1], pool)
                     if i is not None:
                         in_squad.at[i] = True
+                        fm.at[i] = str(p[0])
         in_squad |= s["minutes"].fillna(0) > 0
+        if "fm_id" not in df:
+            df["fm_id"] = None
+        df.loc[fm.dropna().index, "fm_id"] = fm.dropna()
         o = s.sort_values("kickoff_time")
         for pid, g in o.groupby("pid"):
             sq = in_squad.loc[g.index].to_numpy()
@@ -2553,16 +2568,49 @@ def minutes_test_export(pred: pd.DataFrame, path: str = os.environ.get("FPL_MINT
     keep = d.groupby("pid")["xm"].transform("max").ge(5) | d.groupby("pid")["minutes"].transform("max").gt(0)
     d = d[keep].sort_values(["pid", "GW", "kickoff_time"] if "kickoff_time" in d else ["pid", "GW"])
     absent = d["hist_out"].fillna(False).astype(bool) if "hist_out" in d else pd.Series(False, index=d.index)
+    season = str(d["season"].iloc[0]) if "season" in d else ""
+    # his cup, European and international matches (tools/fotmob_extras.py), by his FotMob id
+    xp = Path("archive/fotmob") / f"extras_{season}.json.gz"
+    extras = json.loads(gzip.decompress(xp.read_bytes())) if xp.exists() else {}
+    by_fm, club_ms = {}, []
+    for mid, m in extras.items():
+        for f, (mi, side, st) in m["pl"].items():
+            by_fm.setdefault(f, {})[mid] = (mi, side, st)
+        if m["c"] != "INT":
+            club_ms.append((m["t"], mid, m))
+    kick = pd.to_datetime(d["kickoff_time"], utc=True, errors="coerce") if "kickoff_time" in d else pd.Series(pd.NaT, index=d.index)
     players = []
     for pid, g in d.groupby("pid", sort=False):
         r = g.iloc[-1]
+        ks = kick.loc[g.index]
+        fid = g["fm_id"].dropna().mode().iloc[0] if "fm_id" in g and g["fm_id"].notna().any() else None
+        ex = []
+        mine = by_fm.get(str(fid), {}) if fid else {}
+        for mid, (mi, side, st) in mine.items():
+            m = extras[mid]
+            me, them = (m["h"], m["a"]) if side == "h" else (m["a"], m["h"])
+            opp = (them[1] or them[0] or "")
+            ex.append([m["t"], m["c"], opp.upper()[:12] if side == "h" and m["c"] != "INT" else opp[:12] if m["c"] == "INT" else opp.lower()[:12], int(mi), int(st), m["comp"], me[0] or ""])
+        # club cup matches of his club he was not in the squad for: 0, as on the Minutes page
+        for t, mid, m in club_ms:
+            if mid in mine:
+                continue
+            tt = pd.Timestamp(t)
+            before = g[ks.le(tt).to_numpy()]
+            club = _club_full(str((before if len(before) else g).iloc[-1 if len(before) else 0]["team"]))
+            for side, me, them in (("h", m["h"], m["a"]), ("a", m["a"], m["h"])):
+                if _club_full(me[0] or "") == club:
+                    opp = them[1] or them[0] or ""
+                    ex.append([t, m["c"], opp.upper()[:12] if side == "h" else opp.lower()[:12], 0, 0, m["comp"], me[0] or ""])
         players.append({"n": str(r.get("name", pid)), "t": str(r.get("team", "")), "p": str(r.get("position", "")),
                         "pts": int(g["total_points"].fillna(0).sum()) if "total_points" in g else 0,
-                        "m": [[int(gw), int(xm), int(mi), int(st) if st == st else 0, int(ab), str(op)]
-                              for gw, xm, mi, st, ab, op in zip(g["GW"], g["xm"], g["minutes"].fillna(0), g["starts"] if "starts" in g else np.zeros(len(g)),
-                                                                absent.loc[g.index], g["opp"] if "opp" in g else [""] * len(g))]})
-    out.write_text(json.dumps({"season": str(d["season"].iloc[0]) if "season" in d else "", "players": players}, ensure_ascii=False, separators=(",", ":")))
-    print(f"Minutes test page: {len(players)} players, {len(d)} matches")
+                        "m": [[int(gw), int(xm), int(mi), int(st) if st == st else 0, int(ab), str(op), k.isoformat() if k == k and k is not pd.NaT else ""]
+                              for gw, xm, mi, st, ab, op, k in zip(g["GW"], g["xm"], g["minutes"].fillna(0), g["starts"] if "starts" in g else np.zeros(len(g)),
+                                                                   absent.loc[g.index], g["opp"] if "opp" in g else [""] * len(g), ks)],
+                        "x": sorted(ex)})
+    out.write_text(json.dumps({"season": season, "players": players}, ensure_ascii=False, separators=(",", ":")))
+    print(f"Minutes test page: {len(players)} players, {len(d)} matches; {len(extras)} cup and international matches, "
+          f"{sum(1 for p in players if p['x'])} players with some")
 
 
 def minutes_chance_report(pred: pd.DataFrame) -> None:
@@ -4207,6 +4255,9 @@ def export_site(data_dir: Path, seasons: list[str], horizon: int, out_dir: Path,
                         "yc": num("yellow_cards"), "rc": num("red_cards"),
                         "cs": num("clean_sheets") if "clean_sheets" in played else (num("minutes").ge(60) & num("ga").eq(0)).astype(float)})
     cur["apps"] = (cur["mins"] > 0).astype(float)
+    # matches he reached his DefCon threshold in (the 2 points)
+    thr_c = played["position"].map(DEFCON_THRESHOLD).fillna(99).to_numpy(float) if "position" in played else np.full(len(cur), 99.0)
+    cur["dch"] = ((cur["mins"] > 0) & (cur["dc"] >= thr_c)).astype(float)
     last_gw = int(cur["GW"].max()) if len(cur) else 0
     season_stats = {}
     for pid, g in cur.groupby("pid"):
@@ -4224,7 +4275,7 @@ def export_site(data_dir: Path, seasons: list[str], horizon: int, out_dir: Path,
                              "xgot": round(float(t["xgot"]), 2) if core else None,
                              "dc": int(t["dc"]), "xg90": per(t["xg"]), "xa90": per(t["xa"]), "xgi90": per(t["xg"] + t["xa"]),
                              "npxgxa90": per(npxg + t["xa"]) if core else None, "dc90": per(t["dc"]), "matches": int(len(g)), "lastGw": last_gw,
-                             "yc": int(t["yc"]), "rc": int(t["rc"])}
+                             "yc": int(t["yc"]), "rc": int(t["rc"]), "dch": int(t["dch"])}
     # each match of this season, for the Statistics page (gameweek range, the player's matches): SEASON_KEYS order
     opp_lab = pd.Series([lab(o, h) for o, h in zip(played["opp"], played["was_home"])], index=played.index) if "opp" in played else pd.Series("", index=played.index)
     cur["opp"] = opp_lab

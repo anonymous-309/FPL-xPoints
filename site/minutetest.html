@@ -26,16 +26,18 @@
   <label>Search player <input id="search" type="search"></label>
   <label>Team <select id="team"><option value="">All</option></select></label>
   <label>Average xMin from <select id="minx"><option value="0">0</option><option value="30">30</option><option value="60" selected>60</option><option value="75">75</option></select></label>
+  <button id="eplOnly" class="toggle" type="button" aria-pressed="false">Show only EPL</button>
+  <div class="fx-comps" role="group" aria-label="Cup chips"></div>
 </form>
 <main>
   <p id="sum" class="meta mt-sum"></p>
   <div id="wrap" class="wrap" hidden tabindex="0" aria-label="Minutes per gameweek, last season">
-    <table id="table" class="minutes mt-grid"><thead></thead><tbody></tbody></table>
+    <table id="table" class="minutes fx-grid mins-slots mt-grid"><thead></thead><tbody></tbody></table>
     <button id="more" class="toggle more-rows" type="button" hidden>Show more</button>
   </div>
 </main>
 <footer>
-  <p>Last season, tested as if live: before every gameweek the model was run with only what was known then. Each gameweek shows the <b>minutes he played</b>, the opponent, and under them, smaller, the <b>xMin</b> the model gave him before the match (EPL only). Matches where he was known to be out (listed injured or suspended, or not in the matchday squad) are in <b style="color:var(--warn)">red</b> and count as xMin 0. <b>Points</b> are his FPL points last season (the table is sorted by them; tap a heading to sort by it). <b>xMin</b> and <b>Played</b> are his averages over the season, <b>Diff</b> the first less the second (above 0 = the model expected more), <b>Miss</b> the average gap either way. Double gameweeks show each match, for example 90+0. Not affiliated with the Premier League.</p>
+  <p>Last season, tested as if live: before every gameweek the model was run with only what was known then. Columns are laid out as on the Minutes page: one per <b>weekend</b> (Friday to Monday) and <b>midweek</b> (Tuesday to Thursday) by the date in England (tap a heading for the dates). A league match shows the <b>minutes he played</b>, the opponent and, under them, smaller, the <b>xMin</b> the model gave him before it. Matches where he was known to be out (listed injured or suspended, or not in the matchday squad) are in <b style="color:var(--warn)">red</b> and count as xMin 0. Cup, European and <b>international</b> matches are coloured chips with his minutes (0 when he was not in the squad or did not come on; from FotMob): Champions League UCL, Europa League UEL, Conference League UECL, EFL Cup EFL, FA Cup FAC, and his country's matches (World Cup qualifiers, the Africa Cup of Nations and friendlies) under its first three letters. The model's xMin uses league matches only. <b>Points</b> are his FPL points last season (the table is sorted by them; tap a heading to sort by it). <b>xMin</b> and <b>Played</b> are his league averages, <b>Diff</b> the first less the second (above 0 = the model expected more), <b>Miss</b> the average gap either way. Not affiliated with the Premier League.</p>
 </footer>
 <script src="minutetest.js"></script>
 <script src="tips.js"></script>

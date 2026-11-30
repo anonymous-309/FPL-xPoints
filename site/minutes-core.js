@@ -300,7 +300,8 @@ window.XMin = (function () {
       ...(s.npxg === null || s.npxg === undefined ? [`xG: ${s.xg.toFixed(2)} (${per(s.xg90)} per 90)`]
         : [`npxG: ${s.npxg.toFixed(2)} (${per(s.mins ? s.npxg / (s.mins / 90) : null)} per 90)`, `Pen xG: ${(s.xg - s.npxg).toFixed(2)} (${per(s.mins ? (s.xg - s.npxg) / (s.mins / 90) : null)} per 90)`]),
       `xA: ${s.xa.toFixed(2)} (${per(s.xa90)} per 90)`,
-      `xGI: ${s.xgi.toFixed(2)} (${per(s.xgi90)} per 90)`, `DefCon: ${s.dc} (${per(s.dc90)} per 90)`].join('\n');
+      `xGI: ${s.xgi.toFixed(2)} (${per(s.xgi90)} per 90)`, `DefCon: ${s.dc} (${per(s.dc90)} per 90)`,
+      ...(s.dch != null && s.apps && p.position !== 'GK' ? [`DefCon hit: ${Math.round((100 * s.dch) / s.apps)}% (${s.dch} in ${s.apps} matches)`] : [])].join('\n');
   }
   function detailText(overrides, p, g) {
     const d = view(overrides, p, g), raw = p.byGw[g];
