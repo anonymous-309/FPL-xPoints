@@ -2951,7 +2951,7 @@ def step_report(played: pd.DataFrame) -> None:
     pos_g = pd.Series(g / np.maximum(f, 1e-9) * f).groupby(pos).transform("mean").to_numpy() / np.maximum(pd.Series(f).groupby(pos).transform("mean").to_numpy(), 1e-9)
     check("NP goals", "1. Position average", pos_g, g)
     check("NP goals", "2. His own npxG per 90 (recent matches count more)", raw("L_xg", "L_n90", "p_xg"), g)
-    check("NP goals", "3. Padded with his position's average (few minutes: closer to it)", num("r_xg"), g)
+    check("NP goals", "3. Baseline: padded with one 90 at his roles' average (six roles, mixed by his latest 5 starts)", num("r_xg"), g)
     check("NP goals", "4. Model: finishing (goals and xGOT against xG), form, team, opponent, home", num("g90_glm"), g)
     np_final = (num("g90") - (np.nan_to_num(num("pen90")) - np.nan_to_num(num("pm90")))).clip(0)
     check("NP goals", "5. Scaled to his team's expected goals (final)", np_final, g)
@@ -2960,8 +2960,8 @@ def step_report(played: pd.DataFrame) -> None:
     pos_a = pd.Series(a).groupby(pos).transform("mean").to_numpy() / np.maximum(pd.Series(f).groupby(pos).transform("mean").to_numpy(), 1e-9)
     check("Fantasy assists", "1. Position average", pos_a, a)
     check("Fantasy assists", "2. His own xA per 90 (recent matches count more)", raw("L_xa", "L_n90", "p_xa"), a)
-    check("Fantasy assists", "3. Padded with his position's average (few minutes: closer to it)", num("r_xa"), a)
-    check("Fantasy assists", "4. Model: xA turned into fantasy assists, form, team, opponent, home", num("a90_glm"), a)
+    check("Fantasy assists", "3. Baseline: padded with 10 90s at his role's average", num("r_xa"), a)
+    check("Fantasy assists", "4. Model: fantasy assists against xA, form, team, opponent, home", num("a90_glm"), a)
     check("Fantasy assists", "5. Scaled to his team's expected goals (final)", num("a90"), a)
     # DefCon actions (outfield players with the count)
     ok = (d["position"] != "GK").to_numpy() & d["defensive_contribution"].notna().to_numpy()
@@ -2970,7 +2970,7 @@ def step_report(played: pd.DataFrame) -> None:
         pos_dc = pd.Series(np.where(ok, dc, np.nan)).groupby(pos).transform("mean").to_numpy() / np.maximum(pd.Series(np.where(ok, f, np.nan)).groupby(pos).transform("mean").to_numpy(), 1e-9)
         check("DefCon actions", "1. Position average", pos_dc, dc, ok)
         check("DefCon actions", "2. His own DefCon actions per 90 (recent matches count more)", raw("L_dcs", "L_dcn", "p_dc"), dc, ok)
-        check("DefCon actions", "3. Padded with 1 match at his role's average", num("r_dc"), dc, ok)
+        check("DefCon actions", "3. Baseline: padded with 1 match at his role's average", num("r_dc"), dc, ok)
         check("DefCon actions", "4. x opponent's DefCon-allowed ratio ^0.5 (final)", num("dc_mu90"), dc, ok)
     print("\n=== Step by step ===")
     print("figure | step | matches | predicted | real | skill | corr")
@@ -4623,7 +4623,7 @@ def player_steps(res: pd.DataFrame) -> dict:
             "dc": None if r["position"] == "GK" else {"role": str(r.get("dc_role", r.get("role", ""))), "n": v(dcn, 1), "own": v(float(r.get("L_dcs") or 0) / dcn, 2) if dcn > 0 else None,
                   "avg": v(r.get("p_dc"), 2), "k": K_DC, "shrunk": v(r.get("r_dc"), 2), "opp": v(dco), "pow": DC_SIMPLE, "final": v(r.get("dc_mu90"), 2)},
         })
-    return {"gf": gfe, "af": afe, "players": out}
+    return {"gf": gfe, "af": afe, "kg": K_XG, "ka": K_XGA, "kdc": K_DC, "dcPow": DC_SIMPLE, "players": out}
 
 
 STEP_GWS = 6  # upcoming gameweeks in steps.json

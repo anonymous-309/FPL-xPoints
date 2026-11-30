@@ -298,7 +298,7 @@
       fetch('backtest.txt', { cache: 'no-cache' }).then((r) => { if (!r.ok) throw new Error(r.status); return r.text(); })
         .then(drawAcc)
         .then(() => fetch('steps.json', { cache: 'no-cache' }).then((r) => (r.ok ? r.json() : null)).catch(() => null))
-        .then((st) => { if (st) $('accBox').prepend(stepCardFor(st)); }).catch((e) => $('accBox').replaceChildren(el('p', { className: 'error', textContent: `Could not load the accuracy figures (${e.message}).` })));
+        .then((st) => { if (st) $('accBox').prepend(el('section', { className: 'acc-card' }, el('p', {}, 'One player\'s NP goals, fantasy assists and DefCon actions, step by step: ', el('a', { href: 'explain.html', textContent: 'How it works' }), '.'))); }).catch((e) => $('accBox').replaceChildren(el('p', { className: 'error', textContent: `Could not load the accuracy figures (${e.message}).` })));
     }
   }
   // One player, step by step: how his NP goals, fantasy assists and DefCon actions per 90 are built (steps.json)
