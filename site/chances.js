@@ -296,90 +296,9 @@
     if (acc && !accLoaded) {
       accLoaded = true;
       fetch('backtest.txt', { cache: 'no-cache' }).then((r) => { if (!r.ok) throw new Error(r.status); return r.text(); })
-        .then(drawAcc)
-        .then(() => fetch('steps.json', { cache: 'no-cache' }).then((r) => (r.ok ? r.json() : null)).catch(() => null))
-        .then((st) => { if (st) $('accBox').prepend(el('section', { className: 'acc-card' }, el('p', {}, 'One player\'s NP goals, fantasy assists and DefCon actions, step by step: ', el('a', { href: 'explain.html', textContent: 'How it works' }), '.'))); }).catch((e) => $('accBox').replaceChildren(el('p', { className: 'error', textContent: `Could not load the accuracy figures (${e.message}).` })));
+        .then(drawAcc).catch((e) => $('accBox').replaceChildren(el('p', { className: 'error', textContent: `Could not load the accuracy figures (${e.message}).` })));
     }
   }
-  // One player, step by step: how his NP goals, fantasy assists and DefCon actions per 90 are built (steps.json)
-  const FEAT = {
-    blend_g50: 'His finishing record: goals 50%, xG 25%, xG on target 25%', form_xg: 'Recent form (xG in his latest matches against his usual)',
-    l_xa: 'His xA per 90 (step 3)', form_xa: 'Recent form (xA in his latest matches against his usual)', creat: 'His fantasy assists against his xA',
-    l_shots: 'His shots per 90 against his role', l_kp: 'His chances created per 90 against his role',
-    l_team_att: "His team's attack", gap_team_att: "His team's goals against its xG", l_opp_def: "Opponent's defence (goals it lets in)",
-    gap_opp_def: "Opponent's goals let in against its xG let in", was_home: 'Home (1) or away (0)', is_DEF: 'Defender', is_MID: 'Midfielder', is_FWD: 'Forward',
-  };
-  const ROLE = { CB: 'centre-backs', FB: 'full-backs', DEF: 'defenders', CM: 'central midfielders', OM: 'other midfielders', MID: 'midfielders', FWD: 'forwards' };
-  function stepCardFor(steps) {
-    const f2 = (x, d = 3) => (x == null ? '–' : Number(x).toFixed(d));
-    const gf = steps.gf || [], af = steps.af || [];
-    steps = steps.players || {};
-    const box = el('div', {});
-    const input = el('input', { type: 'search', placeholder: 'Type a player', autocomplete: 'off' });
-    input.setAttribute('list', 'stepPlayers');
-    const list = el('datalist', { id: 'stepPlayers' });
-    const ids = Object.keys(steps).sort((a, b) => steps[a].name.localeCompare(steps[b].name));
-    const lab = (id) => `${steps[id].name} · ${steps[id].team} ${steps[id].position}`;
-    list.replaceChildren(...ids.map((id) => el('option', { value: lab(id) })));
-    const match = el('select', {});
-    match.setAttribute('aria-label', 'Match');
-    let cur = null;
-    const rowsTable = (rows) => el('div', { className: 'wrap' }, el('table', { className: 'acc-table step-table' },
-      el('thead', {}, el('tr', {}, el('th', { scope: 'col', textContent: 'Step' }), el('th', { scope: 'col', className: 'num', textContent: 'His value' }), el('th', { scope: 'col', className: 'num', textContent: 'Per 90' }))),
-      el('tbody', {}, ...rows.map(([a, b, c, strong]) => el('tr', { className: strong ? 'step-total' : '' }, el('td', { textContent: a }), el('td', { className: 'num', textContent: b }), el('td', { className: 'num', textContent: c }))))));
-    const model = (x, what, names) => [
-      [`4. Model start: an average player`, '', f2(x.start)],
-      ...x.f.map(([val, fac], i) => [`   × ${FEAT[names[i]] || names[i]}`, val == null ? '–' : Number(val).toFixed(2), `×${f2(fac, 2)}`]),
-      [`= Model ${what}`, '', f2(x.glm), true],
-      ["5. × Team scale: his team's expected goals in this match against its players' sum", '', `×${f2(x.ts, 2)}`],
-      [`= ${what} per 90 shown on the site`, '', f2(x.final), true],
-    ];
-    function draw() {
-      const p = steps[cur];
-      const m = p && p.m[Number(match.value) || 0];
-      if (!m) { box.replaceChildren(); return; }
-      const g = m.g, a = m.a, dc = m.dc;
-      const parts = [
-        el('h3', { textContent: `${p.name} (${p.team} ${p.position}), GW${m.gw} v ${m.opp}: NP goals` }),
-        rowsTable([
-          [`1. His own non-penalty xG per 90 (over ${f2(g.n90, 1)} weighted 90s; his NP goals per 90: ${f2(g.ownG)})`, '', f2(g.ownXg)],
-          [`2. Average xG per 90 of his roles, mixed by where he started his latest 5 matches (${m.role6 || 'his FPL position'})`, '', f2(g.prior)],
-          ['3. Baseline: his own figure padded with one 90 at that average', '', f2(g.shrunk), true],
-          ...model(g, 'NP goals', gf),
-        ]),
-        el('h3', { textContent: 'Fantasy assists' }),
-        rowsTable([
-          [`1. His own xA per 90 (over ${f2(a.n90, 1)} weighted 90s; his fantasy assists per 90: ${f2(a.ownA)})`, '', f2(a.ownXa)],
-          ["2. Average xA per 90 of players in his role", '', f2(a.prior)],
-          ['3. Baseline: his own figure padded with 10 90s at that average (fewer 90s: closer to it)', '', f2(a.shrunk), true],
-          ...model(a, 'fantasy assists', af),
-        ]),
-      ];
-      if (dc) {
-        parts.push(el('h3', { textContent: 'DefCon actions' }), rowsTable([
-          [`1. His own DefCon actions per 90 (over ${f2(dc.n, 1)} weighted matches)`, '', f2(dc.own, 2)],
-          [`2. Average of ${ROLE[dc.role] || dc.role} (from where he starts in FotMob line-ups)`, '', f2(dc.avg, 2)],
-          [`3. Own figure padded with ${dc.k} match at that average`, '', f2(dc.shrunk, 2), true],
-          [`4. × Opponent: DefCon actions sides make against them, against the league (${f2(dc.opp, 2)}) to the power ${dc.pow}`, f2(dc.opp, 2), `×${f2(Math.pow(dc.opp, dc.pow), 3)}`],
-          ['= DefCon actions per 90 shown on the site', '', f2(dc.final, 2), true],
-        ]));
-      }
-      parts.push(el('p', { className: 'meta', textContent: 'Each × is how much that input moves the figure against an average player (×1.00 = no change). His value is on the model\'s scale (most are logs: 0 = average). The model learnt these weights from past seasons. The figures are per 90 minutes, before minutes and penalties.' }));
-      box.replaceChildren(...parts);
-    }
-    input.addEventListener('change', () => {
-      const q = input.value.trim().toLowerCase();
-      cur = ids.find((id) => lab(id).toLowerCase() === q) || ids.find((id) => steps[id].name.toLowerCase() === q) || null;
-      match.replaceChildren(...(cur ? steps[cur].m.map((m, i) => el('option', { value: String(i), textContent: `GW${m.gw} v ${m.opp}` })) : []));
-      draw();
-    });
-    match.addEventListener('change', draw);
-    return el('section', { className: 'acc-card' },
-      el('h2', { textContent: 'One player, step by step' }),
-      el('p', { textContent: 'Pick a player and an upcoming match to see how his NP goals, fantasy assists and DefCon actions per 90 are worked out, step by step.' }),
-      el('div', { className: 'filters step-pick' }, el('label', {}, 'Player ', input), list, el('label', {}, 'Match ', match)), box);
-  }
-
   function drawAcc(text) {
     const sec = {};
     let cur = null;
