@@ -4194,7 +4194,7 @@ def euro_check(data_dir: Path, seasons: list[str], offline: bool) -> None:
               f"league rate {e2:.2f}, player/team rate {e1:.2f}")
 
 
-ADMIN_PENS = Path("admin_pens.json")  # set on the Admin page: {"teams": {"NEW": {"order": [pid, ...], ...}}, "dismissed": [key, ...]} (approved or ignored matches)
+ADMIN_PENS = Path("admin_pens.json")  # set on the Admin page: {"teams": {"NEW": {"order": [pid, ...], ...}}, "dismissed": [key, ...] (ignored), "approved": [key, ...]}
 PEN_CHECK_GWS = 38  # gameweeks looked back over (the whole season): approved or ignored matches drop off, so each week only the new gameweek adds any
 
 
@@ -4204,7 +4204,7 @@ def load_admin_pens(path: Path = ADMIN_PENS) -> dict:
     except Exception as e:
         print(f"{path} not read ({e}); admin penalty orders ignored")
         data = {}
-    return {"teams": dict(data.get("teams", {})), "dismissed": list(data.get("dismissed", []))}
+    return {"teams": dict(data.get("teams", {})), "dismissed": list(data.get("dismissed", [])), "approved": list(data.get("approved", []))}
 
 
 def admin_pen_order(target: pd.DataFrame, pens: dict) -> pd.DataFrame:
@@ -4224,48 +4224,88 @@ def admin_pen_order(target: pd.DataFrame, pens: dict) -> pd.DataFrame:
 
 
 def pen_check(df: pd.DataFrame, res: pd.DataFrame, pens: dict) -> list[dict]:
-    """Penalties this season (latest PEN_CHECK_GWS gameweeks) taken by a player while someone listed above him in the current
-    order (FPL's, or the admin's) also played in that match: the admin may want to put the taker first."""
-    played = df[(df["season"] == CURRENT_SEASON) & ~df["future"]].copy()
-    if "core_pen_scored" not in played or not len(played):
+    """Penalties this season (FotMob events, archive/fotmob) taken while a player listed above the taker in the
+    current order (FPL's, or the admin's) was on the pitch: the admin may want to change the order. Who was on the
+    pitch at the penalty's minute: the starters, with substitutions and sendings-off before that minute."""
+    path = Path("archive/fotmob") / f"{CURRENT_SEASON}.json.gz"
+    s = df[(df["season"] == CURRENT_SEASON) & ~df["future"]]
+    if s.empty or not path.exists():
         return []
-    played["pk_s"] = pd.to_numeric(played["core_pen_scored"], errors="coerce").fillna(0)
-    played["pk_m"] = pd.to_numeric(played["core_pen_missed"], errors="coerce").fillna(0)
-    gws = sorted(int(g) for g in played["GW"].dropna().unique())[-PEN_CHECK_GWS:]
-    played = played[played["GW"].isin(gws)]
+    sides = s.groupby(["fixture", "was_home"])["team"].first().unstack()
+    if 0 not in sides or 1 not in sides:
+        return []
+    fx = {(_club(h), _club(a)): f for f, h, a in zip(sides.index, sides[1], sides[0])}
+    gw_of = s.groupby("fixture")["GW"].first()
     now = res.sort_values(["GW", "fixture"]).drop_duplicates("pid")
     to_short = dict(zip(now["team"].astype(str), now["team_short"].astype(str)))
     names = dict(zip(now["pid"], now["web_name"]))
-    order = {}  # club -> [(order, pid)], the order the site uses now
+    order = {}  # club -> {pid: order}, the order the site uses now
     for team, g in now.groupby("team_short"):
         o = pd.to_numeric(g["pen_order"], errors="coerce")
-        order[str(team)] = sorted((int(v), pid) for v, pid in zip(o, g["pid"]) if pd.notna(v))
+        order[str(team)] = {pid: int(v) for v, pid in zip(o, g["pid"]) if pd.notna(v)}
     out = []
-    for r in played[(played["pk_s"] + played["pk_m"]) > 0].itertuples():
-        team = to_short.get(str(r.team))
-        if team is None or r.pid not in names:
+    for m in json.loads(gzip.decompress(path.read_bytes())).values():
+        ev, lu = m.get("ev") or {}, m.get("lineup")
+        f = fx.get((_club(m.get("home")), _club(m.get("away"))))
+        if not ev.get("pens") or not lu or f is None:
             continue
-        key = f"{int(r.fixture)}-{r.pid}"
-        if key in pens["dismissed"]:
-            continue
-        cur = order.get(team, [])
-        mine = next((o for o, pid in cur if pid == r.pid), None)
-        mates = played[(played["fixture"] == r.fixture) & (played["team"] == r.team)]
-        mins = dict(zip(mates["pid"], mates["minutes"].fillna(0)))
-        starts = dict(zip(mates["pid"], mates["starts"].fillna(0))) if "starts" in mates else {}
-        above = [(o, pid) for o, pid in cur if (mine is None or o < mine) and pid != r.pid and mins.get(pid, 0) > 0]
-        if not above:
-            continue
-        rest = [pid for _, pid in cur if pid != r.pid]
-        out.append({"key": key, "gw": int(r.GW), "team": team, "teamName": str(r.team),
-                    "opp": (to_short.get(str(r.opp), str(r.opp)[:3]).upper() if r.was_home else to_short.get(str(r.opp), str(r.opp)[:3]).lower()),
-                    "taker": {"id": r.pid, "name": names[r.pid], "order": mine, "scored": int(r.pk_s), "missed": int(r.pk_m), "min": int(r.minutes or 0)},
-                    "above": [{"id": pid, "name": names.get(pid, pid), "order": o, "min": int(mins.get(pid, 0)), "started": bool(starts.get(pid, 0))} for o, pid in above],
-                    "current": [{"id": pid, "name": names.get(pid, pid), "order": o} for o, pid in cur],
-                    "suggested": [{"id": pid, "name": names.get(pid, pid)} for pid in [r.pid] + rest],
-                    "admin": team in pens["teams"]})
+        seen = set()
+        for t, add, home, fid, fname, how in ev["pens"]:
+            if (t, add, home, str(fid)) in seen:  # kept twice before duplicates were dropped
+                continue
+            seen.add((t, add, home, str(fid)))
+            side = "home" if home else "away"
+            rows = s[(s["fixture"] == f) & (s["was_home"] == home)]
+            if rows.empty:
+                continue
+            team, opp = str(rows["team"].iloc[0]), str(rows["opp"].iloc[0])
+            short = to_short.get(team)
+            if short is None:
+                continue
+            pool = list(zip(rows["pid"], rows["name"]))
+            squad = {int(x[0]): x[1] for x in lu[side]["starters"] + lu[side]["subs"] if x[0] is not None}
+            at = t * 100 + add
+            on = {int(x[0]) for x in lu[side]["starters"] if x[0] is not None}
+            same_min = []  # a substitution in the penalty's minute: before or after it is not known
+            for st, sa, sh, i_on, i_off in sorted(ev.get("subs", []), key=lambda x: x[0] * 100 + x[1]):
+                if sh != home:
+                    continue
+                k = st * 100 + sa
+                if k < at:
+                    on.discard(i_off); on.add(i_on)
+                elif st == t:
+                    same_min.append((i_on, i_off))
+            for rt, ra, rh, rid in ev.get("reds", []):
+                if rh == home and rt * 100 + ra < at and rid is not None:
+                    on.discard(int(rid))
+            pid_of = lambda i: _one(squad.get(i, ""), pool)
+            taker = pid_of(int(fid)) if fid is not None else None
+            if taker is None or taker not in names:
+                continue
+            key = f"{int(f)}-{taker}"
+            status = "ignored" if key in pens["dismissed"] else "approved" if key in pens.get("approved", []) else ""
+            cur = order.get(short, {})
+            on_pitch = []
+            for i in on:
+                pid = pid_of(i)
+                on_pitch.append({"id": pid, "name": names.get(pid, squad.get(i, "?")), "order": cur.get(pid)})
+            on_pitch.sort(key=lambda x: (x["order"] is None, x["order"] or 0, x["name"]))
+            mine = cur.get(taker)
+            above = [x for x in on_pitch if x["order"] is not None and x["id"] != taker and (mine is None or x["order"] < mine)]
+            if not above:
+                continue
+            listed = sorted(cur.items(), key=lambda kv: kv[1])
+            out.append({"key": key, "gw": int(gw_of.get(f, 0)), "team": short, "teamName": team,
+                        "opp": (to_short.get(opp, opp[:3]).upper() if home else to_short.get(opp, opp[:3]).lower()),
+                        "minute": f"{t}+{add}'" if add else f"{t}'", "result": how,
+                        "taker": {"id": taker, "name": names[taker], "order": mine},
+                        "above": above, "onPitch": on_pitch,
+                        "sameMinute": [f"{squad.get(a, '?')} on for {squad.get(b, '?')}" for a, b in same_min],
+                        "current": [{"id": pid, "name": names.get(pid, pid), "order": o} for pid, o in listed],
+                        "suggested": [{"id": pid, "name": names.get(pid, pid)} for pid in [taker] + [pid for pid, _ in listed if pid != taker]],
+                        "admin": short in pens["teams"], "status": status})
     out.sort(key=lambda x: (-x["gw"], x["team"]))
-    print(f"Penalty check: {len(out)} to review, " + "; ".join(f'GW{x["gw"]} {x["team"]} {x["taker"]["name"]} over ' + ", ".join(a["name"] for a in x["above"]) for x in out))
+    print(f"Penalty check: {sum(not x['status'] for x in out)} to review, {sum(bool(x['status']) for x in out)} handled; " + "; ".join(f'GW{x["gw"]} {x["team"]} {x["minute"]} {x["taker"]["name"]} over ' + ", ".join(a["name"] for a in x["above"]) for x in out))
     return out
 
 
@@ -4340,7 +4380,7 @@ def predict_frame(data_dir: Path, seasons: list[str], horizon: int, offline: boo
         target = european_rotation(target, df, cache, offline)
     except Exception as e:  # a display flag only: never stop the site for it
         print(f"European weeks not flagged ({e})")
-    target = admin_pen_order(target, load_admin_pens() if not REPLAY_GW else {"teams": {}, "dismissed": []})
+    target = admin_pen_order(target, load_admin_pens() if not REPLAY_GW else {"teams": {}, "dismissed": [], "approved": []})
     target["pen_cond"] = penalty_shares(target, pattern_history(df[df["season"].isin([CURRENT_SEASON, seasons[-1] if seasons else CURRENT_SEASON])]), fixed_order=True)
     res = pd.concat([target, model.predict(target, target["avail"].where(target["GW"] >= first))], axis=1)
     return (res, df) if with_history else res

@@ -14,10 +14,10 @@
   const INJ_API = `https://api.github.com/repos/${REPO}/contents/admin_injuries.json`;
   const EMPTY_INJ = { manual: [], startOverrides: {} };
   const PEN_API = `https://api.github.com/repos/${REPO}/contents/admin_pens.json`;
-  const EMPTY_PEN = { teams: {}, dismissed: [] };
+  const EMPTY_PEN = { teams: {}, dismissed: [], approved: [] };
   // Writing this file is a push to main, which starts a site update (the same run as the schedule).
   const REFRESH_API = `https://api.github.com/repos/${REPO}/contents/admin_refresh.json`;
-  const state = { players: [], admin: {}, inj: { manual: [], startOverrides: {} }, auto: [], pens: { teams: {}, dismissed: [] }, penCheck: [], penOrders: {}, pos: { inj: '', min: '' }, tab: 'abs', busy: false };
+  const state = { players: [], admin: {}, inj: { manual: [], startOverrides: {} }, auto: [], pens: { teams: {}, dismissed: [], approved: [] }, penCheck: [], penOrders: {}, pos: { inj: '', min: '' }, tab: 'abs', busy: false };
 
   const store = {
     get: (k, s = localStorage) => { try { return s.getItem(k); } catch (e) { return null; } },
@@ -173,12 +173,11 @@
   // ---- Penalty order ----
   const penList = (l) => l.map((x, i) => `${x.order ?? i + 1}. ${x.name}`).join(', ');
   function renderPens() {
-    const fresh = (d) => ({ teams: d.teams || {}, dismissed: d.dismissed || [] });
-    // a match is done once it was approved or ignored (both keep its key in dismissed, so the next check skips it too)
-    const done = (c) => state.pens.dismissed.includes(c.key);
-    const open = state.penCheck.filter((c) => !done(c));
-    $('penCheck').replaceChildren(...(open.length ? open.map((c) => {
-      const what = [c.taker.scored ? `scored ${c.taker.scored}` : '', c.taker.missed ? `missed ${c.taker.missed}` : ''].filter(Boolean).join(', ');
+    const fresh = (d) => ({ teams: d.teams || {}, dismissed: d.dismissed || [], approved: d.approved || [] });
+    // approved and ignored matches are kept (key in approved / dismissed): shown under Handled, to change later
+    const status = (c) => (state.pens.dismissed.includes(c.key) ? 'ignored' : state.pens.approved.includes(c.key) ? 'approved' : '');
+    const card = (c) => {
+      const listedOn = c.onPitch.filter((x) => x.order != null), others = c.onPitch.filter((x) => x.order == null && x.id !== c.taker.id);
       // the taker's slot in the new order (1 = first), the others keep their order around him
       const rest = c.suggested.filter((x) => x.id !== c.taker.id);
       const slot = el('select', {}, ...c.suggested.map((_, i) => el('option', { value: String(i + 1), textContent: `no. ${i + 1}` })));
@@ -190,23 +189,36 @@
       showPreview();
       const approve = el('button', { type: 'button', className: 'toggle save', textContent: 'Approve', onclick: async () => {
         const l = newOrder(), order = l.map((x) => x.id), names = l.map((x) => x.name);
-        const next = await commit(PEN_API, EMPTY_PEN, (d) => { const n = fresh(d); n.teams[c.team] = { order, names, gw: c.gw, key: c.key, at: new Date().toISOString() }; if (!n.dismissed.includes(c.key)) n.dismissed.push(c.key); return n; },
+        const next = await commit(PEN_API, EMPTY_PEN, (d) => { const n = fresh(d); n.teams[c.team] = { order, names, gw: c.gw, key: c.key, at: new Date().toISOString() };
+          n.dismissed = n.dismissed.filter((k) => k !== c.key); if (!n.approved.includes(c.key)) n.approved.push(c.key); return n; },
           `Admin pens: ${c.team} ${names.join(', ')}`, 'penSaved');
         if (next) { state.pens = fresh(next); renderPens(); }
       } });
       const ignore = el('button', { type: 'button', className: 'reset', textContent: 'Ignore', onclick: async () => {
-        const next = await commit(PEN_API, EMPTY_PEN, (d) => { const n = fresh(d); if (!n.dismissed.includes(c.key)) n.dismissed.push(c.key); return n; },
+        const next = await commit(PEN_API, EMPTY_PEN, (d) => { const n = fresh(d); n.approved = n.approved.filter((k) => k !== c.key); if (!n.dismissed.includes(c.key)) n.dismissed.push(c.key); return n; },
           `Admin pens: ignore GW${c.gw} ${c.team} ${c.taker.name}`, 'penSaved');
         if (next) { state.pens = fresh(next); renderPens(); }
       } });
-      return el('div', { className: 'pen-card' },
-        el('p', {}, el('b', { textContent: `GW${c.gw} ${c.team} v ${c.opp}: ` }),
-          `${c.taker.name}${c.taker.order ? ` (no. ${c.taker.order})` : ' (not listed)'} took the penalty (${what}, played ${c.taker.min}'), while `
-          + c.above.map((a) => `${a.name} (no. ${a.order}, ${a.started ? 'started' : 'came on'}, ${a.min}')`).join(' and ') + ' also played.'),
+      const st = status(c);
+      const reopen = el('button', { type: 'button', className: 'reset', textContent: 'Back to To check', onclick: async () => {
+        const next = await commit(PEN_API, EMPTY_PEN, (d) => { const n = fresh(d); n.dismissed = n.dismissed.filter((k) => k !== c.key); n.approved = n.approved.filter((k) => k !== c.key); return n; },
+          `Admin pens: reopen GW${c.gw} ${c.team} ${c.taker.name}`, 'penSaved');
+        if (next) { state.pens = fresh(next); renderPens(); }
+      } });
+      return el('div', { className: st ? 'pen-card handled' : 'pen-card' },
+        ...(st ? [el('p', { className: 'pen-status', textContent: st === 'ignored' ? 'Ignored' : 'Approved' })] : []),
+        el('p', {}, el('b', { textContent: `GW${c.gw} ${c.team} v ${c.opp}, ${c.minute}: ` }),
+          `${c.taker.name}${c.taker.order ? ` (no. ${c.taker.order})` : ' (not listed)'} ${c.result} the penalty.`),
+        el('p', {}, 'Listed takers on the pitch: ', el('b', { textContent: listedOn.map((x) => `${x.order}. ${x.name}`).join(', ') })),
+        el('p', { className: 'meta' }, `Also on the pitch: ${others.map((x) => x.name).join(', ')}`),
+        ...(c.sameMinute.length ? [el('p', { className: 'meta', textContent: `Substitution in the same minute (before or after the penalty is not known): ${c.sameMinute.join('; ')}` })] : []),
         el('p', { className: 'meta' }, `Order now${c.admin ? ' (admin)' : ' (FPL)'}: ${penList(c.current)}`),
         preview,
-        el('p', { className: 'pen-actions' }, el('label', {}, `Put ${c.taker.name} at `, slot), ' ', approve, ' ', ignore));
-    }) : [el('p', { className: 'meta', textContent: 'Nothing to check: every penalty this season went to the first listed taker on the pitch, or was approved or ignored.' })]));
+        el('p', { className: 'pen-actions' }, el('label', {}, `Put ${c.taker.name} at `, slot), ' ', approve, ' ', ...(st === 'ignored' ? [] : [ignore, ' ']), ...(st ? [reopen] : [])));
+    };
+    const open = state.penCheck.filter((c) => !status(c)), handled = state.penCheck.filter((c) => status(c));
+    $('penCheck').replaceChildren(...(open.length ? open.map(card) : [el('p', { className: 'meta', textContent: 'Nothing to check: every penalty this season went to the first listed taker on the pitch, or was approved or ignored.' })]));
+    $('penHandled').replaceChildren(...(handled.length ? handled.map(card) : [el('p', { className: 'meta', textContent: 'None yet.' })]));
     const rows = Object.entries(state.pens.teams).sort((a, b) => a[0].localeCompare(b[0]));
     $('penSet').tBodies[0].replaceChildren(...(rows.length ? rows.map(([team, v]) => el('tr', {},
       el('td', { className: 'player' }, el('b', { textContent: team }), el('span', { textContent: v.gw ? `from GW${v.gw}` : '' })),
@@ -240,7 +252,7 @@
     try {
       const [data, inj, log, mins, pens] = await Promise.all([fetch('data.json', { cache: 'no-store' }).then((r) => r.json()), ghGet(INJ_API, EMPTY_INJ),
         fetch('injury_log.json', { cache: 'no-store' }).then((r) => (r.ok ? r.json() : [])).catch(() => []), ghGet(MIN_API, {}), ghGet(PEN_API, EMPTY_PEN)]);
-      state.pens = { teams: pens.data.teams || {}, dismissed: pens.data.dismissed || [] };
+      state.pens = { teams: pens.data.teams || {}, dismissed: pens.data.dismissed || [], approved: pens.data.approved || [] };
       state.penCheck = data.penCheck || [];
       state.penOrders = data.penOrders || {};
       state.inj = { manual: inj.data.manual || [], startOverrides: inj.data.startOverrides || {} };

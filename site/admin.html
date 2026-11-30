@@ -98,10 +98,13 @@
 </section>
 
 <section id="penPanel" class="inj-admin" role="tabpanel" aria-labelledby="tab-pen" hidden>
-  <p class="meta">Each site update checks every penalty this season. Once you approve or ignore a match it does not come back, so after the first check only the newest gameweek adds new ones. A penalty taken by a player while someone listed above him in the order also played in that match is shown here. Pick the taker's place (no. 1 puts him first; the others keep their order around him) and Approve: that order replaces FPL's penalty order for the club in every upcoming match. Ignore hides the match.</p>
+  <p class="meta">Each site update checks every penalty this season (FotMob: the minute, and who was on the pitch then from the line-up, substitutions and red cards). A penalty is shown when a player listed above the taker was on the pitch. Approved and ignored matches move to Handled and stay there, so after the first check only the newest gameweek adds new ones to To check. Pick the taker's place (no. 1 puts him first; the others keep their order around him) and Approve: that order replaces FPL's penalty order for the club in every upcoming match. Ignore moves it to Handled without changing the order.</p>
   <p id="penSaved" class="meta admin-note" role="status"></p>
   <h3>To check</h3>
   <div id="penCheck" class="pen-check"></div>
+  <h3>Handled</h3>
+  <p class="meta admin-note">Matches you approved or ignored are kept here: approve again with another place, ignore, or send back to To check.</p>
+  <div id="penHandled" class="pen-check"></div>
   <h3>Set by admin</h3>
   <div class="wrap"><table class="minutes admin" id="penSet"><thead><tr><th scope="col">Club</th><th scope="col">Admin order</th><th scope="col">FPL order now</th><th scope="col"></th></tr></thead><tbody></tbody></table></div>
 </section>
