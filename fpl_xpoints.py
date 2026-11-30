@@ -1843,23 +1843,51 @@ def build_features(df: pd.DataFrame, fm_oop: dict | None = None) -> pd.DataFrame
         df[f"f_{c}"] = (df[f"S_{c}"] + K_SHORT * df[f"r_{c}"]) / (df["S_n90"] + K_SHORT)
     df["defcon_rate"] = (df["X_dh"] + K_PLAYER * df["p_dh"]) / (df["X_do"] + K_PLAYER)
     # Defensive actions per 90 (the DefCon count), shrunk to the role average.
+    if DC_SPLIT:
+        # defenders split by where they start (FotMob places): centre-backs (CB) and full-backs / wing-backs (FB);
+        # a player's place is his usual one among his starts that season (else the season before)
+        pos = fm_start_positions(df)
+        cls = pd.Series(np.where(pos.between(33, 37), "CB", np.where(pos.isin([32, 38, 51, 52, 58, 59, 62, 68, 71, 72, 78, 79]), "FB", None)), index=df.index)
+        ok = cls.notna() & (df["position"] == "DEF")
+        maj = cls[ok].groupby([df.loc[ok, "pid"], df.loc[ok, "season"]]).agg(lambda x: x.value_counts().idxmax())
+        key_now = list(zip(df["pid"], df["season"]))
+        seasons = sorted(df["season"].dropna().unique())
+        prev = {s_: seasons[i - 1] if i else None for i, s_ in enumerate(seasons)}
+        md = maj.to_dict()
+        place = [md.get((p_, s_)) or md.get((p_, prev.get(s_))) for p_, s_ in key_now]
+        df["dc_role"] = np.where(df["position"] == "DEF", pd.Series(place, index=df.index).fillna("DEF"), df["role"])
+        roll["dc_role"] = df["dc_role"].to_numpy()
+        n_cb, n_fb = int((df["dc_role"] == "CB").sum()), int((df["dc_role"] == "FB").sum())
+        print(f"DefCon roles: {n_cb} centre-back rows, {n_fb} full-back rows, {int(((df['dc_role'] == 'DEF')).sum())} defenders unplaced")
+        # league average per 90 in each of these roles, before each gameweek
+        lr = roll[~roll["future"]].groupby(["dc_role", "tf"])[["dcs", "dcn"]].sum().sort_index()
+        lr = lr.groupby(level=0).cumsum().groupby(level=0).shift(1).fillna(0.0)
+        lr["p"] = (lr["dcs"] / lr["dcn"].replace(0, np.nan))
+        lr = lr.reset_index()[["dc_role", "tf", "p"]].dropna()
+        lr["tf"] = lr["tf"].astype(float)
+        k2 = df[["dc_role", "tf"]].reset_index().assign(tf=lambda x: x["tf"].astype(float)).sort_values("tf")
+        m2 = pd.merge_asof(k2, lr.sort_values("tf"), on="tf", by="dc_role", direction="backward").set_index("index").reindex(df.index)
+        df["p_dc"] = m2["p"].fillna(df["p_dc"])
+        last = lr[lr["tf"] == lr["tf"].max()]
+        print("DefCon averages per 90 by role now: " + ", ".join(f"{r_} {v:.2f}" for r_, v in zip(last["dc_role"], last["p"])))
+    grp_col = "dc_role" if DC_SPLIT else "role"
     if DC_TEAM_PRIOR:
         # the DefCon average to pad with: his club's players in his role (decayed by gameweek, half-life HL_DC),
         # padded with K_DC_TEAM 90s at the league's role average
-        tr = roll[~roll["future"]].groupby(["team", "role", "tf"])[["dcs", "dcn"]].sum().reset_index().sort_values("tf")
+        tr = roll[~roll["future"]].groupby(["team", grp_col, "tf"])[["dcs", "dcn"]].sum().reset_index().rename(columns={grp_col: "rk"}).sort_values("tf")
         d = 0.5 ** (1 / HL_DC)
         rows = []
-        for (tm, rl), g in tr.groupby(["team", "role"]):
+        for (tm, rl), g in tr.groupby(["team", "rk"]):
             s_ = n_ = 0.0
             for tf_, a, b in zip(g["tf"], g["dcs"], g["dcn"]):
                 rows.append((tm, rl, tf_, s_, n_))  # before this gameweek
                 s_, n_ = d * s_ + a, d * n_ + b
             rows.append((tm, rl, np.inf, s_, n_))  # after the last one
-        tp = pd.DataFrame(rows, columns=["team", "role", "tf", "ts", "tn"]).sort_values("tf")
-        key = df[["team", "role", "tf"]].reset_index().assign(tf=lambda x: x["tf"].astype(float)).sort_values("tf")
+        tp = pd.DataFrame(rows, columns=["team", "rk", "tf", "ts", "tn"]).sort_values("tf")
+        key = df[["team", grp_col, "tf"]].rename(columns={grp_col: "rk"}).reset_index().assign(tf=lambda x: x["tf"].astype(float)).sort_values("tf")
         tp["tf"] = tp["tf"].astype(float)
         tp["tf"] = tp["tf"].replace(np.inf, 1e12)
-        m = pd.merge_asof(key, tp, on="tf", by=["team", "role"], direction="forward", allow_exact_matches=True)
+        m = pd.merge_asof(key, tp, on="tf", by=["team", "rk"], direction="forward", allow_exact_matches=True)
         m = m.set_index("index").reindex(df.index)
         base = df["p_dc"].fillna(DC_PRIOR_DEFAULT)
         df["p_dc_team"] = ((m["ts"].fillna(0) + K_DC_TEAM * base) / (m["tn"].fillna(0) + K_DC_TEAM)).fillna(base)
@@ -1973,6 +2001,7 @@ def card_minutes(m):
 # record settles fast)
 K_DC = float(os.environ.get("FPL_K_DC", "1"))  # 5, 2, 1 and 0.3 tried on 2025-26: 1 and 2 about level, 1 fits 40-60% chances better
 HL_DC = float(os.environ.get("FPL_HL_DC", str(HL_LONG)))  # half-life of his DefCon record, in matches (6 and 8 tried: worse)
+DC_SPLIT = os.environ.get("FPL_DC_SPLIT", "1") != "0"  # defenders' DefCon average by centre-back / full-back (tried on 2025-26: better)
 DC_TEAM_PRIOR = os.environ.get("FPL_DC_TEAM", "0") != "0"  # pad with his club's average in his role (tried on 2025-26: slightly worse, off)
 K_DC_TEAM = float(os.environ.get("FPL_K_DC_TEAM", "5"))
 
@@ -2236,7 +2265,7 @@ class XPointsModel:
                 for nm in tr.split("|"):
                     for i in np.where((df["web_name"].astype(str).str.contains(nm) & df["future"]).to_numpy())[0][:1]:
                         r = df.iloc[i]
-                        print(f"TRACE dcs {r['web_name']} {r.get('team')} {r.get('role')} GW{r.get('GW')} v {r.get('opp')}: own {float(r['L_dcs']) / max(float(r['L_dcn']), 1e-9):.2f} over {float(r['L_dcn']):.1f}, "
+                        print(f"TRACE dcs {r['web_name']} {r.get('team')} {r.get('dc_role', r.get('role'))} GW{r.get('GW')} v {r.get('opp')}: own {float(r['L_dcs']) / max(float(r['L_dcn']), 1e-9):.2f} over {float(r['L_dcn']):.1f}, "
                               f"league role avg {float(r['p_dc']):.2f}, club role avg {float(r.get('p_dc_team', np.nan)):.2f}, K {K_DC} -> {float(r['r_dc']):.2f}; x{opp[i] ** DC_SIMPLE:.3f} -> {dc90[i]:.2f}")
         # DefCon: his expected defensive actions over 90 x his minutes / 90, then the chance of reaching 10 (DEF) or 12
         # with that many (a Poisson count), for a match of 60+ (m60 minutes) and a short one (m1 minutes)
@@ -2365,6 +2394,35 @@ def _one(name: str, pool: list) -> int | None:
 # was in one of its squads earlier and in one later that season, but in neither the starters nor the substitutes of
 # this match, counts as out for it (reason not known: not an injury). Not used for the current season.
 SQUAD_ABSENT_SEASONS = tuple(x for x in os.environ.get("FPL_SQUAD_ABSENT", "2025-26").split(",") if x)
+
+
+def fm_start_positions(df: pd.DataFrame) -> pd.Series:
+    """FotMob position id where each player started (archive/fotmob line-ups), by row; NaN if he did not start or the
+    match is not archived."""
+    out = pd.Series(np.nan, index=df.index)
+    for season in sorted(df["season"].dropna().unique()):
+        path = Path("archive/fotmob") / f"{season}.json.gz"
+        s = df[(df["season"] == season) & ~df["future"]]
+        if s.empty or not path.exists():
+            continue
+        sides = s.groupby(["fixture", "was_home"])["team"].first().unstack()
+        if 0 not in sides or 1 not in sides:
+            continue
+        fx = {(_club(h), _club(a)): f for f, h, a in zip(sides.index, sides[1], sides[0])}
+        for m in json.loads(gzip.decompress(path.read_bytes())).values():
+            lu = m.get("lineup")
+            f = fx.get((_club(m.get("home")), _club(m.get("away"))))
+            if not lu or f is None:
+                continue
+            for side, home in (("home", 1), ("away", 0)):
+                rows = s[(s["fixture"] == f) & (s["was_home"] == home)]
+                pool = list(zip(rows.index, rows["name"]))
+                for st in lu[side]["starters"]:
+                    if len(st) >= 3 and st[2] is not None:
+                        i = _one(st[1], pool)
+                        if i is not None:
+                            out.at[i] = float(st[2])
+    return out
 
 
 def squad_absent(df: pd.DataFrame) -> None:
