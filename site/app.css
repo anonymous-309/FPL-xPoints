@@ -861,3 +861,4 @@ table.stats thead tr:nth-child(2) th:first-child { z-index: 5; }
 .step-prose li { margin: 0 0 6px; line-height: 1.45; }
 .step-prose ul { padding-left: 1.2em; margin: 4px 0; }
 .step-prose h4 { margin: 14px 0 6px; }
+.step-hits { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 10px; }

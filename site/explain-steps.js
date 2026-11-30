@@ -77,12 +77,27 @@
   }
 
   const label = (id) => `${steps.players[id].name} · ${steps.players[id].team} ${steps.players[id].position}`;
-  function pick() {
-    const q = $('stepPlayer').value.trim().toLowerCase();
-    const ids = Object.keys(steps.players);
-    cur = ids.find((id) => label(id).toLowerCase() === q) || ids.find((id) => steps.players[id].name.toLowerCase() === q) || null;
-    $('stepMatch').replaceChildren(...(cur ? steps.players[cur].m.map((m, i) => el('option', { value: String(i), textContent: `GW${m.gw} v ${m.opp}` })) : []));
+  const fold = (x) => x.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  function choose(id) {
+    cur = id;
+    $('stepPlayer').value = label(id);
+    $('stepHits').replaceChildren();
+    $('stepMatch').replaceChildren(...steps.players[cur].m.map((m, i) => el('option', { value: String(i), textContent: `GW${m.gw} v ${m.opp}` })));
     draw();
+  }
+  // typing a few letters lists the players that match (name or club); tap one to see his steps
+  function pick() {
+    const q = fold($('stepPlayer').value.trim());
+    if (!q) { $('stepHits').replaceChildren(); return; }
+    const ids = Object.keys(steps.players);
+    const exact = ids.find((id) => fold(label(id)) === q) || ids.find((id) => fold(steps.players[id].name) === q);
+    if (exact) { choose(exact); return; }
+    const hits = ids.filter((id) => fold(steps.players[id].name).includes(q) || fold(steps.players[id].team) === q)
+      .sort((x, y) => fold(steps.players[x].name).indexOf(q) - fold(steps.players[y].name).indexOf(q) || steps.players[x].name.localeCompare(steps.players[y].name))
+      .slice(0, 12);
+    if (hits.length === 1) { choose(hits[0]); return; }
+    $('stepHits').replaceChildren(...(hits.length ? hits.map((id) => el('button', { type: 'button', className: 'toggle', textContent: label(id), onclick: () => choose(id) }))
+      : [el('span', { className: 'meta', textContent: 'No player matches.' })]));
   }
 
   fetch('steps.json', { cache: 'no-cache' })
@@ -91,6 +106,7 @@
       steps = json;
       const ids = Object.keys(steps.players).sort((x, y) => steps.players[x].name.localeCompare(steps.players[y].name));
       $('stepPlayers').replaceChildren(...ids.map((id) => el('option', { value: label(id) })));
+      $('stepPlayer').addEventListener('input', pick);
       $('stepPlayer').addEventListener('change', pick);
       $('stepMatch').addEventListener('change', draw);
     })

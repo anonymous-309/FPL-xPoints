@@ -74,12 +74,13 @@
 
   <section>
     <h2>One player, step by step</h2>
-    <p>Pick a player and an upcoming match to see how his predicted non-penalty goals, fantasy assists and DefCon actions over 90 minutes are worked out, with his real numbers.</p>
+    <p>Type a few letters of a player's name (or his club, e.g. ARS), tap him in the list, then pick an upcoming match to see how his predicted non-penalty goals, fantasy assists and DefCon actions over 90 minutes are worked out, with his real numbers.</p>
     <form class="filters" autocomplete="off" onsubmit="return false">
-      <label>Player <input id="stepPlayer" type="search" list="stepPlayers" placeholder="Type a player"></label>
+      <label>Player <input id="stepPlayer" type="search" list="stepPlayers" placeholder="e.g. Saka"></label>
       <datalist id="stepPlayers"></datalist>
       <label>Match <select id="stepMatch"></select></label>
     </form>
+    <div id="stepHits" class="step-hits"></div>
     <div id="stepOut" class="step-prose"></div>
   </section>
 
