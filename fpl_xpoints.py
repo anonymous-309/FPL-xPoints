@@ -511,21 +511,28 @@ def team_pre(keys: np.ndarray, x: np.ndarray, periods: np.ndarray) -> np.ndarray
 
 def team_features(df: pd.DataFrame) -> pd.DataFrame:
     hist = df[~df["future"]]
+    hist = hist.assign(dc_x=hist["defensive_contribution"] if "defensive_contribution" in hist else np.nan)
     hist = hist.assign(sot_np=(hist["core_sot"].fillna(0) - hist["core_pen_scored"].fillna(0) - hist["core_pen_missed"].fillna(0)).clip(lower=0)
                        if "core_sot" in hist else 0.0, has_c=hist["has_core"].astype(float) if "has_core" in hist else 0.0)
     fx = (hist.groupby(["season", "fixture", "team", "opp", "tf"], as_index=False)
-          .agg(xg=("expected_goals", "sum"), gf=("gf", "first"), sot=("sot_np", "sum"), ns=("has_c", "max")))
+          .agg(xg=("expected_goals", "sum"), gf=("gf", "first"), sot=("sot_np", "sum"), ns=("has_c", "max"),
+               dcm=("dc_x", lambda x: x.sum(min_count=1))))
+    fx["nd"] = fx["dcm"].notna().astype(float)
+    fx["dcm"] = fx["dcm"].fillna(0.0)
     fx["gf"] = fx["gf"].fillna(0.0)
-    against = fx[["season", "fixture", "team", "xg", "gf", "sot"]].rename(columns={"team": "opp", "xg": "xga", "gf": "ga", "sot": "sota"})
+    against = fx[["season", "fixture", "team", "xg", "gf", "sot", "dcm"]].rename(columns={"team": "opp", "xg": "xga", "gf": "ga", "sot": "sota", "dcm": "dca"})
     fx = fx.merge(against, on=["season", "fixture", "opp"], how="left")
     fx["sota"] = fx["sota"].fillna(0.0) * fx["ns"]
     fx["sot"] = fx["sot"] * fx["ns"]
     t = fx.groupby(["team", "tf"], as_index=False).agg(n=("xg", "size"), xg=("xg", "sum"), xga=("xga", "sum"), gf=("gf", "sum"), ga=("ga", "sum"),
-                                                     sot=("sot", "sum"), sota=("sota", "sum"), ns=("ns", "sum"))
+                                                     sot=("sot", "sum"), sota=("sota", "sum"), ns=("ns", "sum"),
+                                                     dcm=("dcm", "sum"), dca=("dca", lambda x: x.fillna(0).sum()), nd=("nd", "sum"))
     pairs = pd.concat([df[["team", "tf"]], df[["opp", "tf"]].rename(columns={"opp": "team"})]).drop_duplicates()
     t = pairs.merge(t, on=["team", "tf"], how="left").fillna(0.0).sort_values(["team", "tf"])
 
-    by_t = t.groupby("tf")[["n", "xg", "gf", "sot", "ns"]].sum().sort_index().cumsum().shift(1).fillna(0.0)
+    by_t = t.groupby("tf")[["n", "xg", "gf", "sot", "ns", "dcm", "nd"]].sum().sort_index().cumsum().shift(1).fillna(0.0)
+    lg_dc = (by_t["dcm"] / by_t["nd"].replace(0, np.nan)).fillna(60.0)
+    t["league_dc"] = t["tf"].map(lg_dc).replace(0, 60.0)
     lg_sot = (by_t["sot"] / by_t["ns"].replace(0, np.nan)).fillna(4.0)
     t["league_sot"] = t["tf"].map(lg_sot).replace(0, 4.0)
     lg = (by_t["xg"] / by_t["n"].replace(0, np.nan)).fillna(LEAGUE_XG_FALLBACK)
@@ -558,7 +565,12 @@ def team_features(df: pd.DataFrame) -> pd.DataFrame:
     sns = team_pre(keys, t["ns"].to_numpy(float), periods)
     t["sot_att"] = ((team_pre(keys, t["sot"].to_numpy(float), periods) + K_TEAM * t["league_sot"]) / (sns + K_TEAM)) / t["league_sot"]
     t["sot_def"] = ((team_pre(keys, t["sota"].to_numpy(float), periods) + K_TEAM * t["league_sot"]) / (sns + K_TEAM)) / t["league_sot"]
-    out = t[["team", "tf", "att_ratio", "def_ratio", "att_g_ratio", "def_g_ratio", "league_g", "sot_att", "sot_def"]]
+    # DefCon actions: those his side makes (dc_made) and those opponents make against it (dc_allowed), per match, over
+    # the league average; only matches with DefCon counts (from 2025-26)
+    snd = team_pre(keys, t["nd"].to_numpy(float), periods)
+    t["dc_made"] = ((team_pre(keys, t["dcm"].to_numpy(float), periods) + K_TEAM * t["league_dc"]) / (snd + K_TEAM)) / t["league_dc"]
+    t["dc_allowed"] = ((team_pre(keys, t["dca"].to_numpy(float), periods) + K_TEAM * t["league_dc"]) / (snd + K_TEAM)) / t["league_dc"]
+    out = t[["team", "tf", "att_ratio", "def_ratio", "att_g_ratio", "def_g_ratio", "league_g", "sot_att", "sot_def", "dc_made", "dc_allowed"]]
     return out, venue_ratings(df, fx, out)
 
 
@@ -1615,9 +1627,9 @@ def build_features(df: pd.DataFrame, fm_oop: dict | None = None) -> pd.DataFrame
     ratings, venue = team_features(df)
     ratings = ratings.drop(columns="league_g")
     df = df.merge(ratings.rename(columns={"att_ratio": "team_att", "def_ratio": "team_def", "att_g_ratio": "team_att_g", "def_g_ratio": "team_def_g",
-                                          "sot_att": "team_sot_att", "sot_def": "team_sot_def"}), on=["team", "tf"], how="left")
+                                          "sot_att": "team_sot_att", "sot_def": "team_sot_def", "dc_made": "team_dc_made", "dc_allowed": "team_dc_allowed"}), on=["team", "tf"], how="left")
     df = df.merge(ratings.rename(columns={"team": "opp", "att_ratio": "opp_att", "def_ratio": "opp_def", "att_g_ratio": "opp_att_g", "def_g_ratio": "opp_def_g",
-                                          "sot_att": "opp_sot_att", "sot_def": "opp_sot_def"}), on=["opp", "tf"], how="left")
+                                          "sot_att": "opp_sot_att", "sot_def": "opp_sot_def", "dc_made": "opp_dc_made", "dc_allowed": "opp_dc_allowed"}), on=["opp", "tf"], how="left")
     df["home_i"] = df["was_home"].astype(int)
     df = df.merge(venue[["team", "home", "tf", "def_gv"]].rename(columns={"home": "home_i", "def_gv": "team_def_gv"}), on=["team", "home_i", "tf"], how="left")
     df["opp_home_i"] = 1 - df["home_i"]
@@ -1866,7 +1878,7 @@ def build_features(df: pd.DataFrame, fm_oop: dict | None = None) -> pd.DataFrame
             df[f"blend_{mode}"] = df["l_xg"] + w_goals * fg + w_xgot * fo
     df["l_bon"], df["l_bps"], df["form_bps"] = ln(df["r_bon"]), ln(df["r_bps"]), ln(df["f_bps"]) - ln(df["r_bps"])
     df["l_sv"], df["l_yc"] = ln(df["r_sv"]), ln(df["r_yc"])
-    for c in ("opp_sot_att", "team_sot_def"):
+    for c in ("opp_sot_att", "team_sot_def", "opp_dc_allowed", "team_dc_made"):
         df[f"l_{c}"] = ln(df[c].fillna(1.0)) if c in df else 0.0
     for c in ["team_att", "team_def", "opp_att", "opp_def"]:
         df[f"l_{c}"] = ln(df[c].fillna(1.0))
@@ -1904,6 +1916,13 @@ TEAM_FEATS = TEAM_FEATS_DEFAULT
 # Expected BPS and defensive actions per 90 (shown on Chance 90min; they feed bonus and DefCon%).
 BPS_FEATS = ["l_bps", "form_bps", "rel_bps", "l_team_att", "gap_team_att", "l_team_def", "gap_team_def", "l_opp_att", "gap_opp_att", "l_opp_def", "gap_opp_def", "was_home"] + PDUM
 DC_FEATS = ["l_dc", "l_opp_att", "gap_opp_att", "l_team_att", "gap_team_att", "was_home", "is_MID", "is_FWD"]
+# Opponent for DefCon: how many DefCon actions sides make against him (a side that keeps the ball, like Arsenal, gets
+# more made against it; Sunderland fewer). "add": beside the xG inputs; "swap": in place of the opponent's xG inputs.
+DC_OPP = os.environ.get("FPL_DC_OPP", "swap")  # none, add and swap tried on 2025-26: swap best
+if DC_OPP == "add":
+    DC_FEATS = DC_FEATS + ["l_opp_dc_allowed"]
+elif DC_OPP == "swap":
+    DC_FEATS = ["l_dc", "l_opp_dc_allowed", "l_team_att", "gap_team_att", "was_home", "is_MID", "is_FWD"]
 DC_MIN_ROWS = 800  # counted matches needed before the DefCon count model is used
 SAVE_FEATS = ["l_sv", "l_opp_att", "gap_opp_att", "l_team_def", "gap_team_def", "was_home"]
 if os.environ.get("FPL_SAVE_SOT", "0") != "0":  # tried on 2025-26: slightly worse, so off. The other side's shots on target, and his own side's allowed
