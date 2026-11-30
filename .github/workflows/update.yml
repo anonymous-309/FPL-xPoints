@@ -88,6 +88,10 @@ jobs:
       - name: Keep FotMob player stats of every match (archive/fotmob, in case FotMob stops being readable)
         continue-on-error: true
         run: python tools/fotmob_archive.py 2025-26 2026-27
+      - name: Last season's cup, European and international matches of league players (Minutes test page; read once)
+        continue-on-error: true
+        timeout-minutes: 40
+        run: python tools/fotmob_extras.py 2025-26
       - name: Build the points table
         run: python fpl_xpoints.py site --out _site
       - name: Free Hit and Wildcard log (the final teams are kept by the run before the deadline)
