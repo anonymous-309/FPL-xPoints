@@ -34,7 +34,7 @@
    "npxGoals": [
     "NPxGoals",
     "Expected open-play goals (no penalties) over 90 minutes",
-    "Non-penalty goals per 90, built in steps. (1) Baseline: his own non-penalty xG per 90 over up to 38 matches (weight halving every 12 gameweeks), padded with 10 90s at the average of players in his role, so a new player leans on the average and an established one on his own xG. (2) Finishing: his non-penalty goals (50%) and xG on target (25%) against his xG, trusted only after about 15 xG. (3) A Poisson model adds recent form, his team's attack, the opponent's defence and home or away. (4) Scaled to his team's expected goals in the match. Shots and chances created are not used: xG already counts them. NPxG = FPL's xG minus 0.79 per penalty taken.",
+    "Non-penalty goals per 90, built in steps. (1) Baseline: his own non-penalty xG per 90 over up to 38 matches (weight halving every 12 gameweeks), padded with one 90 at the average of his roles: six roles from where he starts in FotMob line-ups (goalkeeper, centre-back, full-back or wing-back, holding or central midfielder, attacking midfielder or winger, forward), mixed by his latest 5 starts (3 as attacking midfielder and 2 as holding midfielder: 60% and 40%). (2) Finishing: his non-penalty goals (50%) and xG on target (25%) against his xG, trusted only after about 15 xG. (3) A Poisson model adds recent form, his team's attack, the opponent's defence and home or away. (4) Scaled to his team's expected goals in the match. Shots and chances created are not used: xG already counts them. NPxG = FPL's xG minus 0.79 per penalty taken.",
     "(Predicted NP goals + Predicted pen goals) × xMin/90 × goal points (FWD 4, MID 5, DEF 6, GK 10)"
    ],
    "xPenGoals": [
@@ -343,8 +343,8 @@
         el('h3', { textContent: `${p.name} (${p.team} ${p.position}), GW${m.gw} v ${m.opp}: NP goals` }),
         rowsTable([
           [`1. His own non-penalty xG per 90 (over ${f2(g.n90, 1)} weighted 90s; his NP goals per 90: ${f2(g.ownG)})`, '', f2(g.ownXg)],
-          ["2. Average xG per 90 of players in his role", '', f2(g.prior)],
-          ['3. Baseline: his own figure padded with 10 90s at that average (fewer 90s: closer to it)', '', f2(g.shrunk), true],
+          [`2. Average xG per 90 of his roles, mixed by where he started his latest 5 matches (${m.role6 || 'his FPL position'})`, '', f2(g.prior)],
+          ['3. Baseline: his own figure padded with one 90 at that average', '', f2(g.shrunk), true],
           ...model(g, 'NP goals', gf),
         ]),
         el('h3', { textContent: 'Fantasy assists' }),

@@ -116,7 +116,8 @@ K_SK = 3.0
 # x (his shots per 90 / role's), and xA by key passes the same way (goals and assists scaled alike, so finishing is
 # unchanged). Shots and key passes settle faster than xG, and one big chance does not move them.
 USE_SK_PRIOR = os.environ.get("FPL_SK_PRIOR", "0") != "0"  # off: baselines from xG / xA and the position average only (2025-26: no worse)
-K_XGA = float(os.environ.get("FPL_K_XGA", "10"))  # average 90s his xG and xA are padded with (5, 10, 20 tried: 10 best with the inputs below)
+K_XGA = float(os.environ.get("FPL_K_XGA", "10"))  # average 90s his xA is padded with (5, 10, 20 tried: 10 best with the inputs below)
+K_XG = float(os.environ.get("FPL_K_XG", "1"))  # and his xG: 1 with the six roles' averages (2025-26: best, 10 and 1 tried)
 # Rare events need long memory and strong pull to the role average (rare-tune, log loss on 2025-26):
 # (half-life in matches, latest matches used, k). Red cards: a player's own record did not beat the role average.
 RARE_MEMORY = {"yc": (1e9, 114, 20.0), "og": (1e9, 114, 200.0), "ps": (24, 76, 400.0)}
@@ -510,28 +511,36 @@ def team_pre(keys: np.ndarray, x: np.ndarray, periods: np.ndarray) -> np.ndarray
     return out
 
 
+TEAM_XGOT = float(os.environ.get("FPL_TEAM_XGOT", "0"))  # xGOT share of the team ratings (0.25, 0.5, 1 tried on 2025-26: clean sheets worse)
+
+
 def team_features(df: pd.DataFrame) -> pd.DataFrame:
     hist = df[~df["future"]]
-    hist = hist.assign(dc_x=hist["defensive_contribution"] if "defensive_contribution" in hist else np.nan)
+    hist = hist.assign(dc_x=hist["defensive_contribution"] if "defensive_contribution" in hist else np.nan,
+                       xo_x=hist["core_xgot"].fillna(0.0) if "core_xgot" in hist else 0.0)
     hist = hist.assign(sot_np=(hist["core_sot"].fillna(0) - hist["core_pen_scored"].fillna(0) - hist["core_pen_missed"].fillna(0)).clip(lower=0)
                        if "core_sot" in hist else 0.0, has_c=hist["has_core"].astype(float) if "has_core" in hist else 0.0)
     fx = (hist.groupby(["season", "fixture", "team", "opp", "tf"], as_index=False)
-          .agg(xg=("expected_goals", "sum"), gf=("gf", "first"), sot=("sot_np", "sum"), ns=("has_c", "max"),
+          .agg(xg=("expected_goals", "sum"), gf=("gf", "first"), sot=("sot_np", "sum"), ns=("has_c", "max"), xo=("xo_x", "sum"),
                dcm=("dc_x", lambda x: x.sum(min_count=1))))
     fx["nd"] = fx["dcm"].notna().astype(float)
     fx["dcm"] = fx["dcm"].fillna(0.0)
     fx["gf"] = fx["gf"].fillna(0.0)
-    against = fx[["season", "fixture", "team", "xg", "gf", "sot", "dcm"]].rename(columns={"team": "opp", "xg": "xga", "gf": "ga", "sot": "sota", "dcm": "dca"})
+    against = fx[["season", "fixture", "team", "xg", "gf", "sot", "dcm", "xo"]].rename(columns={"team": "opp", "xg": "xga", "gf": "ga", "sot": "sota", "dcm": "dca", "xo": "xoa"})
     fx = fx.merge(against, on=["season", "fixture", "opp"], how="left")
     fx["sota"] = fx["sota"].fillna(0.0) * fx["ns"]
     fx["sot"] = fx["sot"] * fx["ns"]
+    fx["xoa"] = fx["xoa"].fillna(0.0) * fx["ns"]
+    fx["xo"] = fx["xo"] * fx["ns"]
     t = fx.groupby(["team", "tf"], as_index=False).agg(n=("xg", "size"), xg=("xg", "sum"), xga=("xga", "sum"), gf=("gf", "sum"), ga=("ga", "sum"),
-                                                     sot=("sot", "sum"), sota=("sota", "sum"), ns=("ns", "sum"),
+                                                     sot=("sot", "sum"), sota=("sota", "sum"), ns=("ns", "sum"), xo=("xo", "sum"), xoa=("xoa", "sum"),
                                                      dcm=("dcm", "sum"), dca=("dca", lambda x: x.fillna(0).sum()), nd=("nd", "sum"))
     pairs = pd.concat([df[["team", "tf"]], df[["opp", "tf"]].rename(columns={"opp": "team"})]).drop_duplicates()
     t = pairs.merge(t, on=["team", "tf"], how="left").fillna(0.0).sort_values(["team", "tf"])
 
-    by_t = t.groupby("tf")[["n", "xg", "gf", "sot", "ns", "dcm", "nd"]].sum().sort_index().cumsum().shift(1).fillna(0.0)
+    by_t = t.groupby("tf")[["n", "xg", "gf", "sot", "ns", "dcm", "nd", "xo"]].sum().sort_index().cumsum().shift(1).fillna(0.0)
+    lg_xo = (by_t["xo"] / by_t["ns"].replace(0, np.nan)).fillna(LEAGUE_XG_FALLBACK)
+    t["league_xo"] = t["tf"].map(lg_xo).replace(0, LEAGUE_XG_FALLBACK)
     lg_dc = (by_t["dcm"] / by_t["nd"].replace(0, np.nan)).fillna(60.0)
     t["league_dc"] = t["tf"].map(lg_dc).replace(0, 60.0)
     lg_sot = (by_t["sot"] / by_t["ns"].replace(0, np.nan)).fillna(4.0)
@@ -564,6 +573,13 @@ def team_features(df: pd.DataFrame) -> pd.DataFrame:
                         / (sn + K_TEAM_GOALS)) / t["league_g"]
     # shots on target (no penalties) for and against, where FPL Core Insights has the match: for the saves model
     sns = team_pre(keys, t["ns"].to_numpy(float), periods)
+    # xG on target for and against (Core Insights matches, from 2024-25), padded toward the team's xG rating; the
+    # attack and defence ratings become xG and xGOT mixed (TEAM_XGOT: the xGOT share)
+    if TEAM_XGOT > 0:
+        xo_att = (team_pre(keys, t["xo"].to_numpy(float), periods) + K_TEAM * t["league_xo"] * t["att_ratio"]) / (sns + K_TEAM) / t["league_xo"]
+        xo_def = (team_pre(keys, t["xoa"].to_numpy(float), periods) + K_TEAM * t["league_xo"] * t["def_ratio"]) / (sns + K_TEAM) / t["league_xo"]
+        t["att_ratio"] = t["att_ratio"] ** (1 - TEAM_XGOT) * xo_att ** TEAM_XGOT
+        t["def_ratio"] = t["def_ratio"] ** (1 - TEAM_XGOT) * xo_def ** TEAM_XGOT
     t["sot_att"] = ((team_pre(keys, t["sot"].to_numpy(float), periods) + K_TEAM * t["league_sot"]) / (sns + K_TEAM)) / t["league_sot"]
     t["sot_def"] = ((team_pre(keys, t["sota"].to_numpy(float), periods) + K_TEAM * t["league_sot"]) / (sns + K_TEAM)) / t["league_sot"]
     # DefCon actions: those his side makes (dc_made) and those opponents make against it (dc_allowed), per match, over
@@ -1835,7 +1851,7 @@ def build_features(df: pd.DataFrame, fm_oop: dict | None = None) -> pd.DataFrame
             for q in pair:
                 df[f"p_{q}"] = df[f"p_{q}"] * fac
     for c in ["g", "a", "xg", "xa", "bon", "bps", "sv", "yc", "rc", "ps", "pm", "og"]:
-        k = K_RED if c == "rc" else K_PEN if c in ("ps", "pm", "og") else K_FINISH if c in ("g", "a") else K_XGA if c in ("xg", "xa") else K_PLAYER
+        k = K_RED if c == "rc" else K_PEN if c in ("ps", "pm", "og") else K_FINISH if c in ("g", "a") else K_XG if c == "xg" else K_XGA if c == "xa" else K_PLAYER
         if c == "rc":
             df["r_rc"] = df["p_rc"]
         elif c in RARE_MEMORY:
@@ -2024,7 +2040,10 @@ def card_minutes(m):
 # record settles fast)
 K_DC = float(os.environ.get("FPL_K_DC", "1"))  # 5, 2, 1 and 0.3 tried on 2025-26: 1 and 2 about level, 1 fits 40-60% chances better
 HL_DC = float(os.environ.get("FPL_HL_DC", str(HL_LONG)))  # half-life of his DefCon record, in matches (6 and 8 tried: worse)
-ROLE6 = os.environ.get("FPL_ROLE6", "0") != "0"  # baselines from six roles mixed by his latest starts (role6_mix); 2025-26: goals a little better, assists and DefCon a little worse: off
+# Baselines from six roles mixed by his latest starts (role6_mix), for goals only: on 2025-26 goals were better
+# (with xG padded with 1 match), assists and DefCon a little worse, so those keep their older averages.
+ROLE6 = os.environ.get("FPL_ROLE6", "1") != "0"
+ROLE6_FOR = [c for c in os.environ.get("FPL_ROLE6_FOR", "g,xg").split(",") if c]
 ROLE6_LAST = int(os.environ.get("FPL_ROLE6_LAST", "5"))  # starts the mix is taken from
 ROLE6_MIN90 = 30.0  # 90s a role needs before its average is used (else the older average stays)
 ROLES6 = ["GK", "CB", "FB", "DM", "AM", "FWD"]
@@ -2515,7 +2534,7 @@ def role6_mix(df: pd.DataFrame, roll: pd.DataFrame) -> None:
     df["role6"] = [" ".join(f"{r} {x:.0%}" for r, x in zip(ROLES6, row) if x > 0) for row in w]
     tf_idx = df["tf"].to_numpy()
     n_set = 0
-    for c in ("g", "a", "xg", "xa", "dc"):
+    for c in [c for c in ("g", "a", "xg", "xa", "dc") if c in ROLE6_FOR]:
         A = avg[c].reindex(index=tfs, columns=ROLES6)
         vals = A.reindex(tf_idx).to_numpy(float)  # rows: this row's gameweek
         known = np.where(w > 0, np.isfinite(vals), True).all(axis=1)
