@@ -843,3 +843,9 @@ table.stats thead tr:nth-child(2) th:first-child { z-index: 5; }
 .mt-grid td.past, .mt-grid th.past { text-align: center; }
 .mt-grid td.player { min-width: 92px; max-width: 120px; white-space: normal; }
 .mt-grid td.player b { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.pen-check { padding: 0 16px; }
+.pen-card { border: 1px solid var(--line); border-radius: 4px; padding: 10px 12px; margin: 0 0 10px; background: var(--chalk); }
+.pen-card p { margin: 0 0 6px; }
+.pen-card .meta { margin: 0 0 4px; }
+.pen-actions { margin: 8px 0 0 !important; }

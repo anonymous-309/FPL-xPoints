@@ -4194,6 +4194,81 @@ def euro_check(data_dir: Path, seasons: list[str], offline: bool) -> None:
               f"league rate {e2:.2f}, player/team rate {e1:.2f}")
 
 
+ADMIN_PENS = Path("admin_pens.json")  # set on the Admin page: {"teams": {"NEW": {"order": [pid, ...], ...}}, "dismissed": [key, ...]}
+PEN_CHECK_GWS = 5  # gameweeks looked back over for penalties taken by someone other than the first listed taker on the pitch
+
+
+def load_admin_pens(path: Path = ADMIN_PENS) -> dict:
+    try:
+        data = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
+    except Exception as e:
+        print(f"{path} not read ({e}); admin penalty orders ignored")
+        data = {}
+    return {"teams": dict(data.get("teams", {})), "dismissed": list(data.get("dismissed", []))}
+
+
+def admin_pen_order(target: pd.DataFrame, pens: dict) -> pd.DataFrame:
+    """A club's penalty order set by the admin replaces FPL's for every upcoming match: the listed players in that
+    order, nobody else listed. FPL's order is kept in pen_order_fpl."""
+    target["pen_order_fpl"] = target["pen_order"]
+    target["pen_admin"] = False
+    for team, v in pens["teams"].items():
+        rank = {pid: i + 1 for i, pid in enumerate(v.get("order", []))}
+        rows = target["team_short"].astype(str) == team
+        if not rows.any() or not rank:
+            continue
+        target.loc[rows, "pen_order"] = target.loc[rows, "pid"].map(rank).astype(float)
+        target.loc[rows, "pen_admin"] = True
+        print(f"Admin penalty order {team}: " + ", ".join(v.get("names", [])))
+    return target
+
+
+def pen_check(df: pd.DataFrame, res: pd.DataFrame, pens: dict) -> list[dict]:
+    """Penalties in the latest PEN_CHECK_GWS gameweeks taken by a player while someone listed above him in the current
+    order (FPL's, or the admin's) also played in that match: the admin may want to put the taker first."""
+    played = df[(df["season"] == CURRENT_SEASON) & ~df["future"]].copy()
+    if "core_pen_scored" not in played or not len(played):
+        return []
+    played["pk_s"] = pd.to_numeric(played["core_pen_scored"], errors="coerce").fillna(0)
+    played["pk_m"] = pd.to_numeric(played["core_pen_missed"], errors="coerce").fillna(0)
+    gws = sorted(int(g) for g in played["GW"].dropna().unique())[-PEN_CHECK_GWS:]
+    played = played[played["GW"].isin(gws)]
+    now = res.sort_values(["GW", "fixture"]).drop_duplicates("pid")
+    to_short = dict(zip(now["team"].astype(str), now["team_short"].astype(str)))
+    names = dict(zip(now["pid"], now["web_name"]))
+    order = {}  # club -> [(order, pid)], the order the site uses now
+    for team, g in now.groupby("team_short"):
+        o = pd.to_numeric(g["pen_order"], errors="coerce")
+        order[str(team)] = sorted((int(v), pid) for v, pid in zip(o, g["pid"]) if pd.notna(v))
+    out = []
+    for r in played[(played["pk_s"] + played["pk_m"]) > 0].itertuples():
+        team = to_short.get(str(r.team))
+        if team is None or r.pid not in names:
+            continue
+        key = f"{int(r.fixture)}-{r.pid}"
+        if key in pens["dismissed"]:
+            continue
+        cur = order.get(team, [])
+        mine = next((o for o, pid in cur if pid == r.pid), None)
+        mates = played[(played["fixture"] == r.fixture) & (played["team"] == r.team)]
+        mins = dict(zip(mates["pid"], mates["minutes"].fillna(0)))
+        starts = dict(zip(mates["pid"], mates["starts"].fillna(0))) if "starts" in mates else {}
+        above = [(o, pid) for o, pid in cur if (mine is None or o < mine) and pid != r.pid and mins.get(pid, 0) > 0]
+        if not above:
+            continue
+        rest = [pid for _, pid in cur if pid != r.pid]
+        out.append({"key": key, "gw": int(r.GW), "team": team, "teamName": str(r.team),
+                    "opp": (to_short.get(str(r.opp), str(r.opp)[:3]).upper() if r.was_home else to_short.get(str(r.opp), str(r.opp)[:3]).lower()),
+                    "taker": {"id": r.pid, "name": names[r.pid], "order": mine, "scored": int(r.pk_s), "missed": int(r.pk_m), "min": int(r.minutes or 0)},
+                    "above": [{"id": pid, "name": names.get(pid, pid), "order": o, "min": int(mins.get(pid, 0)), "started": bool(starts.get(pid, 0))} for o, pid in above],
+                    "current": [{"id": pid, "name": names.get(pid, pid), "order": o} for o, pid in cur],
+                    "suggested": [{"id": pid, "name": names.get(pid, pid)} for pid in [r.pid] + rest],
+                    "admin": team in pens["teams"]})
+    out.sort(key=lambda x: (-x["gw"], x["team"]))
+    print(f"Penalty check: {len(out)} to review, " + "; ".join(f'GW{x["gw"]} {x["team"]} {x["taker"]["name"]} over ' + ", ".join(a["name"] for a in x["above"]) for x in out))
+    return out
+
+
 ADMIN_FILE = Path("admin_minutes.json")  # set on the Admin page: {"c<code>": {"min": 90, "name": "..."}}
 
 
@@ -4265,6 +4340,7 @@ def predict_frame(data_dir: Path, seasons: list[str], horizon: int, offline: boo
         target = european_rotation(target, df, cache, offline)
     except Exception as e:  # a display flag only: never stop the site for it
         print(f"European weeks not flagged ({e})")
+    target = admin_pen_order(target, load_admin_pens() if not REPLAY_GW else {"teams": {}, "dismissed": []})
     target["pen_cond"] = penalty_shares(target, pattern_history(df[df["season"].isin([CURRENT_SEASON, seasons[-1] if seasons else CURRENT_SEASON])]), fixed_order=True)
     res = pd.concat([target, model.predict(target, target["avail"].where(target["GW"] >= first))], axis=1)
     return (res, df) if with_history else res
@@ -4580,6 +4656,15 @@ def export_site(data_dir: Path, seasons: list[str], horizon: int, out_dir: Path,
                "dcSize": DC_SIZE, "players": list(players.values()),
                "updatedAt": int(time.time() * 1000), "warnings": []}
     payload["setPieces"] = set_piece_table(res, payload["gws"][0])
+    try:  # penalties taken out of order, for the Admin page
+        pens = load_admin_pens()
+        payload["penCheck"] = pen_check(df, res, pens)
+        now = res.sort_values(["GW", "fixture"]).drop_duplicates("pid")
+        payload["penOrders"] = {str(t): {"fpl": [r["web_name"] for _, r in g.assign(o=pd.to_numeric(g["pen_order_fpl"], errors="coerce")).dropna(subset=["o"]).sort_values("o").iterrows()],
+                                         "now": [r["web_name"] for _, r in g.assign(o=pd.to_numeric(g["pen_order"], errors="coerce")).dropna(subset=["o"]).sort_values("o").iterrows()]}
+                                for t, g in now.groupby("team_short")} if "pen_order_fpl" in now else {}
+    except Exception as e:  # never stop the site for this
+        print(f"Penalty check not written ({e})")
     payload["setPiecesByGw"] = {str(g): set_piece_table(res, g) for g in payload["gws"]}  # every gameweek, for the GW picker
     # who started together among each club's listed penalty takers (the site moves penalties with them when minutes change)
     to_short = dict(zip(res["team"].astype(str), res["team_short"].astype(str)))

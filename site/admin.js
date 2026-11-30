@@ -13,9 +13,11 @@
   const MIN_API = `https://api.github.com/repos/${REPO}/contents/admin_minutes.json`;
   const INJ_API = `https://api.github.com/repos/${REPO}/contents/admin_injuries.json`;
   const EMPTY_INJ = { manual: [], startOverrides: {} };
+  const PEN_API = `https://api.github.com/repos/${REPO}/contents/admin_pens.json`;
+  const EMPTY_PEN = { teams: {}, dismissed: [] };
   // Writing this file is a push to main, which starts a site update (the same run as the schedule).
   const REFRESH_API = `https://api.github.com/repos/${REPO}/contents/admin_refresh.json`;
-  const state = { players: [], admin: {}, inj: { manual: [], startOverrides: {} }, auto: [], pos: { inj: '', min: '' }, tab: 'abs', busy: false };
+  const state = { players: [], admin: {}, inj: { manual: [], startOverrides: {} }, auto: [], pens: { teams: {}, dismissed: [] }, penCheck: [], penOrders: {}, pos: { inj: '', min: '' }, tab: 'abs', busy: false };
 
   const store = {
     get: (k, s = localStorage) => { try { return s.getItem(k); } catch (e) { return null; } },
@@ -168,12 +170,52 @@
     if (next) { state.admin = next; $('minAdd').reset(); $('minFormula').textContent = '–'; renderMinutes(); }
   });
 
+  // ---- Penalty order ----
+  const penList = (l) => l.map((x, i) => `${x.order ?? i + 1}. ${x.name}`).join(', ');
+  function renderPens() {
+    const fresh = (d) => ({ teams: d.teams || {}, dismissed: d.dismissed || [] });
+    // a match is done once it was ignored, or once the club's admin order puts this taker first
+    const done = (c) => state.pens.dismissed.includes(c.key) || ((state.pens.teams[c.team] || {}).order || [])[0] === c.taker.id;
+    const open = state.penCheck.filter((c) => !done(c));
+    $('penCheck').replaceChildren(...(open.length ? open.map((c) => {
+      const what = [c.taker.scored ? `scored ${c.taker.scored}` : '', c.taker.missed ? `missed ${c.taker.missed}` : ''].filter(Boolean).join(', ');
+      const approve = el('button', { type: 'button', className: 'toggle save', textContent: `Approve: ${c.taker.name} first`, onclick: async () => {
+        const order = c.suggested.map((x) => x.id), names = c.suggested.map((x) => x.name);
+        const next = await commit(PEN_API, EMPTY_PEN, (d) => { const n = fresh(d); n.teams[c.team] = { order, names, gw: c.gw, key: c.key, at: new Date().toISOString() }; return n; },
+          `Admin pens: ${c.team} ${names.join(', ')}`, 'penSaved');
+        if (next) { state.pens = fresh(next); renderPens(); }
+      } });
+      const ignore = el('button', { type: 'button', className: 'reset', textContent: 'Ignore', onclick: async () => {
+        const next = await commit(PEN_API, EMPTY_PEN, (d) => { const n = fresh(d); if (!n.dismissed.includes(c.key)) n.dismissed.push(c.key); return n; },
+          `Admin pens: ignore GW${c.gw} ${c.team} ${c.taker.name}`, 'penSaved');
+        if (next) { state.pens = fresh(next); renderPens(); }
+      } });
+      return el('div', { className: 'pen-card' },
+        el('p', {}, el('b', { textContent: `GW${c.gw} ${c.team} v ${c.opp}: ` }),
+          `${c.taker.name}${c.taker.order ? ` (no. ${c.taker.order})` : ' (not listed)'} took the penalty (${what}, played ${c.taker.min}'), while `
+          + c.above.map((a) => `${a.name} (no. ${a.order}, ${a.started ? 'started' : 'came on'}, ${a.min}')`).join(' and ') + ' also played.'),
+        el('p', { className: 'meta' }, `Order now${c.admin ? ' (admin)' : ' (FPL)'}: ${penList(c.current)}`),
+        el('p', { className: 'meta' }, `Suggested: ${penList(c.suggested)}`),
+        el('p', { className: 'pen-actions' }, approve, ' ', ignore));
+    }) : [el('p', { className: 'meta', textContent: 'Nothing to check: every penalty in the last 5 gameweeks went to the first listed taker on the pitch.' })]));
+    const rows = Object.entries(state.pens.teams).sort((a, b) => a[0].localeCompare(b[0]));
+    $('penSet').tBodies[0].replaceChildren(...(rows.length ? rows.map(([team, v]) => el('tr', {},
+      el('td', { className: 'player' }, el('b', { textContent: team }), el('span', { textContent: v.gw ? `from GW${v.gw}` : '' })),
+      el('td', { className: 'note', textContent: (v.names || []).map((n, i) => `${i + 1}. ${n}`).join(', ') }),
+      el('td', { className: 'note', textContent: ((state.penOrders[team] || {}).fpl || []).map((n, i) => `${i + 1}. ${n}`).join(', ') || '–' }),
+      el('td', {}, el('button', { type: 'button', className: 'reset', textContent: 'Delete', onclick: async () => {
+        const next = await commit(PEN_API, EMPTY_PEN, (d) => { const n = fresh(d); delete n.teams[team]; return n; }, `Admin pens: ${team} back to FPL order`, 'penSaved');
+        if (next) { state.pens = fresh(next); renderPens(); }
+      } }))))
+      : [el('tr', {}, el('td', { colSpan: 4, className: 'none', textContent: 'None yet. Every club uses FPL\'s order.' }))]));
+  }
+
   // ---- tabs, sign-in, loading ----
   function showTab(name) {
-    state.tab = ['min', 'bak'].includes(name) ? name : 'abs';
+    state.tab = ['min', 'pen', 'bak'].includes(name) ? name : 'abs';
     store.set('admin-tab', state.tab);
     if (state.tab === 'bak') loadBackups();
-    [['tab-abs', 'abs', 'injPanel'], ['tab-min', 'min', 'panel'], ['tab-bak', 'bak', 'bakPanel']].forEach(([tab, key, panel]) => {
+    [['tab-abs', 'abs', 'injPanel'], ['tab-min', 'min', 'panel'], ['tab-pen', 'pen', 'penPanel'], ['tab-bak', 'bak', 'bakPanel']].forEach(([tab, key, panel]) => {
       $(tab).setAttribute('aria-selected', String(state.tab === key));
       $(tab).tabIndex = state.tab === key ? 0 : -1;
       $(panel).hidden = state.tab !== key;
@@ -187,8 +229,11 @@
     $('tokenForm').hidden = true;
     $('error').hidden = true;
     try {
-      const [data, inj, log, mins] = await Promise.all([fetch('data.json', { cache: 'no-store' }).then((r) => r.json()), ghGet(INJ_API, EMPTY_INJ),
-        fetch('injury_log.json', { cache: 'no-store' }).then((r) => (r.ok ? r.json() : [])).catch(() => []), ghGet(MIN_API, {})]);
+      const [data, inj, log, mins, pens] = await Promise.all([fetch('data.json', { cache: 'no-store' }).then((r) => r.json()), ghGet(INJ_API, EMPTY_INJ),
+        fetch('injury_log.json', { cache: 'no-store' }).then((r) => (r.ok ? r.json() : [])).catch(() => []), ghGet(MIN_API, {}), ghGet(PEN_API, EMPTY_PEN)]);
+      state.pens = { teams: pens.data.teams || {}, dismissed: pens.data.dismissed || [] };
+      state.penCheck = data.penCheck || [];
+      state.penOrders = data.penOrders || {};
       state.inj = { manual: inj.data.manual || [], startOverrides: inj.data.startOverrides || {} };
       state.admin = mins.data || {};
       state.auto = log.filter((r) => !r.manual && r.status === 'out').sort((a, b) => a.name.localeCompare(b.name));
@@ -203,6 +248,7 @@
       pickList('min');
       renderInjuries();
       renderMinutes();
+      renderPens();
     } catch (e) {
       if (e.message === 'token') { store.del(TOKEN_KEY); $('tokenForm').hidden = false; fail('GitHub refused the token. Enter a token with Contents: Read and write on FPL-xPoints.'); } else fail('Could not load the players. Reload the page to try again.');
     }
@@ -218,7 +264,7 @@
     $(`${kind}Team`).addEventListener('change', () => pickList(kind));
     form.addEventListener('submit', (e) => e.preventDefault());
   });
-  [['tab-abs', 'abs'], ['tab-min', 'min'], ['tab-bak', 'bak']].forEach(([id, name]) => $(id).addEventListener('click', () => showTab(name)));
+  [['tab-abs', 'abs'], ['tab-min', 'min'], ['tab-pen', 'pen'], ['tab-bak', 'bak']].forEach(([id, name]) => $(id).addEventListener('click', () => showTab(name)));
   // the saved copies before each deadline (archive/index.json, written when the site is built)
   function loadBackups() {
     fetch('archive/index.json', { cache: 'no-cache' }).then((r) => (r.ok ? r.json() : [])).catch(() => []).then((list) => {
@@ -235,15 +281,17 @@
   }
   $('tabs').addEventListener('keydown', (e) => {
     if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
-    showTab(state.tab === 'abs' ? 'min' : 'abs');
-    $(state.tab === 'abs' ? 'tab-abs' : 'tab-min').focus();
+    const keys = ['abs', 'min', 'pen', 'bak'];
+    const i = (keys.indexOf(state.tab) + (e.key === 'ArrowRight' ? 1 : keys.length - 1)) % keys.length;
+    showTab(keys[i]);
+    $(`tab-${keys[i]}`).focus();
   });
   $('gate').addEventListener('submit', async (e) => {
     e.preventDefault();
     if (await sha256($('pass').value) === PASS) { store.set('admin-open', '1', sessionStorage); openPanel(); } else { fail('Wrong password.'); $('pass').value = ''; }
   });
   $('tokenForm').addEventListener('submit', (e) => { e.preventDefault(); store.set(TOKEN_KEY, $('token').value.trim()); $('token').value = ''; openPanel(); });
-  $('forget').addEventListener('click', () => { store.del(TOKEN_KEY); ['panel', 'injPanel', 'bakPanel', 'tabs', 'refreshBox'].forEach((id) => { $(id).hidden = true; }); $('tokenForm').hidden = false; });
+  $('forget').addEventListener('click', () => { store.del(TOKEN_KEY); ['panel', 'injPanel', 'penPanel', 'bakPanel', 'tabs', 'refreshBox'].forEach((id) => { $(id).hidden = true; }); $('tokenForm').hidden = false; });
   // Fresh FPL data (team news, prices, minutes, fixtures) now, without waiting for the schedule.
   $('refresh').addEventListener('click', async () => {
     const ok = await commit(REFRESH_API, {}, () => ({ requestedAt: new Date().toISOString() }), 'Admin: update the site now', 'refreshStatus');

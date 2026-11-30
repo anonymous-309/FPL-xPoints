@@ -37,6 +37,7 @@
 <div id="tabs" class="admin-tabs" role="tablist" aria-label="Admin sections" hidden>
   <button type="button" role="tab" id="tab-abs" aria-controls="injPanel" aria-selected="true">Absences</button>
   <button type="button" role="tab" id="tab-min" aria-controls="panel" aria-selected="false">Minutes</button>
+  <button type="button" role="tab" id="tab-pen" aria-controls="penPanel" aria-selected="false">Pen order</button>
   <button type="button" role="tab" id="tab-bak" aria-controls="bakPanel" aria-selected="false">Backups</button>
 </div>
 
@@ -94,6 +95,15 @@
   <h3>Set by admin</h3>
   <div class="wrap"><table class="minutes admin" id="minSet"><thead><tr><th scope="col">Player</th><th scope="col">Formula<small>last 5</small></th><th scope="col">Admin min<small>all GWs</small></th><th scope="col"></th></tr></thead><tbody></tbody></table></div>
   <p><button id="forget" class="reset" type="button">Forget token</button></p>
+</section>
+
+<section id="penPanel" class="inj-admin" role="tabpanel" aria-labelledby="tab-pen" hidden>
+  <p class="meta">Each site update checks the penalties of the last 5 gameweeks. A penalty taken by a player while someone listed above him in the order also played in that match is shown here. Approve puts the taker first (the others keep their order after him), and that order replaces FPL's penalty order for the club in every upcoming match. Ignore hides the match.</p>
+  <p id="penSaved" class="meta admin-note" role="status"></p>
+  <h3>To check</h3>
+  <div id="penCheck" class="pen-check"></div>
+  <h3>Set by admin</h3>
+  <div class="wrap"><table class="minutes admin" id="penSet"><thead><tr><th scope="col">Club</th><th scope="col">Admin order</th><th scope="col">FPL order now</th><th scope="col"></th></tr></thead><tbody></tbody></table></div>
 </section>
 
 <section id="bakPanel" class="inj-admin" role="tabpanel" aria-labelledby="tab-bak" hidden>
