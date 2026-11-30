@@ -298,7 +298,7 @@ window.XMin = (function () {
     return ['This season', `Starts: ${s.starts} of ${s.matches} matches (${s.apps} played)`, `Minutes: ${s.mins}`,
       `Goals: ${s.goals} (${per(s.mins ? s.goals / (s.mins / 90) : null)} per 90)`, `Assists: ${s.assists} (${per(s.mins ? s.assists / (s.mins / 90) : null)} per 90)`,
       ...(s.npxg === null || s.npxg === undefined ? [`xG: ${s.xg.toFixed(2)} (${per(s.xg90)} per 90)`]
-        : [`npxG: ${s.npxg.toFixed(2)} (${per(s.mins ? s.npxg / (s.mins / 90) : null)} per 90)`, `Pen xG: ${(s.xg - s.npxg).toFixed(2)} (${per(s.mins ? (s.xg - s.npxg) / (s.mins / 90) : null)} per 90)`]),
+        : [`npxG: ${s.npxg.toFixed(2)} (${per(s.mins ? s.npxg / (s.mins / 90) : null)} per 90)`, ...(s.xg - s.npxg >= 0.005 ? [`Pen xG: ${(s.xg - s.npxg).toFixed(2)} (${per(s.mins ? (s.xg - s.npxg) / (s.mins / 90) : null)} per 90)`] : [])]),
       `xA: ${s.xa.toFixed(2)} (${per(s.xa90)} per 90)`,
       `xGI: ${s.xgi.toFixed(2)} (${per(s.xgi90)} per 90)`, `DefCon: ${s.dc} (${per(s.dc90)} per 90)`,
       ...(s.dch != null && s.apps && p.position !== 'GK' ? [`DefCon hit: ${Math.round((100 * s.dch) / s.apps)}% (${s.dch} in ${s.apps} matches)`] : [])].join('\n');
@@ -308,7 +308,8 @@ window.XMin = (function () {
     if (!d || !raw) return `${p.name}, GW${g}: no match\n\n${seasonText(p)}`;
     const m = minutes(overrides, p, g);
     const f = chanceFigures(overrides, p, g);
-    const chances = CHANCES.filter(([key]) => f[key] != null && !((key === 'pDefcon' || key === 'xDefcon') && p.position === 'GK') && !((key === 'xSaves' || key === 'pPenSave') && p.position !== 'GK'))
+    const noPen = !(f.xPenGoals >= 0.005);  // no penalty share: no penalty lines
+    const chances = CHANCES.filter(([key]) => f[key] != null && !(noPen && (key === 'xPenGoals' || key === 'pPenMiss')) && !((key === 'pDefcon' || key === 'xDefcon') && p.position === 'GK') && !((key === 'xSaves' || key === 'pPenSave') && p.position !== 'GK'))
       .map(([key, label, fmt]) => `${label}: ${fmt === 'pct' ? `${Math.round(f[key] * 100)}%` : fmt === 'pct1' ? `${(f[key] * 100).toFixed(1)}%` : f[key].toFixed(fmt)}`).join('\n');
     return `${p.name}, GW${g} v ${d.opp.join(', ')}\nExpected ${d.xpts.toFixed(1)} points, ${join(m.mins)} minutes${d.edited ? ' (yours)' : ''}\n\nChance 90min\n${chances}\n\n${seasonText(p)}`;
   }
