@@ -34,7 +34,7 @@
    "npxGoals": [
     "NPxGoals",
     "Expected open-play goals (no penalties) over 90 minutes",
-    "Non-penalty xG per 90, built in steps. (1) A starting figure from his shot volume: his position's average xG per 90 × his shots per 90 against the position's (shots from FPL Core; their weight halves every 6 gameweeks). (2) His own non-penalty xG over up to 38 matches (weight halving every 12 gameweeks), padded with 10 such starting 90s, so a new player leans on his shots and an established one on his xG. (3) Finishing: his non-penalty goals (50%) and xG on target (25%) against his xG, trusted only after about 15 xG. (4) A Poisson model adds recent form, his shots and key passes, his team's attack, the opponent's defence and home or away. NPxG = FPL's xG minus 0.79 per penalty taken.",
+    "Non-penalty goals per 90, built in steps. (1) Baseline: his own non-penalty xG per 90 over up to 38 matches (weight halving every 12 gameweeks), padded with 10 90s at the average of players in his role, so a new player leans on the average and an established one on his own xG. (2) Finishing: his non-penalty goals (50%) and xG on target (25%) against his xG, trusted only after about 15 xG. (3) A Poisson model adds recent form, his team's attack, the opponent's defence and home or away. (4) Scaled to his team's expected goals in the match. Shots and chances created are not used: xG already counts them. NPxG = FPL's xG minus 0.79 per penalty taken.",
     "(Predicted NP goals + Predicted pen goals) × xMin/90 × goal points (FWD 4, MID 5, DEF 6, GK 10)"
    ],
    "xPenGoals": [
@@ -46,7 +46,7 @@
    "xAssists": [
     "xAssists",
     "Expected assists over 90 minutes",
-    "The same way as Predicted NP goals with key passes: a starting figure from his key passes per 90 (passes that led to a shot) against his position's, his own xA padded with 10 such 90s, how his assists compare with his xA, then form, his key passes and shots, his team's attack, the opponent's defence and home or away.",
+    "The same way as Predicted NP goals: baseline his own xA per 90 padded with 10 90s at his role's average, then how his fantasy assists compare with his xA, recent form, his team's attack, the opponent's defence and home or away, and his team's expected goals in the match. Shots and chances created are not used: xA already counts the chances.",
     "xAssists × xMin/90 × 3"
    ],
    "pAssist": [
@@ -343,15 +343,15 @@
         el('h3', { textContent: `${p.name} (${p.team} ${p.position}), GW${m.gw} v ${m.opp}: NP goals` }),
         rowsTable([
           [`1. His own non-penalty xG per 90 (over ${f2(g.n90, 1)} weighted 90s; his NP goals per 90: ${f2(g.ownG)})`, '', f2(g.ownXg)],
-          ["2. Starting figure: his position's average xG per 90, scaled by his shots per 90 against the position's", '', f2(g.prior)],
-          ['3. Own figure padded with the starting figure (fewer 90s: closer to it)', '', f2(g.shrunk), true],
+          ["2. Average xG per 90 of players in his role", '', f2(g.prior)],
+          ['3. Baseline: his own figure padded with 10 90s at that average (fewer 90s: closer to it)', '', f2(g.shrunk), true],
           ...model(g, 'NP goals', gf),
         ]),
         el('h3', { textContent: 'Fantasy assists' }),
         rowsTable([
           [`1. His own xA per 90 (over ${f2(a.n90, 1)} weighted 90s; his fantasy assists per 90: ${f2(a.ownA)})`, '', f2(a.ownXa)],
-          ["2. Starting figure: his position's average xA per 90, scaled by his chances created per 90 against the position's", '', f2(a.prior)],
-          ['3. Own figure padded with the starting figure (fewer 90s: closer to it)', '', f2(a.shrunk), true],
+          ["2. Average xA per 90 of players in his role", '', f2(a.prior)],
+          ['3. Baseline: his own figure padded with 10 90s at that average (fewer 90s: closer to it)', '', f2(a.shrunk), true],
           ...model(a, 'fantasy assists', af),
         ]),
       ];

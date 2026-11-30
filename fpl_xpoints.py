@@ -115,7 +115,7 @@ K_SK = 3.0
 # The average his goals and assists record is padded with, from his own shot and key-pass volume: his role's xG per 90
 # x (his shots per 90 / role's), and xA by key passes the same way (goals and assists scaled alike, so finishing is
 # unchanged). Shots and key passes settle faster than xG, and one big chance does not move them.
-USE_SK_PRIOR = os.environ.get("FPL_SK_PRIOR", "1") != "0"
+USE_SK_PRIOR = os.environ.get("FPL_SK_PRIOR", "0") != "0"  # off: baselines from xG / xA and the position average only (2025-26: no worse)
 K_XGA = float(os.environ.get("FPL_K_XGA", "10"))  # average 90s his xG and xA are padded with (5, 10, 20 tried: 10 best with the inputs below)
 # Rare events need long memory and strong pull to the role average (rare-tune, log loss on 2025-26):
 # (half-life in matches, latest matches used, k). Red cards: a player's own record did not beat the role average.
@@ -144,7 +144,8 @@ K_VENUE = 6.0  # home or away record of a team, shrunk toward its overall record
 # goals, xG, xGOT weights, and how many average xG each player's record is padded with (smaller = closer to a plain average)
 GOAL_MODES = {"learned": (None, None, None, None), "equal": (1 / 3, 1 / 3, 1 / 3, 15.0), "g50": (0.5, 0.25, 0.25, 15.0), "xg40": (0.3, 0.4, 0.3, 15.0),
               "g50_k5": (0.5, 0.25, 0.25, 5.0), "g50_k2": (0.5, 0.25, 0.25, 2.0), "equal_k5": (1 / 3, 1 / 3, 1 / 3, 5.0), "equal_k2": (1 / 3, 1 / 3, 1 / 3, 2.0),
-              "xg_only": (0.0, 1.0, 0.0, 15.0), "goals_only": (1.0, 0.0, 0.0, 15.0), "goals_only_k5": (1.0, 0.0, 0.0, 5.0), "goals_only_k2": (1.0, 0.0, 0.0, 2.0)}
+              "xg_only": (0.0, 1.0, 0.0, 15.0), "goals_only": (1.0, 0.0, 0.0, 15.0), "goals_only_k5": (1.0, 0.0, 0.0, 5.0), "goals_only_k2": (1.0, 0.0, 0.0, 2.0),
+              "g50_xg50": (0.5, 0.5, 0.0, 15.0)}
 CS_MODES = {"learned": None, "goals": (1.0, False), "mix90": (0.9, False), "mix70": (0.7, False), "mix50": (0.5, False), "mix30": (0.3, False), "venue70": (0.7, True)}
 PAST_GWS = 38  # played gameweeks shown on the Minutes page (the whole season so far)
 MINUTE_WEIGHTS = np.array([5.0, 4.0, 3.0, 2.0, 1.0])  # newest to oldest of the last 5 matches
@@ -1968,10 +1969,14 @@ GLMS = {
     "bonus": ("bonus", ["l_bon", "l_bps", "form_bps", "rel_bps", "l_team_att", "gap_team_att", "l_opp_def", "gap_opp_def", "l_opp_att", "gap_opp_att", "was_home"] + PDUM),
     "yellow": ("yellow_cards", ["l_yc", "was_home"] + PDUM),
 }
-# Assist inputs left out (experiments). On 2025-26 leaving out shots and key passes (chances created) was a little
-# better (skill 0.035 -> 0.036, corr 0.215 -> 0.217); not applied yet.
-_ad = [x for x in os.environ.get("FPL_AST_DROP", "").split(",") if x]
+# Goals use only his goals, xG and xGOT; assists only his xA and fantasy assists: shots and key passes (chances created)
+# carry the same information, and with all of them in, the weights pulled against each other (shots raised assists and
+# lowered goals). On 2025-26 leaving them out was as good or a little better (assists skill 0.035 -> 0.036).
+_ad = [x for x in os.environ.get("FPL_AST_DROP", "l_shots,l_kp").split(",") if x]
 GLMS["assists"] = (GLMS["assists"][0], [f for f in GLMS["assists"][1] if f not in _ad])
+_gd = [x for x in os.environ.get("FPL_GOAL_DROP", "l_shots,l_kp").split(",") if x]  # goal inputs left out (experiments)
+_gb = os.environ.get("FPL_GOAL_BLEND", "")  # goal blend (GOAL_MODES), experiments
+GLMS["goals"] = (GLMS["goals"][0], [(f"blend_{_gb}" if (f == "blend_g50" and _gb) else f) for f in GLMS["goals"][1] if f not in _gd])
 TEAM_FEATS_LEARNED = ["l_team_def", "gap_team_def", "l_opp_att", "gap_opp_att", "was_home"]
 # Clean sheets and goals conceded: real goals weighted 70%, xG 30%, with one home/away factor for all teams.
 TEAM_FEATS_DEFAULT = ["cs_def_mix70", "cs_att_mix70", "was_home"]
@@ -2831,7 +2836,7 @@ def step_report(played: pd.DataFrame) -> None:
     check("NP goals", "1. Position average", pos_g, g)
     check("NP goals", "2. His own npxG per 90 (recent matches count more)", raw("L_xg", "L_n90", "p_xg"), g)
     check("NP goals", "3. Padded with his position's average (few minutes: closer to it)", num("r_xg"), g)
-    check("NP goals", "4. Model: blend of goals / xG / xGOT, form, team, opponent, home", num("g90_glm"), g)
+    check("NP goals", "4. Model: finishing (goals and xGOT against xG), form, team, opponent, home", num("g90_glm"), g)
     np_final = (num("g90") - (np.nan_to_num(num("pen90")) - np.nan_to_num(num("pm90")))).clip(0)
     check("NP goals", "5. Scaled to his team's expected goals (final)", np_final, g)
     # Fantasy assists
