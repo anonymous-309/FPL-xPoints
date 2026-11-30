@@ -174,14 +174,23 @@
   const penList = (l) => l.map((x, i) => `${x.order ?? i + 1}. ${x.name}`).join(', ');
   function renderPens() {
     const fresh = (d) => ({ teams: d.teams || {}, dismissed: d.dismissed || [] });
-    // a match is done once it was ignored, or once the club's admin order puts this taker first
-    const done = (c) => state.pens.dismissed.includes(c.key) || ((state.pens.teams[c.team] || {}).order || [])[0] === c.taker.id;
+    // a match is done once it was approved or ignored (both keep its key in dismissed, so the next check skips it too)
+    const done = (c) => state.pens.dismissed.includes(c.key);
     const open = state.penCheck.filter((c) => !done(c));
     $('penCheck').replaceChildren(...(open.length ? open.map((c) => {
       const what = [c.taker.scored ? `scored ${c.taker.scored}` : '', c.taker.missed ? `missed ${c.taker.missed}` : ''].filter(Boolean).join(', ');
-      const approve = el('button', { type: 'button', className: 'toggle save', textContent: `Approve: ${c.taker.name} first`, onclick: async () => {
-        const order = c.suggested.map((x) => x.id), names = c.suggested.map((x) => x.name);
-        const next = await commit(PEN_API, EMPTY_PEN, (d) => { const n = fresh(d); n.teams[c.team] = { order, names, gw: c.gw, key: c.key, at: new Date().toISOString() }; return n; },
+      // the taker's slot in the new order (1 = first), the others keep their order around him
+      const rest = c.suggested.filter((x) => x.id !== c.taker.id);
+      const slot = el('select', {}, ...c.suggested.map((_, i) => el('option', { value: String(i + 1), textContent: `no. ${i + 1}` })));
+      slot.setAttribute('aria-label', `Penalty order for ${c.taker.name}`);
+      const newOrder = () => { const l = rest.slice(); l.splice(Number(slot.value) - 1, 0, c.suggested.find((x) => x.id === c.taker.id)); return l; };
+      const preview = el('p', { className: 'meta' });
+      const showPreview = () => { preview.textContent = `New order: ${penList(newOrder())}`; };
+      slot.addEventListener('change', showPreview);
+      showPreview();
+      const approve = el('button', { type: 'button', className: 'toggle save', textContent: 'Approve', onclick: async () => {
+        const l = newOrder(), order = l.map((x) => x.id), names = l.map((x) => x.name);
+        const next = await commit(PEN_API, EMPTY_PEN, (d) => { const n = fresh(d); n.teams[c.team] = { order, names, gw: c.gw, key: c.key, at: new Date().toISOString() }; if (!n.dismissed.includes(c.key)) n.dismissed.push(c.key); return n; },
           `Admin pens: ${c.team} ${names.join(', ')}`, 'penSaved');
         if (next) { state.pens = fresh(next); renderPens(); }
       } });
@@ -195,9 +204,9 @@
           `${c.taker.name}${c.taker.order ? ` (no. ${c.taker.order})` : ' (not listed)'} took the penalty (${what}, played ${c.taker.min}'), while `
           + c.above.map((a) => `${a.name} (no. ${a.order}, ${a.started ? 'started' : 'came on'}, ${a.min}')`).join(' and ') + ' also played.'),
         el('p', { className: 'meta' }, `Order now${c.admin ? ' (admin)' : ' (FPL)'}: ${penList(c.current)}`),
-        el('p', { className: 'meta' }, `Suggested: ${penList(c.suggested)}`),
-        el('p', { className: 'pen-actions' }, approve, ' ', ignore));
-    }) : [el('p', { className: 'meta', textContent: 'Nothing to check: every penalty in the last 5 gameweeks went to the first listed taker on the pitch.' })]));
+        preview,
+        el('p', { className: 'pen-actions' }, el('label', {}, `Put ${c.taker.name} at `, slot), ' ', approve, ' ', ignore));
+    }) : [el('p', { className: 'meta', textContent: 'Nothing to check: every penalty this season went to the first listed taker on the pitch, or was approved or ignored.' })]));
     const rows = Object.entries(state.pens.teams).sort((a, b) => a[0].localeCompare(b[0]));
     $('penSet').tBodies[0].replaceChildren(...(rows.length ? rows.map(([team, v]) => el('tr', {},
       el('td', { className: 'player' }, el('b', { textContent: team }), el('span', { textContent: v.gw ? `from GW${v.gw}` : '' })),

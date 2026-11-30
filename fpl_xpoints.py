@@ -4194,8 +4194,8 @@ def euro_check(data_dir: Path, seasons: list[str], offline: bool) -> None:
               f"league rate {e2:.2f}, player/team rate {e1:.2f}")
 
 
-ADMIN_PENS = Path("admin_pens.json")  # set on the Admin page: {"teams": {"NEW": {"order": [pid, ...], ...}}, "dismissed": [key, ...]}
-PEN_CHECK_GWS = 5  # gameweeks looked back over for penalties taken by someone other than the first listed taker on the pitch
+ADMIN_PENS = Path("admin_pens.json")  # set on the Admin page: {"teams": {"NEW": {"order": [pid, ...], ...}}, "dismissed": [key, ...]} (approved or ignored matches)
+PEN_CHECK_GWS = 38  # gameweeks looked back over (the whole season): approved or ignored matches drop off, so each week only the new gameweek adds any
 
 
 def load_admin_pens(path: Path = ADMIN_PENS) -> dict:
@@ -4224,7 +4224,7 @@ def admin_pen_order(target: pd.DataFrame, pens: dict) -> pd.DataFrame:
 
 
 def pen_check(df: pd.DataFrame, res: pd.DataFrame, pens: dict) -> list[dict]:
-    """Penalties in the latest PEN_CHECK_GWS gameweeks taken by a player while someone listed above him in the current
+    """Penalties this season (latest PEN_CHECK_GWS gameweeks) taken by a player while someone listed above him in the current
     order (FPL's, or the admin's) also played in that match: the admin may want to put the taker first."""
     played = df[(df["season"] == CURRENT_SEASON) & ~df["future"]].copy()
     if "core_pen_scored" not in played or not len(played):
