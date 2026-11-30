@@ -296,7 +296,7 @@ window.XMin = (function () {
     if (!s || !s.matches) return 'This season\nNo league matches yet';
     const per = (v) => (v === null || v === undefined ? '–' : v.toFixed(2));
     return ['This season', `Starts: ${s.starts} of ${s.matches} matches (${s.apps} played)`, `Minutes: ${s.mins}`,
-      `Goals: ${s.goals}, assists: ${s.assists}`,
+      `Goals: ${s.goals} (${per(s.mins ? s.goals / (s.mins / 90) : null)} per 90)`, `Assists: ${s.assists} (${per(s.mins ? s.assists / (s.mins / 90) : null)} per 90)`,
       ...(s.npxg === null || s.npxg === undefined ? [`xG: ${s.xg.toFixed(2)} (${per(s.xg90)} per 90)`]
         : [`npxG: ${s.npxg.toFixed(2)} (${per(s.mins ? s.npxg / (s.mins / 90) : null)} per 90)`, `Pen xG: ${(s.xg - s.npxg).toFixed(2)} (${per(s.mins ? (s.xg - s.npxg) / (s.mins / 90) : null)} per 90)`]),
       `xA: ${s.xa.toFixed(2)} (${per(s.xa90)} per 90)`,
