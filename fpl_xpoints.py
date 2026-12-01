@@ -618,7 +618,17 @@ def venue_ratings(df: pd.DataFrame, fx: pd.DataFrame, overall: pd.DataFrame) -> 
     return v[["team", "home", "tf", "att_gv", "def_gv"]]
 
 
-YELLOW_BANS = [(5, 19, 1), (10, 32, 2), (15, 38, 3)]  # Premier League: yellows reached by gameweek -> matches banned
+YELLOW_BANS = [(5, 19, 1), (10, 32, 2), (15, 38, 3)]  # Premier League: yellows reached by the club's Nth league match -> matches banned
+
+
+def club_match_no(df: pd.DataFrame) -> pd.Series:
+    """Each row's match number in its club's league season (1 = the club's first match), by kickoff: the yellow-card
+    cut-offs count the club's matches (19th, 32nd), not gameweeks, so postponed matches move them."""
+    k = df[["season", "team", "fixture", "kickoff_time"]].drop_duplicates(["season", "team", "fixture"]).copy()
+    k["_t"] = pd.to_datetime(k["kickoff_time"], errors="coerce", utc=True)
+    k = k.sort_values(["season", "team", "_t", "fixture"])
+    k["no"] = k.groupby(["season", "team"]).cumcount() + 1
+    return df[["season", "team", "fixture"]].merge(k[["season", "team", "fixture", "no"]], on=["season", "team", "fixture"], how="left").set_index(df.index)["no"]
 
 
 def yellow_bans(df: pd.DataFrame) -> pd.DataFrame:
@@ -628,10 +638,11 @@ def yellow_bans(df: pd.DataFrame) -> pd.DataFrame:
     1, 2 or 3 matches, served in the team's next matches. Only the zero-minute ones among them are flagged."""
     df = df.copy()
     df["yellow_ban"] = False
+    df["_club_no"] = club_match_no(df)
     obs = df[~df["future"] & df["minutes"].notna()].sort_values(["pid", "season", "kickoff_time", "fixture"])
     for _, g in obs.groupby(["pid", "season"], sort=False):
         total, owed = 0, 0
-        for i, y, mins, gw in zip(g.index, g["yellow_cards"].fillna(0), g["minutes"], g["GW"]):
+        for i, y, mins, gw in zip(g.index, g["yellow_cards"].fillna(0), g["minutes"], g["_club_no"].fillna(g["GW"])):
             if owed > 0:
                 if mins == 0:
                     df.at[i, "yellow_ban"] = True
@@ -642,7 +653,7 @@ def yellow_bans(df: pd.DataFrame) -> pd.DataFrame:
                 if before < count <= total and gw <= by_gw:
                     owed = matches
     print(f"Matches missed through a yellow-card ban: {int(df['yellow_ban'].sum())}")
-    return df
+    return df.drop(columns="_club_no")
 
 
 def skipped(df: pd.DataFrame) -> pd.Series:
@@ -4714,6 +4725,11 @@ def yellow_ban_risk(target: pd.DataFrame, pred: pd.DataFrame, df: pd.DataFrame) 
     yellows = cur.groupby("pid")["yellow_cards"].sum()
     p_y = 1 - np.exp(-pred["lam_y"].to_numpy(float))
     t = target.assign(_p=p_y, _k=pd.to_datetime(target["kickoff_time"], errors="coerce", utc=True))
+    # the club's match number of each upcoming match: matches it has played this season, then its fixtures in order
+    played = cur.drop_duplicates(["team", "fixture"]).groupby("team").size()
+    fx = t.drop_duplicates(["team", "fixture"]).sort_values(["team", "_k", "fixture"])
+    fx["no"] = fx["team"].map(played).fillna(0).astype(int) + fx.groupby("team").cumcount() + 1
+    t["_no"] = t.merge(fx[["team", "fixture", "no"]], on=["team", "fixture"], how="left")["no"].to_numpy()
     n = 0
     for pid, g in t.groupby("pid"):
         y = int(yellows.get(pid, 0))
@@ -4722,11 +4738,11 @@ def yellow_ban_risk(target: pd.DataFrame, pred: pd.DataFrame, df: pd.DataFrame) 
             continue
         _, by_gw, matches = ban
         g = g.sort_values(["_k", "fixture"])
-        if g["GW"].min() > by_gw:
+        if g["_no"].min() > by_gw:
             continue
         first_at, q = [], 1.0
-        for gw, p in zip(g["GW"], g["_p"]):
-            f = q * p if gw <= by_gw else 0.0
+        for no, p in zip(g["_no"], g["_p"]):  # by_gw: the club's last match of the cut-off (19th, 32nd)
+            f = q * p if no <= by_gw else 0.0
             first_at.append(f)
             q -= f
         for j, idx in enumerate(g.index):
