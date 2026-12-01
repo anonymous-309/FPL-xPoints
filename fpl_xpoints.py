@@ -511,6 +511,9 @@ def team_pre(keys: np.ndarray, x: np.ndarray, periods: np.ndarray) -> np.ndarray
     return out
 
 
+ASSIST_BLEND = os.environ.get("FPL_ASSIST_BLEND", "0") != "0"  # assists baseline from xA and xG (see build_features)
+REAL_SPLIT = os.environ.get("FPL_REAL_SPLIT", "0") != "0"  # fantasy assists = real assists (own model) + FAssist (by kind); 2025-26: about level, off for now
+REAL_FEATS = ["l_xa", "form_xa", "creat_r", "l_team_att", "gap_team_att", "l_opp_def", "gap_opp_def", "was_home"]  # + PDUM below
 FASSIST = os.environ.get("FPL_FASSIST", "0") != "0"  # fantasy assists that are not real assists, by kind (predict); 2025-26: a little worse (0.036 -> 0.035), off
 FA_MIX = float(os.environ.get("FPL_FA_MIX", "0.5"))  # the part handed out by minutes alone
 FA_PASS, FA_PEN, FA_SHOT = 104 / 942, 67 / 942, 74 / 942  # shares of all fantasy assists, 2025-26 (tools/assist_types.py)
@@ -1640,8 +1643,41 @@ def mark_injuries(df: pd.DataFrame, log: list[dict], admin: dict | None = None, 
     return df
 
 
+def real_assists(df: pd.DataFrame) -> pd.Series:
+    """Real (Opta) assists of each match row, from FotMob's goal list (archive/fotmob/goals_<season>.json.gz,
+    tools/fotmob_goals.py). NaN where the match is not in the archive."""
+    out = pd.Series(np.nan, index=df.index)
+    web = _web_names(df)
+    for season in sorted(df["season"].dropna().unique()):
+        path = Path(__file__).resolve().parent / "archive" / "fotmob" / f"goals_{season}.json.gz"
+        if not path.exists():
+            continue
+        s = df[(df["season"] == season) & ~df["future"]]
+        sides = s.groupby(["fixture", "was_home"])["team"].first().unstack()
+        if 0 not in sides or 1 not in sides:
+            continue
+        fx = {(_club(h), _club(a)): f for f, h, a in zip(sides.index, sides[1], sides[0])}
+        for m in json.loads(gzip.decompress(path.read_bytes())).values():
+            f = fx.get((_club(m.get("home")), _club(m.get("away"))))
+            if f is None:
+                continue
+            rows_f = s[s["fixture"] == f]
+            out.loc[rows_f.index] = out.loc[rows_f.index].fillna(0.0)
+            for g in m.get("goals") or []:
+                if not g[6]:
+                    continue
+                rows = rows_f[rows_f["was_home"] == g[2]]
+                i = _one_web(g[6], rows, web)
+                if i is not None:
+                    out.at[i] = out.at[i] + 1
+    print(f"Real assists: {int(out.notna().sum())} rows known, {int(out.sum())} assists")
+    return out
+
+
 def build_features(df: pd.DataFrame, fm_oop: dict | None = None) -> pd.DataFrame:
     df = df.copy()
+    if REAL_SPLIT:
+        df["real_a"] = real_assists(df)
     last_hist = df.loc[~df["future"], "t"].max()
     df["tf"] = np.where(df["future"], last_hist + 1, df["t"])  # future GWs all see the same history
 
@@ -1695,6 +1731,7 @@ def build_features(df: pd.DataFrame, fm_oop: dict | None = None) -> pd.DataFrame
     roll = pd.DataFrame({
         "pid": df["pid"], "tf": df["tf"], "position": df["position"], "future": df["future"], "team": df["team"],
         "mins": mins, "n90": mins / 90, "g": df["np_goals"], "a": df["assists"],
+        "ra": (df["real_a"].fillna(df["assists"] * 0.73) if "real_a" in df else df["assists"] * 0.73),
         "xg": df["np_xg"], "xa": df["expected_assists"], "bon": df["bonus"], "bps": df["bps"],
         "sv": df["saves"], "yc": df["yellow_cards"], "rc": df["red_cards"], "xgot": df["np_xgot"], "xgk": df["np_xg_known"], "ps": df["penalties_saved"], "pm": df["penalties_missed"], "og": df["own_goals"], "pts": df["total_points"],
         "ptk": df["pen_taken_k"], "pmk": df["pen_missed_k"],
@@ -1708,7 +1745,7 @@ def build_features(df: pd.DataFrame, fm_oop: dict | None = None) -> pd.DataFrame
         # defensive actions where FPL counts them (from 2025-26), any minutes
         "dcs": dc.where(obs & dc.notna() & (mins > 0), 0).fillna(0), "dcn": (mins / 90).where(obs & dc.notna() & (mins > 0), 0),
     })
-    stat = ["mins", "n90", "g", "a", "xg", "xa", "bon", "bps", "sv", "yc", "rc", "xgot", "xgk", "ps", "pm", "og", "pts", "box", "shots", "kp", "boxn90", "st", "n", "dh", "do", "ban", "ptk", "pmk", "dcs", "dcn"]
+    stat = ["mins", "n90", "g", "a", "ra", "xg", "xa", "bon", "bps", "sv", "yc", "rc", "xgot", "xgk", "ps", "pm", "og", "pts", "box", "shots", "kp", "boxn90", "st", "n", "dh", "do", "ban", "ptk", "pmk", "dcs", "dcn"]
     roll[stat] = roll[stat].where(obs, 0).fillna(0.0)
     p = roll.groupby(["pid", "tf"], as_index=False, sort=True)[stat].sum()
     keys = p["pid"].to_numpy()
@@ -1717,7 +1754,7 @@ def build_features(df: pd.DataFrame, fm_oop: dict | None = None) -> pd.DataFrame
         p[f"L_{c}"] = decayed_pre(keys, p[c].to_numpy(float), HL_LONG)
         p[f"S_{c}"] = decayed_pre(keys, p[c].to_numpy(float), HL_SHORT)
     p["L_dcs"], p["L_dcn"] = decayed_pre(keys, p["dcs"].to_numpy(float), HL_DC), decayed_pre(keys, p["dcn"].to_numpy(float), HL_DC)
-    for c in ("box", "boxn90"):  # touches in the opposition box (FAssist: earned penalties)
+    for c in ("box", "boxn90", "ra"):  # touches in the opposition box (FAssist: earned penalties); real assists
         p[f"L_{c}"] = decayed_pre(keys, p[c].to_numpy(float), HL_LONG)
     for c in ("ptk", "pmk"):  # penalties taken and missed, equal weights over the latest 114 matches
         p[f"Q_{c}"] = decayed_pre(keys, p[c].to_numpy(float), 1e9, 114)
@@ -1943,6 +1980,10 @@ def build_features(df: pd.DataFrame, fm_oop: dict | None = None) -> pd.DataFrame
 
     ln = lambda s: np.log(s.clip(lower=EPS))
     df["l_xg"], df["l_xa"] = ln(df["r_xg"]), ln(df["r_xa"])
+    if ASSIST_BLEND:
+        # fantasy assists' baseline from what each kind goes with: real assists 73% and deflected passes 11% by xA,
+        # earned penalties 7% by xG, shots 8% by (xG + xA) / 2
+        df["l_xa"] = ln(0.73 * df["r_xa"] + 0.07 * df["r_xg"] + 0.11 * df["r_xa"] + 0.08 * (df["r_xg"] + df["r_xa"]) / 2)
     # shots and key passes per 90 against his role's average (0 = average, or no data), shrunk by K_SK 90s
     for c in ("shots", "kp"):
         df[f"l_{c}"] = 0.0
@@ -1955,6 +1996,8 @@ def build_features(df: pd.DataFrame, fm_oop: dict | None = None) -> pd.DataFrame
             df[f"l_{c}"] = np.log((rate / ra).where(ra > 0).clip(0.05, 20)).fillna(0.0)
     df["form_xg"], df["form_xa"] = ln(df["f_xg"]) - ln(df["r_xg"]), ln(df["f_xa"]) - ln(df["r_xa"])
     df["finish"], df["creat"] = ln(df["r_g"]) - ln(df["r_xg"]), ln(df["r_a"]) - ln(df["r_xa"])
+    # real assists against xA, both padded with 10 90s at his role's xA (real assists run about level with xA)
+    df["creat_r"] = ln(df["L_ra"] + K_XGA * df["p_xa"]) - ln(df["L_xa"] + K_XGA * df["p_xa"]) if "L_ra" in df else 0.0
     # Long-run finishing over several seasons: non-penalty goals and xGOT against non-penalty xG, shrunk by xG volume.
     df["finish_goals"] = np.log((df["F_g"] + K_FINISH_XG) / (df["F_xg"] + K_FINISH_XG))
     df["finish_xgot"] = np.log((df["F_xgot"] + K_XGOT) / (df["F_xgk"] + K_XGOT))
@@ -2215,6 +2258,12 @@ class XPointsModel:
         # the first GWs of the data have no position priors or player history yet
         train = train[train["t"] >= train["t"].min() + BURN_IN_GWS]
         self.rates = {k: _fit_rate(train, tgt, f, k == "yellow") for k, (tgt, f) in GLMS.items()}
+        self.rate_real = None
+        if REAL_SPLIT and "real_a" in train:
+            rt = train[train["real_a"].notna()]
+            if len(rt) > 5000:
+                self.rate_real = _fit_rate(rt, "real_a", REAL_FEATS + PDUM)
+                print(f"Real assists model: {len(rt)} rows")
         for k in ("goals", "assists"):
             pipe = self.rates[k]
             try:
@@ -2306,7 +2355,7 @@ class XPointsModel:
             for j, c in enumerate(feats):
                 contrib[f"{tag}c_{c}"] = np.exp(np.asarray(z)[:, j] * reg.coef_[j])
         fa90 = np.zeros(len(df))
-        if FASSIST:
+        if FASSIST or (REAL_SPLIT and getattr(self, "rate_real", None) is not None):
             # Fantasy assists that are not real assists (2025-26: 27%), handed out by what goes with each kind:
             # a deflected pass or cross by xA, an earned penalty by touches in the box, a shot turned into an own goal
             # or scored on the rebound by xG not turned into goals; each half by minutes, half by his figure.
@@ -2329,7 +2378,12 @@ class XPointsModel:
                 if f"ac_{c}" in contrib:
                     ctx = ctx * contrib[f"ac_{c}"]
             fa90 = fa90 * ctx * tscale * outf
-            rate90["assists"] = (1 - FA_PASS - FA_PEN - FA_SHOT) * rate90["assists"] + fa90
+            if REAL_SPLIT and getattr(self, "rate_real", None) is not None:
+                # part 1: real assists, their own model (his xA, his real assists against xA, the match); part 2: FAssist
+                real90 = self.rate_real.predict(df[REAL_FEATS + PDUM]) * tscale
+                rate90["assists"] = real90 + fa90
+            else:
+                rate90["assists"] = (1 - FA_PASS - FA_PEN - FA_SHOT) * rate90["assists"] + fa90
         rate90["goals"] = rate90["goals"] + pen90 * (1 - miss)
         lam = {k: rate90[k] * n90 for k in rate90}
         red90 = df["r_rc"].to_numpy(float)
