@@ -23,24 +23,57 @@
 
   let steps = null, cur = null;
 
-  function model(x, names, what, pos) {
+  // One input's line: how its factor comes out of his value, the average in the model's training data and the weight
+  function inputText(c, val, fac, prm, x, isGoals) {
+    const [mu, sd, coef] = prm || [0, 1, 0];
+    const w = coef / sd;  // weight per unit of the input's own scale (for log inputs: the power on the ratio)
+    const R = Math.exp(val), Ra = Math.exp(mu), rel = Math.exp(val - mu);
+    const pw = `${f(rel, 3)} to the power ${f(w, 2)} (the weight the model learnt for this input) = ×${f(fac, 2)}`;
+    const ratio = (his, avg, what) => `${what}: ${his} for him; ${avg} for the average player in the model's data. ${his} ÷ ${avg} = ${f(rel, 3)}. `;
+    switch (c) {
+      case 'l_xa': case 'l_xg':
+        return `His baseline. ` + ratio(f(R), f(Ra), 'Baseline (step 3), per 90') + pw + `. With this weight a baseline twice as high gives ${f(Math.pow(2, w), 2)} times the prediction.`;
+      case 'blend_g50': {
+        const [g, xg, xo, xk] = x.fin || [];
+        const k = steps.kFin || 15;
+        const fg = (g + k) / (xg + k), fo = (xo + k) / (xk + k);
+        return `His baseline with his finishing. Finishing over the same matches, each padded with ${k} xG so a few lucky or unlucky shots move it little: goals against xG (${f(g, 2)} + ${k}) ÷ (${f(xg, 2)} + ${k}) = ${f(fg, 3)}; xG on target against xG (${f(xo, 2)} + ${k}) ÷ (${f(xk, 2)} + ${k}) = ${f(fo, 3)}. `
+          + `Baseline × goals ratio to the power 0.5 × xGOT ratio to the power 0.25: ${f(x.shrunk)} × ${f(fg, 3)}^0.5 × ${f(fo, 3)}^0.25 = ${f(R)}. `
+          + ratio(f(R), f(Ra), 'That figure') + pw + `. With this weight a figure twice as high gives ${f(Math.pow(2, w), 2)} times the prediction.`;
+      }
+      case 'form_xa': case 'form_xg':
+        return `Recent form. ` + ratio(`${f(R, 2)}×`, `${f(Ra, 2)}×`, `${c === 'form_xa' ? 'xA' : 'xG'} per 90 in the latest matches against the usual`) + pw + '.';
+      case 'creat':
+        return `His fantasy assists against his xA. ` + ratio(`${f(R, 2)}×`, `${f(Ra, 2)}×`, 'Fantasy assists against xA (both padded)') + pw + '.';
+      case 'l_team_att':
+        return `His team's attack. ` + ratio(`${f(R, 2)}×`, `${f(Ra, 2)}×`, "Team's xG per match against the league") + pw + '.';
+      case 'gap_team_att':
+        return `His team's goals against its xG. ` + ratio(`${f(R, 2)}×`, `${f(Ra, 2)}×`, "Team's goals against its xG rating") + pw + '.';
+      case 'l_opp_def':
+        return `The opponent's defence. ` + ratio(`${f(R, 2)}×`, `${f(Ra, 2)}×`, "Opponent's xG let in per match against the league") + pw + '.';
+      case 'gap_opp_def':
+        return `The opponent's goals let in against its xG let in. ` + ratio(`${f(R, 2)}×`, `${f(Ra, 2)}×`, "Opponent's goals let in against its xG rating") + pw + '.';
+      case 'was_home':
+        return `${val >= 0.5 ? 'Playing at home' : 'Playing away'}. The model learnt that a home match gives ${f(Math.exp(w), 2)} times an away match. The average player in its data plays ${f(mu * 100, 0)}% of matches at home, so ${val >= 0.5 ? 'home' : 'away'} against that average: e^(${f(w, 3)} × (${val >= 0.5 ? 1 : 0} − ${f(mu, 3)})) = ×${f(fac, 2)}.`;
+      default:
+        return `${c}: ×${f(fac, 2)}.`;
+    }
+  }
+
+  function model(x, names, prms, what, pos) {
     // the three position inputs together: his position against the average player
     let posFac = 1;
-    const all = [];
+    const lines = [];
     x.f.forEach(([val, fac], i) => {
       if (fac == null) return;
       if (/^is_/.test(names[i])) { posFac *= fac; return; }
-      const name = names[i] === 'was_home' ? (val >= 0.5 ? 'playing at home' : 'playing away') : (FEAT[names[i]] || names[i]);
-      all.push({ name, val, fac });
+      lines.push({ fac, text: inputText(names[i], val, fac, prms[names[i]], x) });
     });
-    all.push({ name: `his position (${pos})`, fac: posFac });
-    const parts = all.filter((p) => Math.abs(p.fac - 1) >= 0.005);
-    const same = all.length - parts.length;
+    lines.push({ fac: posFac, text: `His FPL position (${pos}). The model learnt a correction for each position: the weight on the baseline is ${f(((prms[names.find((n) => /^(l_xa|blend_)/.test(n))] || [0, 1, 1])[2]) / ((prms[names.find((n) => /^(l_xa|blend_)/.test(n))] || [0, 1, 1])[1]), 2)} rather than 1, so each position's predictions drift a little from its real average, and this puts each position back on it (against the average player in the data). For a ${pos}: ×${f(posFac, 2)}.` });
     return el('li', {},
-      `The model starts from an average player, ${f(x.start)}, and multiplies by each input (×1.00 = no change; the model learnt these weights from past seasons):`,
-      el('ul', {}, ...parts.map((p) => el('li', { textContent: `× ${f(p.fac, 2)} for ${p.name}` }))),
-      same ? el('p', { className: 'meta', textContent: `${same} other input${same > 1 ? 's' : ''} at about ×1.00.` }) : null,
-      el('p', {}, `${f(x.start)} × ${parts.map((p) => f(p.fac, 2)).join(' × ') || '1'} = `, el('b', { textContent: f(x.glm) }), ` ${what} over 90.`));
+      `The model. It starts from the average player in the data it learnt from (all matches of the past seasons): ${f(x.start)} ${what} over 90. Then each input compares him with that average player: his figure ÷ the average figure, to the power of the weight the model learnt for that input (×1.00 = same as average, no change).`,
+      el('ul', {}, ...lines.map((l) => el('li', { textContent: l.text }))),
+      el('p', {}, `${f(x.start)} × ${lines.map((l) => f(l.fac, 2)).join(' × ')} = `, el('b', { textContent: f(x.glm) }), ` ${what} over 90.`));
   }
 
   function draw() {
@@ -54,14 +87,14 @@
       el('li', { textContent: `His own non-penalty xG per 90: ${f(g.ownXg)}, over ${f(g.n90, 1)} weighted 90s (a match counts half as much 12 gameweeks later). His real non-penalty goals per 90 over the same matches: ${f(g.ownG)}.` }),
       el('li', { textContent: `The average non-penalty xG per 90 of his roles${m.role6 ? ` (${mixText(m.role6)}, from his latest 5 starts)` : ''}: ${f(g.prior)}.` }),
       el('li', {}, `Baseline: his xG padded with ${kg === 1 ? 'one 90' : `${kg} 90s`} at that average: (${f(g.ownXg)} × ${f(g.n90, 1)} + ${f(g.prior)} × ${kg}) ÷ (${f(g.n90, 1)} + ${kg}) = `, el('b', { textContent: f(g.shrunk) }), '.'),
-      model(g, steps.gf, 'non-penalty goals', p.position),
+      model(g, steps.gf, steps.gm || {}, 'non-penalty goals', p.position),
       el('li', {}, `His team's expected goals in this match against the sum of its players' figures: × ${f(g.ts, 2)} = `, el('b', { textContent: f(g.final) }), ' non-penalty goals over 90.')));
 
     out.push(el('h4', { textContent: 'Predicted fantasy assists' }), el('ol', {},
       el('li', { textContent: `His own xA per 90: ${f(a.ownXa)}, over ${f(a.n90, 1)} weighted 90s. His real fantasy assists per 90 over the same matches: ${f(a.ownA)}.` }),
       el('li', { textContent: `The average xA per 90 of players in his role: ${f(a.prior)}.` }),
       el('li', {}, `Baseline: his xA padded with ${ka} 90s at that average: (${f(a.ownXa)} × ${f(a.n90, 1)} + ${f(a.prior)} × ${ka}) ÷ (${f(a.n90, 1)} + ${ka}) = `, el('b', { textContent: f(a.shrunk) }), '.'),
-      model(a, steps.af, 'fantasy assists', p.position),
+      model(a, steps.af, steps.am || {}, 'fantasy assists', p.position),
       el('li', {}, `His team's expected goals in this match against the sum of its players' figures: × ${f(a.ts, 2)} = `, el('b', { textContent: f(a.final) }), ' fantasy assists over 90.')));
 
     if (dc) {

@@ -511,6 +511,7 @@ def team_pre(keys: np.ndarray, x: np.ndarray, periods: np.ndarray) -> np.ndarray
     return out
 
 
+GLM_PARAMS: dict = {}  # "g" / "a": {input: [training mean, spread, weight]}, set by predict for steps.json
 TEAM_XGOT = float(os.environ.get("FPL_TEAM_XGOT", "0"))  # xGOT share of the team ratings (0.25, 0.5, 1 tried on 2025-26: clean sheets worse)
 
 
@@ -2294,6 +2295,9 @@ class XPointsModel:
                 continue
             z = sc.transform(df[feats]) if sc is not None and hasattr(sc, "transform") else df[feats].to_numpy(float)
             contrib[f"{tag}_int"] = np.full(len(df), float(np.exp(reg.intercept_)))
+            # each input's average and spread in the training data and its learnt weight (How it works, step by step)
+            mu = getattr(sc, "mean_", np.zeros(len(feats))); sd = getattr(sc, "scale_", np.ones(len(feats)))
+            GLM_PARAMS[tag] = {c: [float(mu[j]), float(sd[j]), float(reg.coef_[j])] for j, c in enumerate(feats)}
             for j, c in enumerate(feats):
                 contrib[f"{tag}c_{c}"] = np.exp(np.asarray(z)[:, j] * reg.coef_[j])
         rate90["goals"] = rate90["goals"] + pen90 * (1 - miss)
@@ -4601,7 +4605,7 @@ def player_steps(res: pd.DataFrame) -> dict:
             return None
         return round(x, nd) if np.isfinite(x) else None
     def factors(r, tag, feats):  # [his value, factor] per input, in the order of the "gf" / "af" lists
-        return [[v(r.get(c), 2), v(r.get(f"{tag}c_{c}"), 2)] for c in feats]
+        return [[v(r.get(c), 4), v(r.get(f"{tag}c_{c}"), 3)] for c in feats]
     gfe, afe = GLMS["goals"][1], GLMS["assists"][1]
     out = {}
     gws = sorted(res["GW"].unique())[:STEP_GWS]
@@ -4614,7 +4618,8 @@ def player_steps(res: pd.DataFrame) -> dict:
         p["m"].append({
             "gw": int(r["GW"]), "opp": opp_lab,
             "role6": str(r.get("role6") or ""),
-            "g": {"n90": v(n90, 1), "ownXg": v(r["L_xg"] / n90) if n90 > 0 else None, "ownG": v(r.get("L_g", np.nan) / n90) if n90 > 0 else None,
+            "g": {"fin": [v(r.get("F_g"), 2), v(r.get("F_xg"), 2), v(r.get("F_xgot"), 2), v(r.get("F_xgk"), 2)],
+                  "n90": v(n90, 1), "ownXg": v(r["L_xg"] / n90) if n90 > 0 else None, "ownG": v(r.get("L_g", np.nan) / n90) if n90 > 0 else None,
                   "prior": v(r.get("p_xg")), "shrunk": v(r.get("r_xg")), "start": v(r.get("g_int"), 4), "f": factors(r, "g", gfe),
                   "glm": v(r.get("g90_glm")), "ts": v(r.get("tscale")), "final": v(float(r.get("g90_glm", np.nan)) * float(r.get("tscale", 1.0)))},
             "a": {"n90": v(n90, 1), "ownXa": v(r["L_xa"] / n90) if n90 > 0 else None, "ownA": v(r.get("L_a", np.nan) / n90) if n90 > 0 and "L_a" in r else None,
@@ -4623,7 +4628,8 @@ def player_steps(res: pd.DataFrame) -> dict:
             "dc": None if r["position"] == "GK" else {"role": str(r.get("dc_role", r.get("role", ""))), "n": v(dcn, 1), "own": v(float(r.get("L_dcs") or 0) / dcn, 2) if dcn > 0 else None,
                   "avg": v(r.get("p_dc"), 2), "k": K_DC, "shrunk": v(r.get("r_dc"), 2), "opp": v(dco), "pow": DC_SIMPLE, "final": v(r.get("dc_mu90"), 2)},
         })
-    return {"gf": gfe, "af": afe, "kg": K_XG, "ka": K_XGA, "kdc": K_DC, "dcPow": DC_SIMPLE, "players": out}
+    return {"gf": gfe, "af": afe, "gm": GLM_PARAMS.get("g", {}), "am": GLM_PARAMS.get("a", {}), "kg": K_XG, "ka": K_XGA, "kdc": K_DC,
+            "dcPow": DC_SIMPLE, "kFin": K_FINISH_XG, "players": out}
 
 
 STEP_GWS = 6  # upcoming gameweeks in steps.json
