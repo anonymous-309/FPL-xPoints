@@ -16,7 +16,7 @@
 </header>
 <div id="error" class="error" role="alert" hidden></div>
 <div class="seg view-seg" role="group" aria-label="View" id="viewSeg">
-  <button type="button" data-view="table" aria-pressed="true">Table</button><button type="button" data-view="accuracy" aria-pressed="false">Accuracy</button>
+  <button type="button" data-view="table" aria-pressed="true">Table</button><button type="button" data-view="accuracy" aria-pressed="false">Accuracy</button><button type="button" data-view="steps" aria-pressed="false">Step by step</button>
 </div>
 <form id="filters" class="filters" autocomplete="off">
   <div class="seg" role="group" aria-label="Position">
@@ -34,6 +34,17 @@
   <button id="hide-out" class="toggle" type="button" aria-pressed="true">Hide players at 0% appearance</button>
 </form>
 <div id="accBox" class="acc" hidden></div>
+<section id="stepBox" class="acc acc-card" hidden>
+    <h2>One player, step by step</h2>
+    <p>Type a few letters of a player's name (or his club, e.g. ARS), tap him in the list, then pick an upcoming match to see how his predicted non-penalty goals, fantasy assists and DefCon actions over 90 minutes are worked out, with his real numbers.</p>
+    <form class="filters" autocomplete="off" onsubmit="return false">
+      <label>Player <input id="stepPlayer" type="search" list="stepPlayers" placeholder="e.g. Saka"></label>
+      <datalist id="stepPlayers"></datalist>
+      <label>Match <select id="stepMatch"></select></label>
+    </form>
+    <div id="stepHits" class="step-hits"></div>
+    <div id="stepOut" class="step-prose"></div>
+</section>
 <main>
   <div id="wrap" class="wrap" hidden tabindex="0" aria-label="Chances for each player">
     <table id="table"><thead></thead><tbody></tbody></table>
@@ -44,6 +55,7 @@
 </footer>
 <script src="minutes-core.js"></script>
 <script src="chances.js"></script>
+<script src="explain-steps.js"></script>
 <script src="tips.js"></script>
 <script src="nav.js"></script>
 </body>

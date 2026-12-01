@@ -288,11 +288,12 @@
   let accLoaded = false;
   function showView(v) {
     document.querySelectorAll('#viewSeg button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.view === v)));
-    const acc = v === 'accuracy';
+    const acc = v === 'accuracy', stp = v === 'steps';
     $('accBox').hidden = !acc;
-    $('filters').hidden = acc;
-    document.querySelector('main').hidden = acc;
-    const notes = document.querySelector('footer'); if (notes) notes.hidden = acc;
+    $('stepBox').hidden = !stp;
+    $('filters').hidden = acc || stp;
+    document.querySelector('main').hidden = acc || stp;
+    const notes = document.querySelector('footer'); if (notes) notes.hidden = acc || stp;
     if (acc && !accLoaded) {
       accLoaded = true;
       fetch('backtest.txt', { cache: 'no-cache' }).then((r) => { if (!r.ok) throw new Error(r.status); return r.text(); })
