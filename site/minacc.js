@@ -32,6 +32,11 @@
       p(`Tested on last season (2025-26): each chance was worked out before the match, the same way as now, and checked against what happened. ${intro}.`),
       p(b('Predicted'), ' = the average chance; ', b('Real'), ' = how often it happened. ', b('Skill'), ': how much better than giving every match the same average chance (0 = no better, 1 = perfect). ', b('AUC'), ': how well it puts the matches where it happened above those where it did not (0.5 = a coin flip, 1 = perfect).'),
       table(['Figure', 'Matches', 'Predicted', 'Real', 'Skill', 'AUC'], main)];
+    const core = rowsOf(S['Minutes chances, core group']);
+    if (core.length) {
+      const ci = (S['Minutes chances, core group'] || []).find((l) => l.startsWith('The core group')) || '';
+      out.push(el('h3', { textContent: 'Core group' }), p(`${ci}.`), table(['Figure', 'Matches', 'Predicted', 'Real', 'Skill', 'AUC'], core));
+    }
     const byFig = {};
     rowsOf(S['Minutes chances, by predicted chance']).forEach((r) => { (byFig[r[0]] = byFig[r[0]] || []).push(r.slice(1)); });
     Object.entries(byFig).forEach(([fig, rows]) => out.push(el('h3', { textContent: `${fig}: by predicted chance` }), table(['Predicted chance', 'Predicted', 'Real', 'Matches'], rows)));

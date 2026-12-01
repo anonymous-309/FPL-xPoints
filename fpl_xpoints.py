@@ -3018,6 +3018,9 @@ def minutes_test_export(pred: pd.DataFrame, path: str = os.environ.get("FPL_MINT
           f"{sum(1 for p in players if p['x'])} players with some")
 
 
+CORE_GROUP = {"GK": 15, "DEF": 35, "MID": 35, "FWD": 15}  # the core group: best players by FPL points per position
+
+
 def minutes_chance_report(pred: pd.DataFrame) -> None:
     """The Minutes page's Accuracy tab: Start, Appearance 1+, Appearance 60+, Under 60 and Not playing against what
     happened, then his minutes when he played 60+ (Min60) and under 60 (Min1) against his real minutes then."""
@@ -3051,6 +3054,23 @@ def minutes_chance_report(pred: pd.DataFrame) -> None:
     print("\n=== Minutes chances, by predicted chance ===")
     print("figure | band | predicted | real | matches")
     print("\n".join(bands))
+    # the same for the core group: the season's best 15 GK, 35 DEF, 35 MID and 15 FWD by FPL points
+    if "total_points" in pred and "pid" in pred:
+        tot = pred.groupby("pid").agg(pts=("total_points", "sum"), pos=("position", "last"))
+        core = set()
+        for ps, k in CORE_GROUP.items():
+            core |= set(tot[tot["pos"] == ps].sort_values("pts", ascending=False).head(k).index)
+        c = d["pid"].isin(core).to_numpy()
+        print("\n=== Minutes chances, core group ===")
+        print(f"The core group: the season's best {CORE_GROUP['GK']} GK, {CORE_GROUP['DEF']} DEF, {CORE_GROUP['MID']} MID and {CORE_GROUP['FWD']} FWD by FPL points ({len(core)} players), {int(c.sum())} matches")
+        print("figure | matches | predicted | real | skill | AUC")
+        for title, prob, hit in figs:
+            prob, hit = np.clip(prob, 1e-6, 1 - 1e-6)[c], hit[c]
+            if len(hit) == 0 or hit.mean() in (0, 1):
+                continue
+            base = np.full(len(hit), hit.mean())
+            skill = 1 - np.mean((prob - hit) ** 2) / np.mean((base - hit) ** 2)
+            print(f"{title} | {len(hit)} | {prob.mean():.1%} | {hit.mean():.1%} | {skill:+.3f} | {_auc(prob, hit):.3f}")
 
 
 def step_report(played: pd.DataFrame) -> None:
