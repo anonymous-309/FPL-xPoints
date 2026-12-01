@@ -517,6 +517,8 @@ REAL_FEATS = ["l_xa", "form_xa", "creat_r", "l_team_att", "gap_team_att", "l_opp
 FASSIST = os.environ.get("FPL_FASSIST", "0") != "0"  # fantasy assists that are not real assists, by kind (predict); 2025-26: a little worse (0.036 -> 0.035), off
 FA_MIX = float(os.environ.get("FPL_FA_MIX", "0.5"))
 FA_SHOT_BY = os.environ.get("FPL_FA_SHOT_BY", "xg")  # what the shot kind of FAssist follows: "xg" (2025-26: a little better) or "unconv"  # the part handed out by minutes alone
+# FAssist per 90 by FPL position, 2025-26 (deflected pass or cross, earned penalty, shot): tools/fa_by_pos.py
+FA_RATES = {"DEF": (0.0101, 0.0066, 0.0044), "MID": (0.0175, 0.0093, 0.0130), "FWD": (0.0071, 0.0142, 0.0142)}
 FA_PASS, FA_PEN, FA_SHOT = 104 / 942, 67 / 942, 74 / 942  # shares of all fantasy assists, 2025-26 (tools/assist_types.py)
 GLM_PARAMS: dict = {}  # "g" / "a": {input: [training mean, spread, weight]}, set by predict for steps.json
 TEAM_XGOT = float(os.environ.get("FPL_TEAM_XGOT", "0"))  # xGOT share of the team ratings (0.25, 0.5, 1 tried on 2025-26: clean sheets worse)
@@ -2375,24 +2377,34 @@ class XPointsModel:
             # a deflected pass or cross by xA, an earned penalty by touches in the box, a shot turned into an own goal
             # or scored on the rebound by xG not turned into goals; each half by minutes, half by his figure.
             outf = (df["position"] != "GK").to_numpy()
+            pos_a = df["position"].astype(str).to_numpy()
             nL = df["L_n90"].to_numpy(float)
-            W = outf & (nL > 0)
-            lg = lambda a, b: float(np.nansum(a[W]) / max(np.nansum(b[W]), 1e-9))
             La, Lxa, Lxg, Lg = (df[c].to_numpy(float) for c in ("L_a", "L_xa", "L_xg", "L_g"))
-            Lbox, Lbn = df["L_box"].to_numpy(float), df["L_boxn90"].to_numpy(float)
-            a_lg, xa_lg = lg(La, nL), lg(Lxa, nL)
+            Lbox, Lbn = np.nan_to_num(df["L_box"].to_numpy(float)), np.nan_to_num(df["L_boxn90"].to_numpy(float))
             unc = np.clip(Lxg - Lg, 0, None)
-            unc_lg = lg(unc, nL)
-            unc_p = (unc + K_XGA * unc_lg) / (nL + K_XGA)
-            if FA_SHOT_BY == "xg":  # shots handed out by his xG (baseline) instead of xG not turned into goals
-                unc_p, unc_lg = df["r_xg"].to_numpy(float), lg(Lxg, nL)
-            box_lg = lg(Lbox, Lbn)
-            box_p = (np.nan_to_num(Lbox) + K_XGA * box_lg) / (np.nan_to_num(Lbn) + K_XGA)
-            rel = lambda x, l: FA_MIX + (1 - FA_MIX) * np.nan_to_num(x / max(l, 1e-9), nan=1.0)
-            fa_parts = {"fa_lg": np.full(len(df), a_lg), "fa_rpass": rel(df["r_xa"].to_numpy(float), xa_lg), "fa_rpen": rel(box_p, box_lg), "fa_rshot": rel(unc_p, unc_lg),
-                        "fa_xa": df["r_xa"].to_numpy(float), "fa_xalg": np.full(len(df), xa_lg), "fa_box": box_p, "fa_boxlg": np.full(len(df), box_lg),
-                        "fa_unc": unc_p, "fa_unclg": np.full(len(df), unc_lg)}
-            fa90 = a_lg * (FA_PASS * fa_parts["fa_rpass"] + FA_PEN * fa_parts["fa_rpen"] + FA_SHOT * fa_parts["fa_rshot"])
+            fa_parts = {k: np.zeros(len(df)) for k in ("fa_lg", "fa_rpass", "fa_rpen", "fa_rshot", "fa_xa", "fa_xalg", "fa_box", "fa_boxlg", "fa_unc", "fa_unclg",
+                                                        "fa_pass", "fa_pen", "fa_shot")}
+            fa90 = np.zeros(len(df))
+            for ps, (r_pass, r_pen, r_shot) in FA_RATES.items():
+                # his position's FAssist per 90 of each kind, times his figure against his position's average
+                m_ = pos_a == ps
+                W = m_ & (nL > 0)
+                if not W.any():
+                    continue
+                lg = lambda a, b: float(np.nansum(a[W]) / max(np.nansum(b[W]), 1e-9))
+                xa_lg, box_lg = lg(Lxa, nL), lg(Lbox, Lbn)
+                box_p = (Lbox + K_XGA * box_lg) / (Lbn + K_XGA)
+                if FA_SHOT_BY == "xg":
+                    sh_p, sh_lg = df["r_xg"].to_numpy(float), lg(Lxg, nL)
+                else:
+                    unc_lg = lg(unc, nL); sh_p, sh_lg = (unc + K_XGA * unc_lg) / (nL + K_XGA), unc_lg
+                rel = lambda x, l: FA_MIX + (1 - FA_MIX) * np.nan_to_num(x / max(l, 1e-9), nan=1.0)
+                rp, re_, rs = rel(df["r_xa"].to_numpy(float), xa_lg), rel(box_p, box_lg), rel(sh_p, sh_lg)
+                for k, v in (("fa_rpass", rp), ("fa_rpen", re_), ("fa_rshot", rs), ("fa_xa", df["r_xa"].to_numpy(float)), ("fa_xalg", np.full(len(df), xa_lg)),
+                             ("fa_box", box_p), ("fa_boxlg", np.full(len(df), box_lg)), ("fa_unc", sh_p), ("fa_unclg", np.full(len(df), sh_lg)),
+                             ("fa_pass", np.full(len(df), r_pass)), ("fa_pen", np.full(len(df), r_pen)), ("fa_shot", np.full(len(df), r_shot))):
+                    fa_parts[k] = np.where(m_, v, fa_parts[k])
+                fa90 = np.where(m_, r_pass * rp + r_pen * re_ + r_shot * rs, fa90)
             ctx = np.ones(len(df))  # the match: his team, the opponent, home or away (the assists model's own factors)
             for c in ("l_team_att", "gap_team_att", "l_opp_def", "gap_opp_def", "was_home"):
                 if f"ac_{c}" in contrib:
@@ -4790,7 +4802,7 @@ def player_steps(res: pd.DataFrame) -> dict:
             "r": None if r.get("real90") is None or not np.isfinite(float(r.get("real90", np.nan))) else {
                 "ownRa": v(float(r.get("L_ra", np.nan)) / n90) if n90 > 0 else None, "start": v(r.get("r_int"), 4), "f": factors(r, "r", REAL_FEATS + PDUM),
                 "glm": v(r.get("real_glm")), "final": v(r.get("real90")),
-                "fa": {k: v(r.get(k), 4) for k in ("fa_lg", "fa_rpass", "fa_rpen", "fa_rshot", "fa_xa", "fa_xalg", "fa_box", "fa_boxlg", "fa_unc", "fa_unclg", "fa_ctx")},
+                "fa": {k: v(r.get(k), 4) for k in ("fa_pass", "fa_pen", "fa_shot", "fa_rpass", "fa_rpen", "fa_rshot", "fa_xa", "fa_xalg", "fa_box", "fa_boxlg", "fa_unc", "fa_unclg", "fa_ctx")},
                 "faFinal": v(r.get("fa90"))},
             "a": {"n90": v(n90, 1), "ownXa": v(r["L_xa"] / n90) if n90 > 0 else None, "ownA": v(r.get("L_a", np.nan) / n90) if n90 > 0 and "L_a" in r else None,
                   "prior": v(r.get("p_xa")), "shrunk": v(r.get("r_xa")), "start": v(r.get("a_int"), 4), "f": factors(r, "a", afe),
