@@ -95,7 +95,7 @@
     if (m.r) {
       // two parts: real (Opta) assists from their own model, and FAssist (deflected passes, earned penalties, shots)
       const r = m.r, fa = r.fa || {}, [sp, se, ss] = steps.faShares || [0.11, 0.071, 0.079], mix = steps.faMix ?? 0.5;
-      const part = (share, his, lg, rel, label, what) => el('li', { textContent: `${label} (${f(share * 100, 1)}% of all fantasy assists): ${f(fa.fa_lg)} × ${f(share, 3)} × (${f(mix, 2)} + ${f(1 - mix, 2)} × ${what} ${f(his, 3)} ÷ league ${f(lg, 3)}) = ${f(fa.fa_lg * share * rel, 4)}. Half is handed out by minutes alone, half by ${what}.` });
+      const part = (share, his, lg, rel, label, what) => el('li', { textContent: `${label} (${f(share * 100, 1)}% of all fantasy assists): ${f(fa.fa_lg)} × ${f(share, 3)} × (${f(mix, 2)} + ${f(1 - mix, 2)} × ${what} ${f(his, 3)} ÷ league ${f(lg, 3)}) = ${f(fa.fa_lg * share * rel, 4)}. Per 90: half of it is the same for every player, half follows ${what} against the league average (his expected minutes are applied later, as for everything else).` });
       const faSum = fa.fa_lg * (sp * fa.fa_rpass + se * fa.fa_rpen + ss * fa.fa_rshot);
       out.push(el('h4', { textContent: 'Predicted fantasy assists' }),
         el('p', { textContent: 'Two parts: real assists (Opta), and the fantasy assists that are not real assists (FAssist: a deflected pass or cross, an earned penalty, a shot saved, blocked or turned into an own goal and scored on the rebound).' }),
