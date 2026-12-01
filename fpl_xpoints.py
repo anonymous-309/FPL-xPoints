@@ -515,7 +515,8 @@ ASSIST_BLEND = os.environ.get("FPL_ASSIST_BLEND", "0") != "0"  # assists baselin
 REAL_SPLIT = os.environ.get("FPL_REAL_SPLIT", "1") != "0"  # fantasy assists = real assists (own model) + FAssist (by kind); 2025-26: about level, a little closer on average
 REAL_FEATS = ["l_xa", "form_xa", "creat_r", "l_team_att", "gap_team_att", "l_opp_def", "gap_opp_def", "was_home"]  # + PDUM below
 FASSIST = os.environ.get("FPL_FASSIST", "0") != "0"  # fantasy assists that are not real assists, by kind (predict); 2025-26: a little worse (0.036 -> 0.035), off
-FA_MIX = float(os.environ.get("FPL_FA_MIX", "0.5"))  # the part handed out by minutes alone
+FA_MIX = float(os.environ.get("FPL_FA_MIX", "0.5"))
+FA_SHOT_BY = os.environ.get("FPL_FA_SHOT_BY", "xg")  # what the shot kind of FAssist follows: "xg" (2025-26: a little better) or "unconv"  # the part handed out by minutes alone
 FA_PASS, FA_PEN, FA_SHOT = 104 / 942, 67 / 942, 74 / 942  # shares of all fantasy assists, 2025-26 (tools/assist_types.py)
 GLM_PARAMS: dict = {}  # "g" / "a": {input: [training mean, spread, weight]}, set by predict for steps.json
 TEAM_XGOT = float(os.environ.get("FPL_TEAM_XGOT", "0"))  # xGOT share of the team ratings (0.25, 0.5, 1 tried on 2025-26: clean sheets worse)
@@ -2372,6 +2373,8 @@ class XPointsModel:
             unc = np.clip(Lxg - Lg, 0, None)
             unc_lg = lg(unc, nL)
             unc_p = (unc + K_XGA * unc_lg) / (nL + K_XGA)
+            if FA_SHOT_BY == "xg":  # shots handed out by his xG (baseline) instead of xG not turned into goals
+                unc_p, unc_lg = df["r_xg"].to_numpy(float), lg(Lxg, nL)
             box_lg = lg(Lbox, Lbn)
             box_p = (np.nan_to_num(Lbox) + K_XGA * box_lg) / (np.nan_to_num(Lbn) + K_XGA)
             rel = lambda x, l: FA_MIX + (1 - FA_MIX) * np.nan_to_num(x / max(l, 1e-9), nan=1.0)

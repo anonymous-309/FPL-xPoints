@@ -109,7 +109,7 @@
           el('li', { textContent: `Fantasy assists per 90 of an average outfield player: ${f(fa.fa_lg)}. Last season 27% of all fantasy assists were not real assists; each kind is handed out by what goes with it.` }),
           part(sp, fa.fa_xa, fa.fa_xalg, fa.fa_rpass, 'Deflected pass or cross', 'his xA per 90'),
           part(se, fa.fa_box, fa.fa_boxlg, fa.fa_rpen, 'Earned penalty', 'his touches in the opposition box per 90'),
-          part(ss, fa.fa_unc, fa.fa_unclg, fa.fa_rshot, 'Shot saved, blocked or turned into an own goal, then scored', 'his xG not turned into goals per 90'),
+          part(ss, fa.fa_unc, fa.fa_unclg, fa.fa_rshot, 'Shot saved, blocked or turned into an own goal, then scored', 'his xG per 90 (baseline)'),
           el('li', {}, `Together ${f(faSum, 4)}; × ${f(fa.fa_ctx, 2)} for the match (his team's attack, the opponent's defence, home or away) × ${f(a.ts, 2)} for his team's expected goals = `, el('b', { textContent: f(r.faFinal) }), ' FAssist over 90.')),
         el('p', {}, `Fantasy assists over 90: ${f(r.final)} + ${f(r.faFinal)} = `, el('b', { textContent: f(a.final) }), '.'));
     } else {
