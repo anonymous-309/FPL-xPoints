@@ -2472,6 +2472,7 @@ class XPointsModel:
         out["p_defcon_60"] = (~gk) * p_def60  # in a match where he plays 60+ (his usual minutes then)
         out["m60"], out["p_cs_on"], out["dc_mu90"] = m60, pcs_on, (~gk) * dc_mu90
         out["tscale"] = tscale
+        out["lam_y"] = lam["yellow"]
         out["fa90"] = fa90
         for k_, v_ in fa_parts.items():
             out[k_] = v_
@@ -4688,8 +4689,56 @@ def predict_frame(data_dir: Path, seasons: list[str], horizon: int, offline: boo
         print(f"European weeks not flagged ({e})")
     target = admin_pen_order(target, load_admin_pens() if not REPLAY_GW else {"teams": {}, "dismissed": [], "approved": []})
     target["pen_cond"] = penalty_shares(target, pattern_history(df[df["season"].isin([CURRENT_SEASON, seasons[-1] if seasons else CURRENT_SEASON])]), fixed_order=True)
-    res = pd.concat([target, model.predict(target, target["avail"].where(target["GW"] >= first))], axis=1)
+    pred = model.predict(target, target["avail"].where(target["GW"] >= first))
+    if YELLOW_RISK and not REPLAY_GW:
+        # one yellow from a ban: his chance of missing each later match through it, from his yellow-card chances
+        risk = yellow_ban_risk(target, pred, df)
+        if (risk > 0).any():
+            target["avail"] = target["avail"].fillna(1.0) * (1 - risk)
+            target["yc_ban_risk"] = risk
+            pred = model.predict(target, target["avail"].where(target["GW"] >= first))
+    res = pd.concat([target, pred], axis=1)
     return (res, df) if with_history else res
+
+
+YELLOW_RISK = os.environ.get("FPL_YELLOW_RISK", "1") != "0"
+
+
+def yellow_ban_risk(target: pd.DataFrame, pred: pd.DataFrame, df: pd.DataFrame) -> pd.Series:
+    """Chance he misses each upcoming match through a yellow-card ban. One yellow short of a ban (4 before GW19,
+    9 before GW32, 14): a booking in a match up to that gameweek bans him for the team's next 1, 2 or 3 matches.
+    The first booking falls in match i with chance (no booking before i) x p_i; he misses match j with the summed
+    chance that it fell in the ban's reach before j."""
+    risk = pd.Series(0.0, index=target.index)
+    cur = df[(df["season"] == CURRENT_SEASON) & ~df["future"]]
+    yellows = cur.groupby("pid")["yellow_cards"].sum()
+    p_y = 1 - np.exp(-pred["lam_y"].to_numpy(float))
+    t = target.assign(_p=p_y, _k=pd.to_datetime(target["kickoff_time"], errors="coerce", utc=True))
+    n = 0
+    for pid, g in t.groupby("pid"):
+        y = int(yellows.get(pid, 0))
+        ban = next(((count, by_gw, matches) for count, by_gw, matches in YELLOW_BANS if y == count - 1), None)
+        if ban is None:
+            continue
+        _, by_gw, matches = ban
+        g = g.sort_values(["_k", "fixture"])
+        if g["GW"].min() > by_gw:
+            continue
+        first_at, q = [], 1.0
+        for gw, p in zip(g["GW"], g["_p"]):
+            f = q * p if gw <= by_gw else 0.0
+            first_at.append(f)
+            q -= f
+        for j, idx in enumerate(g.index):
+            risk.at[idx] = float(sum(first_at[max(0, j - matches):j]))
+        n += 1
+        if n <= 4:
+            print(f"Yellow chain {g['web_name'].iloc[0]} ({y} yellows): " + "; ".join(
+                f"GW{int(gw)} booked {p:.0%}, first booking here {f:.1%}, misses {risk[i]:.1%}" for gw, p, f, i in zip(g["GW"], g["_p"], first_at, g.index)))
+    if n:
+        print(f"Yellow-card ban risk: {n} players one yellow short; " + ", ".join(
+            f"{target.at[i, 'web_name']} GW{int(target.at[i, 'GW'])} {risk[i]:.0%}" for i in risk.sort_values(ascending=False).index[:8] if risk[i] > 0))
+    return risk
 
 
 PART_NAMES = {"pts_app": "app", "pts_goal": "goal", "pts_ast": "assist", "pts_bonus": "bonus", "pts_cs": "cs",
