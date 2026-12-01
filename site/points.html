@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Where points come from FPL</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header class="pitch">
+  <div class="brand">
+    <h1>Where points come from</h1>
+    <p id="status" role="status">Loading</p>
+  </div>
+  <nav class="sitenav" aria-label="Pages"></nav>
+</header>
+<div id="error" class="error" role="alert" hidden></div>
+<form class="filters" autocomplete="off" onsubmit="return false">
+  <div class="seg" role="group" aria-label="Position" id="posSeg">
+    <button type="button" data-pos="GK" aria-pressed="false">GK</button>
+    <button type="button" data-pos="DEF" aria-pressed="false">DEF</button>
+    <button type="button" data-pos="MID" aria-pressed="true">MID</button>
+    <button type="button" data-pos="FWD" aria-pressed="false">FWD</button>
+  </div>
+</form>
+<main class="acc">
+  <section class="acc-card">
+    <p id="intro"></p>
+    <div id="bar" class="ps-bar" aria-hidden="true"></div>
+    <div class="wrap"><table class="acc-table" id="share"><thead><tr><th scope="col">Points from</th><th scope="col" class="num">Per player</th><th scope="col" class="num">Share</th></tr></thead><tbody></tbody></table></div>
+    <p class="meta">Appearance: 1 point for 1–59 minutes, 2 for 60 or more, minus yellow cards (−1), red cards (−3) and own goals (−2). Goals: minus missed penalties (−2). Clean sheets: for goalkeepers and defenders minus goals conceded (−1 per 2). Saves: 1 per 3 saves plus penalty saves (5). DefCon: 2 points in a match where he reached the threshold (defenders 10, others 12). Other: anything left; 0 means the parts add up to FPL's total exactly.</p>
+  </section>
+  <section class="acc-card">
+    <h2 id="listTitle">Players</h2>
+    <div class="wrap"><table class="minutes ps-players" id="players"><thead></thead><tbody></tbody></table></div>
+  </section>
+</main>
+<script src="points.js"></script>
+<script src="tips.js"></script>
+<script src="nav.js"></script>
+</body>
+</html>
