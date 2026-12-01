@@ -512,7 +512,7 @@ def team_pre(keys: np.ndarray, x: np.ndarray, periods: np.ndarray) -> np.ndarray
 
 
 ASSIST_BLEND = os.environ.get("FPL_ASSIST_BLEND", "0") != "0"  # assists baseline from xA and xG (see build_features)
-REAL_SPLIT = os.environ.get("FPL_REAL_SPLIT", "0") != "0"  # fantasy assists = real assists (own model) + FAssist (by kind); 2025-26: about level, off for now
+REAL_SPLIT = os.environ.get("FPL_REAL_SPLIT", "1") != "0"  # fantasy assists = real assists (own model) + FAssist (by kind); 2025-26: about level, a little closer on average
 REAL_FEATS = ["l_xa", "form_xa", "creat_r", "l_team_att", "gap_team_att", "l_opp_def", "gap_opp_def", "was_home"]  # + PDUM below
 FASSIST = os.environ.get("FPL_FASSIST", "0") != "0"  # fantasy assists that are not real assists, by kind (predict); 2025-26: a little worse (0.036 -> 0.035), off
 FA_MIX = float(os.environ.get("FPL_FA_MIX", "0.5"))  # the part handed out by minutes alone
@@ -2340,8 +2340,10 @@ class XPointsModel:
         # Each model input's factor (one player, step by step, on the Accuracy tab): the model's start for an average
         # player, times exp(coefficient x his standardised value) for every input; their product is the model figure.
         contrib = {}
-        for k, tag in (("goals", "g"), ("assists", "a")):
-            glm, feats = self.rates[k], GLMS[k][1]
+        models_ = [(self.rates["goals"], GLMS["goals"][1], "g"), (self.rates["assists"], GLMS["assists"][1], "a")]
+        if getattr(self, "rate_real", None) is not None:
+            models_.append((self.rate_real, REAL_FEATS + PDUM, "r"))
+        for glm, feats, tag in models_:
             steps_ = glm.named_steps if hasattr(glm, "named_steps") else {}
             reg = steps_.get("poissonregressor")
             sc = next((v for n_, v in steps_.items() if n_ != "poissonregressor"), None)
@@ -2355,6 +2357,7 @@ class XPointsModel:
             for j, c in enumerate(feats):
                 contrib[f"{tag}c_{c}"] = np.exp(np.asarray(z)[:, j] * reg.coef_[j])
         fa90 = np.zeros(len(df))
+        fa_parts = {}
         if FASSIST or (REAL_SPLIT and getattr(self, "rate_real", None) is not None):
             # Fantasy assists that are not real assists (2025-26: 27%), handed out by what goes with each kind:
             # a deflected pass or cross by xA, an earned penalty by touches in the box, a shot turned into an own goal
@@ -2372,15 +2375,21 @@ class XPointsModel:
             box_lg = lg(Lbox, Lbn)
             box_p = (np.nan_to_num(Lbox) + K_XGA * box_lg) / (np.nan_to_num(Lbn) + K_XGA)
             rel = lambda x, l: FA_MIX + (1 - FA_MIX) * np.nan_to_num(x / max(l, 1e-9), nan=1.0)
-            fa90 = a_lg * (FA_PASS * rel(df["r_xa"].to_numpy(float), xa_lg) + FA_PEN * rel(box_p, box_lg) + FA_SHOT * rel(unc_p, unc_lg))
+            fa_parts = {"fa_lg": np.full(len(df), a_lg), "fa_rpass": rel(df["r_xa"].to_numpy(float), xa_lg), "fa_rpen": rel(box_p, box_lg), "fa_rshot": rel(unc_p, unc_lg),
+                        "fa_xa": df["r_xa"].to_numpy(float), "fa_xalg": np.full(len(df), xa_lg), "fa_box": box_p, "fa_boxlg": np.full(len(df), box_lg),
+                        "fa_unc": unc_p, "fa_unclg": np.full(len(df), unc_lg)}
+            fa90 = a_lg * (FA_PASS * fa_parts["fa_rpass"] + FA_PEN * fa_parts["fa_rpen"] + FA_SHOT * fa_parts["fa_rshot"])
             ctx = np.ones(len(df))  # the match: his team, the opponent, home or away (the assists model's own factors)
             for c in ("l_team_att", "gap_team_att", "l_opp_def", "gap_opp_def", "was_home"):
                 if f"ac_{c}" in contrib:
                     ctx = ctx * contrib[f"ac_{c}"]
             fa90 = fa90 * ctx * tscale * outf
+            fa_parts["fa_ctx"] = ctx
             if REAL_SPLIT and getattr(self, "rate_real", None) is not None:
                 # part 1: real assists, their own model (his xA, his real assists against xA, the match); part 2: FAssist
-                real90 = self.rate_real.predict(df[REAL_FEATS + PDUM]) * tscale
+                real_glm = self.rate_real.predict(df[REAL_FEATS + PDUM])
+                real90 = real_glm * tscale
+                fa_parts["real_glm"], fa_parts["real90"] = real_glm, real90
                 rate90["assists"] = real90 + fa90
             else:
                 rate90["assists"] = (1 - FA_PASS - FA_PEN - FA_SHOT) * rate90["assists"] + fa90
@@ -2461,6 +2470,8 @@ class XPointsModel:
         out["m60"], out["p_cs_on"], out["dc_mu90"] = m60, pcs_on, (~gk) * dc_mu90
         out["tscale"] = tscale
         out["fa90"] = fa90
+        for k_, v_ in fa_parts.items():
+            out[k_] = v_
         for k_, v_ in contrib.items():
             out[k_] = v_
         out["m1"] = m1
@@ -4708,13 +4719,19 @@ def player_steps(res: pd.DataFrame) -> dict:
                   "n90": v(n90, 1), "ownXg": v(r["L_xg"] / n90) if n90 > 0 else None, "ownG": v(r.get("L_g", np.nan) / n90) if n90 > 0 else None,
                   "prior": v(r.get("p_xg")), "shrunk": v(r.get("r_xg")), "start": v(r.get("g_int"), 4), "f": factors(r, "g", gfe),
                   "glm": v(r.get("g90_glm")), "ts": v(r.get("tscale")), "final": v(float(r.get("g90_glm", np.nan)) * float(r.get("tscale", 1.0)))},
+            "r": None if r.get("real90") is None or not np.isfinite(float(r.get("real90", np.nan))) else {
+                "ownRa": v(float(r.get("L_ra", np.nan)) / n90) if n90 > 0 else None, "start": v(r.get("r_int"), 4), "f": factors(r, "r", REAL_FEATS + PDUM),
+                "glm": v(r.get("real_glm")), "final": v(r.get("real90")),
+                "fa": {k: v(r.get(k), 4) for k in ("fa_lg", "fa_rpass", "fa_rpen", "fa_rshot", "fa_xa", "fa_xalg", "fa_box", "fa_boxlg", "fa_unc", "fa_unclg", "fa_ctx")},
+                "faFinal": v(r.get("fa90"))},
             "a": {"n90": v(n90, 1), "ownXa": v(r["L_xa"] / n90) if n90 > 0 else None, "ownA": v(r.get("L_a", np.nan) / n90) if n90 > 0 and "L_a" in r else None,
                   "prior": v(r.get("p_xa")), "shrunk": v(r.get("r_xa")), "start": v(r.get("a_int"), 4), "f": factors(r, "a", afe),
                   "glm": v(r.get("a90_glm")), "ts": v(r.get("tscale")), "final": v(r.get("a90"))},
             "dc": None if r["position"] == "GK" else {"role": str(r.get("dc_role", r.get("role", ""))), "n": v(dcn, 1), "own": v(float(r.get("L_dcs") or 0) / dcn, 2) if dcn > 0 else None,
                   "avg": v(r.get("p_dc"), 2), "k": K_DC, "shrunk": v(r.get("r_dc"), 2), "opp": v(dco), "pow": DC_SIMPLE, "final": v(r.get("dc_mu90"), 2)},
         })
-    return {"gf": gfe, "af": afe, "gm": GLM_PARAMS.get("g", {}), "am": GLM_PARAMS.get("a", {}), "kg": K_XG, "ka": K_XGA, "kdc": K_DC,
+    return {"gf": gfe, "af": afe, "rf": REAL_FEATS + PDUM, "rm": GLM_PARAMS.get("r", {}), "faShares": [FA_PASS, FA_PEN, FA_SHOT], "faMix": FA_MIX,
+            "gm": GLM_PARAMS.get("g", {}), "am": GLM_PARAMS.get("a", {}), "kg": K_XG, "ka": K_XGA, "kdc": K_DC,
             "dcPow": DC_SIMPLE, "kFin": K_FINISH_XG, "players": out}
 
 
