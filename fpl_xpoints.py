@@ -511,6 +511,9 @@ def team_pre(keys: np.ndarray, x: np.ndarray, periods: np.ndarray) -> np.ndarray
     return out
 
 
+FASSIST = os.environ.get("FPL_FASSIST", "0") != "0"  # fantasy assists that are not real assists, by kind (predict); 2025-26: a little worse (0.036 -> 0.035), off
+FA_MIX = float(os.environ.get("FPL_FA_MIX", "0.5"))  # the part handed out by minutes alone
+FA_PASS, FA_PEN, FA_SHOT = 104 / 942, 67 / 942, 74 / 942  # shares of all fantasy assists, 2025-26 (tools/assist_types.py)
 GLM_PARAMS: dict = {}  # "g" / "a": {input: [training mean, spread, weight]}, set by predict for steps.json
 TEAM_XGOT = float(os.environ.get("FPL_TEAM_XGOT", "0"))  # xGOT share of the team ratings (0.25, 0.5, 1 tried on 2025-26: clean sheets worse)
 
@@ -1714,6 +1717,8 @@ def build_features(df: pd.DataFrame, fm_oop: dict | None = None) -> pd.DataFrame
         p[f"L_{c}"] = decayed_pre(keys, p[c].to_numpy(float), HL_LONG)
         p[f"S_{c}"] = decayed_pre(keys, p[c].to_numpy(float), HL_SHORT)
     p["L_dcs"], p["L_dcn"] = decayed_pre(keys, p["dcs"].to_numpy(float), HL_DC), decayed_pre(keys, p["dcn"].to_numpy(float), HL_DC)
+    for c in ("box", "boxn90"):  # touches in the opposition box (FAssist: earned penalties)
+        p[f"L_{c}"] = decayed_pre(keys, p[c].to_numpy(float), HL_LONG)
     for c in ("ptk", "pmk"):  # penalties taken and missed, equal weights over the latest 114 matches
         p[f"Q_{c}"] = decayed_pre(keys, p[c].to_numpy(float), 1e9, 114)
     for c, (hl, cap, _) in RARE_MEMORY.items():
@@ -2300,6 +2305,31 @@ class XPointsModel:
             GLM_PARAMS[tag] = {c: [float(mu[j]), float(sd[j]), float(reg.coef_[j])] for j, c in enumerate(feats)}
             for j, c in enumerate(feats):
                 contrib[f"{tag}c_{c}"] = np.exp(np.asarray(z)[:, j] * reg.coef_[j])
+        fa90 = np.zeros(len(df))
+        if FASSIST:
+            # Fantasy assists that are not real assists (2025-26: 27%), handed out by what goes with each kind:
+            # a deflected pass or cross by xA, an earned penalty by touches in the box, a shot turned into an own goal
+            # or scored on the rebound by xG not turned into goals; each half by minutes, half by his figure.
+            outf = (df["position"] != "GK").to_numpy()
+            nL = df["L_n90"].to_numpy(float)
+            W = outf & (nL > 0)
+            lg = lambda a, b: float(np.nansum(a[W]) / max(np.nansum(b[W]), 1e-9))
+            La, Lxa, Lxg, Lg = (df[c].to_numpy(float) for c in ("L_a", "L_xa", "L_xg", "L_g"))
+            Lbox, Lbn = df["L_box"].to_numpy(float), df["L_boxn90"].to_numpy(float)
+            a_lg, xa_lg = lg(La, nL), lg(Lxa, nL)
+            unc = np.clip(Lxg - Lg, 0, None)
+            unc_lg = lg(unc, nL)
+            unc_p = (unc + K_XGA * unc_lg) / (nL + K_XGA)
+            box_lg = lg(Lbox, Lbn)
+            box_p = (np.nan_to_num(Lbox) + K_XGA * box_lg) / (np.nan_to_num(Lbn) + K_XGA)
+            rel = lambda x, l: FA_MIX + (1 - FA_MIX) * np.nan_to_num(x / max(l, 1e-9), nan=1.0)
+            fa90 = a_lg * (FA_PASS * rel(df["r_xa"].to_numpy(float), xa_lg) + FA_PEN * rel(box_p, box_lg) + FA_SHOT * rel(unc_p, unc_lg))
+            ctx = np.ones(len(df))  # the match: his team, the opponent, home or away (the assists model's own factors)
+            for c in ("l_team_att", "gap_team_att", "l_opp_def", "gap_opp_def", "was_home"):
+                if f"ac_{c}" in contrib:
+                    ctx = ctx * contrib[f"ac_{c}"]
+            fa90 = fa90 * ctx * tscale * outf
+            rate90["assists"] = (1 - FA_PASS - FA_PEN - FA_SHOT) * rate90["assists"] + fa90
         rate90["goals"] = rate90["goals"] + pen90 * (1 - miss)
         lam = {k: rate90[k] * n90 for k in rate90}
         red90 = df["r_rc"].to_numpy(float)
@@ -2376,6 +2406,7 @@ class XPointsModel:
         out["p_defcon_60"] = (~gk) * p_def60  # in a match where he plays 60+ (his usual minutes then)
         out["m60"], out["p_cs_on"], out["dc_mu90"] = m60, pcs_on, (~gk) * dc_mu90
         out["tscale"] = tscale
+        out["fa90"] = fa90
         for k_, v_ in contrib.items():
             out[k_] = v_
         out["m1"] = m1
