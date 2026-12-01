@@ -519,6 +519,7 @@ FA_MIX = float(os.environ.get("FPL_FA_MIX", "0.5"))
 FA_SHOT_BY = os.environ.get("FPL_FA_SHOT_BY", "xg")  # what the shot kind of FAssist follows: "xg" (2025-26: a little better) or "unconv"  # the part handed out by minutes alone
 # FAssist per 90 by FPL position, 2025-26 (deflected pass or cross, earned penalty, shot): tools/fa_by_pos.py
 FA_RATES = {"DEF": (0.0101, 0.0066, 0.0044), "MID": (0.0175, 0.0093, 0.0130), "FWD": (0.0071, 0.0142, 0.0142)}
+FA_POS_ALL = {"GK": (0.0066, 0.0053), "DEF": (0.0748, 0.0515), "MID": (0.1671, 0.1223), "FWD": (0.1269, 0.0878)}  # fantasy, real assists per 90
 FA_PASS, FA_PEN, FA_SHOT = 104 / 942, 67 / 942, 74 / 942  # shares of all fantasy assists, 2025-26 (tools/assist_types.py)
 GLM_PARAMS: dict = {}  # "g" / "a": {input: [training mean, spread, weight]}, set by predict for steps.json
 TEAM_XGOT = float(os.environ.get("FPL_TEAM_XGOT", "0"))  # xGOT share of the team ratings (0.25, 0.5, 1 tried on 2025-26: clean sheets worse)
@@ -4811,6 +4812,7 @@ def player_steps(res: pd.DataFrame) -> dict:
                   "avg": v(r.get("p_dc"), 2), "k": K_DC, "shrunk": v(r.get("r_dc"), 2), "opp": v(dco), "pow": DC_SIMPLE, "final": v(r.get("dc_mu90"), 2)},
         })
     return {"gf": gfe, "af": afe, "rf": REAL_FEATS + PDUM, "rm": GLM_PARAMS.get("r", {}), "faShares": [FA_PASS, FA_PEN, FA_SHOT], "faMix": FA_MIX,
+            "faPos": {p: {"all": a, "real": r, **dict(zip(("pass", "pen", "shot"), FA_RATES.get(p, (0.0, 0.0, 0.0))))} for p, (a, r) in FA_POS_ALL.items()},
             "gm": GLM_PARAMS.get("g", {}), "am": GLM_PARAMS.get("a", {}), "kg": K_XG, "ka": K_XGA, "kdc": K_DC,
             "dcPow": DC_SIMPLE, "kFin": K_FINISH_XG, "players": out}
 

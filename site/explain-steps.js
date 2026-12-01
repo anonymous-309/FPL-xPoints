@@ -107,7 +107,12 @@
           model(r, steps.rf, steps.rm || {}, 'real assists', p.position),
           el('li', {}, `His team's expected goals in this match against the sum of its players' figures: × ${f(a.ts, 2)} = `, el('b', { textContent: f(r.final) }), ' real assists over 90.')),
         el('h4', { textContent: 'Part 2: FAssist' }), el('ol', {},
-          el('li', { textContent: `Last season 27% of all fantasy assists were not real assists. Each kind is taken from his position (${pos}) and handed out by what goes with it.` }),
+          (() => {
+            const b = (steps.faPos || {})[pos];
+            if (!b) return el('li', { textContent: `Last season 27% of all fantasy assists were not real assists. Each kind is taken from his position (${pos}) and handed out by what goes with it.` });
+            const fsum = b.pass + b.pen + b.shot;
+            return el('li', {}, `Baseline for a ${pos}, per 90 last season: fantasy assists ${f(b.all, 4)} = real assists ${f(b.real, 4)} + FAssist ${f(b.all - b.real, 4)} (${f((b.all - b.real) / b.all * 100, 0)}%). The FAssist by kind: deflected pass or cross ${f(b.pass, 4)}, earned penalty ${f(b.pen, 4)}, shot ${f(b.shot, 4)} (together ${f(fsum, 4)}; the rest, about ${f(b.all - b.real - fsum, 4)}, were won free kicks and the like). Each kind is handed out by what goes with it:`);
+          })(),
           part(fa.fa_pass, fa.fa_xa, fa.fa_xalg, fa.fa_rpass, 'Deflected pass or cross', 'his xA per 90'),
           part(fa.fa_pen, fa.fa_box, fa.fa_boxlg, fa.fa_rpen, 'Earned penalty', 'his touches in the opposition box per 90'),
           part(fa.fa_shot, fa.fa_unc, fa.fa_unclg, fa.fa_rshot, 'Shot saved, blocked or turned into an own goal, then scored', 'his xG per 90 (baseline)'),
