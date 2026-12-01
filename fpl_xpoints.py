@@ -2442,7 +2442,8 @@ def _club(s) -> str:
     s = _plain(s).replace("afc ", "").replace(" fc", "")
     alias = {"manchester city": "man city", "manchester united": "man utd", "tottenham hotspur": "spurs", "nottingham forest": "nottm forest",
              "brighton hove albion": "brighton", "wolverhampton wanderers": "wolves", "nott m forest": "nottm forest"}
-    return alias.get(s, s).split()[0]
+    v = alias.get(s, s)
+    return v if v.startswith("man ") else v.split()[0]  # the two Manchester clubs stay apart
 
 
 def _one_web(name: str, rows: pd.DataFrame, web: pd.Series | None = None) -> int | None:
