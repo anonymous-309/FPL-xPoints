@@ -1829,7 +1829,12 @@ def build_features(df: pd.DataFrame, fm_oop: dict | None = None) -> pd.DataFrame
     saved = df.loc[known & (df["position"] == "GK"), "penalties_saved"].fillna(0).sum()
     df["league_pen_save"] = float(np.clip(saved / taken.sum(), 0.05, 0.3)) if taken.sum() > 200 else PEN_SAVE_SHARE
     if teams_matches > 100:
-        rate = taken.sum() / teams_matches
+        # recent seasons count most (half the weight a season back): penalties per match have been rising
+        kt = pd.to_datetime(df.loc[known, "kickoff_time"], errors="coerce", utc=True)
+        tm = pd.DataFrame({"season": df.loc[known, "season"], "fixture": df.loc[known, "fixture"], "team": df.loc[known, "team"],
+                           "t": taken[known], "w": 0.5 ** ((kt.max() - kt).dt.days.fillna(0) / 365.0)})
+        tm = tm.groupby(["season", "fixture", "team"]).agg(t=("t", "sum"), w=("w", "first"))
+        rate = float((tm["t"] * tm["w"]).sum() / tm["w"].sum())
     else:
         teams_matches = df.loc[obs].drop_duplicates(["season", "fixture", "team"]).shape[0]
         rate = df.loc[obs, "penalties_missed"].fillna(0).sum() / (1 - PEN_CONVERSION) / max(teams_matches, 1)
@@ -2352,6 +2357,25 @@ def own_bps(df: pd.DataFrame, model_bps: np.ndarray) -> np.ndarray:
 TEAM_SCALE = float(os.environ.get("FPL_TEAM_SCALE", "0.5"))  # 0, 0.5 and 1 tried on 2025-26: 0.5 best for points
 
 
+def pen_match_factor(df: pd.DataFrame, conc: np.ndarray, fallback: np.ndarray) -> np.ndarray:
+    """The goals a team is expected to score in this match (the other side's expected goals conceded) over the
+    average of every team-match in the frame: how many more or fewer penalties than usual it should win."""
+    if not PEN_BY_MATCH or not {"fixture", "team", "opp"} <= set(df.columns):
+        return fallback
+    key = (df["season"].astype(str) + "|" if "season" in df else "") + df["fixture"].astype(str)
+    tkey, okey = key + "|" + df["team"].astype(str), key + "|" + df["opp"].astype(str)
+    team_conc = pd.Series(conc, index=df.index).groupby(tkey).first()
+    exp = okey.map(team_conc).astype(float)
+    avg = float(exp[~tkey.duplicated()].mean())
+    if not np.isfinite(avg) or avg <= 0:
+        return fallback
+    f = (exp / avg).to_numpy(float)
+    return np.where(np.isfinite(f) & (f > 0), np.clip(f, 0.3, 3.0), fallback)
+
+
+PEN_BY_MATCH = os.environ.get("FPL_PEN_BY_MATCH", "1") != "0"
+
+
 def team_goal_scale(df: pd.DataFrame, conc: np.ndarray, player_goals: np.ndarray) -> np.ndarray:
     if not {"fixture", "team", "opp"} <= set(df.columns):
         return np.ones(len(df))
@@ -2454,7 +2478,10 @@ class XPointsModel:
         # Penalties on top of open-play goals: his share of team penalties while on the pitch x team penalties per match.
         pen_cond = df["pen_cond"].to_numpy(float) if "pen_cond" in df else df["pen_share_hist"].fillna(0).to_numpy(float)
         pen_cond = np.nan_to_num(pen_cond)
-        team_pens = df["league_pen_rate"].to_numpy(float) * df["team_att"].fillna(1.0).to_numpy(float)
+        # Team penalties in this match: the league rate times the goals the team is expected to score in it over an
+        # average team's (opponent and venue included; 2025-26: log-likelihood +3.9 per 1000 matches against +1.5 with
+        # the team's attack rating alone). No goals model yet: the attack rating.
+        team_pens = df["league_pen_rate"].to_numpy(float) * pen_match_factor(df, self.conceded.predict(df[TEAM_FEATS]), df["team_att"].fillna(1.0).to_numpy(float))
         pen90 = pen_cond * team_pens  # penalties he takes in a full 90
         # His own miss rate over recent seasons, pulled to the league's (a saved penalty counts as a miss).
         miss = df["pen_miss_rate"].fillna(1 - PEN_CONVERSION).to_numpy(float) if "pen_miss_rate" in df else np.full(len(df), 1 - PEN_CONVERSION)
@@ -2580,7 +2607,14 @@ class XPointsModel:
         if gk.any():
             saves90[gk] = mu
         # Penalty saves: penalties the opponent is expected to win (league rate x their attack) x share saved.
-        opp_pens = df["league_pen_rate"].to_numpy(float) * df["opp_att"].fillna(1.0).to_numpy(float)
+        # the other side's penalties, the same way: the goals his team is expected to concede over the average
+        oa = df["opp_att"].fillna(1.0).to_numpy(float)
+        if PEN_BY_MATCH and {"fixture", "team"} <= set(df.columns):
+            key_ = (df["season"].astype(str) + "|" if "season" in df else "") + df["fixture"].astype(str) + "|" + df["team"].astype(str)
+            cs_ = pd.Series(conc, index=df.index)
+            avg_ = float(cs_[~key_.duplicated()].mean())
+            oa = np.where(np.isfinite(conc) & (avg_ > 0), np.clip(conc / max(avg_, 1e-9), 0.3, 3.0), oa)
+        opp_pens = df["league_pen_rate"].to_numpy(float) * oa
         save_share = df["league_pen_save"].to_numpy(float) if "league_pen_save" in df else np.full(len(df), PEN_SAVE_SHARE)
         ps90 = gk * opp_pens * save_share
         full_pensave = ps90 * PEN_SAVE_PTS
