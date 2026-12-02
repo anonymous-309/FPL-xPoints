@@ -71,25 +71,10 @@
     </div>
     <p>When you edit xMin on the Minutes or xPoints page, the site recalculates with this formula at the new minutes. Appearance points then follow FPL rules: 1 point if the minutes are above 0, 1 more at 60 or above.</p>
   </section>
-
-  <section>
-    <h2>Worked example with live data</h2>
-    <p id="exIntro">Every player's xPoints for the next gameweek, part by part. Tap a figure to see how it is worked out: the figure over 90 minutes and the minutes factor it is multiplied by. Tap a column to sort.</p>
-    <form id="filters" class="filters example-filters" autocomplete="off" onsubmit="return false">
-      <div class="seg" role="group" aria-label="Position" id="exPos">
-        <button type="button" data-pos="" aria-pressed="true">All</button><button type="button" data-pos="GK" aria-pressed="false">GK</button><button type="button" data-pos="DEF" aria-pressed="false">DEF</button><button type="button" data-pos="MID" aria-pressed="false">MID</button><button type="button" data-pos="FWD" aria-pressed="false">FWD</button>
-      </div>
-      <label>Player or team <input id="player" placeholder="Saka, ARS"></label>
-      <label class="check"><input id="hideOut" type="checkbox" checked> Hide players not expected to play</label>
-    </form>
-    <div id="error" class="error" role="alert" hidden></div>
-    <div class="wrap explain-table ex-all" tabindex="0" aria-label="xPoints of every player, part by part"><table id="exTable"><thead></thead><tbody></tbody></table></div>
-  </section>
 </main>
 <footer>
   <p>How accurate each figure is against real results is on the <a href="accuracy.html">Accuracy</a> page. Not affiliated with the Premier League.</p>
 </footer>
-<script src="explain.js"></script>
 <script src="tips.js"></script>
 <script src="nav.js?v=20261202"></script>
 </body>
