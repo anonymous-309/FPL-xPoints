@@ -92,6 +92,50 @@ def _clock(period: str, t) -> tuple[int, int]:
     return t, 0
 
 
+FPL = "https://fantasy.premierleague.com/api"
+
+
+def fpl_missed() -> dict:
+    """Missed penalties by match from FPL (fixtures' penalties_missed): {(home club, away club): [[home 1/0, web name]]}."""
+    boot = json.loads(F._get(f"{FPL}/bootstrap-static/"))
+    team = {t["id"]: t["name"] for t in boot["teams"]}
+    web = {e["id"]: e["web_name"] for e in boot["elements"]}
+    out = {}
+    for fx in json.loads(F._get(f"{FPL}/fixtures/")):
+        if not fx.get("finished"):
+            continue
+        pm = next((st for st in fx.get("stats") or [] if st.get("identifier") == "penalties_missed"), None)
+        rows = [[1 if side == "h" else 0, web.get(x["element"], "")] for side in ("h", "a") for x in (pm or {}).get(side) or [] for _ in range(int(x.get("value") or 1))]
+        out[(F._club(team[fx["team_h"]]), F._club(team[fx["team_a"]]))] = rows
+    return out
+
+
+def _min(txt: str) -> tuple[int, int]:
+    """Commentary clock "55'" or "45'+2'"."""
+    parts = [int("".join(c for c in x if c.isdigit()) or 0) for x in str(txt or "").split("+")]
+    return parts[0], parts[1] if len(parts) > 1 else 0
+
+
+def missed_from_commentary(mid: str, home_team_id: str) -> list:
+    """Missed and saved penalties of a match from the PL live commentary: [[minute, added, home 1/0, PL player id]]."""
+    out, seen, params = [], set(), {"_limit": 100, "lang": "en"}
+    for _ in range(10):
+        d = get(f"v1/matches/{mid}/commentary", params)
+        for x in d.get("data") or []:
+            txt = str(x.get("comment") or "")
+            if x.get("type") in ("penalty saved", "penalty missed") or txt.startswith("Penalty missed"):
+                mn, add = _min(x.get("time"))
+                k = (mn, add, x.get("player1"))
+                if x.get("player1") and k not in seen:
+                    seen.add(k)
+                    out.append([mn, add, 1 if str(x.get("team1")) == str(home_team_id) else 0, int(x["player1"])])
+        nxt = (d.get("pagination") or {}).get("_next")
+        if not nxt:
+            break
+        params = {"_limit": 100, "lang": "en", "_next": nxt}
+    return out
+
+
 def to_fotmob(m: dict) -> tuple[dict, dict]:
     """One kept PL match in the FotMob archive's format, and its goal list in goals_<season>'s format."""
     lu, ev = m["lineups"], m["events"]
@@ -131,6 +175,8 @@ def to_fotmob(m: dict) -> tuple[dict, dict]:
                           names.get(str(aid)) if aid else None, pen, og])
             if pen and pid:
                 pens.append([mn, add, home, int(pid), names.get(str(pid)), "scored"])
+    for mn, add, home, pid, name in m.get("missed") or []:
+        pens.append([mn, add, home, pid, names.get(str(pid)) or name, "missed" if mn is not None else "missed (minute not known)"])
     entry = {"round": int(m.get("mw") or 0), "home": m["home"], "away": m["away"], "homeId": None, "src": "pl",
              "players": [], "unavailable": {"home": [], "away": []}, "lineup": lineup,
              "ev": {"pens": pens, "subs": subs, "reds": reds}}
@@ -170,6 +216,32 @@ def run(season: str) -> None:
                           "away": (m.get("awayTeam") or {}).get("name"), "lineups": lineups, "events": events}
             new += 1
             time.sleep(0.5)
+    try:  # missed penalties: FPL says which matches had one, the commentary when and by whom (read only for those)
+        fm_missed = fpl_missed()
+    except Exception as e:
+        fm_missed = None
+        print(f"FPL missed penalties not read ({e})")
+    for mid, m in store.items() if fm_missed is not None else []:
+        want = fm_missed.get((F._club(m["home"]), F._club(m["away"])))
+        if want is None or len(m.get("missed") or []) == len(want) and "missed" in m:
+            continue
+        got = []
+        if want:
+            try:
+                hid = str(((m["lineups"].get("home_team") or {}).get("teamId")) or "")
+                got = [[mn, add, h, pid, ""] for mn, add, h, pid in missed_from_commentary(mid, hid)]
+            except Exception as e:
+                print(f"PL commentary {mid} not read ({e})")
+            # FPL counts more than the commentary gave: the taker by name, the minute not known
+            plist = [p for k in ("home_team", "away_team") for p in (m["lineups"].get(k) or {}).get("players") or []]
+            for h, wn in want[len(got):]:
+                p = next((p for p in plist if F._plain(wn) and F._plain(wn).split()[-1] in F._plain(_name(p))), None)
+                if p:
+                    got.append([None, 0, h, int(p["id"]), _name(p)])
+            time.sleep(0.5)
+        m["missed"] = got
+        new += 1
+        print(f"Missed penalty {m['home']} v {m['away']}: " + ", ".join(f"{x[4] or x[3]} {x[0]}'" for x in got))
     if new:
         _save(path, store)
     print(f"PL archive {season}: {len(store)} matches kept ({new} new)")

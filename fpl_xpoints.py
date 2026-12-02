@@ -4640,7 +4640,11 @@ def pen_check(df: pd.DataFrame, res: pd.DataFrame, pens: dict) -> list[dict]:
                 continue
             web = _web_names(rows)
             squad = {int(x[0]): x[1] for x in lu[side]["starters"] + lu[side]["subs"] if x[0] is not None}
-            at = t * 100 + add
+            if t is None:  # a missed penalty FPL counts but no minute is known: who was on when the taker was
+                t_on = next((st for st, sa, sh, i_on, i_off in ev.get("subs", []) if sh == home and str(i_on) == str(fid)), 0)
+                at = t_on * 100 + 1
+            else:
+                at = t * 100 + add
             on = {int(x[0]) for x in lu[side]["starters"] if x[0] is not None}
             same_min = []  # a substitution in the penalty's minute: before or after it is not known
             for st, sa, sh, i_on, i_off in sorted(ev.get("subs", []), key=lambda x: x[0] * 100 + x[1]):
@@ -4649,7 +4653,7 @@ def pen_check(df: pd.DataFrame, res: pd.DataFrame, pens: dict) -> list[dict]:
                 k = st * 100 + sa
                 if k < at:
                     on.discard(i_off); on.add(i_on)
-                elif st == t:
+                elif st == t and t is not None:
                     same_min.append((i_on, i_off))
             for rt, ra, rh, rid in ev.get("reds", []):
                 if rh == home and rt * 100 + ra < at and rid is not None:
@@ -4675,7 +4679,7 @@ def pen_check(df: pd.DataFrame, res: pd.DataFrame, pens: dict) -> list[dict]:
             listed = sorted(cur.items(), key=lambda kv: kv[1])
             out.append({"key": key, "gw": int(gw_of.get(f, 0)), "team": short, "teamName": team,
                         "opp": (to_short.get(opp, opp[:3]).upper() if home else to_short.get(opp, opp[:3]).lower()),
-                        "minute": f"{t}+{add}'" if add else f"{t}'", "result": how,
+                        "minute": "?" if t is None else f"{t}+{add}'" if add else f"{t}'", "result": how,
                         "taker": {"id": taker, "name": names[taker], "order": mine},
                         "above": above, "onPitch": on_pitch,
                         "sameMinute": [f"{squad.get(a, '?')} on for {squad.get(b, '?')}" for a, b in same_min],
