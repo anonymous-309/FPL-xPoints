@@ -125,7 +125,7 @@ jobs:
       - name: Measure accuracy on last season
         continue-on-error: true
         run: PYTHONWARNINGS=ignore python fpl_xpoints.py backtest 2>&1 | tee _site/backtest.txt
-      - name: Minutes test of 2024-25 (Test: Minute 2024-25 page)
+      - name: "Minutes test of 2024-25 (the Test - Minute 2024-25 page)"
         continue-on-error: true
         timeout-minutes: 15
         run: FPL_MINTEST_OUT=_site/minutes_test_2024-25.json PYTHONWARNINGS=ignore python fpl_xpoints.py backtest --seasons 2023-24 2024-25 > _site/backtest_2024-25.txt 2>&1; tail -3 _site/backtest_2024-25.txt; ls -la _site/minutes_test_2024-25.json
