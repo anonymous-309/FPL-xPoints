@@ -29,14 +29,23 @@
     "chance": 0,
     "expectedReturnGw": null,
     "expectedReturnDate": null
+   },
+   {
+    "gw": 14,
+    "at": "2026-12-02T17:14Z",
+    "type": "Injury",
+    "news": "Groin injury - Expected back 16 Jan",
+    "chance": 0,
+    "expectedReturnGw": 21,
+    "expectedReturnDate": "2027-01-16"
    }
   ],
   "type": "Injury",
-  "news": "Groin injury - Unknown return date",
+  "news": "Groin injury - Expected back 16 Jan",
   "chance": 0,
-  "expectedReturnGw": null,
-  "expectedReturnDate": null,
-  "lastSeen": "2026-12-02T12:08Z"
+  "expectedReturnGw": 21,
+  "expectedReturnDate": "2027-01-16",
+  "lastSeen": "2026-12-02T17:14Z"
  },
  {
   "id": "c226182-2026-27-GW12",
@@ -66,7 +75,7 @@
   "chance": 0,
   "expectedReturnGw": 14,
   "expectedReturnDate": "2026-12-05",
-  "lastSeen": "2026-12-02T12:08Z"
+  "lastSeen": "2026-12-02T17:14Z"
  },
  {
   "id": "c204120-2026-27-GW12",
@@ -96,7 +105,7 @@
   "chance": 0,
   "expectedReturnGw": 14,
   "expectedReturnDate": "2026-12-05",
-  "lastSeen": "2026-12-02T12:08Z"
+  "lastSeen": "2026-12-02T17:14Z"
  },
  {
   "id": "c220362-2026-27-GW12",
@@ -126,7 +135,7 @@
   "chance": 0,
   "expectedReturnGw": 14,
   "expectedReturnDate": "2026-12-05",
-  "lastSeen": "2026-12-02T12:08Z"
+  "lastSeen": "2026-12-02T17:14Z"
  },
  {
   "id": "c83299-2026-27-GW12",
@@ -165,7 +174,7 @@
   "chance": 0,
   "expectedReturnGw": null,
   "expectedReturnDate": null,
-  "lastSeen": "2026-12-02T12:08Z"
+  "lastSeen": "2026-12-02T17:14Z"
  },
  {
   "id": "c484420-2026-27-GW12",
@@ -204,7 +213,7 @@
   "chance": 0,
   "expectedReturnGw": 15,
   "expectedReturnDate": "2026-12-13",
-  "lastSeen": "2026-12-02T12:08Z"
+  "lastSeen": "2026-12-02T17:14Z"
  },
  {
   "id": "c222683-2026-27-GW12",
@@ -234,7 +243,7 @@
   "chance": 0,
   "expectedReturnGw": 14,
   "expectedReturnDate": "2026-12-05",
-  "lastSeen": "2026-12-02T12:08Z"
+  "lastSeen": "2026-12-02T17:14Z"
  },
  {
   "id": "c95658-2026-27-GW12",
@@ -264,7 +273,7 @@
   "chance": 0,
   "expectedReturnGw": 14,
   "expectedReturnDate": "2026-12-05",
-  "lastSeen": "2026-12-02T12:08Z"
+  "lastSeen": "2026-12-02T17:14Z"
  },
  {
   "id": "c230001-2026-27-GW12",
@@ -294,7 +303,7 @@
   "chance": 50,
   "expectedReturnGw": null,
   "expectedReturnDate": null,
-  "lastSeen": "2026-12-02T12:08Z"
+  "lastSeen": "2026-12-02T17:14Z"
  },
  {
   "id": "c93605-2026-27-GW12",
@@ -324,7 +333,7 @@
   "chance": 0,
   "expectedReturnGw": 16,
   "expectedReturnDate": "2026-12-20",
-  "lastSeen": "2026-12-02T12:08Z"
+  "lastSeen": "2026-12-02T17:14Z"
  },
  {
   "id": "c128295-2026-27-GW12",
@@ -354,7 +363,7 @@
   "chance": 0,
   "expectedReturnGw": null,
   "expectedReturnDate": null,
-  "lastSeen": "2026-12-02T12:08Z"
+  "lastSeen": "2026-12-02T17:14Z"
  },
  {
   "id": "c204480-2026-27-GW12",
@@ -393,7 +402,7 @@
   "chance": 75,
   "expectedReturnGw": null,
   "expectedReturnDate": null,
-  "lastSeen": "2026-12-02T12:08Z"
+  "lastSeen": "2026-12-02T17:14Z"
  },
  {
   "id": "c636852-2026-27-GW12",
@@ -423,7 +432,7 @@
   "chance": 75,
   "expectedReturnGw": null,
   "expectedReturnDate": null,
-  "lastSeen": "2026-12-02T12:08Z"
+  "lastSeen": "2026-12-02T17:14Z"
  },
  {
   "id": "c610799-2026-27-GW12",
@@ -453,7 +462,7 @@
   "chance": 75,
   "expectedReturnGw": null,
   "expectedReturnDate": null,
-  "lastSeen": "2026-12-02T12:08Z"
+  "lastSeen": "2026-12-02T17:14Z"
  },
  {
   "id": "c467779-2026-27-GW12",
@@ -483,7 +492,7 @@
   "chance": 75,
   "expectedReturnGw": null,
   "expectedReturnDate": null,
-  "lastSeen": "2026-12-02T12:08Z"
+  "lastSeen": "2026-12-02T17:14Z"
  },
  {
   "id": "c75115-2026-27-GW12",
@@ -522,7 +531,7 @@
   "chance": 0,
   "expectedReturnGw": 14,
   "expectedReturnDate": "2026-12-05",
-  "lastSeen": "2026-12-02T12:08Z"
+  "lastSeen": "2026-12-02T17:14Z"
  },
  {
   "id": "c508395-2026-27-GW12",
@@ -552,7 +561,7 @@
   "chance": 75,
   "expectedReturnGw": null,
   "expectedReturnDate": null,
-  "lastSeen": "2026-12-02T12:08Z"
+  "lastSeen": "2026-12-02T17:14Z"
  },
  {
   "id": "c210156-2026-27-GW11",
@@ -600,7 +609,7 @@
   "chance": 0,
   "expectedReturnGw": null,
   "expectedReturnDate": null,
-  "lastSeen": "2026-12-02T12:08Z"
+  "lastSeen": "2026-12-02T17:14Z"
  },
  {
   "id": "c570526-2026-27-GW11",
@@ -630,7 +639,7 @@
   "chance": 75,
   "expectedReturnGw": null,
   "expectedReturnDate": null,
-  "lastSeen": "2026-12-02T12:08Z"
+  "lastSeen": "2026-12-02T17:14Z"
  },
  {
   "id": "c613221-2026-27-GW11",
@@ -669,7 +678,7 @@
   "chance": 0,
   "expectedReturnGw": null,
   "expectedReturnDate": null,
-  "lastSeen": "2026-12-02T12:08Z"
+  "lastSeen": "2026-12-02T17:14Z"
  },
  {
   "id": "c243298-2026-27-GW11",
@@ -717,7 +726,7 @@
   "chance": 0,
   "expectedReturnGw": 14,
   "expectedReturnDate": "2026-12-05",
-  "lastSeen": "2026-12-02T12:08Z"
+  "lastSeen": "2026-12-02T17:14Z"
  },
  {
   "id": "c496208-2026-27-GW11",
@@ -747,7 +756,7 @@
   "chance": 75,
   "expectedReturnGw": null,
   "expectedReturnDate": null,
-  "lastSeen": "2026-12-02T12:08Z"
+  "lastSeen": "2026-12-02T17:14Z"
  },
  {
   "id": "c462635-2026-27-GW11",
@@ -786,7 +795,7 @@
   "chance": 0,
   "expectedReturnGw": 15,
   "expectedReturnDate": "2026-12-14",
-  "lastSeen": "2026-12-02T12:08Z"
+  "lastSeen": "2026-12-02T17:14Z"
  },
  {
   "id": "c490094-2026-27-GW11",
@@ -825,7 +834,7 @@
   "chance": 0,
   "expectedReturnGw": null,
   "expectedReturnDate": null,
-  "lastSeen": "2026-12-02T12:08Z"
+  "lastSeen": "2026-12-02T17:14Z"
  },
  {
   "id": "c510281-2026-27-GW11",
@@ -873,7 +882,7 @@
   "chance": 0,
   "expectedReturnGw": null,
   "expectedReturnDate": null,
-  "lastSeen": "2026-12-02T12:08Z"
+  "lastSeen": "2026-12-02T17:14Z"
  },
  {
   "id": "c17761-2026-27-GW11",
@@ -903,7 +912,7 @@
   "chance": 0,
   "expectedReturnGw": 15,
   "expectedReturnDate": "2026-12-13",
-  "lastSeen": "2026-12-02T12:08Z"
+  "lastSeen": "2026-12-02T17:14Z"
  },
  {
   "id": "c611695-2026-27-GW11",
@@ -933,7 +942,7 @@
   "chance": 0,
   "expectedReturnGw": null,
   "expectedReturnDate": null,
-  "lastSeen": "2026-12-02T12:08Z"
+  "lastSeen": "2026-12-02T17:14Z"
  },
  {
   "id": "c201895-2026-27-GW10",
@@ -963,7 +972,7 @@
   "chance": 75,
   "expectedReturnGw": null,
   "expectedReturnDate": null,
-  "lastSeen": "2026-12-02T12:08Z"
+  "lastSeen": "2026-12-02T17:14Z"
  },
  {
   "id": "c535301-2026-27-GW10",
@@ -1002,7 +1011,7 @@
   "chance": 0,
   "expectedReturnGw": 23,
   "expectedReturnDate": "2027-02-01",
-  "lastSeen": "2026-12-02T12:08Z"
+  "lastSeen": "2026-12-02T17:14Z"
  },
  {
   "id": "c441264-2026-27-GW10",
@@ -1041,7 +1050,7 @@
   "chance": 0,
   "expectedReturnGw": null,
   "expectedReturnDate": null,
-  "lastSeen": "2026-12-02T12:08Z"
+  "lastSeen": "2026-12-02T17:14Z"
  },
  {
   "id": "c432830-2026-27-GW10",
@@ -1089,7 +1098,7 @@
   "chance": 0,
   "expectedReturnGw": 14,
   "expectedReturnDate": "2026-12-02",
-  "lastSeen": "2026-12-02T12:08Z"
+  "lastSeen": "2026-12-02T17:14Z"
  },
  {
   "id": "c472713-2026-27-GW10",
@@ -1137,7 +1146,7 @@
   "chance": 0,
   "expectedReturnGw": 14,
   "expectedReturnDate": "2026-12-02",
-  "lastSeen": "2026-12-02T12:08Z"
+  "lastSeen": "2026-12-02T17:14Z"
  },
  {
   "id": "c180974-2026-27-GW10",
@@ -1167,7 +1176,7 @@
   "chance": 0,
   "expectedReturnGw": null,
   "expectedReturnDate": null,
-  "lastSeen": "2026-12-02T12:08Z"
+  "lastSeen": "2026-12-02T17:14Z"
  },
  {
   "id": "c445028-2026-27-GW10",
@@ -1197,7 +1206,7 @@
   "chance": 0,
   "expectedReturnGw": null,
   "expectedReturnDate": null,
-  "lastSeen": "2026-12-02T12:08Z"
+  "lastSeen": "2026-12-02T17:14Z"
  },
  {
   "id": "c511499-2026-27-GW10",
@@ -1236,7 +1245,7 @@
   "chance": 0,
   "expectedReturnGw": 14,
   "expectedReturnDate": "2026-12-06",
-  "lastSeen": "2026-12-02T12:08Z"
+  "lastSeen": "2026-12-02T17:14Z"
  },
  {
   "id": "c502500-2026-27-GW10",
@@ -1266,7 +1275,7 @@
   "chance": 0,
   "expectedReturnGw": 14,
   "expectedReturnDate": "2026-12-05",
-  "lastSeen": "2026-12-02T12:08Z"
+  "lastSeen": "2026-12-02T17:14Z"
  },
  {
   "id": "c84450-2026-27-GW10",
@@ -1305,7 +1314,7 @@
   "chance": 0,
   "expectedReturnGw": null,
   "expectedReturnDate": null,
-  "lastSeen": "2026-12-02T12:08Z"
+  "lastSeen": "2026-12-02T17:14Z"
  },
  {
   "id": "c661888-2026-27-GW10",
@@ -1335,7 +1344,7 @@
   "chance": 75,
   "expectedReturnGw": null,
   "expectedReturnDate": null,
-  "lastSeen": "2026-12-02T12:08Z"
+  "lastSeen": "2026-12-02T17:14Z"
  },
  {
   "id": "c481655-2026-27-GW10",
@@ -1374,7 +1383,7 @@
   "chance": 0,
   "expectedReturnGw": null,
   "expectedReturnDate": null,
-  "lastSeen": "2026-12-02T12:08Z"
+  "lastSeen": "2026-12-02T17:14Z"
  },
  {
   "id": "c547027-2026-27-GW9",
@@ -1404,7 +1413,7 @@
   "chance": 0,
   "expectedReturnGw": null,
   "expectedReturnDate": null,
-  "lastSeen": "2026-12-02T12:08Z"
+  "lastSeen": "2026-12-02T17:14Z"
  },
  {
   "id": "c441266-2026-27-GW9",
@@ -1461,7 +1470,7 @@
   "chance": 0,
   "expectedReturnGw": null,
   "expectedReturnDate": null,
-  "lastSeen": "2026-12-02T12:08Z"
+  "lastSeen": "2026-12-02T17:14Z"
  },
  {
   "id": "c551210-2026-27-GW9",
@@ -1500,7 +1509,7 @@
   "chance": 0,
   "expectedReturnGw": null,
   "expectedReturnDate": null,
-  "lastSeen": "2026-12-02T12:08Z"
+  "lastSeen": "2026-12-02T17:14Z"
  },
  {
   "id": "c437499-2026-27-GW9",
@@ -1530,7 +1539,7 @@
   "chance": 0,
   "expectedReturnGw": null,
   "expectedReturnDate": null,
-  "lastSeen": "2026-12-02T12:08Z"
+  "lastSeen": "2026-12-02T17:14Z"
  },
  {
   "id": "c250199-2026-27-GW8",
@@ -1560,7 +1569,7 @@
   "chance": 0,
   "expectedReturnGw": 18,
   "expectedReturnDate": "2026-12-30",
-  "lastSeen": "2026-12-02T12:08Z"
+  "lastSeen": "2026-12-02T17:14Z"
  },
  {
   "id": "c475168-2026-27-GW8",
@@ -1590,7 +1599,7 @@
   "chance": 0,
   "expectedReturnGw": null,
   "expectedReturnDate": null,
-  "lastSeen": "2026-12-02T12:08Z"
+  "lastSeen": "2026-12-02T17:14Z"
  },
  {
   "id": "c223340-2026-27-GW8",
@@ -1629,7 +1638,7 @@
   "chance": 0,
   "expectedReturnGw": 16,
   "expectedReturnDate": "2026-12-20",
-  "lastSeen": "2026-12-02T12:08Z"
+  "lastSeen": "2026-12-02T17:14Z"
  },
  {
   "id": "c437730-2026-27-GW8",
@@ -1677,7 +1686,7 @@
   "chance": 0,
   "expectedReturnGw": 14,
   "expectedReturnDate": "2026-12-02",
-  "lastSeen": "2026-12-02T12:08Z"
+  "lastSeen": "2026-12-02T17:14Z"
  },
  {
   "id": "c109646-2026-27-GW8",
@@ -1716,7 +1725,7 @@
   "chance": 75,
   "expectedReturnGw": null,
   "expectedReturnDate": null,
-  "lastSeen": "2026-12-02T12:08Z"
+  "lastSeen": "2026-12-02T17:14Z"
  },
  {
   "id": "c176297-2026-27-GW7",
@@ -1746,7 +1755,7 @@
   "chance": 0,
   "expectedReturnGw": null,
   "expectedReturnDate": null,
-  "lastSeen": "2026-12-02T12:08Z"
+  "lastSeen": "2026-12-02T17:14Z"
  },
  {
   "id": "c487992-2026-27-GW7",
@@ -1785,7 +1794,7 @@
   "chance": 0,
   "expectedReturnGw": 19,
   "expectedReturnDate": "2027-01-02",
-  "lastSeen": "2026-12-02T12:08Z"
+  "lastSeen": "2026-12-02T17:14Z"
  },
  {
   "id": "c494928-2026-27-GW7",
@@ -1815,7 +1824,7 @@
   "chance": 0,
   "expectedReturnGw": null,
   "expectedReturnDate": null,
-  "lastSeen": "2026-12-02T12:08Z"
+  "lastSeen": "2026-12-02T17:14Z"
  },
  {
   "id": "c232185-2026-27-GW7",
@@ -1881,7 +1890,7 @@
   "chance": 0,
   "expectedReturnGw": 14,
   "expectedReturnDate": "2026-12-02",
-  "lastSeen": "2026-12-02T12:08Z"
+  "lastSeen": "2026-12-02T17:14Z"
  },
  {
   "id": "c209289-2026-27-GW7",
@@ -1929,7 +1938,7 @@
   "chance": 0,
   "expectedReturnGw": 15,
   "expectedReturnDate": "2026-12-12",
-  "lastSeen": "2026-12-02T12:08Z"
+  "lastSeen": "2026-12-02T17:14Z"
  },
  {
   "id": "c174874-2026-27-GW6",
@@ -1959,7 +1968,7 @@
   "chance": 0,
   "expectedReturnGw": null,
   "expectedReturnDate": null,
-  "lastSeen": "2026-12-02T12:08Z"
+  "lastSeen": "2026-12-02T17:14Z"
  },
  {
   "id": "c223827-2026-27-GW6",
@@ -1989,7 +1998,7 @@
   "chance": 0,
   "expectedReturnGw": null,
   "expectedReturnDate": null,
-  "lastSeen": "2026-12-02T12:08Z"
+  "lastSeen": "2026-12-02T17:14Z"
  },
  {
   "id": "c219249-2026-27-GW6",
@@ -2037,7 +2046,7 @@
   "chance": 0,
   "expectedReturnGw": null,
   "expectedReturnDate": null,
-  "lastSeen": "2026-12-02T12:08Z"
+  "lastSeen": "2026-12-02T17:14Z"
  },
  {
   "id": "c223723-2026-27-GW6",
@@ -2112,7 +2121,7 @@
   "chance": 25,
   "expectedReturnGw": null,
   "expectedReturnDate": null,
-  "lastSeen": "2026-12-02T12:08Z"
+  "lastSeen": "2026-12-02T17:14Z"
  },
  {
   "id": "c614574-2026-27-GW6",
@@ -2142,7 +2151,7 @@
   "chance": 0,
   "expectedReturnGw": null,
   "expectedReturnDate": null,
-  "lastSeen": "2026-12-02T12:08Z"
+  "lastSeen": "2026-12-02T17:14Z"
  },
  {
   "id": "c539142-2026-27-GW5",
@@ -2172,7 +2181,7 @@
   "chance": 0,
   "expectedReturnGw": null,
   "expectedReturnDate": null,
-  "lastSeen": "2026-12-02T12:08Z"
+  "lastSeen": "2026-12-02T17:14Z"
  },
  {
   "id": "c225796-2026-27-GW5",
@@ -2202,7 +2211,7 @@
   "chance": 0,
   "expectedReturnGw": null,
   "expectedReturnDate": null,
-  "lastSeen": "2026-12-02T12:08Z"
+  "lastSeen": "2026-12-02T17:14Z"
  },
  {
   "id": "c485711-2026-27-GW5",
@@ -2232,7 +2241,7 @@
   "chance": 0,
   "expectedReturnGw": null,
   "expectedReturnDate": null,
-  "lastSeen": "2026-12-02T12:08Z"
+  "lastSeen": "2026-12-02T17:14Z"
  },
  {
   "id": "c465920-2026-27-GW4",
@@ -2262,7 +2271,7 @@
   "chance": 0,
   "expectedReturnGw": null,
   "expectedReturnDate": null,
-  "lastSeen": "2026-12-02T12:08Z"
+  "lastSeen": "2026-12-02T17:14Z"
  },
  {
   "id": "c194010-2026-27-GW3",
@@ -2292,7 +2301,7 @@
   "chance": 0,
   "expectedReturnGw": null,
   "expectedReturnDate": null,
-  "lastSeen": "2026-12-02T12:08Z"
+  "lastSeen": "2026-12-02T17:14Z"
  },
  {
   "id": "c461199-2026-27-GW3",
@@ -2322,7 +2331,7 @@
   "chance": 0,
   "expectedReturnGw": null,
   "expectedReturnDate": null,
-  "lastSeen": "2026-12-02T12:08Z"
+  "lastSeen": "2026-12-02T17:14Z"
  },
  {
   "id": "c515621-2026-27-GW2",
@@ -2352,7 +2361,7 @@
   "chance": 0,
   "expectedReturnGw": null,
   "expectedReturnDate": null,
-  "lastSeen": "2026-12-02T12:08Z"
+  "lastSeen": "2026-12-02T17:14Z"
  },
  {
   "id": "c169359-2026-27-GW2",
@@ -2382,7 +2391,7 @@
   "chance": 0,
   "expectedReturnGw": null,
   "expectedReturnDate": null,
-  "lastSeen": "2026-12-02T12:08Z"
+  "lastSeen": "2026-12-02T17:14Z"
  },
  {
   "id": "c700308-2026-27-GW2",
@@ -2421,7 +2430,7 @@
   "chance": 0,
   "expectedReturnGw": null,
   "expectedReturnDate": null,
-  "lastSeen": "2026-12-02T12:08Z"
+  "lastSeen": "2026-12-02T17:14Z"
  },
  {
   "id": "c622758-2026-27-GW1",
@@ -2451,7 +2460,7 @@
   "chance": 0,
   "expectedReturnGw": null,
   "expectedReturnDate": null,
-  "lastSeen": "2026-12-02T12:08Z"
+  "lastSeen": "2026-12-02T17:14Z"
  },
  {
   "id": "c492777-2026-27-GW1",
@@ -2490,7 +2499,7 @@
   "chance": 0,
   "expectedReturnGw": 15,
   "expectedReturnDate": "2026-12-12",
-  "lastSeen": "2026-12-02T12:08Z"
+  "lastSeen": "2026-12-02T17:14Z"
  },
  {
   "id": "c439668-2026-27-GW1",
@@ -2520,7 +2529,7 @@
   "chance": 0,
   "expectedReturnGw": null,
   "expectedReturnDate": null,
-  "lastSeen": "2026-12-02T12:08Z"
+  "lastSeen": "2026-12-02T17:14Z"
  },
  {
   "id": "c510663-2026-27-GW1",
@@ -2550,7 +2559,7 @@
   "chance": 0,
   "expectedReturnGw": null,
   "expectedReturnDate": null,
-  "lastSeen": "2026-12-02T12:08Z"
+  "lastSeen": "2026-12-02T17:14Z"
  },
  {
   "id": "c487117-2026-27-GW1",
@@ -2580,7 +2589,7 @@
   "chance": 0,
   "expectedReturnGw": null,
   "expectedReturnDate": null,
-  "lastSeen": "2026-12-02T12:08Z"
+  "lastSeen": "2026-12-02T17:14Z"
  },
  {
   "id": "c593174-2026-27-GW1",
@@ -2610,7 +2619,7 @@
   "chance": 0,
   "expectedReturnGw": null,
   "expectedReturnDate": null,
-  "lastSeen": "2026-12-02T12:08Z"
+  "lastSeen": "2026-12-02T17:14Z"
  },
  {
   "id": "c463936-2026-27-GW1",
@@ -2640,7 +2649,7 @@
   "chance": 0,
   "expectedReturnGw": null,
   "expectedReturnDate": null,
-  "lastSeen": "2026-12-02T12:08Z"
+  "lastSeen": "2026-12-02T17:14Z"
  },
  {
   "id": "c470294-2026-27-GW1",
@@ -2670,7 +2679,7 @@
   "chance": 75,
   "expectedReturnGw": null,
   "expectedReturnDate": null,
-  "lastSeen": "2026-12-02T12:08Z"
+  "lastSeen": "2026-12-02T17:14Z"
  },
  {
   "id": "c501902-2026-27-GW1",
@@ -2709,7 +2718,7 @@
   "chance": 50,
   "expectedReturnGw": null,
   "expectedReturnDate": null,
-  "lastSeen": "2026-12-02T12:08Z"
+  "lastSeen": "2026-12-02T17:14Z"
  },
  {
   "id": "c436893-2026-27-GW1",
@@ -2739,7 +2748,7 @@
   "chance": 0,
   "expectedReturnGw": null,
   "expectedReturnDate": null,
-  "lastSeen": "2026-12-02T12:08Z"
+  "lastSeen": "2026-12-02T17:14Z"
  },
  {
   "id": "c554578-2026-27-GW1",
@@ -2769,7 +2778,7 @@
   "chance": 0,
   "expectedReturnGw": null,
   "expectedReturnDate": null,
-  "lastSeen": "2026-12-02T12:08Z"
+  "lastSeen": "2026-12-02T17:14Z"
  },
  {
   "id": "c432987-2026-27-GW1",
@@ -2799,7 +2808,7 @@
   "chance": 0,
   "expectedReturnGw": null,
   "expectedReturnDate": null,
-  "lastSeen": "2026-12-02T12:08Z"
+  "lastSeen": "2026-12-02T17:14Z"
  },
  {
   "id": "c86873-2026-27-GW1",
@@ -2829,7 +2838,7 @@
   "chance": 0,
   "expectedReturnGw": null,
   "expectedReturnDate": null,
-  "lastSeen": "2026-12-02T12:08Z"
+  "lastSeen": "2026-12-02T17:14Z"
  },
  {
   "id": "c647681-2026-27-GW1",
@@ -2868,7 +2877,7 @@
   "chance": 0,
   "expectedReturnGw": 15,
   "expectedReturnDate": "2026-12-12",
-  "lastSeen": "2026-12-02T12:08Z"
+  "lastSeen": "2026-12-02T17:14Z"
  },
  {
   "id": "c465525-2026-27-GW1",
@@ -2898,7 +2907,7 @@
   "chance": 0,
   "expectedReturnGw": null,
   "expectedReturnDate": null,
-  "lastSeen": "2026-12-02T12:08Z"
+  "lastSeen": "2026-12-02T17:14Z"
  },
  {
   "id": "c565297-2026-27-GW1",
@@ -2928,7 +2937,7 @@
   "chance": 0,
   "expectedReturnGw": null,
   "expectedReturnDate": null,
-  "lastSeen": "2026-12-02T12:08Z"
+  "lastSeen": "2026-12-02T17:14Z"
  },
  {
   "id": "c543295-2026-27-GW1",
@@ -2967,7 +2976,7 @@
   "chance": 0,
   "expectedReturnGw": 14,
   "expectedReturnDate": "2026-12-05",
-  "lastSeen": "2026-12-02T12:08Z"
+  "lastSeen": "2026-12-02T17:14Z"
  },
  {
   "id": "c451340-2026-27-GW1",
@@ -3015,7 +3024,7 @@
   "chance": 0,
   "expectedReturnGw": 14,
   "expectedReturnDate": "2026-12-02",
-  "lastSeen": "2026-12-02T12:08Z"
+  "lastSeen": "2026-12-02T17:14Z"
  },
  {
   "id": "c550839-2026-27-GW1",
@@ -3045,7 +3054,7 @@
   "chance": 0,
   "expectedReturnGw": null,
   "expectedReturnDate": null,
-  "lastSeen": "2026-12-02T12:08Z"
+  "lastSeen": "2026-12-02T17:14Z"
  },
  {
   "id": "c449871-2026-27-GW1",
@@ -3075,7 +3084,7 @@
   "chance": 0,
   "expectedReturnGw": null,
   "expectedReturnDate": null,
-  "lastSeen": "2026-12-02T12:08Z"
+  "lastSeen": "2026-12-02T17:14Z"
  },
  {
   "id": "c500151-2026-27-GW1",
@@ -3105,7 +3114,7 @@
   "chance": 0,
   "expectedReturnGw": null,
   "expectedReturnDate": null,
-  "lastSeen": "2026-12-02T12:08Z"
+  "lastSeen": "2026-12-02T17:14Z"
  },
  {
   "id": "c608181-2026-27-GW1",
@@ -3144,7 +3153,7 @@
   "chance": 25,
   "expectedReturnGw": null,
   "expectedReturnDate": null,
-  "lastSeen": "2026-12-02T12:08Z"
+  "lastSeen": "2026-12-02T17:14Z"
  },
  {
   "id": "c232112-2026-27-GW1",
@@ -3174,7 +3183,7 @@
   "chance": 0,
   "expectedReturnGw": null,
   "expectedReturnDate": null,
-  "lastSeen": "2026-12-02T12:08Z"
+  "lastSeen": "2026-12-02T17:14Z"
  },
  {
   "id": "c220583-2026-27-GW1",
@@ -3204,7 +3213,7 @@
   "chance": 0,
   "expectedReturnGw": null,
   "expectedReturnDate": null,
-  "lastSeen": "2026-12-02T12:08Z"
+  "lastSeen": "2026-12-02T17:14Z"
  },
  {
   "id": "c176412-2026-27-GW1",
@@ -3243,7 +3252,7 @@
   "chance": 0,
   "expectedReturnGw": null,
   "expectedReturnDate": null,
-  "lastSeen": "2026-12-02T12:08Z"
+  "lastSeen": "2026-12-02T17:14Z"
  },
  {
   "id": "c493362-2026-27-GW1",
@@ -3273,7 +3282,7 @@
   "chance": 0,
   "expectedReturnGw": null,
   "expectedReturnDate": null,
-  "lastSeen": "2026-12-02T12:08Z"
+  "lastSeen": "2026-12-02T17:14Z"
  },
  {
   "id": "c193278-2026-27-GW12",
