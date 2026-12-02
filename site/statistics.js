@@ -3,7 +3,7 @@
   const $ = (id) => document.getElementById(id);
   const el = (tag, props, ...kids) => { const n = Object.assign(document.createElement(tag), props); n.append(...kids); return n; };
   // one row per league match this season, in this order (fpl_xpoints.py export_site)
-  const K = ['gw', 'opp', 'mins', 'starts', 'pts', 'g', 'a', 'xg', 'xa', 'xgot', 'pens', 'dc', 'bonus', 'bps', 'cs', 'saves', 'pensave', 'yc', 'rc', 'shots', 'kp', 'sot', 'bcm'];
+  const K = ['gw', 'opp', 'mins', 'starts', 'pts', 'g', 'a', 'xg', 'xa', 'xgot', 'pens', 'dc', 'bonus', 'bps', 'cs', 'saves', 'pensave', 'yc', 'rc', 'shots', 'kp', 'sot'];
   const I = Object.fromEntries(K.map((k, i) => [k, i]));
   const NPXG_PEN = 0.79;
   const state = { data: null, pos: '', sort: 'pts', dir: -1, from: 1, to: 1, season: 'cur' };
@@ -72,8 +72,6 @@
     s.kp90 = n90 && core ? s.kp / n90 : null;
     s.sot = core ? rows.reduce((t, r) => t + (r[I.sot] || 0), 0) : null;
     s.sot90 = n90 && core ? s.sot / n90 : null;
-    s.bcm = core ? rows.reduce((t, r) => t + (r[I.bcm] || 0), 0) : null;
-    s.bcm90 = n90 && core ? s.bcm / n90 : null;
     s.rows = rows;
     return s;
   }

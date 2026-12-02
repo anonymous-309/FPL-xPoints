@@ -224,7 +224,7 @@ def _save(path: Path, d: dict) -> None:
 
 # Per-match player stats (Opta, as FPL Core Insights republishes them): one request per player who played.
 STAT_COLS = ["code", "minutes_played", "xgot", "penalties_scored", "penalties_missed", "total_shots", "touches_opposition_box",
-             "chances_created", "shots_on_target", "big_chances_missed", "xg", "xa"]
+             "chances_created", "shots_on_target", "xg", "xa"]
 STAT_BUDGET = float(__import__("os").environ.get("PL_STATS_MINUTES", "15")) * 60  # stop reading after this long; the rest next run
 
 
@@ -232,7 +232,7 @@ def _stat_row(code: int, st: dict) -> list:
     f = lambda k: float(st.get(k) or 0)
     return [code, int(f("minsPlayed")), round(f("expectedGoalsOnTarget"), 4), int(f("attPenGoal")),
             int(f("attPenMiss") + f("attPenPost") + f("attPenTarget")), int(f("totalScoringAtt")), int(f("touchesInOppBox")),
-            int(f("totalAttAssist")), int(f("ontargetScoringAtt")), int(f("bigChanceMissed")), round(f("expectedGoals"), 4), round(f("expectedAssists"), 4)]
+            int(f("totalAttAssist")), int(f("ontargetScoringAtt")), round(f("expectedGoals"), 4), round(f("expectedAssists"), 4)]
 
 
 def player_stats(season: str, store: dict) -> None:
@@ -240,6 +240,11 @@ def player_stats(season: str, store: dict) -> None:
     "complete": [FPL gameweeks whose finished matches are all read]}. FPL code from FPL's opta_code ("p" + PL id)."""
     path = ROOT / "pl" / f"stats_{season}.json.gz"
     keep = _load(path) or {"cols": STAT_COLS, "matches": {}}
+    if keep.get("cols") != STAT_COLS:  # kept with other columns: keep only today's, by name
+        idx = [keep["cols"].index(c) for c in STAT_COLS]
+        for m in keep["matches"].values():
+            m["rows"] = [[r[i] for i in idx] for r in m["rows"]]
+        keep["cols"] = STAT_COLS
     boot = json.loads(F._get(f"{FPL}/bootstrap-static/"))
     code = {str(e.get("opta_code") or "").lstrip("p"): e["code"] for e in boot["elements"]}
     team = {t["id"]: t["name"] for t in boot["teams"]}
