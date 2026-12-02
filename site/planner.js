@@ -140,11 +140,11 @@
       const byXp = xi.slice().sort((a, b) => P[b].xp[t] - P[a].xp[t]);
       const rest = squad.filter((i) => !xi.includes(i));
       const gk = rest.find((i) => P[i].position === 'GK');
-      const bench = [gk].concat(S.orderBench(ps, rest.filter((i) => i !== gk))).filter((i) => i !== undefined);
+      const bench = S.bestBench(ps, xi, rest.filter((i) => i !== gk), gk, byXp[0], byXp[1], 2);
       const r = S.expectedWithSubs(ps, xi, bench, byXp[0], byXp[1], 2, false);
       ft = t === from ? ft : Math.min(S.MAX_FT, ft + 1);
       out.push({ t, chip: null, transfersAllowed: false, freeTransfers: ft, hits: 0, bank: null, xi, bench, cap: byXp[0], vice: byXp[1],
-        ins: [], outs: [], mult: 2, xpts: r.xpts, subs: r.subs, raw: xi.reduce((a, i) => a + P[i].xp[t], 0) + P[byXp[0]].xp[t] });
+        ins: [], outs: [], mult: 2, xpts: r.xpts, subs: r.subs, use: r.use, raw: xi.reduce((a, i) => a + P[i].xp[t], 0) + P[byXp[0]].xp[t] });
     }
     return out;
   }
@@ -763,7 +763,9 @@
     const newIn = new Set(w.ins);
     const rows = ['GK', 'DEF', 'MID', 'FWD'].map((pos) => el('div', { className: 'pp-row' }, ...w.xi.filter((i) => P[i].position === pos).map((i) => card(P, i, t, w, newIn.has(i)))));
     const bench = el('div', { className: 'pp-bench' }, ...w.bench.map((i, k) => el('div', { className: 'pp-slot' },
-      el('span', { className: 'pp-slot-label', textContent: k === 0 ? 'GKP' : `${k}. ${POS_LABEL[P[i].position]}` }), card(P, i, t, w, newIn.has(i)))));
+      el('span', { className: 'pp-slot-label', textContent: (k === 0 ? 'GKP' : `${k}. ${POS_LABEL[P[i].position]}`) + (w.use && w.use[k] !== undefined && w.chip !== 'bboost' ? ` · on ${Math.round(w.use[k] * 100)}%` : ''),
+        title: 'The chance he comes on: a starter does not play (each player\'s chance of not playing, yellow-card bans included) and he plays and fits the formation' }),
+      card(P, i, t, w, newIn.has(i)))));
     let moves;
     if (!w.transfersAllowed) moves = el('p', { className: 'meta', textContent: 'No transfers planned this far ahead: things change too fast. Plan again nearer the time.' });
     else if (!w.ins.length) moves = el('p', { className: 'meta', textContent: w.chip === 'freehit' ? 'Free Hit: keep the same squad.' : 'No transfer: save it.' });

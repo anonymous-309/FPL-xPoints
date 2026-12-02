@@ -706,6 +706,8 @@ def skipped(df: pd.DataFrame) -> pd.Series:
     return out
 
 
+NAILED_MIN = float(os.environ.get("FPL_NAILED_MIN", "60"))  # xMin from which the unforeseen-absence cut applies
+NAILED_CUT = float(os.environ.get("FPL_NAILED_CUT", "0.03"))  # share of matches a regular misses without warning
 BEACH_FROM_GW = int(os.environ.get("FPL_BEACH_FROM", "0"))  # 36 = on from GW36; 0 = off (tested on 2025-26: xPoints RMSE 1.891 -> 1.893)
 BEACH_MIN_USUAL = float(os.environ.get("FPL_BEACH_MIN_USUAL", "0"))  # only players whose usual minutes reach this (regulars)
 
@@ -2431,6 +2433,11 @@ class XPointsModel:
         # A player back from an injury or ban plays his usual minutes from before the absence (see minute_plan).
         avail = np.ones(len(df)) if availability is None else availability.fillna(1.0).to_numpy()
         base = usual_minutes(df)
+        # Even a regular misses some matches nobody saw coming (a knock in training or the warm-up, a late rest):
+        # NAILED_CUT off every player whose xMin is NAILED_MIN or more (2025-26 backtest: those started 95%, played
+        # 6 minutes under their xMin; 3% off xMin 60+ took xPoints RMSE 1.8749 -> 1.8726 per match).
+        pre = np.clip(base["min"] * avail, 0, 90)
+        avail = avail * np.where(pre >= NAILED_MIN, 1 - NAILED_CUT, 1.0)
         xmin = np.clip(base["min"] * avail, 0, 90)
         p_play = np.clip(base["p1"] * avail, 0, 1)
         p_60 = np.clip(base["p60"] * avail, 0, 1)
@@ -4296,7 +4303,9 @@ def pitch_profile(frame: pd.DataFrame) -> pd.DataFrame:
     there at all (his expected minutes over his usual ones), so that they add up to his expected minutes."""
     u = usual_minutes(frame)
     usual = np.nan_to_num(u["min"])
-    xmin = np.clip(usual * frame["avail"].fillna(1).to_numpy(float), 0, 90)
+    av = frame["avail"].fillna(1).to_numpy(float)
+    av = av * np.where(np.clip(usual * av, 0, 90) >= NAILED_MIN, 1 - NAILED_CUT, 1.0)  # as in predict: the unforeseen-absence cut
+    xmin = np.clip(usual * av, 0, 90)
     st = np.where(np.isnan(u["st"]), np.nan_to_num(u["p60"]), u["st"])
     ms = np.where(np.isnan(u["ms"]), np.clip(usual / np.maximum(st, 1e-6), 0, 90), u["ms"])
     mb = np.where(np.isnan(u["mb"]), 0.0, u["mb"])

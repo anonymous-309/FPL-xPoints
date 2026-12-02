@@ -375,39 +375,63 @@
     return () => { s = (s + 0x6d2b79f5) >>> 0; let t = s; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
   }
 
-  // Expected points of a gameweek team with FPL auto-subs: a starter who does not play is replaced by the first
-  // bench player (in order) who plays and keeps a legal formation; the bench goalkeeper only replaces the goalkeeper.
+  // Expected points of a gameweek team with FPL auto-subs, worked out from each player's chance of playing (p1: his
+  // chance of any minutes, with the unforeseen-absence cut and a yellow-card ban already in it). A starter who does
+  // not play is replaced by the first bench player (in order) who plays and keeps a legal formation (at least 3 DEF,
+  // 2 MID, 1 FWD); the bench keeper only replaces the keeper. Every combination of absent outfield starters (up to 5)
+  // and of bench players present is counted with its chance, the players taken as independent.
   // If the captain does not play, the vice-captain's points count double (triple with Triple Captain).
   // ps: {position, xp, p1}; xi and bench (bench[0] = goalkeeper) are indexes into ps.
-  // A gameweek's expected points for a starting 11 and bench: starters at 97% (keeper) and 95.5% (outfield), the bench
-  // by slot and position (see BENCH_POS: DEF 36/15/6%, MID or FWD 22/4/1%) and the reserve keeper at 3%; the captain's extra on him when he
-  // plays, else on the vice. Bench Boost: everyone counts in full.
+  // Returns xpts, subs (the points the bench adds) and use: the chance each bench player comes on, in bench order.
+  const MIN_XI = { DEF: 3, MID: 2, FWD: 1 };
   function expectedWithSubs(ps, xi, bench, cap, vice, mult, benchBoost) {
-    const keep = (i) => (benchBoost ? 1 : ps[i].position === 'GK' ? XI_GK : XI_OUT);
-    const ban = (i) => ps[i].ban || 0;  // chance he misses the match through a yellow-card ban (his xp already allows for it)
-    let pts = xi.reduce((a, i) => a + ps[i].xp * keep(i), 0);
+    const pr = (i) => Math.min(1, Math.max(0, ps[i].p1 === undefined || ps[i].p1 === null ? 1 : ps[i].p1));
+    let pts = xi.reduce((a, i) => a + ps[i].xp, 0);
     let subs = 0;
+    const use = bench.map(() => 0);
     if (benchBoost) {
-      bench.forEach((i) => { pts += ps[i].xp; });
+      bench.forEach((i, k) => { pts += ps[i].xp; use[k] = pr(i); });
     } else {
-      // a starter's ban chance goes to the bench: the keeper's to the reserve keeper, the outfield ones to the outfield
-      // bench in order (the first sub takes what he can, the next the rest)
-      let gkOut = 0, out = 0;
-      xi.forEach((i) => { if (ps[i].position === 'GK') gkOut += ban(i); else out += ban(i); });
-      let k = 0;
-      bench.forEach((i) => {
-        if (ps[i].position === 'GK') subs += ps[i].xp * Math.min(1, BENCH_GK + gkOut);
-        else {
-          const base = benchShare(ps[i].position, k++);
-          const add = Math.min(out, Math.max(0, 1 - base));
-          out -= add;
-          subs += ps[i].xp * (base + add);
+      const reach = bench.map(() => 0);  // chance the bench player is reached with a place he can fill
+      const gkXi = xi.find((i) => ps[i].position === 'GK');
+      const kGk = bench.findIndex((i) => i !== undefined && ps[i].position === 'GK');
+      if (kGk >= 0 && gkXi !== undefined) reach[kGk] = 1 - pr(gkXi);
+      const outXi = xi.filter((i) => ps[i].position !== 'GK');
+      const outB = bench.map((i, k) => k).filter((k) => bench[k] !== undefined && ps[bench[k]].position !== 'GK');
+      const p = outXi.map(pr);
+      const walk = (b, cnt, slots, prob) => {
+        if (!slots || b === outB.length || prob < 1e-10) return;
+        const k = outB[b], s = bench[k], pos = ps[s].position;
+        const c2 = Object.assign({}, cnt, { [pos]: cnt[pos] + 1 });
+        const need = Object.keys(MIN_XI).reduce((a, q) => a + Math.max(0, MIN_XI[q] - c2[q]), 0);
+        if (need > slots - 1) { walk(b + 1, cnt, slots, prob); return; }  // would leave an illegal formation: skipped
+        reach[k] += prob;
+        walk(b + 1, c2, slots - 1, prob * pr(s));
+        walk(b + 1, cnt, slots, prob * (1 - pr(s)));
+      };
+      const go = (k, absent, prob) => {
+        if (prob < 1e-10) return;
+        if (k === outXi.length) {
+          if (!absent.length) return;
+          const cnt = { DEF: 0, MID: 0, FWD: 0 };
+          outXi.forEach((i, j) => { if (!absent.includes(j)) cnt[ps[i].position]++; });
+          walk(0, cnt, absent.length, prob);
+          return;
         }
+        go(k + 1, absent, prob * p[k]);
+        if (absent.length < 5) go(k + 1, absent.concat([k]), prob * (1 - p[k]));
+      };
+      go(0, [], 1);
+      bench.forEach((i, k) => {
+        if (i === undefined) return;
+        subs += reach[k] * ps[i].xp;  // his xp already allows for his own chance of not playing
+        use[k] = reach[k] * pr(i);
       });
     }
-    const kc = keep(cap) * (1 - ban(cap));
-    pts += (mult - 1) * (ps[cap].xp * keep(cap) + (vice !== undefined && vice !== null ? (1 - kc) * ps[vice].xp * keep(vice) : 0));
-    return { xpts: pts + subs, subs };
+    if (cap !== undefined && cap !== null) {
+      pts += (mult - 1) * (ps[cap].xp + (vice !== undefined && vice !== null ? (1 - pr(cap)) * ps[vice].xp : 0));
+    }
+    return { xpts: pts + subs, subs, use };
   }
 
   // Bench order (outfield) that gets the most from auto-subs.
@@ -415,8 +439,8 @@
     const perms = (a) => (a.length <= 1 ? [a] : a.flatMap((x, i) => perms(a.slice(0, i).concat(a.slice(i + 1))).map((r) => [x].concat(r))));
     let best = null;
     perms(benchOut).forEach((order) => {
-      const bench = [gkBench].concat(order);
-      const r = expectedWithSubs(ps, xi, bench, cap, vice, mult, false, 1500);
+      const bench = (gkBench === undefined ? [] : [gkBench]).concat(order);
+      const r = expectedWithSubs(ps, xi, bench, cap, vice, mult, false);
       if (!best || r.xpts > best.r.xpts + 1e-9) best = { bench, r };
     });
     return best.bench;
@@ -481,6 +505,7 @@
         freeTransfers: ftNow, hits, bank: values[`bank${t}`] !== undefined ? Math.round(values[`bank${t}`] * 10) / 10 : null,
         xi, bench, cap, vice, ins, outs, mult,
         xpts: r.xpts - HIT * hits, subs: bb ? 0 : r.subs, raw: raw - HIT * hits,
+        use: r.use,
       });
     }
     return weeks;
@@ -611,7 +636,7 @@
     });
   }
 
-  const api = { BENCH_SLOTS, BENCH_POS, benchShare, orderBench, BENCH_GK, build, toLP, decode, pool, expectedWithSubs, option, sameOption, simulate, DEPTH, HIT, MAX_FT, DEFAULTS };
+  const api = { BENCH_SLOTS, BENCH_POS, benchShare, orderBench, bestBench, BENCH_GK, build, toLP, decode, pool, expectedWithSubs, option, sameOption, simulate, DEPTH, HIT, MAX_FT, DEFAULTS };
   if (typeof module === 'object' && module.exports) module.exports = api;
   root.PlannerSolve = api;
 })(typeof self !== 'undefined' ? self : this);
