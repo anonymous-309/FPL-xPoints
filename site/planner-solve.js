@@ -638,7 +638,7 @@
     });
   }
 
-  const api = { BENCH_SLOTS, BENCH_POS, benchShare, orderBench, bestBench, BENCH_GK, build, toLP, decode, pool, expectedWithSubs, option, sameOption, simulate, DEPTH, HIT, MAX_FT, DEFAULTS };
+  const api = { P1_MAX, BENCH_SLOTS, BENCH_POS, benchShare, orderBench, bestBench, BENCH_GK, build, toLP, decode, pool, expectedWithSubs, option, sameOption, simulate, DEPTH, HIT, MAX_FT, DEFAULTS };
   if (typeof module === 'object' && module.exports) module.exports = api;
   root.PlannerSolve = api;
 })(typeof self !== 'undefined' ? self : this);

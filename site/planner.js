@@ -764,11 +764,14 @@
     if (ch) ch.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
 
+  // the chance a starter gets on the pitch at all (Appearance 1+, at most 97%, a yellow-card ban included): what decides the auto-subs
+  const APP_TIP = 'Appearance 1+: his chance of any minutes (at most 97%; a yellow-card ban included). A starter who does not play is replaced from the bench';
   function weekView(w) {
     const { P, gws } = state.plan;
     const t = w.t;
     const newIn = new Set(w.ins);
-    const rows = ['GK', 'DEF', 'MID', 'FWD'].map((pos) => el('div', { className: 'pp-row' }, ...w.xi.filter((i) => P[i].position === pos).map((i) => card(P, i, t, w, newIn.has(i)))));
+    const rows = ['GK', 'DEF', 'MID', 'FWD'].map((pos) => el('div', { className: 'pp-row' }, ...w.xi.filter((i) => P[i].position === pos).map((i) =>
+      el('div', { className: 'pp-slot pp-start' }, el('span', { className: 'pp-slot-label', textContent: `Plays ${Math.round(Math.min(S.P1_MAX, P[i].p1[t] || 0) * 100)}%`, title: APP_TIP }), card(P, i, t, w, newIn.has(i))))));
     const bench = el('div', { className: 'pp-bench' }, ...w.bench.map((i, k) => el('div', { className: 'pp-slot' },
       el('span', { className: 'pp-slot-label', textContent: (k === 0 ? 'GKP' : `${k}. ${POS_LABEL[P[i].position]}`) + (w.use && w.use[k] !== undefined && w.chip !== 'bboost' ? ` · on ${Math.round(w.use[k] * 100)}%` : ''),
         title: 'The chance he comes on: a starter does not play (each player\'s chance of not playing, yellow-card bans included) and he plays and fits the formation' }),
@@ -1236,7 +1239,8 @@
       cardEl.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); } });
       return cardEl;
     };
-    const rows = ['GK', 'DEF', 'MID', 'FWD'].map((pos) => el('div', { className: 'pp-row' }, ...L.xi.filter((p) => p.position === pos).map(mcard)));
+    const rows = ['GK', 'DEF', 'MID', 'FWD'].map((pos) => el('div', { className: 'pp-row' }, ...L.xi.filter((p) => p.position === pos).map((p) =>
+      el('div', { className: 'pp-slot pp-start' }, el('span', { className: 'pp-slot-label', textContent: `Plays ${Math.round(Math.min(S.P1_MAX, L.p1 ? L.p1.get(p.id) : 1) * 100)}%`, title: APP_TIP }), mcard(p)))));
     const use = lineScore(L, 'use') || [];
     const bench = el('div', { className: 'pp-bench' }, ...L.bench.map((p, k) => el('div', { className: 'pp-slot' },
       el('span', { className: 'pp-slot-label', textContent: (k === 0 ? 'GKP' : `${k}. ${POS_LABEL[p.position]}`) + (use[k] !== undefined ? ` · on ${Math.round(use[k] * 100)}%` : ''),
