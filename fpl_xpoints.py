@@ -4952,6 +4952,19 @@ PART_NAMES = {"pts_app": "app", "pts_goal": "goal", "pts_ast": "assist", "pts_bo
               "pts_conc": "conceded", "pts_save": "saves", "pts_pensave": "pensave", "pts_penmiss": "penmiss", "pts_own": "own", "pts_defcon": "defcon", "pts_card": "cards"}
 
 
+def decayed_record(r) -> dict | None:
+    """A player's decayed sums the model works from (each match weighs half as much 12 matches later; at most the
+    latest 38): 90s played, non-penalty goals and xG, xGOT on the xG it is known for, fantasy and real assists, xA,
+    DefCon actions over their 90s, touches in the opposition box over their 90s."""
+    def g(c, nd=2):
+        x = pd.to_numeric(r.get(c, np.nan), errors="coerce") if hasattr(r, "get") else np.nan
+        return None if pd.isna(x) else round(float(x), nd)
+    if g("L_n90") is None:
+        return None
+    return {"n90": g("L_n90", 1), "g": g("L_g"), "xg": g("L_xg"), "xgot": g("F_xgot"), "xgk": g("F_xgk"), "fg": g("F_g"), "fxg": g("F_xg"),
+            "a": g("L_a"), "ra": g("L_ra"), "xa": g("L_xa"), "dcs": g("L_dcs", 1), "dcn": g("L_dcn", 1), "box": g("L_box", 1), "boxn90": g("L_boxn90", 1)}
+
+
 def player_steps(res: pd.DataFrame) -> dict:
     """For each player and upcoming match: the steps from his own record to the figures shown (per 90)."""
     def v(x, nd=3):
@@ -5188,6 +5201,8 @@ def export_site(data_dir: Path, seasons: list[str], horizon: int, out_dir: Path,
             "xgi90": None if pd.isna(r["role_xgi90"]) else round(float(r["role_xgi90"]), 3),
             "minUsual": round(float(r["min_usual"]), 1),
             "ycWarn": YC_WARN.get(r["pid"]),
+            # his record as the model weighs it (latest 38 matches, half-life 12): sums, for the xPoints pop-up
+            "dec": decayed_record(r),
             # his minutes in his recent 60+ matches and in his recent 1-59 matches (null if none in his last 5)
             "min60": None if pd.isna(r.get("m60_raw", np.nan)) else round(float(r["m60_raw"]), 1),
             "min1": None if pd.isna(r.get("m1_raw", np.nan)) else round(float(r["m1_raw"]), 1),
