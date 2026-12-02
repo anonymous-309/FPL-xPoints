@@ -91,18 +91,25 @@
     const own = new Map(state.team.squad.map((s) => [s.id, s]));
     const byId = new Map(state.data.players.map((p) => [p.id, p]));
     const out = state.data.players.map((p) => {
-      const xp = [], p1 = [], opp = [], bans = [];
+      const xp = [], xt = [], p1 = [], opp = [], bans = [];
       gws.forEach((g) => {
         const d = XMin.view(state.overrides, p, g);
         // one yellow short of a ban: weighed by the chance he misses this match through it
         const ban = (p.byGw[g] && p.byGw[g].ban) || 0;
         bans.push(ban);
-        xp.push(d ? Math.max(0, d.xpts) * (1 - ban) : 0);
-        opp.push(d ? d.opp : []);
+        // xt: his xPoints as on the xPoints page (what the cards show). p1: his chance of playing as the plans count it,
+        // at most 97% and with a yellow-card ban taken off; xp: his xPoints scaled by that over the model's own chance
+        // (Appearance 1+), what the plan totals add up
+        const pts = d ? Math.max(0, d.xpts) : 0;
         // with the viewer's own minutes he plays if they are above 0
-        p1.push((!d ? 0 : d.edited && d.edited !== 'model' ? (d.mins.some((m) => m > 0) ? 1 : 0) : (d.pApp1 ?? 1)) * (1 - ban));
+        const app = !d ? 0 : d.edited && d.edited !== 'model' ? (d.mins.some((m) => m > 0) ? 1 : 0) : (d.pApp1 ?? 1);
+        const pl = Math.min(S.P1_MAX, app) * (1 - ban);
+        xt.push(pts);
+        p1.push(pl);
+        xp.push(app > 0 ? pts * pl / app : 0);
+        opp.push(d ? d.opp : []);
       });
-      return { id: p.id, name: p.name, team: p.team, position: p.position, price: p.price, owned: own.has(p.id), sell: own.get(p.id)?.sell, xp, p1, opp, ban: bans, status: p.status || 'a' };
+      return { id: p.id, name: p.name, team: p.team, position: p.position, price: p.price, owned: own.has(p.id), sell: own.get(p.id)?.sell, xp, xt, p1, opp, ban: bans, status: p.status || 'a' };
     });
     // an owned player with no prediction (left the league): kept with no points
     own.forEach((s, id) => {
@@ -673,12 +680,12 @@
     el('span', { className: 'week-dec' }, ' · ', el('b', { textContent: f1(x * weekF(t, 'decay')) }), ' Decay'));
   function card(P, i, t, w, isNew) {
     const p = P[i];
-    const pts = p.xp[t] * (i === w.cap ? w.mult : 1) * weekF(t, state.plan.mode);
+    const pts = p.xt ? p.xt[t] : p.xp[t];  // as on the xPoints page
     const badges = [];
     if (i === w.cap) badges.push(el('span', { className: 'pp-badge cap', textContent: w.mult === 3 ? 'TC' : 'C', title: w.mult === 3 ? 'Triple captain' : 'Captain' }));
     else if (i === w.vice) badges.push(el('span', { className: 'pp-badge vice', textContent: 'V', title: 'Vice-captain' }));
     if (isNew) badges.push(el('span', { className: 'pp-badge new', textContent: 'IN', title: 'Bought this gameweek' }));
-    const c = el('div', { className: 'pp-card', tabIndex: 0, role: 'button', title: `${p.name}, ${p.team} ${p.position} £${p.price.toFixed(1)}: ${f1(p.xp[t])} xPts${i === w.cap ? ` × ${w.mult}` : ''}, plays ${Math.round(p.p1[t] * 100)}%. Tap for the details` },
+    const c = el('div', { className: 'pp-card', tabIndex: 0, role: 'button', title: `${p.name}, ${p.team} ${p.position} £${p.price.toFixed(1)}: ${f1(pts)} xPts (xPoints page)${i === w.cap ? `, captain × ${w.mult}` : ''}; plays ${Math.round(p.p1[t] * 100)}%, so ${f1(p.xp[t])} in the plan total. Tap for the details` },
       el('div', { className: 'pp-badges' }, ...badges), shirt(p.team, p.position === 'GK'),
       el('span', { className: 'pp-name', textContent: p.name }),
       el('span', { className: 'pp-pts', textContent: f1(pts) }),
@@ -697,7 +704,13 @@
     const v = XMin.view(state.overrides, p, String(g));
     if (!v) return 0;
     const ban = (p.byGw && p.byGw[String(g)] && p.byGw[String(g)].ban) || 0;
-    return (v.edited && v.edited !== 'model' ? (v.mins && v.mins.some((m) => m > 0) ? 1 : 0) : (v.pApp1 ?? 1)) * (1 - ban);
+    return Math.min(S.P1_MAX, appOf(p, g)) * (1 - ban);
+  };
+  // the model's own chance he plays (Appearance 1+), the viewer's minutes counted
+  const appOf = (p, g) => {
+    const v = XMin.view(state.overrides, p, String(g));
+    if (!v) return 0;
+    return v.edited && v.edited !== 'model' ? (v.mins && v.mins.some((m) => m > 0) ? 1 : 0) : (v.pApp1 ?? 1);
   };
   // A tapped player: Replace / Remove first, then his row from the xPoints table (every gameweek planned, with the
   // opponents), the total as the plans count it, and the breakdown of the gameweek on show.
@@ -771,7 +784,7 @@
     const t = w.t;
     const newIn = new Set(w.ins);
     const rows = ['GK', 'DEF', 'MID', 'FWD'].map((pos) => el('div', { className: 'pp-row' }, ...w.xi.filter((i) => P[i].position === pos).map((i) =>
-      el('div', { className: 'pp-slot pp-start' }, el('span', { className: 'pp-slot-label', textContent: `Plays ${Math.round(Math.min(S.P1_MAX, P[i].p1[t] || 0) * 100)}%`, title: APP_TIP }), card(P, i, t, w, newIn.has(i))))));
+      el('div', { className: 'pp-slot pp-start' }, el('span', { className: 'pp-slot-label', textContent: `Plays ${Math.round((P[i].p1[t] || 0) * 100)}%`, title: APP_TIP }), card(P, i, t, w, newIn.has(i))))));
     const bench = el('div', { className: 'pp-bench' }, ...w.bench.map((i, k) => el('div', { className: 'pp-slot' },
       el('span', { className: 'pp-slot-label', textContent: (k === 0 ? 'GKP' : `${k}. ${POS_LABEL[P[i].position]}`) + (w.use && w.use[k] !== undefined && w.chip !== 'bboost' ? ` · on ${Math.round(w.use[k] * 100)}%` : ''),
         title: 'The chance he comes on: a starter does not play (each player\'s chance of not playing, yellow-card bans included) and he plays and fits the formation' }),
@@ -1171,19 +1184,22 @@
     const rest = out.filter((p) => !xi.includes(p));
     const caps = xi.slice().sort(by);
     const p1 = new Map(players.map((p) => [p.id, p1Of(p, g)]));
+    const app = new Map(players.map((p) => [p.id, appOf(p, g)]));
+    const xs = (p) => (app.get(p.id) > 0 ? xp.get(p.id) * p1.get(p.id) / app.get(p.id) : 0);  // as the plans count him
     // bench order that gets the most from auto-subs, from everyone's chance of playing
     const all = xi.concat(gks.slice(1), rest);
-    const ps = all.map((p) => ({ position: p.position, xp: xp.get(p.id), p1: p1.get(p.id) }));
+    const ps = all.map((p) => ({ position: p.position, xp: xs(p), p1: p1.get(p.id) }));
     const ix = (p) => all.indexOf(p);
     const gkB = gks[1] ? ix(gks[1]) : undefined;
     const order = S.bestBench(ps, xi.map(ix), rest.map(ix), gkB, caps[0] ? ix(caps[0]) : undefined, caps[1] ? ix(caps[1]) : undefined, 2);
     const bench = order.map((k) => all[k]);
-    return { xi, bench, cap: caps[0], vice: caps[1], xp, p1 };
+    return { xi, bench, cap: caps[0], vice: caps[1], xp, p1, app };
   }
   // a line-up's expected points as the plans count them (auto-subs from everyone's chance of playing, captain)
   function lineScore(L, part) {
     const all = L.xi.concat(L.bench);
-    const ps = all.map((p) => ({ position: p.position, xp: L.xp.get(p.id), p1: L.p1 ? L.p1.get(p.id) : 1 }));
+    const sc = (p) => (L.p1 && L.app && L.app.get(p.id) > 0 ? L.p1.get(p.id) / L.app.get(p.id) : 1);  // his xPoints as the plans count them
+    const ps = all.map((p) => ({ position: p.position, xp: L.xp.get(p.id) * sc(p), p1: L.p1 ? L.p1.get(p.id) : 1 }));
     const ix = (p) => (p ? all.indexOf(p) : null);
     const r = S.expectedWithSubs(ps, L.xi.map(ix), L.bench.map(ix), ix(L.cap), ix(L.vice), 2, false);
     return part === 'subs' ? r.subs : part === 'use' ? r.use : r.xpts;
@@ -1240,7 +1256,7 @@
       return cardEl;
     };
     const rows = ['GK', 'DEF', 'MID', 'FWD'].map((pos) => el('div', { className: 'pp-row' }, ...L.xi.filter((p) => p.position === pos).map((p) =>
-      el('div', { className: 'pp-slot pp-start' }, el('span', { className: 'pp-slot-label', textContent: `Plays ${Math.round(Math.min(S.P1_MAX, L.p1 ? L.p1.get(p.id) : 1) * 100)}%`, title: APP_TIP }), mcard(p)))));
+      el('div', { className: 'pp-slot pp-start' }, el('span', { className: 'pp-slot-label', textContent: `Plays ${Math.round((L.p1 ? L.p1.get(p.id) : 1) * 100)}%`, title: APP_TIP }), mcard(p)))));
     const use = lineScore(L, 'use') || [];
     const bench = el('div', { className: 'pp-bench' }, ...L.bench.map((p, k) => el('div', { className: 'pp-slot' },
       el('span', { className: 'pp-slot-label', textContent: (k === 0 ? 'GKP' : `${k}. ${POS_LABEL[p.position]}`) + (use[k] !== undefined ? ` · on ${Math.round(use[k] * 100)}%` : ''),
