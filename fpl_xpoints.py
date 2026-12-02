@@ -1813,9 +1813,9 @@ def build_features(df: pd.DataFrame, fm_oop: dict | None = None) -> pd.DataFrame
             p.loc[up, "role"] = played
     # Where FotMob's line-ups know his recent places, they decide instead (coming gameweeks): the share below.
     if fm_oop:
-        fut_tf = df.loc[df["future"], "tf"].max() if df["future"].any() else None
-        if fut_tf is not None:
-            p.loc[(p["position"] == "DEF") & p["pid"].isin(list(fm_oop)) & (p["tf"] == fut_tf), "role"] = "DEF"
+        fut_tfs = df.loc[df["future"], "tf"].unique()  # every coming gameweek, not only the last one
+        if len(fut_tfs):
+            p.loc[(p["position"] == "DEF") & p["pid"].isin(list(fm_oop)) & p["tf"].isin(fut_tfs), "role"] = "DEF"
     for played in ("MID", "FWD"):
         for c in ("role_box90", "role_xgi90"):
             p[f"med_{c}_{played}"] = med.at[played, c] if played in med.index else np.nan
