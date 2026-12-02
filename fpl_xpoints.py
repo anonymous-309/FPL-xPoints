@@ -1734,7 +1734,7 @@ def oop_from_archive(df: pd.DataFrame) -> dict:
     if cur.empty:
         return {}
     pos = fm_start_positions(cur)
-    st = cur.assign(_r=pos.map(lambda v: ROLE_OF(v) if pd.notna(v) else None), _k=pd.to_datetime(cur["kickoff_time"], errors="coerce", utc=True))
+    st = cur.assign(_r=pos.map(lambda v: ({103: "RW", 107: "LW"}.get(int(v)) or ROLE_OF(v)) if pd.notna(v) else None), _k=pd.to_datetime(cur["kickoff_time"], errors="coerce", utc=True))
     st = st[st["_r"].notna() & (st["position"] == "DEF")].sort_values(["pid", "_k"])
     out = {}
     for pid, g in st.groupby("pid"):
@@ -1744,7 +1744,7 @@ def oop_from_archive(df: pd.DataFrame) -> dict:
         w = list(range(1, len(last) + 1))
         share = sum(wi for wi, r in zip(w, last) if role_base(r) in OOP_MID_ROLES) / sum(w)
         out[pid] = {"share": round(share if share > OOP_MIN_SHARE else 0.0, 3), "last": last}
-    print(f"FotMob places from the archive: {len(out)} defenders; in midfield or on a wing: "
+    print(f"Starting places from the archive (Premier League line-ups): {len(out)} defenders; in midfield or on a wing: "
           + ", ".join(f"{k} {v['share']:.0%}" for k, v in out.items() if v["share"] > 0))
     return out
 
@@ -4779,6 +4779,12 @@ def predict_frame(data_dir: Path, seasons: list[str], horizon: int, offline: boo
     else:
         log = json.loads(INJURY_LOG.read_text(encoding="utf-8")) if offline and INJURY_LOG.exists() else ([] if offline else update_injury_log(df, first))
     hurt, covered, fm_oop = injury_subs(cache, offline, _api("bootstrap-static/", cache, offline))
+    try:  # starting places from the kept line-ups (the Premier League site's, archive/fotmob)
+        arch = oop_from_archive(df)
+        if arch:
+            fm_oop = arch
+    except Exception as e:
+        print(f"Starting places from the archive not read ({e})")
     FM_PLACES.clear()
     FM_PLACES.update({k: v["last"] for k, v in fm_oop.items() if v["share"] > 0})
     FM_SHARE.clear()

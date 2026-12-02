@@ -358,13 +358,18 @@ def run(season: str) -> None:
     for d, h in ((fm, have), (gl, have_g)):  # FotMob read the match after all: keep one copy
         for k in [k for k, v in d.items() if k.startswith("pl") and (F._club(v.get("home")), F._club(v.get("away"))) in h]:
             del d[k]
-    added = 0
+    added, replaced = 0, 0
+    fm_key = {(F._club(v.get("home")), F._club(v.get("away"))): k for k, v in fm.items() if not k.startswith("pl")}
     for mid, m in store.items():
         pair = (F._club(m["home"]), F._club(m["away"]))
         entry, goals = to_fotmob(m)
         if pair not in have:
             fm[f"pl{mid}"] = entry
             added += 1
+        else:  # FotMob's match: the line-up (places) and events from the Premier League site, FotMob's stats kept
+            k = fm_key[pair]
+            fm[k]["lineup"], fm[k]["ev"], fm[k]["lineupSrc"] = entry["lineup"], entry["ev"], "pl"
+            replaced += 1
         if pair not in have_g:
             gl[f"pl{mid}"] = goals
     # in-match injuries, starters' places, reds and substitutions for injury_subs.json (FotMob's format, key "pl<id>")
@@ -397,7 +402,7 @@ def run(season: str) -> None:
           f"{sum(len(v['injured']) for k, v in inj.items() if k.startswith('pl'))} injury substitutions")
     _save(fm_path, fm)
     _save(g_path, gl)
-    print(f"PL -> FotMob-format archive {season}: {added} matches from the PL site, {len(fm)} in all")
+    print(f"PL -> FotMob-format archive {season}: {added} matches from the PL site, {replaced} FotMob matches given its line-ups and events, {len(fm)} in all")
     try:
         player_stats(season, store)
     except Exception as e:

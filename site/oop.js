@@ -3,7 +3,7 @@
   const $ = (id) => document.getElementById(id);
   const el = (tag, props, ...kids) => { const n = Object.assign(document.createElement(tag), props); n.append(...kids); return n; };
   const state = { rows: [], sort: 'xgi90', dir: -1 };
-  const COLS = [['name', 'Player'], ['position', 'FPL position'], ['role', 'Plays as'], ['places', 'Last starts (FotMob)'], ['price', 'Price'], ['box90', 'Box touches /90'], ['xgi90', 'npxGI /90'],
+  const COLS = [['name', 'Player'], ['position', 'FPL position'], ['role', 'Plays as'], ['places', 'Last starts (Premier League)'], ['price', 'Price'], ['box90', 'Box touches /90'], ['xgi90', 'npxGI /90'],
     ['score', 'Score 1+'], ['assist', 'Assist 1+'], ['xpts', 'xPoints next 5']];
 
   function render() {
