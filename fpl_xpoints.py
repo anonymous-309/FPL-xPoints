@@ -194,13 +194,13 @@ def _core_season(season: str) -> str:
 
 
 def download_core(data_dir: Path, seasons: list[str]) -> None:
-    """Per-match player stats from FPL Core Insights (xGOT, penalties). The current season is refreshed every run."""
+    """Per-match player stats from FPL Core Insights (xGOT, penalties), past seasons only (it starts in 2024-25), read once."""
     for s in seasons:
-        if s < "2024-25":
+        if s < "2024-25" or s >= CURRENT_SEASON:
             continue
         out = data_dir / s / "core"
         out.mkdir(parents=True, exist_ok=True)
-        if s != CURRENT_SEASON and (out / "players.csv").exists() and len(list(out.glob("pms_gw*.csv"))) >= 38:
+        if (out / "players.csv").exists() and len(list(out.glob("pms_gw*.csv"))) >= 38:
             print(f"{s}: Core Insights already downloaded")
             continue
         cs = _core_season(s)
@@ -219,7 +219,7 @@ def download_core(data_dir: Path, seasons: list[str]) -> None:
         print(f"{s}: Core Insights {got} gameweek files")
 
 
-def load_pl_stats(season: str) -> tuple[pd.DataFrame, list]:
+def load_pl_stats(season: str, complete_only: bool = True) -> tuple[pd.DataFrame, list]:
     """Per-match player stats read from the Premier League site (tools/pl_archive.py), in load_core's columns, and the
     gameweeks they fully cover. The same Opta numbers FPL Core Insights republishes."""
     path = Path(__file__).resolve().parent / "archive" / "pl" / f"stats_{season}.json.gz"
@@ -228,10 +228,10 @@ def load_pl_stats(season: str) -> tuple[pd.DataFrame, list]:
     keep = json.loads(gzip.decompress(path.read_bytes()))
     rows = [[m["gw"]] + r for m in keep.get("matches", {}).values() if m.get("gw") for r in m["rows"]]
     complete = [int(g) for g in keep.get("complete") or []]
-    if not rows or not complete:
+    if not rows or (complete_only and not complete):
         return pd.DataFrame(), []
     d = pd.DataFrame(rows, columns=["GW"] + keep["cols"])
-    d = d[d["GW"].isin(complete) & (d["minutes_played"] > 0)]
+    d = d[(d["GW"].isin(complete) if complete_only else True) & (d["minutes_played"] > 0)]
     g = d.groupby(["GW", "code"], as_index=False).agg(core_xgot=("xgot", "sum"), core_pen_scored=("penalties_scored", "sum"),
                                                      core_pen_missed=("penalties_missed", "sum"), core_shots=("total_shots", "sum"),
                                                      core_box=("touches_opposition_box", "sum"), core_kp=("chances_created", "sum"), core_sot=("shots_on_target", "sum"))
@@ -239,7 +239,12 @@ def load_pl_stats(season: str) -> tuple[pd.DataFrame, list]:
 
 
 def load_core(data_dir: Path, season: str) -> pd.DataFrame:
-    """Core Insights' per-match stats, with the Premier League site's own (load_pl_stats) taking over the gameweeks it covers."""
+    """Per-match player stats: this season's from the Premier League site only (every match read so far), past
+    seasons' from Core Insights, with the Premier League site's taking over any gameweek it has fully read."""
+    if season >= CURRENT_SEASON:
+        pl, gws = load_pl_stats(season, complete_only=False)
+        print(f"{season}: player match stats from the Premier League site ({len(pl)} player-gameweeks)")
+        return pl
     core = _load_core_insights(data_dir, season)
     pl, gws = load_pl_stats(season)
     if pl.empty:
@@ -5664,7 +5669,7 @@ def main() -> None:
     a = ap.parse_args()
     if a.command == "download":
         download(a.data_dir, a.seasons)
-        download_core(a.data_dir, a.seasons + [CURRENT_SEASON])
+        download_core(a.data_dir, a.seasons)  # past seasons only, once (this season's match stats: the Premier League site)
     elif a.command == "backtest":
         feat = build_features(load_history(a.data_dir, a.seasons))
         season = a.test_season or a.seasons[-1]
