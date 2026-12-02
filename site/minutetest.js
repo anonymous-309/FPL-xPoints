@@ -190,11 +190,14 @@
     render();
   }));
 
-  fetch('minutes_test.json', { cache: 'no-cache' }).then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); }).then((d) => {
+  const SEASON = new URLSearchParams(location.search).get('season');
+  fetch(SEASON && /^\d{4}-\d{2}$/.test(SEASON) ? `minutes_test_${SEASON}.json` : 'minutes_test.json', { cache: 'no-cache' }).then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); }).then((d) => {
     d.players.forEach((p) => { p.x = p.x || []; });
     const cal = buildSlots(d.players);
     state.slots = cal.slots;
     state.data = d.players.map((p) => summarise(p, cal.gwSlot));
+    document.querySelector('h1').textContent = `Test: Minute ${d.season}`;
+    document.title = `Test: Minute ${d.season} FPL`;
     $('status').textContent = `Season ${d.season}: minutes played, and the xMin given before each league match`;
     [...new Set(state.data.map((p) => p.t))].sort().forEach((t) => $('team').append(el('option', { value: t, textContent: t })));
     $('wrap').hidden = false;

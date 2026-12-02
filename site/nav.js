@@ -8,13 +8,16 @@
       ['statistics.html', 'Statistics', 'This season and the two before: points, xG, xA, DefCon, BPS…'],
       ['setpieces.html', 'Set pieces', 'Penalty, free kick and corner takers'], ['oop.html', 'OOP', 'Out of position players'],
       ['injuries.html', 'Injuries', 'Absence log']]],
-    ['About', [['minutetest.html', 'Minutes test', 'Last season: xMin against minutes played'], ['fhwc.html', 'FH & WC', 'Best Free Hit and Wildcard teams against what they scored'], ['accuracy.html', 'Accuracy', 'Model against real results'],
+    ['About', [['minutetest.html', 'Test: Minute 2025-26', 'xMin against minutes played'], ['minutetest.html?season=2024-25', 'Test: Minute 2024-25', 'xMin against minutes played'], ['fhwc.html', 'Test: FH & WC', 'Best Free Hit and Wildcard teams against what they scored'], ['accuracy.html', 'Accuracy', 'Model against real results'],
       ['points.html', 'Where points come from', 'Last season, core players: appearance, goals, assists, clean sheets, DefCon, bonus'],
       ['explain.html', 'How it works', 'The formula, step by step'], ['admin.html', 'Admin', 'Minutes and absences']]],
   ];
   const nav = document.querySelector('nav.sitenav');
   if (!nav) return;
-  const here = location.pathname.split('/').pop() || 'index.html';
+  const herePath = location.pathname.split('/').pop() || 'index.html';
+  const hereFull = herePath + location.search;
+  const allHrefs = GROUPS.flatMap(([, pages]) => pages.map((x) => x[0]));
+  const isHere = (href) => href === hereFull || (href === herePath && !allHrefs.includes(hereFull));
   const el = (tag, props, ...kids) => { const n = Object.assign(document.createElement(tag), props || {}); n.append(...kids); return n; };
 
   const button = el('button', { type: 'button', className: 'menu-btn', ariaExpanded: 'false' },
@@ -26,7 +29,7 @@
   GROUPS.forEach(([title, pages]) => {
     panel.append(el('p', { className: 'menu-group', textContent: title }), el('ul', {}, ...pages.map(([href, name, desc]) => {
       const a = el('a', { href }, el('b', { textContent: name }), el('span', { textContent: desc }));
-      if (href === here) { a.setAttribute('aria-current', 'page'); a.className = 'current'; }
+      if (isHere(href)) { a.setAttribute('aria-current', 'page'); a.className = 'current'; }
       return el('li', {}, a);
     })));
   });
