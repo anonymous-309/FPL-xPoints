@@ -705,21 +705,49 @@ BEACH_FROM_GW = int(os.environ.get("FPL_BEACH_FROM", "0"))  # 36 = on from GW36;
 BEACH_MIN_USUAL = float(os.environ.get("FPL_BEACH_MIN_USUAL", "0"))  # only players whose usual minutes reach this (regulars)
 
 
+XMIN_ARCHIVE = Path(__file__).resolve().parent / "archive" / "xmin"  # xMin before each match of a tested season (backtest)
+
+
+def save_xmin(pred: pd.DataFrame, season: str) -> None:
+    """Keeps the backtest's xMin of every match of a finished season (archive/xmin/<season>.json.gz:
+    {pid: [[gameweek, fixture, xMin]]}), for the on-the-beach rule of the next season."""
+    d = pred[pred["season"] == season] if "season" in pred else pred
+    d = d[d["xmin"].notna()]
+    out = {str(pid): [[int(r.GW), int(r.fixture), round(float(r.xmin), 1)] for r in g.itertuples()] for pid, g in d.groupby("pid")}
+    XMIN_ARCHIVE.mkdir(parents=True, exist_ok=True)
+    (XMIN_ARCHIVE / f"{season}.json.gz").write_bytes(gzip.compress(json.dumps(out, separators=(",", ":")).encode()))
+    print(f"xMin of {season} kept: {sum(len(v) for v in out.values())} matches")
+
+
 def beach_skip(df: pd.DataFrame) -> pd.DataFrame:
     """"On the beach": in the last gameweeks of a finished season (BEACH_FROM_GW-38) a match he played fewer minutes
-    than his usual (the weighted average of his last 5 matches before that run-in, as xMin starts from) is left out of
-    the minutes formula, so end-of-season rotation does not carry into the next season."""
+    than the xMin he was given before it (the backtest's, archive/xmin) is left out of the minutes formula, so
+    end-of-season rotation does not carry into the next season. Seasons without kept xMin: his usual minutes instead
+    (the weighted average of his last 5 matches before that run-in)."""
     df["beach_skip"] = False
     if not BEACH_FROM_GW:
         return df
     sk = skipped(df)
     past = (df["season"] < CURRENT_SEASON) & ~df["future"] & df["minutes"].notna()
     o = df[past & ~sk].sort_values(["pid", "season", "kickoff_time", "fixture"])
-    flag = []
+    flag, used = [], {}
+    for season in o["season"].unique():
+        f = XMIN_ARCHIVE / f"{season}.json.gz"
+        if f.exists():
+            kept = json.loads(gzip.decompress(f.read_bytes()))
+            used[season] = {(pid, fx): xm for pid, rows in kept.items() for gw, fx, xm in rows if gw >= BEACH_FROM_GW}
     for (pid, season), g in o.groupby(["pid", "season"], sort=False):
-        before = g[g["GW"] < BEACH_FROM_GW]["minutes"].astype(float).to_numpy()[::-1][:5]
         late = g[g["GW"] >= BEACH_FROM_GW]
-        if not len(before) or late.empty:
+        if late.empty:
+            continue
+        if season in used:
+            xm = pd.Series([used[season].get((str(pid), int(fx))) for fx in late["fixture"]], index=late.index, dtype=float)
+            if BEACH_MIN_USUAL:
+                xm = xm.where(xm >= BEACH_MIN_USUAL)
+            flag += list(late.index[xm.notna() & (late["minutes"].astype(float) < xm)])
+            continue
+        before = g[g["GW"] < BEACH_FROM_GW]["minutes"].astype(float).to_numpy()[::-1][:5]
+        if not len(before):
             continue
         w = MINUTE_WEIGHTS[:len(before)]
         usual = float(np.dot(before, w) / w.sum())
@@ -727,7 +755,7 @@ def beach_skip(df: pd.DataFrame) -> pd.DataFrame:
             continue
         flag += list(late.index[late["minutes"].astype(float) < usual])
     df.loc[flag, "beach_skip"] = True
-    print(f"On the beach (GW{BEACH_FROM_GW}-38 of past seasons, under his usual minutes): {len(flag)} matches left out of the minutes formula")
+    print(f"On the beach (GW{BEACH_FROM_GW}-38 of past seasons, under xMin; kept xMin for {', '.join(used) or 'none'}): {len(flag)} matches left out of the minutes formula")
     return df
 
 
@@ -5641,6 +5669,10 @@ def main() -> None:
         feat = build_features(load_history(a.data_dir, a.seasons))
         season = a.test_season or a.seasons[-1]
         pred = walk_forward(feat, season, a.step)
+        try:
+            save_xmin(pred, season)
+        except Exception as e:
+            print(f"xMin not kept ({e})")
         report(pred, a.data_dir / f"backtest_{season}.csv")
         chance_report(pred)
         print("\n=== Coefficients, trained on seasons before the test season ===")
