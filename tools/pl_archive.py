@@ -119,7 +119,7 @@ def _min(txt: str) -> tuple[int, int]:
 def commentary(mid: str, home_team_id: str) -> dict:
     """From the PL live commentary (English lines): players substituted "because of an injury"
     [[minute, added, home 1/0, PL id off, name off]] and missed or saved penalties [[minute, added, home 1/0, PL id]]."""
-    out, params, lines = {"injured": [], "missed": []}, {"_limit": 100, "lang": "en"}, []
+    out, params, lines = {"v": 2, "injured": [], "missed": []}, {"_limit": 100, "lang": "en"}, []
     for _ in range(12):
         d = get(f"v1/matches/{mid}/commentary", params)
         lines += d.get("data") or []
@@ -130,8 +130,6 @@ def commentary(mid: str, home_team_id: str) -> dict:
     seen = set()
     for x in lines:
         txt = str(x.get("comment") or "")
-        if not txt.isascii():
-            continue
         mn, add = _min(x.get("time"))
         home = 1 if str(x.get("team1")) == str(home_team_id) else 0
         if x.get("type") == "substitution" and txt.rstrip(".").endswith("because of an injury") and x.get("player2"):
@@ -249,7 +247,7 @@ def run(season: str) -> None:
             new += 1
             time.sleep(0.5)
     for mid, m in store.items():  # in-match injuries (and missed penalties): the commentary, read once per match
-        if "comm" in m:
+        if (m.get("comm") or {}).get("v") == 2:  # v1 skipped English lines with accented names (Le Fée)
             continue
         try:
             m["comm"] = commentary(mid, str((m["lineups"].get("home_team") or {}).get("teamId") or ""))
