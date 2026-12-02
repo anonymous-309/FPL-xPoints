@@ -10,6 +10,10 @@ on:
         description: "Gameweeks, e.g. 1-11 or 3,5,7"
         required: true
         default: "1-11"
+      fhwc:
+        description: "Also pick the Free Hit and Wildcard teams again for these gameweeks (yes/no)"
+        required: false
+        default: "yes"
 
 permissions:
   contents: write
@@ -58,11 +62,14 @@ jobs:
             offline="--offline"  # FPL's pages are in the cache after the first one
             echo "::endgroup::"
           done
+      - name: Free Hit and Wildcard teams of those gameweeks, picked again from the replays
+        if: ${{ github.event.inputs.fhwc != 'no' }}
+        run: python tools/fhwc.py --replay "${{ github.event.inputs.gws }}"
       - name: Keep the replays
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add archive
+          git add archive fhwc_log.json
           git commit -m "Replay: past gameweeks rebuilt with today's formulas" || exit 0
           git pull --rebase origin main
           git push origin HEAD:main
