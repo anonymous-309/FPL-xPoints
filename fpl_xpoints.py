@@ -830,10 +830,16 @@ def injury_subs(cache: Path, offline: bool, boot: dict) -> tuple[set, set]:
             league = _fotmob_get("leagues", {"id": FOTMOB_LEAGUE, "ccode3": "GBR"})
             idx.write_text(json.dumps({"fixtures": league.get("fixtures"), "matches": league.get("matches")}))
             league = json.loads(idx.read_text())
-    except Exception as e:  # never stop the site for this
-        print(f"FotMob not read ({e}); the match a player got hurt in is guessed from his minutes")
-        return set(), set(), {}
-    matches = ((league.get("fixtures") or {}).get("allMatches") or (league.get("matches") or {}).get("allMatches") or [])
+    except Exception as e:  # never stop the site for this: use the kept matches (FotMob's and the PL site's)
+        print(f"FotMob not read ({e}); using the kept injury substitutions (injury_subs.json)")
+        league, offline = None, True
+    if league is None:
+        kept = json.loads(INJURY_SUBS.read_text(encoding="utf-8")) if INJURY_SUBS.exists() else {}
+        matches = [{"id": k, "status": {"finished": True}, "round": v.get("round"), "home": {"name": v.get("home")}, "away": {"name": v.get("away")}} for k, v in kept.items()]
+    else:
+        matches = ((league.get("fixtures") or {}).get("allMatches") or (league.get("matches") or {}).get("allMatches") or [])
+        kept = json.loads(INJURY_SUBS.read_text(encoding="utf-8")) if INJURY_SUBS.exists() else {}
+        matches = matches + [{"id": k, "status": {"finished": True}, "round": v.get("round")} for k, v in kept.items() if k.startswith("pl")]  # from the PL site
     teams = {t["name"]: t["id"] for t in boot["teams"]}
     by_team = {}
     for p in boot["elements"]:

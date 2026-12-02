@@ -8,7 +8,7 @@ Each match is read once, when it is finished. Matches FotMob did not archive are
 archive/fotmob/<season>.json.gz and goals_<season>.json.gz in their format (key "pl<id>", "src": "pl"), so the model
 reads them as before: each starter gets the FotMob-style position id of his place in the formation (pl_pos).
 Usage: python tools/pl_archive.py [2026-27]"""
-import gzip, json, sys, time, urllib.parse, urllib.request
+import gzip, json, re, sys, time, urllib.parse, urllib.request
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 import fpl_xpoints as F
@@ -116,6 +116,38 @@ def _min(txt: str) -> tuple[int, int]:
     return parts[0], parts[1] if len(parts) > 1 else 0
 
 
+def commentary(mid: str, home_team_id: str) -> dict:
+    """From the PL live commentary (English lines): players substituted "because of an injury"
+    [[minute, added, home 1/0, PL id off, name off]] and missed or saved penalties [[minute, added, home 1/0, PL id]]."""
+    out, params, lines = {"injured": [], "missed": []}, {"_limit": 100, "lang": "en"}, []
+    for _ in range(12):
+        d = get(f"v1/matches/{mid}/commentary", params)
+        lines += d.get("data") or []
+        nxt = (d.get("pagination") or {}).get("_next")
+        if not nxt:
+            break
+        params = {"_limit": 100, "lang": "en", "_next": nxt}
+    seen = set()
+    for x in lines:
+        txt = str(x.get("comment") or "")
+        if not txt.isascii():
+            continue
+        mn, add = _min(x.get("time"))
+        home = 1 if str(x.get("team1")) == str(home_team_id) else 0
+        if x.get("type") == "substitution" and txt.rstrip(".").endswith("because of an injury") and x.get("player2"):
+            mo = re.search(r"replaces (.+?) because of an injury", txt)
+            k = ("i", mn, add, x["player2"])
+            if k not in seen:
+                seen.add(k)
+                out["injured"].append([mn, add, home, int(x["player2"]), mo.group(1) if mo else ""])
+        elif (x.get("type") in ("penalty saved", "penalty missed") or txt.startswith("Penalty missed")) and x.get("player1"):
+            k = ("p", mn, add, x["player1"])
+            if k not in seen:
+                seen.add(k)
+                out["missed"].append([mn, add, home, int(x["player1"])])
+    return out
+
+
 def missed_from_commentary(mid: str, home_team_id: str) -> list:
     """Missed and saved penalties of a match from the PL live commentary: [[minute, added, home 1/0, PL player id]]."""
     out, seen, params = [], set(), {"_limit": 100, "lang": "en"}
@@ -216,6 +248,15 @@ def run(season: str) -> None:
                           "away": (m.get("awayTeam") or {}).get("name"), "lineups": lineups, "events": events}
             new += 1
             time.sleep(0.5)
+    for mid, m in store.items():  # in-match injuries (and missed penalties): the commentary, read once per match
+        if "comm" in m:
+            continue
+        try:
+            m["comm"] = commentary(mid, str((m["lineups"].get("home_team") or {}).get("teamId") or ""))
+            new += 1
+            time.sleep(0.5)
+        except Exception as e:
+            print(f"PL commentary {mid} not read ({e})")
     try:  # missed penalties: FPL says which matches had one, the commentary when and by whom (read only for those)
         fm_missed = fpl_missed()
     except Exception as e:
@@ -229,7 +270,8 @@ def run(season: str) -> None:
         if want:
             try:
                 hid = str(((m["lineups"].get("home_team") or {}).get("teamId")) or "")
-                got = [[mn, add, h, pid, ""] for mn, add, h, pid in missed_from_commentary(mid, hid)]
+                cm = m.get("comm") or commentary(mid, hid)
+                got = [[mn, add, h, pid, ""] for mn, add, h, pid in cm["missed"]]
             except Exception as e:
                 print(f"PL commentary {mid} not read ({e})")
             # FPL counts more than the commentary gave: the taker by name, the minute not known
@@ -241,7 +283,8 @@ def run(season: str) -> None:
             time.sleep(0.5)
         m["missed"] = got
         new += 1
-        print(f"Missed penalty {m['home']} v {m['away']}: " + ", ".join(f"{x[4] or x[3]} {x[0]}'" for x in got))
+        if got:
+            print(f"Missed penalty {m['home']} v {m['away']}: " + ", ".join(f"{x[4] or x[3]} {x[0]}'" for x in got))
     if new:
         _save(path, store)
     print(f"PL archive {season}: {len(store)} matches kept ({new} new)")
@@ -262,6 +305,34 @@ def run(season: str) -> None:
             added += 1
         if pair not in have_g:
             gl[f"pl{mid}"] = goals
+    # in-match injuries, starters' places, reds and substitutions for injury_subs.json (FotMob's format, key "pl<id>")
+    inj_path = ROOT.parent / "injury_subs.json"
+    inj = json.loads(inj_path.read_text(encoding="utf-8")) if inj_path.exists() else {}
+    have_i = {(F._club(v.get("home")), F._club(v.get("away"))) for k, v in inj.items() if not k.startswith("pl")}
+    for k in [k for k, v in inj.items() if k.startswith("pl") and (F._club(v.get("home")), F._club(v.get("away"))) in have_i]:
+        del inj[k]
+    for mid, m in store.items():
+        if (F._club(m["home"]), F._club(m["away"])) in have_i or "comm" not in m:
+            continue
+        entry, _ = to_fotmob(m)
+        lu = entry["lineup"]
+        xs = {}
+        for key in ("home_team", "away_team"):
+            for row in ((m["lineups"].get(key) or {}).get("formation") or {}).get("lineup") or []:
+                for k, i in enumerate(row):
+                    xs[int(i)] = round((k + 0.5) / len(row), 3)
+        names = {p[0]: p[1] for sd in ("home", "away") for p in lu[sd]["starters"] + lu[sd]["subs"]}
+        tm = lambda mn, add: mn + add
+        inj[f"pl{mid}"] = {
+            "round": int(m.get("mw") or 0), "home": m["home"], "away": m["away"], "src": "pl",
+            "injured": [{"name": names.get(pid) or nm, "home": bool(h), "time": tm(mn, add)} for mn, add, h, pid, nm in m["comm"]["injured"]],
+            "starters": {sd: [[p[1], p[2], xs.get(p[0], 0.5)] for p in lu[sd]["starters"]] for sd in ("home", "away")},
+            "reds": [{"name": names.get(pid), "home": bool(h), "time": tm(mn, add)} for mn, add, h, pid in entry["ev"]["reds"]],
+            "subs": [{"in": names.get(a), "out": names.get(b), "home": bool(h), "time": tm(mn, add)} for mn, add, h, a, b in entry["ev"]["subs"]],
+            "bcc": {"home": [], "away": []}}
+    inj_path.write_text(json.dumps(inj, ensure_ascii=False, indent=0), encoding="utf-8")
+    print(f"PL -> injury_subs.json: {sum(k.startswith('pl') for k in inj)} matches from the PL site, "
+          f"{sum(len(v['injured']) for k, v in inj.items() if k.startswith('pl'))} injury substitutions")
     _save(fm_path, fm)
     _save(g_path, gl)
     print(f"PL -> FotMob-format archive {season}: {added} matches from the PL site, {len(fm)} in all")
