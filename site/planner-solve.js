@@ -7,16 +7,13 @@
   const HIT = 4;
   const MAX_FT = 5;
   const DEPTH = 3;           // transfers are planned in the first 3 gameweeks only (plus wildcard and free hit weeks)
-  // Bench use, from the real picks of 1000 top managers (fplresearch.com), 2026-27 GW1-11, automatic subs and their own
-  // swaps for a starter out: sub 1 plays in 28% of gameweeks, sub 2 in 12%, sub 3 in 5%, the reserve keeper in 3%;
-  // split by the bench player's position below (BENCH_POS).
-  // Those points come from starters who did not play, so the starters count that much less: the keeper 97%, each of
-  // the 10 outfield starters 1 - (0.28 + 0.12 + 0.05) / 10 = 95.5%.
-  // Real bench use of 1000 top managers, by bench slot and the bench player's position: a defender comes in more often
-  // (with 3 defenders starting only a defender can replace one), so DEF 36/15/6%, MID or FWD 22/4/1%, reserve keeper 3%.
-  const BENCH_POS = { DEF: [0.36, 0.15, 0.06], MID: [0.22, 0.04, 0.01], FWD: [0.22, 0.04, 0.01] };
-  const BENCH_SLOTS = [0.28, 0.12, 0.05], BENCH_GK = 0.03;
-  const XI_OUT = 0.955, XI_GK = 1 - BENCH_GK;
+  // The transfer search (a linear programme) cannot count auto-subs exactly, so it weighs the bench by slot and
+  // position as expectedWithSubs comes out with every starter at 97% (averaged over the usual formations): sub 1
+  // about 25%, sub 2 4-6%, sub 3 under 1%, the reserve keeper 3%. Starters count in full: their xp already has the
+  // planner's chance of playing in it. The plan found is then scored exactly (expectedWithSubs).
+  const BENCH_POS = { DEF: [0.26, 0.063, 0.01], MID: [0.25, 0.04, 0.004], FWD: [0.245, 0.045, 0.005] };
+  const BENCH_SLOTS = [0.25, 0.05, 0.006], BENCH_GK = 0.03;
+  const XI_OUT = 1, XI_GK = 1;
   const benchShare = (pos, k) => (BENCH_POS[pos] || BENCH_SLOTS)[k] || 0;
   // the search does not know the bench order: the average of the three slots for his position (DEF 19%, MID/FWD 9%)
   // outfield bench (indexes into ps) in the order that counts most

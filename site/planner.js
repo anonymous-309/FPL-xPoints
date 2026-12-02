@@ -169,8 +169,8 @@
       const byXp = best.xi.slice().sort((a, b) => P[b].xp[t] - P[a].xp[t]);
       const rest = squad.filter((i) => !best.xi.includes(i));
       const gk = rest.find((i) => P[i].position === 'GK');
-      const bench = [gk].concat(S.orderBench(ps, rest.filter((i) => i !== gk)));
-      out[t] = S.expectedWithSubs(ps, best.xi, bench, byXp[0], byXp[1], 2, false, 2000).xpts;
+      const bench = S.bestBench(ps, best.xi, rest.filter((i) => i !== gk), gk, byXp[0], byXp[1], 2);
+      out[t] = S.expectedWithSubs(ps, best.xi, bench, byXp[0], byXp[1], 2, false).xpts;
     }
     return out;
   }
@@ -184,8 +184,8 @@
     const byXp = best.xi.slice().sort((a, b) => P[b].xp[t] - P[a].xp[t]);
     const rest = squad.filter((i) => !best.xi.includes(i));
     const gk = rest.find((i) => P[i].position === 'GK');
-    const bench = [gk].concat(S.orderBench(ps, rest.filter((i) => i !== gk)));
-    return S.expectedWithSubs(ps, best.xi, bench, byXp[0], byXp[1], 2, false, 2000).xpts;
+    const bench = S.bestBench(ps, best.xi, rest.filter((i) => i !== gk), gk, byXp[0], byXp[1], 2);
+    return S.expectedWithSubs(ps, best.xi, bench, byXp[0], byXp[1], 2, false).xpts;
   }
 
   // What each gameweek's moves are worth on their own: the squad after them against the squad before them, that
