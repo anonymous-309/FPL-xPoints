@@ -4736,11 +4736,8 @@ def predict_frame(data_dir: Path, seasons: list[str], horizon: int, offline: boo
     pred = model.predict(target, target["avail"].where(target["GW"] >= first))
     if YELLOW_RISK and not REPLAY_GW:
         # one yellow from a ban: his chance of missing each later match through it, from his yellow-card chances
-        risk = yellow_ban_risk(target, pred, df)
-        if (risk > 0).any():
-            target["avail"] = target["avail"].fillna(1.0) * (1 - risk)
-            target["yc_ban_risk"] = risk
-            pred = model.predict(target, target["avail"].where(target["GW"] >= first))
+        # not taken off xMin: the planner weighs each later match by it (byGw "ban")
+        target["yc_ban_risk"] = yellow_ban_risk(target, pred, df)
     res = pd.concat([target, pred], axis=1)
     return (res, df) if with_history else res
 
@@ -5108,6 +5105,9 @@ def export_site(data_dir: Path, seasons: list[str], horizon: int, out_dir: Path,
         g["noCs"] *= 1 - float(r["p_cs"])
         g["noDef"] *= 1 - float(r["p_defcon"])
         g["noApp"] *= 1 - float(r["p_play"])
+        ban = float(r.get("yc_ban_risk", 0) or 0)
+        if ban > 0:  # chance he misses this match through a yellow-card ban (one yellow short); the planner uses it
+            g["ban"] = round(max(g.get("ban", 0.0), ban), 4)
         g["no60"] *= 1 - float(r["p_60"])
         g["opp"].append(str(r["opp_short"]).upper() if r["was_home"] else str(r["opp_short"]).lower())
         # each match on its own (the Chance page shows one row per match in a double gameweek)

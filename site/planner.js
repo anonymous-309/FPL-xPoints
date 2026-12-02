@@ -94,10 +94,12 @@
       const xp = [], p1 = [], opp = [];
       gws.forEach((g) => {
         const d = XMin.view(state.overrides, p, g);
-        xp.push(d ? Math.max(0, d.xpts) : 0);
+        // one yellow short of a ban: weighed by the chance he misses this match through it
+        const ban = (p.byGw[g] && p.byGw[g].ban) || 0;
+        xp.push(d ? Math.max(0, d.xpts) * (1 - ban) : 0);
         opp.push(d ? d.opp : []);
         // with the viewer's own minutes he plays if they are above 0
-        p1.push(!d ? 0 : d.edited && d.edited !== 'model' ? (d.mins.some((m) => m > 0) ? 1 : 0) : (d.pApp1 ?? 1));
+        p1.push((!d ? 0 : d.edited && d.edited !== 'model' ? (d.mins.some((m) => m > 0) ? 1 : 0) : (d.pApp1 ?? 1)) * (1 - ban));
       });
       return { id: p.id, name: p.name, team: p.team, position: p.position, price: p.price, owned: own.has(p.id), sell: own.get(p.id)?.sell, xp, p1, opp, status: p.status || 'a' };
     });
