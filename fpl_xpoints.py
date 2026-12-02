@@ -1689,8 +1689,35 @@ def real_assists(df: pd.DataFrame) -> pd.Series:
     return out
 
 
+def oop_from_archive(df: pd.DataFrame) -> dict:
+    """Out-of-position defenders from the FotMob line-up archive, for when FotMob itself cannot be read: the same
+    share as injury_subs (his last OOP_LAST league starts, newest weighted most, in a wide or attacking place)."""
+    cur = df[(df["season"] == CURRENT_SEASON) & ~df["future"]]
+    if cur.empty:
+        return {}
+    pos = fm_start_positions(cur)
+    st = cur.assign(_r=pos.map(lambda v: ROLE_OF(v) if pd.notna(v) else None), _k=pd.to_datetime(cur["kickoff_time"], errors="coerce", utc=True))
+    st = st[st["_r"].notna() & (st["position"] == "DEF")].sort_values(["pid", "_k"])
+    out = {}
+    for pid, g in st.groupby("pid"):
+        last = list(g["_r"])[-OOP_LAST:]
+        if len(last) < OOP_KNOWN:
+            continue
+        w = list(range(1, len(last) + 1))
+        share = sum(wi for wi, r in zip(w, last) if role_base(r) in OOP_MID_ROLES) / sum(w)
+        out[pid] = {"share": round(share if share > OOP_MIN_SHARE else 0.0, 3), "last": last}
+    print(f"FotMob places from the archive: {len(out)} defenders; in midfield or on a wing: "
+          + ", ".join(f"{k} {v['share']:.0%}" for k, v in out.items() if v["share"] > 0))
+    return out
+
+
 def build_features(df: pd.DataFrame, fm_oop: dict | None = None) -> pd.DataFrame:
     df = df.copy()
+    if not fm_oop and df["future"].any():  # FotMob not readable: its line-ups from the archive
+        try:
+            fm_oop = oop_from_archive(df)
+        except Exception as e:
+            print(f"FotMob places from the archive not read ({e})")
     if REAL_SPLIT:
         df["real_a"] = real_assists(df)
     last_hist = df.loc[~df["future"], "t"].max()
