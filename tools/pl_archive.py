@@ -1,0 +1,200 @@
+"""Line-ups, substitutions, cards and goals (with the real Opta assist) of every finished Premier League match of the
+current season, from the Premier League's own match centre data (the JSON behind premierleague.com, no sign-in).
+Since late 2026 FotMob's data needs a token, so this takes over the per-match parts of tools/fotmob_archive.py and
+tools/fotmob_goals.py. xGOT and touches in the box still come from FPL Core Insights, as before.
+
+archive/pl/<season>.json.gz keeps what was read: {PL match id: {"mw", "kickoff", "home", "away", "lineups", "events"}}.
+Each match is read once, when it is finished. Matches FotMob did not archive are then added to
+archive/fotmob/<season>.json.gz and goals_<season>.json.gz in their format (key "pl<id>", "src": "pl"), so the model
+reads them as before: each starter gets the FotMob-style position id of his place in the formation (pl_pos).
+Usage: python tools/pl_archive.py [2026-27]"""
+import gzip, json, sys, time, urllib.parse, urllib.request
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+import fpl_xpoints as F
+
+API = "https://sdp-prem-prod.premier-league-prod.pulselive.com/api"
+COMP = 8  # Premier League
+ROOT = Path(__file__).resolve().parent.parent / "archive"
+HEAD = {"User-Agent": "Mozilla/5.0 (compatible; FPL-xPoints; +https://github.com/anonymous-309/FPL-xPoints)",
+        "Accept": "application/json", "Origin": "https://www.premierleague.com", "Referer": "https://www.premierleague.com/"}
+
+
+def get(path: str, params: dict | None = None):
+    url = f"{API}/{path}" + ("?" + urllib.parse.urlencode(params) if params else "")
+    for attempt in range(3):
+        try:
+            with urllib.request.urlopen(urllib.request.Request(url, headers=HEAD), timeout=30) as r:
+                return json.loads(r.read())
+        except Exception:
+            if attempt == 2:
+                raise
+            time.sleep(2 + attempt * 3)
+
+
+def finished(season_id: str, mw: int) -> list:
+    out, params = [], {"_limit": 20}
+    while True:
+        d = get(f"v1/competitions/{COMP}/seasons/{season_id}/matchweeks/{mw}/matches", params)
+        out += [m for m in d.get("data") or [] if m.get("period") == "FullTime"]
+        nxt = (d.get("pagination") or {}).get("_next")
+        if not nxt:
+            return out
+        params = {"_limit": 20, "_next": nxt}
+
+
+# FotMob numbers each line of a formation 1-9 from the team's right to its left (3 = defence, 6 = holding midfield,
+# 7 = central midfield, 8 = attacking midfield, 10/11 = attack); the Premier League lists the same lines, right to left.
+SLOTS = {1: [5], 2: [4, 6], 3: [3, 5, 7], 4: [2, 4, 6, 8], 5: [1, 3, 5, 7, 9]}
+
+
+def pl_pos(rows: list) -> dict:
+    """Player id -> FotMob-style position id from the formation rows (goalkeeper first, attack last)."""
+    out = {}
+    if not rows:
+        return out
+    for i in rows[0]:
+        out[str(i)] = 11
+    lines = rows[1:]
+    if not lines:
+        return out
+    back, front, mids = lines[0], lines[-1] if len(lines) > 1 else [], lines[1:-1]
+    three_back = len(back) == 3
+    for k, i in enumerate(back):
+        if len(back) == 5:  # wing-backs on the ends of a back five
+            out[str(i)] = [51, 33, 35, 37, 59][k]
+        else:
+            out[str(i)] = 30 + SLOTS.get(len(back), [5] * len(back))[k]
+    digits = {1: [7], 2: [6, 8], 3: [6, 7, 8]}.get(len(mids), [6] + [7] * (len(mids) - 2) + [8])
+    for line, d in zip(mids, digits):
+        slots = SLOTS.get(len(line), [5] * len(line))
+        for k, i in enumerate(line):
+            if d == 6 and three_back and len(line) >= 4 and k in (0, len(line) - 1):
+                out[str(i)] = 62 if k == 0 else 68  # wing-backs of a back three
+            else:
+                out[str(i)] = d * 10 + slots[k]
+    for k, i in enumerate(front):
+        out[str(i)] = 100 + (15 if len(front) == 1 else SLOTS.get(len(front), [5] * len(front))[k])
+    return out
+
+
+def _name(p: dict) -> str:
+    return p.get("knownName") or " ".join(x for x in (p.get("firstName"), p.get("lastName")) if x)
+
+
+def _clock(period: str, t) -> tuple[int, int]:
+    """PL minutes run on through added time (a 47th-minute first-half event is 45+2)."""
+    t = int(t or 0)
+    if period == "FirstHalf" and t > 45:
+        return 45, t - 45
+    if period == "SecondHalf" and t > 90:
+        return 90, t - 90
+    return t, 0
+
+
+def to_fotmob(m: dict) -> tuple[dict, dict]:
+    """One kept PL match in the FotMob archive's format, and its goal list in goals_<season>'s format."""
+    lu, ev = m["lineups"], m["events"]
+    lineup, names, side_of = {}, {}, {}
+    for side, key in (("home", "home_team"), ("away", "away_team")):
+        t = lu.get(key) or {}
+        players = t.get("players") or []
+        for p in players:
+            names[str(p["id"])] = _name(p)
+            side_of[str(p["id"])] = side
+        form = t.get("formation") or {}
+        pos = pl_pos(form.get("lineup") or [])
+        starters = [i for row in form.get("lineup") or [] for i in row]
+        if not starters:
+            starters = [str(p["id"]) for p in players if p.get("position") != "Substitute"]
+        subs = form.get("subs") or [str(p["id"]) for p in players if p.get("position") == "Substitute"]
+        came_on = {str(s.get("playerOnId")) for s in ((ev.get("homeTeam" if side == "home" else "awayTeam") or {}).get("subs") or [])}
+        lineup[side] = {"starters": [[int(i), names.get(str(i), ""), pos.get(str(i))] for i in starters],
+                        "subs": [[int(i), names.get(str(i), ""), 1 if str(i) in came_on else 0] for i in subs]}
+    pens, subs, reds, goals = [], [], [], []
+    for side, key in (("home", "homeTeam"), ("away", "awayTeam")):
+        home = 1 if side == "home" else 0
+        t = ev.get(key) or {}
+        for s in t.get("subs") or []:
+            mn, add = _clock(s.get("period"), s.get("time"))
+            if s.get("playerOnId") and s.get("playerOffId"):
+                subs.append([mn, add, home, int(s["playerOnId"]), int(s["playerOffId"])])
+        for c in t.get("cards") or []:
+            if c.get("type") in ("StraightRed", "SecondYellow", "Red") and c.get("playerId"):
+                mn, add = _clock(c.get("period"), c.get("time"))
+                reds.append([mn, add, home, int(c["playerId"])])
+        for g in t.get("goals") or []:
+            mn, add = _clock(g.get("period"), g.get("time"))
+            pid, aid = g.get("playerId"), g.get("assistPlayerId")
+            pen, og = 1 if g.get("goalType") == "Penalty" else 0, 1 if g.get("goalType") == "Own" else 0
+            goals.append([mn, add, home, int(pid) if pid else None, names.get(str(pid)), int(aid) if aid else None,
+                          names.get(str(aid)) if aid else None, pen, og])
+            if pen and pid:
+                pens.append([mn, add, home, int(pid), names.get(str(pid)), "scored"])
+    entry = {"round": int(m.get("mw") or 0), "home": m["home"], "away": m["away"], "homeId": None, "src": "pl",
+             "players": [], "unavailable": {"home": [], "away": []}, "lineup": lineup,
+             "ev": {"pens": pens, "subs": subs, "reds": reds}}
+    return entry, {"home": m["home"], "away": m["away"], "src": "pl", "goals": goals}
+
+
+def _load(path: Path) -> dict:
+    return json.loads(gzip.decompress(path.read_bytes())) if path.exists() else {}
+
+
+def _save(path: Path, d: dict) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_bytes(gzip.compress(json.dumps(d, ensure_ascii=False, separators=(",", ":")).encode()))
+
+
+def run(season: str) -> None:
+    sid = season.split("-")[0]
+    path = ROOT / "pl" / f"{season}.json.gz"
+    store = _load(path)
+    new = 0
+    for mw in range(1, 39):
+        try:
+            ms = finished(sid, mw)
+        except Exception as e:
+            print(f"PL {season} matchweek {mw}: not read ({e})")
+            continue
+        for m in ms:
+            mid = str(m["matchId"])
+            if mid in store:
+                continue
+            try:
+                lineups, events = get(f"v3/matches/{mid}/lineups"), get(f"v1/matches/{mid}/events")
+            except Exception as e:
+                print(f"PL match {mid}: not read ({e})")
+                continue
+            store[mid] = {"mw": mw, "kickoff": m.get("kickoff"), "home": (m.get("homeTeam") or {}).get("name"),
+                          "away": (m.get("awayTeam") or {}).get("name"), "lineups": lineups, "events": events}
+            new += 1
+            time.sleep(0.5)
+    if new:
+        _save(path, store)
+    print(f"PL archive {season}: {len(store)} matches kept ({new} new)")
+    # hand matches FotMob could not read to the FotMob-format archives the model reads
+    fm_path, g_path = ROOT / "fotmob" / f"{season}.json.gz", ROOT / "fotmob" / f"goals_{season}.json.gz"
+    fm, gl = _load(fm_path), _load(g_path)
+    have = {(F._club(v.get("home")), F._club(v.get("away"))) for k, v in fm.items() if not k.startswith("pl")}
+    have_g = {(F._club(v.get("home")), F._club(v.get("away"))) for k, v in gl.items() if not k.startswith("pl")}
+    for d, h in ((fm, have), (gl, have_g)):  # FotMob read the match after all: keep one copy
+        for k in [k for k, v in d.items() if k.startswith("pl") and (F._club(v.get("home")), F._club(v.get("away"))) in h]:
+            del d[k]
+    added = 0
+    for mid, m in store.items():
+        pair = (F._club(m["home"]), F._club(m["away"]))
+        entry, goals = to_fotmob(m)
+        if pair not in have:
+            fm[f"pl{mid}"] = entry
+            added += 1
+        if pair not in have_g:
+            gl[f"pl{mid}"] = goals
+    _save(fm_path, fm)
+    _save(g_path, gl)
+    print(f"PL -> FotMob-format archive {season}: {added} matches from the PL site, {len(fm)} in all")
+
+
+if __name__ == "__main__":
+    for s in sys.argv[1:] or [F.CURRENT_SEASON]:
+        run(s)
