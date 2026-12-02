@@ -867,3 +867,4 @@ table.stats thead tr:nth-child(2) th:first-child { z-index: 5; }
 .ps-dot { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; vertical-align: -1px; }
 .ps-total td { font-weight: 700; border-top: 1px solid var(--line); }
 .ps-players td.num { white-space: nowrap; }
+.oop.yc { background: #f2c94c; color: #222; }

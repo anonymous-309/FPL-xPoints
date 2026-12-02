@@ -4743,6 +4743,7 @@ def predict_frame(data_dir: Path, seasons: list[str], horizon: int, offline: boo
 
 
 YELLOW_RISK = os.environ.get("FPL_YELLOW_RISK", "1") != "0"
+YC_WARN: dict = {}  # pid -> "4YC" / "9YC": one yellow short of a ban (tag on the xPoints page)
 
 
 def yellow_ban_risk(target: pd.DataFrame, pred: pd.DataFrame, df: pd.DataFrame) -> pd.Series:
@@ -4770,6 +4771,7 @@ def yellow_ban_risk(target: pd.DataFrame, pred: pd.DataFrame, df: pd.DataFrame) 
         g = g.sort_values(["_k", "fixture"])
         if g["_no"].min() > by_gw:
             continue
+        YC_WARN[pid] = f"{y}YC"
         first_at, q = [], 1.0
         for no, p in zip(g["_no"], g["_p"]):  # by_gw: the club's last match of the cut-off (19th, 32nd)
             f = q * p if no <= by_gw else 0.0
@@ -5054,6 +5056,7 @@ def export_site(data_dir: Path, seasons: list[str], horizon: int, out_dir: Path,
             "role": r["role"], "places": FM_PLACES.get(r["pid"]), "oopShare": FM_SHARE.get(r["pid"]), "box90": None if pd.isna(r["role_box90"]) else round(float(r["role_box90"]), 2),
             "xgi90": None if pd.isna(r["role_xgi90"]) else round(float(r["role_xgi90"]), 3),
             "minUsual": round(float(r["min_usual"]), 1),
+            "ycWarn": YC_WARN.get(r["pid"]),
             # his minutes in his recent 60+ matches and in his recent 1-59 matches (null if none in his last 5)
             "min60": None if pd.isna(r.get("m60_raw", np.nan)) else round(float(r["m60_raw"]), 1),
             "min1": None if pd.isna(r.get("m1_raw", np.nan)) else round(float(r["m1_raw"]), 1),
