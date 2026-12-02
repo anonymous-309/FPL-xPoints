@@ -24202,5 +24202,189 @@
 ]
 ]
 }
+},
+"pl2645319": {
+"round": 13,
+"home": "Coventry City",
+"away": "Ipswich Town",
+"src": "pl",
+"injured": [],
+"starters": {
+"home": [
+[
+"Carl Rushworth",
+11,
+0.5
+],
+[
+"Milan van Ewijk",
+32,
+0.125
+],
+[
+"Bobby Thomas",
+34,
+0.375
+],
+[
+"Ethan Pinnock",
+36,
+0.625
+],
+[
+"Stephen Mfuni",
+38,
+0.875
+],
+[
+"Victor Torp",
+64,
+0.25
+],
+[
+"Matt Grimes",
+66,
+0.75
+],
+[
+"Tatsuhiro Sakamoto",
+83,
+0.167
+],
+[
+"Jack Rudoni",
+85,
+0.5
+],
+[
+"Yann Gboho",
+87,
+0.833
+],
+[
+"Brandon Thomas-Asante",
+115,
+0.5
+]
+],
+"away": [
+[
+"Christian Walton",
+11,
+0.5
+],
+[
+"Abdoul Ouattara",
+32,
+0.125
+],
+[
+"Dara O'Shea",
+34,
+0.375
+],
+[
+"Issa Diop",
+36,
+0.625
+],
+[
+"Leif Davis",
+38,
+0.875
+],
+[
+"Sasa Lukic",
+64,
+0.25
+],
+[
+"Exequiel Palacios",
+66,
+0.75
+],
+[
+"Abdul Fatawu Issahaku",
+83,
+0.167
+],
+[
+"Julio Enciso",
+85,
+0.5
+],
+[
+"Jaden Philogene",
+87,
+0.833
+],
+[
+"Emersonn",
+115,
+0.5
+]
+]
+},
+"reds": [],
+"subs": [
+{
+"in": "Frank Onyeka",
+"out": "Victor Torp",
+"home": true,
+"time": 77
+},
+{
+"in": "Ephron Mason-Clark",
+"out": "Yann Gboho",
+"home": true,
+"time": 77
+},
+{
+"in": "Gustavo Hamer",
+"out": "Matt Grimes",
+"home": true,
+"time": 85
+},
+{
+"in": "Sidiki Cherif",
+"out": "Jack Rudoni",
+"home": true,
+"time": 92
+},
+{
+"in": "Jack Clarke",
+"out": "Jaden Philogene",
+"home": false,
+"time": 58
+},
+{
+"in": "Zian Flemming",
+"out": "Emersonn",
+"home": false,
+"time": 71
+},
+{
+"in": "Chuba Akpom",
+"out": "Abdoul Ouattara",
+"home": false,
+"time": 85
+},
+{
+"in": "Florentino",
+"out": "Exequiel Palacios",
+"home": false,
+"time": 85
+},
+{
+"in": "Azor Matusiwa",
+"out": "Sasa Lukic",
+"home": false,
+"time": 86
+}
+],
+"bcc": {
+"home": [],
+"away": []
+}
 }
 }
