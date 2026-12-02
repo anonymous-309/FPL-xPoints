@@ -384,8 +384,10 @@
   // ps: {position, xp, p1}; xi and bench (bench[0] = goalkeeper) are indexes into ps.
   // Returns xpts, subs (the points the bench adds) and use: the chance each bench player comes on, in bench order.
   const MIN_XI = { DEF: 3, MID: 2, FWD: 1 };
+  const P1_MAX = 0.97;
   function expectedWithSubs(ps, xi, bench, cap, vice, mult, benchBoost) {
-    const pr = (i) => Math.min(1, Math.max(0, ps[i].p1 === undefined || ps[i].p1 === null ? 1 : ps[i].p1));
+    // at most 97%: even a certain starter misses 3% of matches without warning (only for auto-subs; xp is left as it is)
+    const pr = (i) => Math.min(P1_MAX, Math.max(0, ps[i].p1 === undefined || ps[i].p1 === null ? 1 : ps[i].p1));
     let pts = xi.reduce((a, i) => a + ps[i].xp, 0);
     let subs = 0;
     const use = bench.map(() => 0);

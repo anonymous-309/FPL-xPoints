@@ -707,7 +707,7 @@ def skipped(df: pd.DataFrame) -> pd.Series:
 
 
 NAILED_MIN = float(os.environ.get("FPL_NAILED_MIN", "60"))  # xMin from which the unforeseen-absence cut applies
-NAILED_CUT = float(os.environ.get("FPL_NAILED_CUT", "0.03"))  # share of matches a regular misses without warning
+NAILED_CUT = float(os.environ.get("FPL_NAILED_CUT", "0"))  # off: xMin and xPoints are left as they are (the Planner counts a 3% floor instead)
 BEACH_FROM_GW = int(os.environ.get("FPL_BEACH_FROM", "0"))  # 36 = on from GW36; 0 = off (tested on 2025-26: xPoints RMSE 1.891 -> 1.893)
 BEACH_MIN_USUAL = float(os.environ.get("FPL_BEACH_MIN_USUAL", "0"))  # only players whose usual minutes reach this (regulars)
 
