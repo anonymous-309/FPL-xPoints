@@ -91,7 +91,7 @@
     const own = new Map(state.team.squad.map((s) => [s.id, s]));
     const byId = new Map(state.data.players.map((p) => [p.id, p]));
     const out = state.data.players.map((p) => {
-      const xp = [], xt = [], p1 = [], opp = [], bans = [];
+      const xp = [], xt = [], p1 = [], ap = [], opp = [], bans = [];
       gws.forEach((g) => {
         const d = XMin.view(state.overrides, p, g);
         // one yellow short of a ban: weighed by the chance he misses this match through it
@@ -106,10 +106,11 @@
         const pl = Math.min(S.P1_MAX, app) * (1 - ban);
         xt.push(pts);
         p1.push(pl);
+        ap.push(app);
         xp.push(app > 0 ? pts * pl / app : 0);
         opp.push(d ? d.opp : []);
       });
-      return { id: p.id, name: p.name, team: p.team, position: p.position, price: p.price, owned: own.has(p.id), sell: own.get(p.id)?.sell, xp, xt, p1, opp, ban: bans, status: p.status || 'a' };
+      return { id: p.id, name: p.name, team: p.team, position: p.position, price: p.price, owned: own.has(p.id), sell: own.get(p.id)?.sell, xp, xt, p1, app: ap, opp, ban: bans, status: p.status || 'a' };
     });
     // an owned player with no prediction (left the league): kept with no points
     own.forEach((s, id) => {
@@ -676,8 +677,52 @@
   // Weekly figures on the pitch, shown as set in Show & optimise: Decay (week t × 0.85^t) or Normal
   const weekF = (t, mode) => (mode === 'normal' ? 1 : Math.pow(PLAN.decay, t));
   // A gameweek's total: normal points and decay points (week t × 0.85^t) side by side
-  const weekPts = (x, t) => el('div', { className: 'week-pts' }, el('b', { textContent: f1(x) }), el('span', { textContent: ' xPts' }),
+  const weekPts = (x, t, calc) => el('div', { className: 'week-pts' }, el('b', { textContent: f1(x) }), el('span', { textContent: ' xPts' }),
+    calc ? (() => { const b = el('button', { type: 'button', className: 'info-btn', 'aria-label': 'How this total is worked out' }, 'i'); b.dataset.info = calc; return b; })() : '',
     el('span', { className: 'week-dec' }, ' · ', el('b', { textContent: f1(x * weekF(t, 'decay')) }), ' Decay'));
+  // How a gameweek's xPts add up, for the (i) next to it: every starter at his xPoints (the xPoints page) times his
+  // chance of playing as the plans count it (at most 97%, a ban taken off) over the model's (Appearance 1+), the
+  // captain's extra, the vice's share when the captain does not play, each bench player at his chance of coming on,
+  // hits. rows: {name, pos, xt (xPoints page), app (model's chance), p1 (plan's chance), xp (as counted)}.
+  let calcSeq = 0;
+  function calcBox(xi, bench, use, cap, vice, mult, hits, total, bb) {
+    const id = `calc-${++calcSeq}`;
+    const pc = (x) => `${Math.round(x * 100)}%`;
+    const tr = (cells, cls) => el('tr', cls ? { className: cls } : {}, ...cells.map((c, k) => el(k ? 'td' : 'th', { scope: k ? undefined : 'row', textContent: c, className: k ? 'num' : '' })));
+    const rows = [];
+    let sum = 0;
+    xi.forEach((r) => {
+      sum += r.xp;
+      rows.push(tr([`${r.name} (${r.pos})`, f1(r.xt), r.app > 0 ? `× ${pc(r.p1)} / ${pc(r.app)}` : '× 0', f1(r.xp)]));
+    });
+    if (cap) {
+      const extra = (mult - 1) * cap.xp;
+      sum += extra;
+      rows.push(tr([`Captain ${cap.name}: × ${mult}`, '', `+ ${mult - 1} × ${f1(cap.xp)}`, f1(extra)], 'calc-cap'));
+      if (vice) {
+        const v = (mult - 1) * (1 - cap.p1) * vice.xp;
+        sum += v;
+        rows.push(tr([`Vice ${vice.name}, if the captain does not play`, '', `${mult - 1} × ${pc(1 - cap.p1)} × ${f1(vice.xp)}`, f1(v)], 'calc-cap'));
+      }
+    }
+    bench.forEach((r, k) => {
+      const reach = bb ? 1 : r.p1 > 0 ? use[k] / r.p1 : 0;
+      const v = bb ? r.xt : reach * r.xp;
+      sum += v;
+      rows.push(tr([`${k === 0 ? 'Bench GKP' : `Bench ${k}`} ${r.name} (${r.pos})`, f1(r.xt), bb ? 'Bench Boost: in full' : `on ${pc(use[k] || 0)}`, f1(v)], 'calc-bench'));
+    });
+    if (hits) { sum -= hits; rows.push(tr(['Hits', '', '', `−${hits}`])); }
+    const box = el('div', { id },
+      el('p', {}, el('b', { textContent: 'How this gameweek\'s xPts add up' })),
+      el('p', { textContent: 'Each starter: his xPoints (as on the xPoints page) × his chance of playing in the plans (at most 97%, a yellow-card ban taken off) / the model\'s own chance (Appearance 1+, already inside his xPoints). Each bench player: his chance of coming on (a starter does not play, he plays and fits the formation) × his xPoints as counted. The captain counts again; if he does not play, the vice instead.' }),
+      el('table', { className: 'calc-table' },
+        el('thead', {}, el('tr', {}, ...['Player', 'xPoints', 'Factor', 'Counts'].map((h) => el('th', { scope: 'col', textContent: h })))),
+        el('tbody', {}, ...rows),
+        el('tfoot', {}, tr(['Total', '', '', f1(total !== undefined ? total : sum)]))));
+    const wrap = el('div', {}, box);  // kept out of sight; the (i) pop-up shows a copy
+    wrap.hidden = true;
+    return { id, box: wrap };
+  }
   function card(P, i, t, w, isNew) {
     const p = P[i];
     const pts = p.xt ? p.xt[t] : p.xp[t];  // as on the xPoints page
@@ -782,6 +827,9 @@
   function weekView(w) {
     const { P, gws } = state.plan;
     const t = w.t;
+    const row = (i) => ({ name: P[i].name, pos: P[i].position, xt: P[i].xt ? P[i].xt[t] : P[i].xp[t], app: P[i].app ? P[i].app[t] : 1, p1: P[i].p1[t], xp: P[i].xp[t] });
+    const calc = calcBox(w.xi.map(row), w.bench.map(row), w.use || [], w.cap !== undefined ? row(w.cap) : null, w.vice !== undefined ? row(w.vice) : null,
+      w.mult || 2, (w.hits || 0) * S.HIT, w.xpts, w.chip === 'bboost');
     const newIn = new Set(w.ins);
     const rows = ['GK', 'DEF', 'MID', 'FWD'].map((pos) => el('div', { className: 'pp-row' }, ...w.xi.filter((i) => P[i].position === pos).map((i) =>
       el('div', { className: 'pp-slot pp-start' }, el('span', { className: 'pp-slot-label', textContent: `Plays ${Math.round((P[i].p1[t] || 0) * 100)}%`, title: APP_TIP }), card(P, i, t, w, newIn.has(i))))));
@@ -831,7 +879,7 @@
     return el('section', { className: 'week-view' },
       el('div', { className: 'week-head' },
         el('h2', {}, `GW${gws[t]}`, w.chip ? el('span', { className: 'chip-tag', textContent: CHIP_LABEL[w.chip] }) : ''),
-        weekPts(w.xpts, t)),
+        weekPts(w.xpts, t, calc.id)), calc.box,
       el('p', { className: 'meta', textContent: (facts.length ? `Beginning: ${facts.join(', ')}. ` : '') + (w.subs > 0.05 ? benchText(w.subs, t) : '') }),
       moves,
       el('div', { className: 'pp-pitch' }, el('div', { className: 'pp-lines', 'aria-hidden': 'true' }), ...rows),
@@ -1238,6 +1286,11 @@
     const squad = [...squadAfter(t)].map((id) => c.byId.get(id)).filter(Boolean);
     const L = lineUp(squad, g);
     const total = lineScore(L) - hits * S.HIT;
+    const mrow = (p) => {
+      const xt = L.xp.get(p.id), ap = L.app ? L.app.get(p.id) : 1, pl = L.p1 ? L.p1.get(p.id) : 1;
+      return { name: p.name, pos: p.position, xt, app: ap, p1: pl, xp: ap > 0 ? xt * pl / ap : 0 };
+    };
+    const mcalc = calcBox(L.xi.map(mrow), L.bench.map(mrow), lineScore(L, 'use') || [], L.cap ? mrow(L.cap) : null, L.vice ? mrow(L.vice) : null, 2, hits * S.HIT, total, false);
     const mcard = (p) => {
       const v = c.view(p, g);
       const isCap = L.cap && p.id === L.cap.id;
@@ -1289,7 +1342,7 @@
     const facts = t >= c.depth ? `No transfers from GW${c.gws[c.depth]}: the squad stays, best 11 and captain each week (as in Suggest transfers).`
       : `Beginning: ${ft} free transfer${ft === 1 ? '' : 's'}, budget £${c.bankAt(t).toFixed(1)}m.`;
     const view = el('section', { className: 'week-view' },
-      el('div', { className: 'week-head' }, el('h2', {}, `GW${g}`), weekPts(total, t)),
+      el('div', { className: 'week-head' }, el('h2', {}, `GW${g}`), weekPts(total, t, mcalc.id)), mcalc.box,
       el('p', { className: 'meta', textContent: facts + (lineScore(L, 'subs') > 0.05 ? ` ${benchText(lineScore(L, 'subs'), t)}` : '') }), movesEl,
       el('div', { className: 'pp-pitch' }, el('div', { className: 'pp-lines', 'aria-hidden': 'true' }), ...rows), bench);
     const parts = [tabs, view];
