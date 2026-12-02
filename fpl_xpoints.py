@@ -695,10 +695,40 @@ def skipped(df: pd.DataFrame) -> pd.Series:
     """Matches left out of the minutes formula: yellow-card bans and injury absences (this season's from the injury
     log, past seasons' from archive/injuries)."""
     out = pd.Series(False, index=df.index)
-    for col in ("yellow_ban", "inj_skip", "hist_skip"):
+    for col in ("yellow_ban", "inj_skip", "hist_skip", "beach_skip"):
         if col in df:
             out |= df[col].fillna(False).astype(bool)
     return out
+
+
+BEACH_FROM_GW = int(os.environ.get("FPL_BEACH_FROM", "0"))  # 36 = on from GW36; 0 = off (tested on 2025-26: xPoints RMSE 1.891 -> 1.893)
+BEACH_MIN_USUAL = float(os.environ.get("FPL_BEACH_MIN_USUAL", "0"))  # only players whose usual minutes reach this (regulars)
+
+
+def beach_skip(df: pd.DataFrame) -> pd.DataFrame:
+    """"On the beach": in the last gameweeks of a finished season (BEACH_FROM_GW-38) a match he played fewer minutes
+    than his usual (the weighted average of his last 5 matches before that run-in, as xMin starts from) is left out of
+    the minutes formula, so end-of-season rotation does not carry into the next season."""
+    df["beach_skip"] = False
+    if not BEACH_FROM_GW:
+        return df
+    sk = skipped(df)
+    past = (df["season"] < CURRENT_SEASON) & ~df["future"] & df["minutes"].notna()
+    o = df[past & ~sk].sort_values(["pid", "season", "kickoff_time", "fixture"])
+    flag = []
+    for (pid, season), g in o.groupby(["pid", "season"], sort=False):
+        before = g[g["GW"] < BEACH_FROM_GW]["minutes"].astype(float).to_numpy()[::-1][:5]
+        late = g[g["GW"] >= BEACH_FROM_GW]
+        if not len(before) or late.empty:
+            continue
+        w = MINUTE_WEIGHTS[:len(before)]
+        usual = float(np.dot(before, w) / w.sum())
+        if usual < BEACH_MIN_USUAL:
+            continue
+        flag += list(late.index[late["minutes"].astype(float) < usual])
+    df.loc[flag, "beach_skip"] = True
+    print(f"On the beach (GW{BEACH_FROM_GW}-38 of past seasons, under his usual minutes): {len(flag)} matches left out of the minutes formula")
+    return df
 
 
 REPLAY_GW: int | None = None  # set by `site --as-of N`: rebuild the site as it would have been before GW N's deadline
@@ -2605,7 +2635,7 @@ class XPointsModel:
 # ---------------------------------------------------------------- backtest
 def load_history(data_dir: Path, seasons: list[str]) -> pd.DataFrame:
     raw = pd.concat([load_season(data_dir, s) for s in seasons], ignore_index=True)
-    return historic_absences(yellow_bans(clean(add_core(raw, data_dir, seasons), seasons)))
+    return beach_skip(historic_absences(yellow_bans(clean(add_core(raw, data_dir, seasons), seasons))))
 
 
 INJURY_ARCHIVE = Path(__file__).resolve().parent / "archive" / "injuries"
@@ -4793,7 +4823,7 @@ def predict_frame(data_dir: Path, seasons: list[str], horizon: int, offline: boo
     if REPLAY_GW:  # what the admin recorded about matches before that deadline
         admin = {"manual": [dict(a, endGw=min(int(a.get("endGw") or a.get("startGw") or 0), first - 1)) for a in admin["manual"] if int(a.get("startGw") or 99) < first],
                  "startOverrides": admin["startOverrides"]}
-    df = mark_injuries(df, log, admin, hurt, covered)
+    df = beach_skip(mark_injuries(df, log, admin, hurt, covered))
     feat = build_features(df, fm_oop)
     model = XPointsModel().fit(feat)
     target = feat[feat["future"]].copy()
