@@ -218,7 +218,38 @@ def download_core(data_dir: Path, seasons: list[str]) -> None:
         print(f"{s}: Core Insights {got} gameweek files")
 
 
+def load_pl_stats(season: str) -> tuple[pd.DataFrame, list]:
+    """Per-match player stats read from the Premier League site (tools/pl_archive.py), in load_core's columns, and the
+    gameweeks they fully cover. The same Opta numbers FPL Core Insights republishes."""
+    path = Path(__file__).resolve().parent / "archive" / "pl" / f"stats_{season}.json.gz"
+    if not path.exists():
+        return pd.DataFrame(), []
+    keep = json.loads(gzip.decompress(path.read_bytes()))
+    rows = [[m["gw"]] + r for m in keep.get("matches", {}).values() if m.get("gw") for r in m["rows"]]
+    complete = [int(g) for g in keep.get("complete") or []]
+    if not rows or not complete:
+        return pd.DataFrame(), []
+    d = pd.DataFrame(rows, columns=["GW"] + keep["cols"])
+    d = d[d["GW"].isin(complete) & (d["minutes_played"] > 0)]
+    g = d.groupby(["GW", "code"], as_index=False).agg(core_xgot=("xgot", "sum"), core_pen_scored=("penalties_scored", "sum"),
+                                                     core_pen_missed=("penalties_missed", "sum"), core_shots=("total_shots", "sum"),
+                                                     core_box=("touches_opposition_box", "sum"), core_kp=("chances_created", "sum"), core_sot=("shots_on_target", "sum"), core_bcm=("big_chances_missed", "sum"))
+    return g.assign(season=season), complete
+
+
 def load_core(data_dir: Path, season: str) -> pd.DataFrame:
+    """Core Insights' per-match stats, with the Premier League site's own (load_pl_stats) taking over the gameweeks it covers."""
+    core = _load_core_insights(data_dir, season)
+    pl, gws = load_pl_stats(season)
+    if pl.empty:
+        return core
+    print(f"{season}: player match stats from the Premier League site for GW {min(gws)}-{max(gws)} ({len(gws)} gameweeks), Core Insights for the rest")
+    if core.empty:
+        return pl
+    return pd.concat([core[~core["GW"].isin(gws)], pl], ignore_index=True)
+
+
+def _load_core_insights(data_dir: Path, season: str) -> pd.DataFrame:
     folder = data_dir / season / "core"
     if not (folder / "players.csv").exists():
         return pd.DataFrame()

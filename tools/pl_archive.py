@@ -222,6 +222,70 @@ def _save(path: Path, d: dict) -> None:
     path.write_bytes(gzip.compress(json.dumps(d, ensure_ascii=False, separators=(",", ":")).encode()))
 
 
+# Per-match player stats (Opta, as FPL Core Insights republishes them): one request per player who played.
+STAT_COLS = ["code", "minutes_played", "xgot", "penalties_scored", "penalties_missed", "total_shots", "touches_opposition_box",
+             "chances_created", "shots_on_target", "big_chances_missed", "xg", "xa"]
+STAT_BUDGET = float(__import__("os").environ.get("PL_STATS_MINUTES", "15")) * 60  # stop reading after this long; the rest next run
+
+
+def _stat_row(code: int, st: dict) -> list:
+    f = lambda k: float(st.get(k) or 0)
+    return [code, int(f("minsPlayed")), round(f("expectedGoalsOnTarget"), 4), int(f("attPenGoal")),
+            int(f("attPenMiss") + f("attPenPost") + f("attPenTarget")), int(f("totalScoringAtt")), int(f("touchesInOppBox")),
+            int(f("totalAttAssist")), int(f("ontargetScoringAtt")), int(f("bigChanceMissed")), round(f("expectedGoals"), 4), round(f("expectedAssists"), 4)]
+
+
+def player_stats(season: str, store: dict) -> None:
+    """archive/pl/stats_<season>.json.gz = {"cols": STAT_COLS, "matches": {PL match id: {"gw": FPL gameweek, "rows": [...]}},
+    "complete": [FPL gameweeks whose finished matches are all read]}. FPL code from FPL's opta_code ("p" + PL id)."""
+    path = ROOT / "pl" / f"stats_{season}.json.gz"
+    keep = _load(path) or {"cols": STAT_COLS, "matches": {}}
+    boot = json.loads(F._get(f"{FPL}/bootstrap-static/"))
+    code = {str(e.get("opta_code") or "").lstrip("p"): e["code"] for e in boot["elements"]}
+    team = {t["id"]: t["name"] for t in boot["teams"]}
+    gw_of, done_fx = {}, {}
+    for fx in json.loads(F._get(f"{FPL}/fixtures/")):
+        if fx.get("event"):
+            pair = (F._club(team[fx["team_h"]]), F._club(team[fx["team_a"]]))
+            gw_of[pair] = fx["event"]
+            done_fx.setdefault(fx["event"], []).append((pair, bool(fx.get("finished"))))
+    t0, n_new, n_req = time.time(), 0, 0
+    for mid, m in sorted(store.items(), key=lambda kv: str(kv[1].get("kickoff"))):
+        if mid in keep["matches"]:
+            continue
+        if time.time() - t0 > STAT_BUDGET:
+            print(f"PL player stats: time budget used, the rest next run")
+            break
+        played = set()
+        for side, key in (("home_team", "homeTeam"), ("away_team", "awayTeam")):
+            form = (m["lineups"].get(side) or {}).get("formation") or {}
+            played |= {str(i) for row in form.get("lineup") or [] for i in row}
+            played |= {str(s.get("playerOnId")) for s in (m["events"].get(key) or {}).get("subs") or []}
+        rows, ok = [], True
+        played.discard("None")
+        played.discard("")
+        for pid in sorted(played):
+            try:
+                st = (get(f"v1/matches/{mid}/players/{pid}/stats") or {}).get("stats") or {}
+            except Exception as e:
+                print(f"PL stats {mid}/{pid} not read ({e})")
+                ok = False
+                break
+            n_req += 1
+            if pid in code and st:
+                rows.append(_stat_row(code[pid], st))
+            time.sleep(0.25)
+        if not ok:
+            continue
+        keep["matches"][mid] = {"gw": gw_of.get((F._club(m["home"]), F._club(m["away"]))), "rows": rows}
+        n_new += 1
+    have = {(F._club(store[k]["home"]), F._club(store[k]["away"])) for k in keep["matches"] if k in store}
+    keep["complete"] = sorted(gw for gw, fxs in done_fx.items() if fxs and all(f for _, f in fxs) and all(p in have for p, _ in fxs))
+    keep["cols"] = STAT_COLS
+    _save(path, keep)
+    print(f"PL player stats {season}: {len(keep['matches'])} matches ({n_new} new, {n_req} requests); complete gameweeks {keep['complete']}")
+
+
 def run(season: str) -> None:
     sid = season.split("-")[0]
     path = ROOT / "pl" / f"{season}.json.gz"
@@ -334,6 +398,10 @@ def run(season: str) -> None:
     _save(fm_path, fm)
     _save(g_path, gl)
     print(f"PL -> FotMob-format archive {season}: {added} matches from the PL site, {len(fm)} in all")
+    try:
+        player_stats(season, store)
+    except Exception as e:
+        print(f"PL player stats not read ({e})")
 
 
 if __name__ == "__main__":

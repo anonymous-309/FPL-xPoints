@@ -92,9 +92,9 @@ jobs:
         continue-on-error: true
         timeout-minutes: 40
         run: python tools/fotmob_goals.py 2023-24 2024-25 2025-26 2026-27
-      - name: Premier League site line-ups, cards and goals with assists (each finished match read once; fills in what FotMob no longer gives)
+      - name: Premier League site line-ups, cards, goals with assists, injuries and player match stats (each finished match read once)
         continue-on-error: true
-        timeout-minutes: 20
+        timeout-minutes: 30
         run: python tools/pl_archive.py 2026-27
       - name: Last season's cup, European and international matches of league players (Minutes test page; read once)
         continue-on-error: true
