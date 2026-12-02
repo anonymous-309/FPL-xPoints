@@ -5032,8 +5032,7 @@ def export_site(data_dir: Path, seasons: list[str], horizon: int, out_dir: Path,
                          round(float(r.xgot), 2) if r.has_core else None, int(r.pens) if r.has_core else None, int(r.dc), int(r.bonus), int(r.bps), int(r.cs),
                          int(r.saves), int(r.pensave), int(r.yc), int(r.rc),
                          int(r.shots) if r.has_core else None, int(r.kp) if r.has_core else None,
-                         int(r.sot) if r.has_core else None, int(r.bcm) if r.has_core else None,
-                         ((BIG_CREATED if frame is played else PREV_BIG_CREATED).get((pid, int(r.GW)), 0) if r.has_fm else None)] for r in g.itertuples()]
+                         int(r.sot) if r.has_core else None, int(r.bcm) if r.has_core else None] for r in g.itertuples()]
         return out
     # penalties out of shots and shots on target (a penalty taken is a shot; a scored or saved one is on target)
     cur["shots"] = (num("core_shots") - num("core_pen_scored") - num("core_pen_missed")).clip(lower=0)
