@@ -91,17 +91,18 @@
     const own = new Map(state.team.squad.map((s) => [s.id, s]));
     const byId = new Map(state.data.players.map((p) => [p.id, p]));
     const out = state.data.players.map((p) => {
-      const xp = [], p1 = [], opp = [];
+      const xp = [], p1 = [], opp = [], bans = [];
       gws.forEach((g) => {
         const d = XMin.view(state.overrides, p, g);
         // one yellow short of a ban: weighed by the chance he misses this match through it
         const ban = (p.byGw[g] && p.byGw[g].ban) || 0;
+        bans.push(ban);
         xp.push(d ? Math.max(0, d.xpts) * (1 - ban) : 0);
         opp.push(d ? d.opp : []);
         // with the viewer's own minutes he plays if they are above 0
         p1.push((!d ? 0 : d.edited && d.edited !== 'model' ? (d.mins.some((m) => m > 0) ? 1 : 0) : (d.pApp1 ?? 1)) * (1 - ban));
       });
-      return { id: p.id, name: p.name, team: p.team, position: p.position, price: p.price, owned: own.has(p.id), sell: own.get(p.id)?.sell, xp, p1, opp, status: p.status || 'a' };
+      return { id: p.id, name: p.name, team: p.team, position: p.position, price: p.price, owned: own.has(p.id), sell: own.get(p.id)?.sell, xp, p1, opp, ban: bans, status: p.status || 'a' };
     });
     // an owned player with no prediction (left the league): kept with no points
     own.forEach((s, id) => {
@@ -133,7 +134,7 @@
     let ft = merged.freeTransfers;
     const out = [];
     for (let t = from; t < T; t++) {
-      const ps = P.map((p) => ({ position: p.position, xp: p.xp[t], p1: p.p1[t] }));
+      const ps = P.map((p) => ({ position: p.position, xp: p.xp[t], p1: p.p1[t], ban: p.ban ? p.ban[t] : 0 }));
       const best = bestXI(P, squad, t) || { xi: merged.xi };
       const xi = best.xi.slice().sort((a, b) => ['GK', 'DEF', 'MID', 'FWD'].indexOf(P[a].position) - ['GK', 'DEF', 'MID', 'FWD'].indexOf(P[b].position) || P[b].xp[t] - P[a].xp[t]);
       const byXp = xi.slice().sort((a, b) => P[b].xp[t] - P[a].xp[t]);
@@ -154,7 +155,7 @@
     const out = [];
     for (let t = 0; t < T; t++) {
       out.push(0);
-      const ps = P.map((p) => ({ position: p.position, xp: p.xp[t], p1: p.p1[t] }));
+      const ps = P.map((p) => ({ position: p.position, xp: p.xp[t], p1: p.p1[t], ban: p.ban ? p.ban[t] : 0 }));
       const best = bestXI(P, squad, t);
       if (!best) continue;
       const byXp = best.xi.slice().sort((a, b) => P[b].xp[t] - P[a].xp[t]);
@@ -171,7 +172,7 @@
   function squadPts(P, squad, t) {
     const best = bestXI(P, squad, t);
     if (!best) return 0;
-    const ps = P.map((p) => ({ position: p.position, xp: p.xp[t], p1: p.p1[t] }));
+    const ps = P.map((p) => ({ position: p.position, xp: p.xp[t], p1: p.p1[t], ban: p.ban ? p.ban[t] : 0 }));
     const byXp = best.xi.slice().sort((a, b) => P[b].xp[t] - P[a].xp[t]);
     const rest = squad.filter((i) => !best.xi.includes(i));
     const gk = rest.find((i) => P[i].position === 'GK');

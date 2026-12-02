@@ -384,19 +384,29 @@
   // plays, else on the vice. Bench Boost: everyone counts in full.
   function expectedWithSubs(ps, xi, bench, cap, vice, mult, benchBoost) {
     const keep = (i) => (benchBoost ? 1 : ps[i].position === 'GK' ? XI_GK : XI_OUT);
+    const ban = (i) => ps[i].ban || 0;  // chance he misses the match through a yellow-card ban (his xp already allows for it)
     let pts = xi.reduce((a, i) => a + ps[i].xp * keep(i), 0);
     let subs = 0;
     if (benchBoost) {
       bench.forEach((i) => { pts += ps[i].xp; });
     } else {
+      // a starter's ban chance goes to the bench: the keeper's to the reserve keeper, the outfield ones to the outfield
+      // bench in order (the first sub takes what he can, the next the rest)
+      let gkOut = 0, out = 0;
+      xi.forEach((i) => { if (ps[i].position === 'GK') gkOut += ban(i); else out += ban(i); });
       let k = 0;
       bench.forEach((i) => {
-        if (ps[i].position === 'GK') subs += ps[i].xp * BENCH_GK;
-        else subs += ps[i].xp * benchShare(ps[i].position, k++);
+        if (ps[i].position === 'GK') subs += ps[i].xp * Math.min(1, BENCH_GK + gkOut);
+        else {
+          const base = benchShare(ps[i].position, k++);
+          const add = Math.min(out, Math.max(0, 1 - base));
+          out -= add;
+          subs += ps[i].xp * (base + add);
+        }
       });
     }
-    const kc = keep(cap);
-    pts += (mult - 1) * (ps[cap].xp * kc + (vice !== undefined && vice !== null ? (1 - kc) * ps[vice].xp * keep(vice) : 0));
+    const kc = keep(cap) * (1 - ban(cap));
+    pts += (mult - 1) * (ps[cap].xp * keep(cap) + (vice !== undefined && vice !== null ? (1 - kc) * ps[vice].xp * keep(vice) : 0));
     return { xpts: pts + subs, subs };
   }
 
@@ -445,7 +455,7 @@
       const rest = squad.filter((i) => !xi.includes(i));
       const gkBench = rest.find((i) => P[i].position === 'GK');
       const mult = tc ? 3 : 2;
-      const ps = P.map((p) => ({ position: p.position, xp: p.xp[t], p1: p.p1[t] }));
+      const ps = P.map((p) => ({ position: p.position, xp: p.xp[t], p1: p.p1[t], ban: p.ban ? p.ban[t] : 0 }));
       const bench = bb ? [gkBench].concat(rest.filter((i) => i !== gkBench).sort((a, b) => P[b].xp[t] - P[a].xp[t]))
         : bestBench(ps, xi, rest.filter((i) => i !== gkBench), gkBench, cap, vice, mult);
       const ins = [], outs = [];
