@@ -7,7 +7,7 @@
   const I = Object.fromEntries(K.map((k, i) => [k, i]));
   const NPXG_PEN = 0.79;
   const state = { data: null, pos: '', sort: 'pts', dir: -1, from: 1, to: 1, season: 'cur' };
-  const rowsOf = (p) => (state.season === 'last' ? p.lastSeasonGw : p.seasonGw) || [];
+  const rowsOf = (p) => (state.season === 'cur' ? p.seasonGw : (p.pastGw || {})[state.season]) || [];
   // [key, label, digits, tooltip, group]: digits null = whole number; group colours the column
   // [key, label, digits, tooltip, group, per90able]: digits null = whole number; group colours the column
   const COLS = [['name', 'Player'], ['apps', 'Matches', null, 'League matches he played in (1+ minutes)'], ['pts', 'Total pts', null, 'FPL points', '', 1],
@@ -126,7 +126,7 @@
       const v = k === 'gw' ? 'Per 90' : ['opp', 'mins', 'starts'].includes(k) || !n90 || raw === null || raw === undefined ? '' : (raw / n90).toFixed(2);
       return el('td', { className: grp ? `grp-${grp}` : '', textContent: v });
     }));
-    $('pop-title').textContent = `${p.name}, ${p.team} ${p.position} £${p.price.toFixed(1)} · ${state.season === 'last' ? (state.data.lastSeason || 'last season') + ' ' : ''}GW${state.from}–GW${state.to}`;
+    $('pop-title').textContent = `${p.name}, ${p.team} ${p.position} £${p.price.toFixed(1)} · ${state.season !== 'cur' ? state.season + ' ' : ''}GW${state.from}–GW${state.to}`;
     $('pop-body').replaceChildren(el('table', { className: 'stats inner' },
       el('thead', {}, groupRow(cols), el('tr', {}, ...GWCOLS.map(([, l, , grp]) => el('th', { textContent: l, className: grp ? `grp-${grp}` : '' })))),
       el('tbody', {}, ...body, tot, per90)));
@@ -195,7 +195,7 @@
     .then((d) => {
       state.data = d;
       $('season').replaceChildren(el('option', { value: 'cur', textContent: d.season || 'This season' }),
-        ...(d.lastSeason ? [el('option', { value: 'last', textContent: d.lastSeason })] : []));
+        ...(d.pastSeasons || []).map((s) => el('option', { value: s, textContent: s })));
       const gws = seasonGws();
       if (!gws.length) throw new Error('no season data');
       state.from = gws[0]; state.to = gws[gws.length - 1];

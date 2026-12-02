@@ -42,6 +42,7 @@ from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
 
 HIST_SEASONS = ["2023-24", "2024-25", "2025-26"]
+STAT_PAST_SEASONS = 2  # past seasons on the Statistics page (2025-26 and 2024-25)
 CURRENT_SEASON = "2026-27"
 RAW = "https://raw.githubusercontent.com/vaastav/Fantasy-Premier-League/master/data"
 API = "https://fantasy.premierleague.com/api"
@@ -5072,12 +5073,12 @@ def export_site(data_dir: Path, seasons: list[str], horizon: int, out_dir: Path,
     fm_rounds = {gw for (_, gw) in BIG_CREATED} if BIG_CREATED else set()
     cur["has_fm"] = cur["GW"].isin(fm_rounds) & (cur["mins"] > 0) if fm_rounds else False
     season_rows = match_rows(played, cur)
-    # last season too (same columns), for the Statistics page
-    prev_season = sorted(s_ for s_ in df["season"].unique() if s_ < CURRENT_SEASON)[-1:] if "season" in df else []
-    last_rows = {}
-    if prev_season:
-        pv = df[(df["season"] == prev_season[0]) & ~df["future"] & df["minutes"].notna()].sort_values(["kickoff_time", "fixture"])
-        nm = lambda c: pd.to_numeric(pv[c], errors="coerce").fillna(0) if c in pv else pd.Series(0.0, index=pv.index)
+    # the past seasons too (same columns), for the Statistics page: the last STAT_PAST_SEASONS before this one
+    past_seasons = sorted((s_ for s_ in df["season"].unique() if s_ < CURRENT_SEASON), reverse=True)[:STAT_PAST_SEASONS] if "season" in df else []
+    past_rows = {}
+    for ps in past_seasons:
+        pv = df[(df["season"] == ps) & ~df["future"] & df["minutes"].notna()].sort_values(["kickoff_time", "fixture"])
+        nm = lambda c, pv=pv: pd.to_numeric(pv[c], errors="coerce").fillna(0) if c in pv else pd.Series(0.0, index=pv.index)
         pc = pd.DataFrame({"pid": pv["pid"], "GW": pv["GW"], "mins": nm("minutes"), "starts": nm("starts"), "xg": nm("expected_goals"), "xa": nm("expected_assists"),
                            "dc": nm("defensive_contribution"), "goals": nm("goals_scored"), "assists": nm("assists"), "pts": nm("total_points"),
                            "bonus": nm("bonus"), "bps": nm("bps"), "saves": nm("saves"), "pensave": nm("penalties_saved"),
@@ -5087,32 +5088,9 @@ def export_site(data_dir: Path, seasons: list[str], horizon: int, out_dir: Path,
                            "cs": nm("clean_sheets") if "clean_sheets" in pv else (nm("minutes").ge(60) & nm("ga").eq(0)).astype(float),
                            "shots": (nm("core_shots") - nm("core_pen_scored") - nm("core_pen_missed")).clip(lower=0), "kp": nm("core_kp"),
                            "sot": (nm("core_sot") - nm("core_pen_scored") - nm("core_pen_missed")).clip(lower=0),
-                           "bcm": (nm("core_bcm") - nm("core_pen_missed")).clip(lower=0), "has_fm": False})
-        # big chances created last season, from the kept FotMob stats (archive/fotmob)
-        arc = Path("archive/fotmob") / f"{prev_season[0]}.json.gz"
-        if arc.exists():
-            import gzip as _gz
-            got_bcc, known_gw = {}, set()
-            # FotMob names to last season's FPL players: full name, else surname within the round's players
-            by_round = {}
-            for (gw_, pid_, nm_) in zip(pv["GW"].astype(int), pv["pid"], pv["name"].astype(str)):
-                by_round.setdefault(gw_, {})[_name_key(nm_)] = pid_
-            for mt in json.loads(_gz.open(arc, "rt", encoding="utf-8").read()).values():
-                rnd = int(mt.get("round") or 0)
-                known_gw.add(rnd)
-                names = by_round.get(rnd, {})
-                for name, tid, st in mt.get("players") or []:
-                    n_ = int(st.get("big_chance_created_team_title") or 0)
-                    if not n_ or not name:
-                        continue
-                    k_ = _name_key(name)
-                    pid_ = names.get(k_) or next((v for kk, v in names.items() if kk.split()[-1:] == k_.split()[-1:] and kk.split()[:1] == k_.split()[:1]), None)
-                    if pid_:
-                        got_bcc[(pid_, rnd)] = got_bcc.get((pid_, rnd), 0) + n_
-            pc["has_fm"] = pc["GW"].isin(known_gw) & (pc["mins"] > 0)
-            PREV_BIG_CREATED.update(got_bcc)
+                           "bcm": (nm("core_bcm") - nm("core_pen_missed")).clip(lower=0)})
         pc["opp"] = [lab(o, h) for o, h in zip(pv["opp"], pv["was_home"])] if "opp" in pv else ""
-        last_rows = match_rows(pv, pc)
+        past_rows[ps] = match_rows(pv, pc)
     players: dict[str, dict] = {}
     for r in res.sort_values(["GW", "fixture"]).to_dict("records"):
         p = players.setdefault(r["pid"], {
@@ -5139,7 +5117,7 @@ def export_site(data_dir: Path, seasons: list[str], horizon: int, out_dir: Path,
             "penMiss": round(float(r["pen_miss_rate"]), 4) if pd.notna(r.get("pen_miss_rate")) else None,
             # Start (5-4-3-2-1 over his last 5 matches) and his minutes when starting and not, for penalty shares
             "pitch": {"start": round(float(r["pit_start"]), 3), "last": int(r["pit_last"]), "ms": round(float(r["pit_ms"]), 1), "mb": round(float(r["pit_mb"]), 1)},
-            "season": season_stats.get(r["pid"]), "seasonGw": season_rows.get(r["pid"], []), "lastSeasonGw": last_rows.get(r["pid"], [])})
+            "season": season_stats.get(r["pid"]), "seasonGw": season_rows.get(r["pid"], []), "pastGw": {ps: rows_.get(r["pid"], []) for ps, rows_ in past_rows.items() if rows_.get(r["pid"])}})
         g = p["byGw"].setdefault(str(int(r["GW"])), {"xpts": 0.0, "xmin": 0.0, "mins": [], "xg": 0.0, "xa": 0.0, "opp": [], "parts": {}, "full": {}, "lg": 0.0, "la": 0.0, "ly": 0.0, "lr": 0.0, "lps": 0.0, "lpm": 0.0, "log": 0.0, "xSaves": 0.0, "xConceded": 0.0, "bonus": 0.0, "xDefcon": 0.0, "xBps": 0.0, "noCs": 1.0, "noDef": 1.0, "noApp": 1.0, "no60": 1.0})
         for k in ("xpts", "xmin", "xg", "xa"):
             g[k] = round(g[k] + float(r[k]), 3)
@@ -5212,7 +5190,7 @@ def export_site(data_dir: Path, seasons: list[str], horizon: int, out_dir: Path,
             if len(g.get("byMatch", [])) < 2:
                 g.pop("byMatch", None)
     payload = {"gws": sorted(int(g) for g in res["GW"].unique()), "pastGws": past_gws,
-               "season": CURRENT_SEASON, "lastSeason": prev_season[0] if prev_season else None,
+               "season": CURRENT_SEASON, "pastSeasons": past_seasons,
                "dcSize": DC_SIZE, "players": list(players.values()),
                "updatedAt": int(time.time() * 1000), "warnings": []}
     payload["setPieces"] = set_piece_table(res, payload["gws"][0])

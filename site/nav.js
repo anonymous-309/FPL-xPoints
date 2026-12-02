@@ -5,11 +5,11 @@
     ['Points', [['index.html', 'xPoints', 'Expected points by gameweek'], ['planner.html', 'Planner', 'Best transfers for your team']]],
     ['Players', [['fixtures.html', 'Fixtures', 'Every club, every competition'], ['fdr.html', 'Fixture Difficulty Rating (FDR)', 'Overall, attack and defence'], ['minutes.html', 'Minutes', 'Played minutes and xMin'],
       ['teamnews.html', 'Team news', 'Out, doubts, bans and likely XI'], ['teamodds.html', 'Team odds', 'Expected goals and clean sheets by match'], ['chances.html', 'Chance 90min', 'Goals, assists, clean sheets…'],
-      ['statistics.html', 'Statistics', 'This season: points, xG, xA, DefCon, BPS…'],
-      ['points.html', 'Where points come from', 'Last season, core players: appearance, goals, assists, clean sheets, DefCon, bonus'],
+      ['statistics.html', 'Statistics', 'This season and the two before: points, xG, xA, DefCon, BPS…'],
       ['setpieces.html', 'Set pieces', 'Penalty, free kick and corner takers'], ['oop.html', 'OOP', 'Out of position players'],
       ['injuries.html', 'Injuries', 'Absence log']]],
     ['About', [['minutetest.html', 'Minutes test', 'Last season: xMin against minutes played'], ['fhwc.html', 'FH & WC', 'Best Free Hit and Wildcard teams against what they scored'], ['accuracy.html', 'Accuracy', 'Model against real results'],
+      ['points.html', 'Where points come from', 'Last season, core players: appearance, goals, assists, clean sheets, DefCon, bonus'],
       ['explain.html', 'How it works', 'The formula, step by step'], ['admin.html', 'Admin', 'Minutes and absences']]],
   ];
   const nav = document.querySelector('nav.sitenav');
