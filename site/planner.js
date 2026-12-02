@@ -692,6 +692,13 @@
   // How later gameweeks count: as chosen before planning (Normal: all the same; Decay: 0.85 times the one before).
   const modeDecay = (mode) => ((mode || state.optMode) === 'normal' ? 1 : PLAN.decay);
   const xpOf = (p, g) => { const v = XMin.view(state.overrides, p, String(g)); return v ? v.xpts : 0; };
+  // his chance of playing at all in gameweek g, a yellow-card ban included (as the plans count it)
+  const p1Of = (p, g) => {
+    const v = XMin.view(state.overrides, p, String(g));
+    if (!v) return 0;
+    const ban = (p.byGw && p.byGw[String(g)] && p.byGw[String(g)].ban) || 0;
+    return (v.edited && v.edited !== 'model' ? (v.mins && v.mins.some((m) => m > 0) ? 1 : 0) : (v.pApp1 ?? 1)) * (1 - ban);
+  };
   // A tapped player: Replace / Remove first, then his row from the xPoints table (every gameweek planned, with the
   // opponents), the total as the plans count it, and the breakdown of the gameweek on show.
   function playerPopup(p, gws, t, acts, mode) {
@@ -1159,18 +1166,24 @@
     Object.entries(need).forEach(([pos, n]) => out.filter((p) => p.position === pos).slice(0, n).forEach((p) => xi.push(p)));
     out.filter((p) => !xi.includes(p)).forEach((p) => { if (xi.length < 11) xi.push(p); });
     const rest = out.filter((p) => !xi.includes(p));
-    const ps = rest.map((p) => ({ position: p.position, xp: xp.get(p.id) }));
-    const bench = gks.slice(1).concat(S.orderBench(ps, rest.map((p, k) => k)).map((k) => rest[k]));
     const caps = xi.slice().sort(by);
-    return { xi, bench, cap: caps[0], vice: caps[1], xp };
+    const p1 = new Map(players.map((p) => [p.id, p1Of(p, g)]));
+    // bench order that gets the most from auto-subs, from everyone's chance of playing
+    const all = xi.concat(gks.slice(1), rest);
+    const ps = all.map((p) => ({ position: p.position, xp: xp.get(p.id), p1: p1.get(p.id) }));
+    const ix = (p) => all.indexOf(p);
+    const gkB = gks[1] ? ix(gks[1]) : undefined;
+    const order = S.bestBench(ps, xi.map(ix), rest.map(ix), gkB, caps[0] ? ix(caps[0]) : undefined, caps[1] ? ix(caps[1]) : undefined, 2);
+    const bench = order.map((k) => all[k]);
+    return { xi, bench, cap: caps[0], vice: caps[1], xp, p1 };
   }
-  // a line-up's expected points as the plans count them (starters 97% / 95.5%, bench by slot and position, reserve keeper 3%, captain)
+  // a line-up's expected points as the plans count them (auto-subs from everyone's chance of playing, captain)
   function lineScore(L, part) {
     const all = L.xi.concat(L.bench);
-    const ps = all.map((p) => ({ position: p.position, xp: L.xp.get(p.id) }));
+    const ps = all.map((p) => ({ position: p.position, xp: L.xp.get(p.id), p1: L.p1 ? L.p1.get(p.id) : 1 }));
     const ix = (p) => (p ? all.indexOf(p) : null);
     const r = S.expectedWithSubs(ps, L.xi.map(ix), L.bench.map(ix), ix(L.cap), ix(L.vice), 2, false);
-    return part === 'subs' ? r.subs : r.xpts;
+    return part === 'subs' ? r.subs : part === 'use' ? r.use : r.xpts;
   }
   // "Bench adds about 1.8 (1.5 decay)": the bench's share of a gameweek, and the same with that week's decay
   const benchText = (x, t) => `Bench adds about ${f1(x)} (${f1(x * Math.pow(PLAN.decay, t))} decay).`;
@@ -1224,8 +1237,10 @@
       return cardEl;
     };
     const rows = ['GK', 'DEF', 'MID', 'FWD'].map((pos) => el('div', { className: 'pp-row' }, ...L.xi.filter((p) => p.position === pos).map(mcard)));
+    const use = lineScore(L, 'use') || [];
     const bench = el('div', { className: 'pp-bench' }, ...L.bench.map((p, k) => el('div', { className: 'pp-slot' },
-      el('span', { className: 'pp-slot-label', textContent: k === 0 ? 'GKP' : `${k}. ${POS_LABEL[p.position]}` }), mcard(p))));
+      el('span', { className: 'pp-slot-label', textContent: (k === 0 ? 'GKP' : `${k}. ${POS_LABEL[p.position]}`) + (use[k] !== undefined ? ` · on ${Math.round(use[k] * 100)}%` : ''),
+        title: 'The chance he comes on: a starter does not play (each player\'s chance of not playing, yellow-card bans included) and he plays and fits the formation' }), mcard(p))));
     const d = modeDecay();
     let movesEl;
     if (!moves.length) movesEl = t >= c.depth ? '' : el('p', { className: 'meta', textContent: 'No transfer: save it. Tap a player to replace him.' });
