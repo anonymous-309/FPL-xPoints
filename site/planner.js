@@ -243,13 +243,13 @@
       const row = el('div', { className: 'pc-row' }, el('span', { className: 'pc-ft', textContent: `${ft} FT` }));
       arr.forEach((n, k) => {
         const name = k === 0 ? 'Save' : k <= ft ? `${k} FT` : `${ft} FT + ${k - ft} hit${k - ft > 1 ? 's' : ''}`;
-        const input = el('input', { type: 'number', min: k === 0 ? '1' : '0', max: '5', step: '1', value: String(n), 'aria-label': `${ft} free transfers: plans for ${name}` });
+        const input = el('input', { type: 'number', min: k === 0 && ft < 5 ? '1' : '0', max: '6', step: '1', value: String(n), 'aria-label': `${ft} free transfers: plans for ${name}` });
         input.addEventListener('change', () => {
           const cur = countsFor(ft);
-          let v = Math.max(k === 0 ? 1 : 0, Math.min(5, Math.round(Number(input.value) || 0)));
+          let v = Math.max(k === 0 && ft < 5 ? 1 : 0, Math.min(6, Math.round(Number(input.value) || 0)));
           const rest = total(cur) - cur[k];
           let warn = '';
-          if (rest + v > MAX_PLANS) { v = Math.max(k === 0 ? 1 : 0, MAX_PLANS - rest); warn = `Up to ${MAX_PLANS} plans in all: each one takes a few seconds to work out, so more would make the planner slow (about a minute for 16 on a phone).`; }
+          if (rest + v > MAX_PLANS) { v = Math.max(k === 0 && ft < 5 ? 1 : 0, MAX_PLANS - rest); warn = `Up to ${MAX_PLANS} plans in all: each one takes a few seconds to work out, so more would make the planner slow (about a minute for 16 on a phone).`; }
           cur[k] = v;
           if (st.planCountsV !== COUNTS_V) { st.planCounts = {}; st.planCountsV = COUNTS_V; }
           st.planCounts = { ...(st.planCounts || {}), [ft]: cur };
@@ -409,16 +409,17 @@
   // How many plans to look at, by free transfers in hand: plans for saving now (each with different moves the next
   // gameweek), for using 1, 2, ... free transfers now, and for one more with a hit. Set in Settings, 10 at most.
   // With transfers planned for 3 gameweeks each plan is quicker to work out, so more are looked at (16 at most).
-  const DEFAULT_COUNTS = { 1: [5, 5, 3, 2], 2: [4, 4, 3, 2, 2], 3: [3, 3, 3, 3, 2], 4: [2, 3, 3, 3, 2], 5: [2, 3, 3, 3, 2, 1] };
+  // With 5 free transfers saving one wastes it, so there is no Save plan then.
+  const DEFAULT_COUNTS = { 1: [6, 6, 2, 1], 2: [4, 4, 4, 2, 1], 3: [3, 3, 3, 3, 2], 4: [3, 3, 3, 3, 2], 5: [0, 4, 3, 3, 3, 2] };
   const MAX_PLANS = 16;
-  const COUNTS_V = 2;  // counts saved in Settings before this are set back to the new defaults
+  const COUNTS_V = 3;  // counts saved in Settings before this are set back to the new defaults
   const countsFor = (ft) => {
     const own = state.settings.planCountsV === COUNTS_V && state.settings.planCounts && state.settings.planCounts[ft];
     const def = DEFAULT_COUNTS[ft] || DEFAULT_COUNTS[1];
     return own && own.length === def.length ? own.slice() : def.slice();
   };
   function planCounts(ft, forcedN) {
-    if (!forcedN && DEFAULT_COUNTS[ft]) return countsFor(ft).map((n, k) => [k, k === 0 ? 1 : n]).filter(([k, n]) => n > 0);
+    if (!forcedN && DEFAULT_COUNTS[ft]) return countsFor(ft).map((n, k) => [k, k === 0 ? (ft >= 5 ? Math.min(n, 1) : 1) : n]).filter(([k, n]) => n > 0);
     const top = Math.max(ft, forcedN, 1);
     const out = [];
     for (let k = forcedN; k <= top; k++) out.push([k, k === forcedN ? 1 : top >= 4 && k >= top - 1 ? 1 : 2]);
