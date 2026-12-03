@@ -71,27 +71,10 @@
       `xGI: ${s.xgi.toFixed(2)} (${per(s.xgi90)} per 90)`, `DefCon: ${s.dc} (${per(s.dc90)} per 90)`,
       ...(s.dch != null && s.apps && p.position !== 'GK' ? [`DefCon hit: ${Math.round((100 * s.dch) / s.apps)}% (${s.dch} in ${s.apps} matches)`] : [])].join('\n');
   }
-  // His record as the model weighs it: the latest 38 matches, each counting half as much 12 matches later.
-  function decayText(p) {
-    const d = p.dec;
-    if (!d || !d.n90) return '';
-    const per = (x, n) => (x === null || x === undefined || !n ? '–' : (x / n).toFixed(2));
-    const t = (x, k = 2) => (x === null || x === undefined ? '–' : x.toFixed(k));
-    const lines = ['As the model weighs it (latest 38 matches, a match 12 back counts half)', `90s: ${t(d.n90, 1)}`,
-      `NP goals: ${t(d.g)} (${per(d.g, d.n90)} per 90)`, `npxG: ${t(d.xg)} (${per(d.xg, d.n90)} per 90)`];
-    if (d.xgot !== null && d.xgk) lines.push(`npxGOT: ${t(d.xgot)} on ${t(d.xgk)} npxG (× ${(d.xgot / d.xgk).toFixed(2)})`);
-    if (d.fg !== null && d.fxg) lines.push(`Finishing: ${t(d.fg)} NP goals on ${t(d.fxg)} npxG (× ${(d.fg / d.fxg).toFixed(2)})`);
-    lines.push(`Fantasy assists: ${t(d.a)} (${per(d.a, d.n90)} per 90)`);
-    if (d.ra !== null) lines.push(`Real assists: ${t(d.ra)} (${per(d.ra, d.n90)} per 90)`);
-    lines.push(`xA: ${t(d.xa)} (${per(d.xa, d.n90)} per 90)`);
-    if (p.position !== 'GK' && d.dcn) lines.push(`DefCon: ${t(d.dcs, 1)} in ${t(d.dcn, 1)} 90s (${per(d.dcs, d.dcn)} per 90)`);
-    if (d.boxn90) lines.push(`Box touches: ${t(d.box, 1)} in ${t(d.boxn90, 1)} 90s (${per(d.box, d.boxn90)} per 90)`);
-    return '\n\n' + lines.join('\n');
-  }
   function openGw(p, g) {
     const d = view(p, g);
     const mins = `${minutesText(p, g)} minutes${d.edited ? ' (yours)' : ''}`;
-    openText(`${p.name}, GW${g} v ${d.opp.join(', ')}\nExpected ${f1(d.xpts)} points, ${mins}\n\nChance 90min\n${chanceText(p, g)}\n\n${seasonText(p)}${decayText(p)}`);
+    openText(`${p.name}, GW${g} v ${d.opp.join(', ')}\nExpected ${f1(d.xpts)} points, ${mins}\n\nChance 90min\n${chanceText(p, g)}\n\n${seasonText(p)}${XMin.decayText(p)}`);
   }
 
   function heat(cell, x) {

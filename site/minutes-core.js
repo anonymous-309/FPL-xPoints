@@ -303,16 +303,33 @@ window.XMin = (function () {
       `xGI: ${s.xgi.toFixed(2)} (${per(s.xgi90)} per 90)`, `DefCon: ${s.dc} (${per(s.dc90)} per 90)`,
       ...(s.dch != null && s.apps && p.position !== 'GK' ? [`DefCon hit: ${Math.round((100 * s.dch) / s.apps)}% (${s.dch} in ${s.apps} matches)`] : [])].join('\n');
   }
+  // His record as the model weighs it: the latest 38 matches, each counting half as much 12 matches later.
+  function decayText(p) {
+    const d = p.dec;
+    if (!d || !d.n90) return '';
+    const per = (x, n) => (x === null || x === undefined || !n ? '–' : (x / n).toFixed(2));
+    const t = (x, k = 2) => (x === null || x === undefined ? '–' : x.toFixed(k));
+    const lines = ['As the model weighs it (latest 38 matches, a match 12 back counts half)', `90s: ${t(d.n90, 1)}`,
+      `NP goals: ${t(d.g)} (${per(d.g, d.n90)} per 90)`, `npxG: ${t(d.xg)} (${per(d.xg, d.n90)} per 90)`];
+    if (d.xgot !== null && d.xgk) lines.push(`npxGOT: ${t(d.xgot)} on ${t(d.xgk)} npxG (× ${(d.xgot / d.xgk).toFixed(2)})`);
+    if (d.fg !== null && d.fxg) lines.push(`Finishing: ${t(d.fg)} NP goals on ${t(d.fxg)} npxG (× ${(d.fg / d.fxg).toFixed(2)})`);
+    lines.push(`Fantasy assists: ${t(d.a)} (${per(d.a, d.n90)} per 90)`);
+    if (d.ra !== null) lines.push(`Real assists: ${t(d.ra)} (${per(d.ra, d.n90)} per 90)`);
+    lines.push(`xA: ${t(d.xa)} (${per(d.xa, d.n90)} per 90)`);
+    if (p.position !== 'GK' && d.dcn) lines.push(`DefCon: ${t(d.dcs, 1)} in ${t(d.dcn, 1)} 90s (${per(d.dcs, d.dcn)} per 90)`);
+    if (d.boxn90) lines.push(`Box touches: ${t(d.box, 1)} in ${t(d.boxn90, 1)} 90s (${per(d.box, d.boxn90)} per 90)`);
+    return '\n\n' + lines.join('\n');
+  }
   function detailText(overrides, p, g) {
     const d = view(overrides, p, g), raw = p.byGw[g];
-    if (!d || !raw) return `${p.name}, GW${g}: no match\n\n${seasonText(p)}`;
+    if (!d || !raw) return `${p.name}, GW${g}: no match\n\n${seasonText(p)}${decayText(p)}`;
     const m = minutes(overrides, p, g);
     const f = chanceFigures(overrides, p, g);
     const noPen = !(f.xPenGoals >= 0.005);  // no penalty share: no penalty lines
     const chances = CHANCES.filter(([key]) => f[key] != null && !(noPen && (key === 'xPenGoals' || key === 'pPenMiss')) && !((key === 'pDefcon' || key === 'xDefcon') && p.position === 'GK') && !((key === 'xSaves' || key === 'pPenSave') && p.position !== 'GK'))
       .map(([key, label, fmt]) => `${label}: ${fmt === 'pct' ? `${Math.round(f[key] * 100)}%` : fmt === 'pct1' ? `${(f[key] * 100).toFixed(1)}%` : f[key].toFixed(fmt)}`).join('\n');
-    return `${p.name}, GW${g} v ${d.opp.join(', ')}\nExpected ${d.xpts.toFixed(1)} points, ${join(m.mins)} minutes${d.edited ? ' (yours)' : ''}\n\nChance 90min\n${chances}\n\n${seasonText(p)}`;
+    return `${p.name}, GW${g} v ${d.opp.join(', ')}\nExpected ${d.xpts.toFixed(1)} points, ${join(m.mins)} minutes${d.edited ? ' (yours)' : ''}\n\nChance 90min\n${chances}\n\n${seasonText(p)}${decayText(p)}`;
   }
 
-  return { load, save, parse, tidy, model, minutes, view, join, setPlayers, penCond, startChance, startChanceAt, applied, withEdits, order, detailText };
+  return { load, save, parse, tidy, model, minutes, view, join, setPlayers, penCond, startChance, startChanceAt, applied, withEdits, order, detailText, decayText };
 })();
