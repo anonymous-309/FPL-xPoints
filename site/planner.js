@@ -242,6 +242,7 @@
       const sum = el('b', { className: 'pc-total', textContent: String(total(arr)) });
       const row = el('div', { className: 'pc-row' }, el('span', { className: 'pc-ft', textContent: `${ft} FT` }));
       arr.forEach((n, k) => {
+        if (k === 0 && ft >= 5) return;  // with 5 free transfers there is no saving one: no Save box
         const name = k === 0 ? 'Save' : k <= ft ? `${k} FT` : `${ft} FT + ${k - ft} hit${k - ft > 1 ? 's' : ''}`;
         const input = el('input', { type: 'number', min: k === 0 && ft < 5 ? '1' : '0', max: '6', step: '1', value: String(n), 'aria-label': `${ft} free transfers: plans for ${name}` });
         input.addEventListener('change', () => {
@@ -428,7 +429,9 @@
     const st = state.settings, d = planDepth();
     const own = st.planCountsV === COUNTS_V && st.planCounts && st.planCounts[d] && st.planCounts[d][ft];
     const def = defaultCounts(ft);
-    return own && own.length === def.length ? own.slice() : def.slice();
+    const out = own && own.length === def.length ? own.slice() : def.slice();
+    if (ft >= 5) out[0] = 0;  // no Save plan with 5 free transfers
+    return out;
   };
   function planCounts(ft, forcedN) {
     if (!forcedN && DEFAULT_COUNTS[ft]) return countsFor(ft).map((n, k) => [k, k === 0 ? (ft >= 5 ? Math.min(n, 1) : 1) : n]).filter(([k, n]) => n > 0);
