@@ -249,10 +249,11 @@
           let v = Math.max(k === 0 && ft < 5 ? 1 : 0, Math.min(6, Math.round(Number(input.value) || 0)));
           const rest = total(cur) - cur[k];
           let warn = '';
-          if (rest + v > MAX_PLANS) { v = Math.max(k === 0 && ft < 5 ? 1 : 0, MAX_PLANS - rest); warn = `Up to ${MAX_PLANS} plans in all: each one takes a few seconds to work out, so more would make the planner slow (about a minute for 16 on a phone).`; }
+          if (rest + v > maxPlans()) { v = Math.max(k === 0 && ft < 5 ? 1 : 0, maxPlans() - rest); warn = `Up to ${maxPlans()} plans in all with transfers planned for ${planDepth()} gameweeks: each one takes a few seconds to work out, so more would make the planner slow.`; }
           cur[k] = v;
           if (st.planCountsV !== COUNTS_V) { st.planCounts = {}; st.planCountsV = COUNTS_V; }
-          st.planCounts = { ...(st.planCounts || {}), [ft]: cur };
+          const d = planDepth();
+          st.planCounts = { ...(st.planCounts || {}), [d]: { ...((st.planCounts || {})[d] || {}), [ft]: cur } };
           saveSettings();
           countsForm();
           $('pcWarn').textContent = warn;
@@ -270,13 +271,14 @@
     const st = state.settings;
     if (!st) return;
     let n = ['keep', 'avoid', 'forceIn', 'forceOut'].reduce((a, k) => a + (st[k] || []).length, 0);
-    n += [1, 2, 3, 4, 5].filter((ft) => countsFor(ft).join() !== (DEFAULT_COUNTS[ft] || []).join()).length;
+    n += [1, 2, 3, 4, 5].filter((ft) => countsFor(ft).join() !== defaultCounts(ft).join()).length + (planDepth() !== 3 ? 1 : 0);
     const sum = document.querySelector('.plan-settings > summary');
     if (sum) sum.textContent = n ? `Settings (${n} setting${n > 1 ? 's' : ''})` : 'Settings';
   }
 
   function settingsForm() {
     settingsCount();
+    if ($('depthSel')) $('depthSel').value = String(planDepth());
     countsForm();
     const st = state.settings;
     const T = Number($('horizon').value);
@@ -349,7 +351,7 @@
     };
   }
 
-  // How plans are judged (fixed for now). Transfers are planned for PLAN.depth (3) gameweeks, each later gameweek weighed 0.85
+  // How plans are judged. Transfers are planned for 3, 4 or 5 gameweeks (planDepth, Settings), each later gameweek weighed 0.85
   // times the one before. A free transfer used costs X (weighed like its gameweek), scaled by how many free transfers
   // are left in hand after it: 100% when it is the last one, then 75%, 50%, 25%, 0% (with 5 in hand one would be lost
   // anyway). So a move is only made early when it gains more than that. Free transfers left after the last transfer
@@ -357,18 +359,20 @@
   // Prices can change before a later week's transfers, so a buy in the n-th gameweek from now leaves 0.1m x n in the bank.
   const BANK_BUFFER = 0.1;
   const PLAN = { depth: 3, decay: 0.85, X: 0.5, ftPts: 4, steps: [1, 0.75, 0.5, 0.25, 0] };
+  // Transfers planned for 3, 4 or 5 gameweeks (Settings); 3 unless chosen.
+  const planDepth = () => ([3, 4, 5].includes(Number(state.settings && state.settings.depth)) ? Number(state.settings.depth) : 3);
   const stepSum = (k) => PLAN.steps.slice(0, Math.max(0, k)).reduce((a, b) => a + b, 0);
   // FT bonus: every transfer week, each free transfer left after that week's transfers is worth 0.5 (4 at most, so 2
   // points), weighed like its gameweek; those left after the last transfer week earn it in every gameweek to the end.
   // A week's moves must still gain 0.5 per free transfer they use.
   const FTB = true; // the FT bonus way of judging plans (the older transfer cost and end value are kept below for reference)
-  const FTB_X = 0.5, FTB_CAP = 4, FTB_AFTER = 5;  // free transfers left after the last transfer week also count in the 5 gameweeks after it
+  const FTB_X = 0.5, FTB_CAP = 4, FTB_SPAN = 8;  // free transfers left after the last transfer week also count in the gameweeks after it, to 8 in all (depth 3: 5 more, 4: 4, 5: 3)
   // The weight of each transfer week's bonus. The free transfers left after the last transfer week also earn it in every
   // gameweek after (no transfers then); the free transfers gained in those weeks are the same for every plan, so they
   // are left out.
-  // The last transfer week's free transfers (week 3 at most) count in it and in the 5 gameweeks after it, Normal or
+  // The last transfer week's free transfers count in it and in the gameweeks after it, 8 gameweeks from now in all, Normal or
   // Decay, never past GW38.
-  const ftbAfter = (depth) => { const g = (horizonGws()[depth - 1]) || 0; return Math.max(0, Math.min(FTB_AFTER, 38 - g)); };
+  const ftbAfter = (depth) => { const g = (horizonGws()[depth - 1]) || 0; return Math.max(0, Math.min(FTB_SPAN - depth, 38 - g)); };
   const ftbWeights = (depth, T, d = PLAN.decay) => [...Array(depth).keys()].map((t) => FTB_X * (t < depth - 1 ? Math.pow(d, t)
     : [...Array(1 + ftbAfter(depth)).keys()].reduce((a, j) => a + Math.pow(d, t + j), 0)));
   // What the plans are optimised for, chosen before Auto plan: Decay (each later gameweek 0.85 times the one before)
@@ -411,11 +415,19 @@
   // With transfers planned for 3 gameweeks each plan is quicker to work out, so more are looked at (16 at most).
   // With 5 free transfers saving one wastes it, so there is no Save plan then.
   const DEFAULT_COUNTS = { 1: [6, 6, 2, 1], 2: [4, 4, 4, 2, 1], 3: [3, 3, 3, 3, 2], 4: [3, 3, 3, 3, 2], 5: [0, 4, 3, 3, 3, 2] };
-  const MAX_PLANS = 16;
-  const COUNTS_V = 3;  // counts saved in Settings before this are set back to the new defaults
+  // Deeper plans take longer to work out, so fewer of them: the counts above for 3 gameweeks, about 3/4 for 4 and 3/5 for 5.
+  const MAX_BY_DEPTH = { 3: 16, 4: 12, 5: 10 }, SCALE_BY_DEPTH = { 3: 1, 4: 0.75, 5: 0.6 };
+  const maxPlans = () => MAX_BY_DEPTH[planDepth()];
+  const COUNTS_V = 4;  // counts saved in Settings before this are set back to the new defaults
+  const defaultCounts = (ft) => {
+    const out = (DEFAULT_COUNTS[ft] || DEFAULT_COUNTS[1]).map((n) => (n ? Math.max(1, Math.round(n * SCALE_BY_DEPTH[planDepth()])) : 0));
+    for (let k = out.length - 1; out.reduce((a, b) => a + b, 0) > maxPlans(); k = (k + out.length - 1) % out.length) if (out[k] > 1) out[k]--;
+    return out;
+  };
   const countsFor = (ft) => {
-    const own = state.settings.planCountsV === COUNTS_V && state.settings.planCounts && state.settings.planCounts[ft];
-    const def = DEFAULT_COUNTS[ft] || DEFAULT_COUNTS[1];
+    const st = state.settings, d = planDepth();
+    const own = st.planCountsV === COUNTS_V && st.planCounts && st.planCounts[d] && st.planCounts[d][ft];
+    const def = defaultCounts(ft);
     return own && own.length === def.length ? own.slice() : def.slice();
   };
   function planCounts(ft, forcedN) {
@@ -429,7 +441,7 @@
     for (let round = 0; total() < fill && round < 2; round++) out.forEach((g) => { if (g[0] > forcedN && total() < fill) g[1]++; });
     if (total() < want && top < S.MAX_FT) out.push([top + 1, want - total()]);
     while (total() < want) out[out.length - 1][1]++;
-    while (total() > MAX_PLANS) { const g = out.filter(([k, n]) => k > forcedN && n > 1).pop(); if (!g) break; g[1]--; }
+    while (total() > maxPlans()) { const g = out.filter(([k, n]) => k > forcedN && n > 1).pop(); if (!g) break; g[1]--; }
     return out;
   }
 
@@ -447,7 +459,7 @@
     const index = new Map(P.map((p, i) => [p.id, i]));
     // After the transfer weeks the squad stays, so those gameweeks are searched as one (their points summed, each
     // weighed as usual) to keep the search small; their starting 11, captain and bench are picked afterwards.
-    const depth = Math.min(PLAN.depth, T); // transfers in the first 3 gameweeks, then the squad stays (own plan too)
+    const depth = Math.min(planDepth(), T); // transfers in the first 3-5 gameweeks (Settings), then the squad stays (own plan too)
     const merge = T > depth + 1 && !Object.values(chips).some((arr) => (arr || []).some((t) => t >= depth));
     const Tm = merge ? depth + 1 : T;
     const OD = optDecay();
@@ -476,7 +488,7 @@
     base.benchW = bw.out.slice(0, Tm);
     base.benchWgk = bw.gk.slice(0, Tm);
     // The options this gameweek: the best plan for each number of transfers used now (saving them, 1, 2, ... up to
-    // all free transfers); each plan then makes its own best moves for the next PLAN.depth - 1 gameweeks.
+    // all free transfers); each plan then makes its own best moves for the gameweeks after, to planDepth.
     const week0Chip = (chips.wildcard || []).includes(0) || (chips.freehit || []).includes(0);
     const groups = [];
     if (week0Chip) groups.push({ count: null, n: 3 });
@@ -1209,7 +1221,7 @@
   state.replacing = null; // the player being replaced (id), while the list of players to bring in is open
   function manualCtx() {
     const gws = horizonGws();
-    const depth = Math.min(PLAN.depth, gws.length); // transfers in the first 3 gameweeks, as in Suggest transfers; later ones locked
+    const depth = Math.min(planDepth(), gws.length); // transfers in the first 3-5 gameweeks, as in Suggest transfers; later ones locked
     const byId = new Map(state.data.players.map((p) => [p.id, p]));
     const sellNow = new Map(state.team.squad.map((x) => [x.id, x.sell !== undefined ? x.sell : x.price]));
     const sellOf = (id) => (sellNow.has(id) ? sellNow.get(id) : (byId.get(id) || {}).price || 0);
@@ -1539,6 +1551,12 @@
     $(`${kind}Pick`).addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); addPick(kind); } });
     // picking a name from the list adds it straight away, no need to press Add
     $(`${kind}Pick`).addEventListener('change', () => addPick(kind, true));
+  });
+  if ($('depthSel')) $('depthSel').addEventListener('change', () => {
+    state.settings.depth = Number($('depthSel').value);
+    saveSettings();
+    settingsForm();
+    $('pcWarn').hidden = true;
   });
   $('resetSettings').addEventListener('click', () => { state.settings = { ...S.DEFAULTS, keep: [], avoid: [], forceIn: [], forceOut: [], forceGw: state.data.gws[0] }; saveSettings(); settingsForm(); $('pcWarn').hidden = true; });
   state.settings = loadSettings();
