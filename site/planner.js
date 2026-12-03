@@ -570,14 +570,17 @@
         }
         // Saving now: more branches with different moves next gameweek, so one strong move there does not hide the
         // rest (3 with 1-2 free transfers, 2 with 3, none more with 4-5).
+        // The branches differ in the next gameweek with ordinary transfers: a Free Hit (one team, back after) or a
+        // Wildcard week is skipped, so the branches are not just different Free Hit teams.
         const save = local.find((o) => o.roll && o.count === g.count);
-        if (save && g.count === forcedN && depth > 1) {
-          const nextCuts = [S.option(save.sol.input, save.sol.values, 1)];
+        const bw = [...Array(depth).keys()].slice(1).find((t) => !(chips.freehit || []).includes(t) && !(chips.wildcard || []).includes(t));
+        if (save && g.count === forcedN && bw !== undefined) {
+          const nextCuts = [S.option(save.sol.input, save.sol.values, bw)];
           for (let r = 2; r <= saveBranches; r++) {
             const sol = await solveRule({ count: [{ t: 0, n: g.count }], cut: nextCuts.slice() });
             if (!sol) break;
             local.push({ t: 0, opt: S.option(sol.input, sol.values, 0), sol, count: g.count, roll: true, branch: true });
-            nextCuts.push(S.option(sol.input, sol.values, 1));
+            nextCuts.push(S.option(sol.input, sol.values, bw));
           }
         }
         return local;
