@@ -3495,7 +3495,7 @@ def xpoints_core_report(pred: pd.DataFrame) -> None:
     ga = d["goals_conceded"].fillna(d["ga"]).fillna(0).to_numpy(float) if "goals_conceded" in d else g("ga")
     gkdef = pos.isin(["GK", "DEF"]).to_numpy()
     real = {"Appearance": (m > 0) + on60.astype(float), "Goals": g("goals_scored") * pos.map(GOAL_PTS).to_numpy(float), "Assists": g("assists") * 3,
-            "Clean sheet": (on60 & (ga == 0)) * pos.map(CS_PTS).to_numpy(float), "Goals conceded": -(on60 & gkdef) * np.floor(ga / 2),
+            "Clean sheet": (on60 & (ga == 0)) * pos.map(CS_PTS).to_numpy(float), "Goals conceded": -(on60 & gkdef).astype(float) * np.floor(ga / 2),
             "Saves": np.floor(g("saves") / 3), "DefCon": DEFCON_PTS * (g("defensive_contribution") >= pos.map(DEFCON_THRESHOLD).fillna(99).to_numpy(float)) * (m > 0),
             "Bonus": g("bonus"), "Penalty saves": g("penalties_saved") * PEN_SAVE_PTS, "Penalty misses": g("penalties_missed") * PEN_MISS_PTS,
             "Own goals": g("own_goals") * OWN_GOAL_PTS, "Cards": -g("yellow_cards") - 3 * g("red_cards")}
