@@ -1,0 +1,16 @@
+name: xP core
+on: { push: { branches: [analysis-41] } }
+jobs:
+  t:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.13" }
+      - run: pip install -q -r requirements.txt
+      - run: python fpl_xpoints.py download > /dev/null 2>&1 || true
+      - run: |
+          PYTHONWARNINGS=ignore python fpl_xpoints.py backtest > bt.txt 2>&1 || true
+          grep -n "Traceback" -A12 bt.txt | head -30
+          awk '/=== xPoints accuracy, core group ===/{f=1} /=== xPoints accuracy, core group, season totals/{f=2} f==1{print "MW " $0} f==2&&n<5{print "MW " $0; n++}' bt.txt
+          awk '/captain pick ===/{f=1} f&&c<12{print "MW " $0; c++}' bt.txt
