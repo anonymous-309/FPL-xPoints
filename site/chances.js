@@ -16,7 +16,7 @@
    "pApp1": [
     "Appearance 1+",
     "Chance he plays at least 1 minute",
-    "Share of matches he played, weighted 6-5-4-3-2, times the FPL flag",
+    "Share of matches he played, weighted 5-4-3-2-1, times the FPL flag",
     "+1 point × this chance"
    ],
    "pApp60": [
@@ -130,7 +130,7 @@
    "pStart": [
     "Start",
     "Chance he starts the match",
-    "The share of his last 5 matches he started, weighted 6-5-4-3-2 (newest first, the same matches as his usual minutes), times the share of his usual minutes he is expected to play now (FPL flags, your edits on the Minutes page)",
+    "The share of his last 5 matches he started, weighted 5-4-3-2-1 (newest first, the same matches as his usual minutes), times the share of his usual minutes he is expected to play now (FPL flags, your edits on the Minutes page)",
     "Not used directly; it places the penalty takers on the pitch (Predicted pen goals)"
    ],
    "pUnder60": [
