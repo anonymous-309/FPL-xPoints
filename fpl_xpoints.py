@@ -3467,6 +3467,71 @@ def minutes_chance_report(pred: pd.DataFrame) -> None:
         print("\n".join(minutes_rows(rows)))
 
 
+def xpoints_core_report(pred: pd.DataFrame) -> None:
+    """The xPoints page's Accuracy tab: the core group (the season's best 15 GK, 35 DEF, 35 MID and 15 FWD by FPL
+    points), GW6 to GW33 of the test season: xPoints before each match against his real FPL points, overall, by
+    position, by part, his total over those gameweeks, and the captain pick each gameweek."""
+    if not {"pid", "total_points", "xpts", "GW"} <= set(pred.columns):
+        return
+    d = pred[pred["minutes"].notna() & pred["total_points"].notna()].copy()
+    tot = d.groupby("pid").agg(pts=("total_points", "sum"), pos=("position", "last"))
+    core = set()
+    for ps, k in CORE_GROUP.items():
+        core |= set(tot[tot["pos"] == ps].sort_values("pts", ascending=False).head(k).index)
+    d = d[d["pid"].isin(core) & d["GW"].between(*ACC_GWS)]
+    if d.empty:
+        return
+    x, r = d["xpts"].to_numpy(float), d["total_points"].to_numpy(float)
+    print("\n=== xPoints accuracy, core group ===")
+    print(f"The core group: the season's best {CORE_GROUP['GK']} GK, {CORE_GROUP['DEF']} DEF, {CORE_GROUP['MID']} MID and {CORE_GROUP['FWD']} FWD by FPL points ({len(core)} players), GW{ACC_GWS[0]} to GW{ACC_GWS[1]}: {len(d)} matches")
+    print("group | matches | xPoints per match | real per match | average miss | RMSE | bias | correlation")
+    for lab, k in [("All", np.ones(len(d), bool))] + [(ps, (d["position"] == ps).to_numpy()) for ps in ("GK", "DEF", "MID", "FWD")]:
+        e = x[k] - r[k]
+        print(f"{lab} | {int(k.sum())} | {x[k].mean():.2f} | {r[k].mean():.2f} | {np.abs(e).mean():.2f} | {np.sqrt((e ** 2).mean()):.2f} | {e.mean():+.2f} | {np.corrcoef(x[k], r[k])[0, 1]:.3f}")
+    # by part: his expected points per part against his real points from the same part
+    g = lambda c: pd.to_numeric(d[c], errors="coerce").fillna(0).to_numpy(float) if c in d else np.zeros(len(d))
+    m = g("minutes")
+    on60, pos = m >= 60, d["position"]
+    ga = d["goals_conceded"].fillna(d["ga"]).fillna(0).to_numpy(float) if "goals_conceded" in d else g("ga")
+    gkdef = pos.isin(["GK", "DEF"]).to_numpy()
+    real = {"Appearance": (m > 0) + on60.astype(float), "Goals": g("goals_scored") * pos.map(GOAL_PTS).to_numpy(float), "Assists": g("assists") * 3,
+            "Clean sheet": (on60 & (ga == 0)) * pos.map(CS_PTS).to_numpy(float), "Goals conceded": -(on60 & gkdef) * np.floor(ga / 2),
+            "Saves": np.floor(g("saves") / 3), "DefCon": DEFCON_PTS * (g("defensive_contribution") >= pos.map(DEFCON_THRESHOLD).fillna(99).to_numpy(float)) * (m > 0),
+            "Bonus": g("bonus"), "Penalty saves": g("penalties_saved") * PEN_SAVE_PTS, "Penalty misses": g("penalties_missed") * PEN_MISS_PTS,
+            "Own goals": g("own_goals") * OWN_GOAL_PTS, "Cards": -g("yellow_cards") - 3 * g("red_cards")}
+    cols = {"Appearance": "pts_app", "Goals": "pts_goal", "Assists": "pts_ast", "Clean sheet": "pts_cs", "Goals conceded": "pts_conc", "Saves": "pts_save",
+            "DefCon": "pts_defcon", "Bonus": "pts_bonus", "Penalty saves": "pts_pensave", "Penalty misses": "pts_penmiss", "Own goals": "pts_own", "Cards": "pts_card"}
+    print("\n=== xPoints accuracy, core group, by part ===")
+    print("part | xPoints per match | real per match | difference")
+    for part, col in cols.items():
+        if col in d:
+            xp, rp = g(col).mean(), np.asarray(real[part], float).mean()
+            print(f"{part} | {xp:.3f} | {rp:.3f} | {xp - rp:+.3f}")
+    # his total over the gameweeks
+    t = d.groupby("pid").agg(name=("name", "last") if "name" in d else ("pid", "last"), pos=("position", "last"), team=("team", "last") if "team" in d else ("pid", "last"),
+                             n=("xpts", "size"), x=("xpts", "sum"), r=("total_points", "sum"))
+    e = t["x"] - t["r"]
+    print("\n=== xPoints accuracy, core group, season totals ===")
+    print(f"Totals over GW{ACC_GWS[0]} to GW{ACC_GWS[1]}: correlation {np.corrcoef(t['x'], t['r'])[0, 1]:.3f}, average miss {e.abs().mean():.1f} points, bias {e.mean():+.1f}, within 10% of his real total {((e.abs() <= 0.1 * t['r'].abs())).mean():.0%}")
+    print("player | position | team | matches | xPoints | real | difference")
+    for _, w in t.assign(e=e).sort_values("r", ascending=False).iterrows():
+        print(f"{w['name']} | {w['pos']} | {w['team']} | {int(w['n'])} | {w['x']:.1f} | {w['r']:.0f} | {w['e']:+.1f}")
+    # the captain pick: each gameweek, the core player with the most xPoints against the best and the average
+    gw = d.groupby(["GW", "pid"], as_index=False).agg(x=("xpts", "sum"), r=("total_points", "sum"))
+    pick = gw.loc[gw.groupby("GW")["x"].idxmax()]
+    best = gw.groupby("GW")["r"].max()
+    top3 = gw.sort_values("x", ascending=False).groupby("GW").head(3).groupby("GW")["r"].mean()
+    print("\n=== xPoints accuracy, core group, captain pick ===")
+    print(f"Each gameweek, the core player with the most xPoints, against the core group's best score and its average ({len(pick)} gameweeks)")
+    print("figure | points per gameweek")
+    print(f"The model's pick (most xPoints) | {pick['r'].mean():.2f}")
+    print(f"Its top 3, average | {top3.mean():.2f}")
+    print(f"Core group average | {gw['r'].mean():.2f}")
+    print(f"Best possible (known after) | {best.mean():.2f}")
+    print(f"The pick was the gameweek's top scorer | {(pick.set_index('GW')['r'] >= best).mean():.0%}")
+    print(f"The pick scored 6+ (a return) | {(pick['r'] >= 6).mean():.0%}")
+
+
 def step_report(played: pd.DataFrame) -> None:
     """The three main figures built up step by step, each step checked on every match he played (per-90 figures
     scaled to his real minutes), for the Accuracy tab: what each step of the formula adds."""
@@ -3678,6 +3743,7 @@ def chance_report(pred: pd.DataFrame) -> None:
     full90_report(played)
     full90_report(played, real_minutes=True)
     minutes_chance_report(pred)
+    xpoints_core_report(pred)
     minutes_test_export(pred)
 
     counts = []
