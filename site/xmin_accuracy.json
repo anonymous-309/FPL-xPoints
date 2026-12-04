@@ -3,147 +3,106 @@
   "2024-25",
   "2025-26"
  ],
+ "gws": [
+  6,
+  33
+ ],
  "removed": {
-  "red": 68,
-  "ban": 64,
-  "injured_in_match": 518
+  "red": 46,
+  "ban": 28,
+  "injured_in_match": 399
  },
  "bands": [
   {
    "band": "80–90",
-   "n": 8475,
-   "pred": 87.8,
-   "real": 81.7,
-   "bias": 6.0,
-   "mae": 8.8,
-   "within10": 0.85,
-   "real60": 0.909,
-   "zero": 0.036,
-   "sub": 0.055,
-   "p60_89": 0.147,
-   "full": 0.761,
-   "not_started": 599,
+   "n": 6348,
+   "pred": 87.7,
+   "real": 82.8,
+   "bias": 4.9,
+   "mae": 7.8,
+   "within10": 0.862,
+   "real60": 0.919,
+   "zero": 0.025,
+   "sub": 0.056,
+   "p60_89": 0.148,
+   "full": 0.771,
+   "not_started": 374,
    "started_mae": 3.8,
-   "started_bias": 0.8
+   "started_bias": 0.7
   },
   {
    "band": "70–80",
-   "n": 2623,
-   "pred": 75.1,
-   "real": 70.4,
-   "bias": 4.7,
-   "mae": 21.2,
-   "within10": 0.197,
-   "real60": 0.772,
-   "zero": 0.056,
-   "sub": 0.172,
-   "p60_89": 0.284,
-   "full": 0.488,
-   "not_started": 477,
-   "started_mae": 12.8,
+   "n": 1941,
+   "pred": 75.2,
+   "real": 70.8,
+   "bias": 4.4,
+   "mae": 20.9,
+   "within10": 0.205,
+   "real60": 0.778,
+   "zero": 0.047,
+   "sub": 0.175,
+   "p60_89": 0.291,
+   "full": 0.487,
+   "not_started": 351,
+   "started_mae": 12.6,
    "started_bias": -7.4
   },
   {
    "band": "60–70",
-   "n": 2253,
-   "pred": 64.7,
-   "real": 60.1,
-   "bias": 4.6,
-   "mae": 28.4,
-   "within10": 0.166,
-   "real60": 0.649,
-   "zero": 0.114,
-   "sub": 0.237,
+   "n": 1731,
+   "pred": 65.0,
+   "real": 62.2,
+   "bias": 2.9,
+   "mae": 27.7,
+   "within10": 0.158,
+   "real60": 0.677,
+   "zero": 0.102,
+   "sub": 0.221,
    "p60_89": 0.281,
-   "full": 0.368,
-   "not_started": 693,
+   "full": 0.396,
+   "not_started": 499,
    "started_mae": 18.5,
-   "started_bias": -15.8
+   "started_bias": -16.4
   },
   {
    "band": "All 60+",
-   "n": 13351,
+   "n": 10020,
    "pred": 81.4,
-   "real": 75.9,
-   "bias": 5.5,
-   "mae": 14.6,
-   "within10": 0.606,
-   "real60": 0.838,
-   "zero": 0.053,
-   "sub": 0.109,
-   "p60_89": 0.197,
-   "full": 0.641,
-   "not_started": 1769,
+   "real": 76.9,
+   "bias": 4.5,
+   "mae": 13.8,
+   "within10": 0.613,
+   "real60": 0.85,
+   "zero": 0.043,
+   "sub": 0.108,
+   "p60_89": 0.198,
+   "full": 0.651,
+   "not_started": 1224,
    "started_mae": 7.5,
-   "started_bias": -3.0
+   "started_bias": -3.1
   }
  ],
  "top_by_pos": {
   "GK": {
-   "n": 1212,
-   "not_started": 53
+   "n": 926,
+   "not_started": 34
   },
   "DEF": {
-   "n": 3730,
-   "not_started": 281
+   "n": 2798,
+   "not_started": 177
   },
   "MID": {
-   "n": 2951,
-   "not_started": 227
+   "n": 2177,
+   "not_started": 140
   },
   "FWD": {
-   "n": 582,
-   "not_started": 38
+   "n": 447,
+   "not_started": 23
   }
  },
  "bench_by_gw": {
   "season": "2025-26",
   "rows": [
-   {
-    "gw": 1,
-    "date": "16 Aug",
-    "midweek": false,
-    "n": 90,
-    "not_started": 13,
-    "zero": 11,
-    "note": "first week"
-   },
-   {
-    "gw": 2,
-    "date": "23 Aug",
-    "midweek": false,
-    "n": 96,
-    "not_started": 9,
-    "zero": 5,
-    "note": ""
-   },
-   {
-    "gw": 3,
-    "date": "30 Aug",
-    "midweek": false,
-    "n": 94,
-    "not_started": 5,
-    "zero": 2,
-    "note": ""
-   },
-   {
-    "gw": 4,
-    "date": "13 Sep",
-    "midweek": false,
-    "n": 102,
-    "not_started": 7,
-    "zero": 3,
-    "note": ""
-   },
-   {
-    "gw": 5,
-    "date": "20 Sep",
-    "midweek": false,
-    "n": 112,
-    "not_started": 6,
-    "zero": 4,
-    "note": ""
-   },
    {
     "gw": 6,
     "date": "27 Sep",
@@ -395,51 +354,6 @@
     "not_started": 5,
     "zero": 5,
     "note": ""
-   },
-   {
-    "gw": 34,
-    "date": "25 Apr",
-    "midweek": false,
-    "n": 70,
-    "not_started": 2,
-    "zero": 2,
-    "note": ""
-   },
-   {
-    "gw": 35,
-    "date": "03 May",
-    "midweek": false,
-    "n": 110,
-    "not_started": 10,
-    "zero": 4,
-    "note": ""
-   },
-   {
-    "gw": 36,
-    "date": "10 May",
-    "midweek": false,
-    "n": 130,
-    "not_started": 16,
-    "zero": 12,
-    "note": "end of season"
-   },
-   {
-    "gw": 37,
-    "date": "17 May",
-    "midweek": false,
-    "n": 105,
-    "not_started": 4,
-    "zero": 2,
-    "note": "end of season"
-   },
-   {
-    "gw": 38,
-    "date": "24 May",
-    "midweek": false,
-    "n": 115,
-    "not_started": 26,
-    "zero": 19,
-    "note": "last day"
    }
   ]
  }
