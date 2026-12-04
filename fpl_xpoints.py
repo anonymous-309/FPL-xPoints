@@ -150,7 +150,9 @@ GOAL_MODES = {"learned": (None, None, None, None), "equal": (1 / 3, 1 / 3, 1 / 3
               "g50_xg50": (0.5, 0.5, 0.0, 15.0)}
 CS_MODES = {"learned": None, "goals": (1.0, False), "mix90": (0.9, False), "mix70": (0.7, False), "mix50": (0.5, False), "mix30": (0.3, False), "venue70": (0.7, True)}
 PAST_GWS = 38  # played gameweeks shown on the Minutes page (the whole season so far)
-MINUTE_WEIGHTS = np.array([6.0, 5.0, 4.0, 3.0, 2.0])  # newest to oldest of the last 5 matches (5-4-3-2-1 before Dec 2026)
+MINUTE_WEIGHTS = np.array([float(x) for x in os.environ.get("FPL_MINUTE_WEIGHTS", "6,5,4,3,2").split(",")])  # newest to oldest of the last 5 matches (5-4-3-2-1 before Dec 2026)
+# The Minutes accuracy figures leave out the first and last 5 gameweeks of the season (form not yet known; end-of-season rotation)
+ACC_GWS = tuple(int(x) for x in os.environ.get("FPL_ACC_GWS", "6-33").split("-"))
 BURN_IN_GWS = 6
 
 NEEDED = ["name", "position", "team", "element", "fixture", "opponent_team", "was_home",
@@ -3389,11 +3391,17 @@ def minutes_chance_report(pred: pd.DataFrame) -> None:
     """The Minutes page's Accuracy tab: Start, Appearance 1+, Appearance 60+, Under 60 and Not playing against what
     happened, then his minutes when he played 60+ (Min60) and under 60 (Min1) against his real minutes then."""
     d = pred[pred["minutes"].notna() & (pred["p_play"].fillna(0) >= 0.05)].copy()
+    try:
+        pst_all = pitch_profile(d)["p_start"]
+    except Exception:
+        pst_all = None
+    keep = d["GW"].between(*ACC_GWS) if "GW" in d else pd.Series(True, index=d.index)
+    d = d[keep]
     if d.empty:
         return
     m = d["minutes"].to_numpy(float)
     try:
-        pst = pitch_profile(d)["p_start"].to_numpy(float)
+        pst = pst_all[keep].to_numpy(float) if pst_all is not None else None
     except Exception:
         pst = None
     p1, p60 = d["p_play"].to_numpy(float).clip(0, 1), d["p_60"].to_numpy(float).clip(0, 1)
@@ -3403,7 +3411,7 @@ def minutes_chance_report(pred: pd.DataFrame) -> None:
     figs += [("Appearance 1+", p1, (m > 0).astype(float)), ("Appearance 60+", p60, (m >= 60).astype(float)),
              ("Under 60", np.clip(p1 - p60, 0, 1), ((m > 0) & (m < 60)).astype(float)), ("Not playing", 1 - p1, (m == 0).astype(float))]
     print("\n=== Minutes chances ===")
-    print(f"Every test-season match of a player with Appearance 1+ of 5% or more: {len(d)} matches")
+    print(f"Every test-season match from GW{ACC_GWS[0]} to GW{ACC_GWS[1]} of a player with Appearance 1+ of 5% or more: {len(d)} matches")
     print("figure | matches | predicted | real | skill | AUC")
     bands = []
     for title, prob, hit in figs:

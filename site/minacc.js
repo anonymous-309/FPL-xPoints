@@ -29,7 +29,7 @@
     if (!main.length) return null;
     const intro = (S['Minutes chances'] || []).find((l) => l.startsWith('Every')) || '';
     const out = [el('h2', { textContent: 'How accurate the minutes chances are' }),
-      p(`Tested on last season (2025-26): each chance was worked out before the match, the same way as now, and checked against what happened. ${intro}.`),
+      p(`Tested on last season (2025-26), GW6 to GW33 only: the first 5 gameweeks (form not known yet) and the last 5 (end-of-season rotation) are left out. Each chance was worked out before the match, the same way as now, and checked against what happened. ${intro}.`),
       p(b('Predicted'), ' = the average chance; ', b('Real'), ' = how often it happened. ', b('Skill'), ': how much better than giving every match the same average chance (0 = no better, 1 = perfect). ', b('AUC'), ': how well it puts the matches where it happened above those where it did not (0.5 = a coin flip, 1 = perfect).'),
       table(['Figure', 'Matches', 'Predicted', 'Real', 'Skill', 'AUC'], main)];
     const core = rowsOf(S['Minutes chances, core group']);
@@ -50,7 +50,7 @@
       const pc = (x) => `${Math.round(x * 100)}%`, sg = (x) => `${x >= 0 ? '+' : ''}${f(x)}`;
       const top = xm.bands[0], tp = xm.top_by_pos || {};
       box.replaceChildren(...(first ? [first] : []), card('How accurate xMin is: players worth buying (xMin 60+)',
-        p(`Every league match of ${xm.seasons.join(' and ')} where a player's xMin before the match was 60 or more, with the injuries and bans known from FotMob and Soccerway taken into account. Matches with a red card (${xm.removed.red}), a ban (${xm.removed.ban}) or an injury picked up in the match (${xm.removed.injured_in_match}) are left out: no forecast can see those coming. `,
+        p(`Every league match of ${xm.seasons.join(' and ')}${xm.gws ? ` from GW${xm.gws[0]} to GW${xm.gws[1]}` : ''} where a player's xMin before the match was 60 or more, with the injuries and bans known from FotMob and Soccerway taken into account. Matches with a red card (${xm.removed.red}), a ban (${xm.removed.ban}) or an injury picked up in the match (${xm.removed.injured_in_match}) are left out: no forecast can see those coming. `,
           b('Average miss'), ' is how far xMin was from his real minutes; ', b('Bias'), ' above 0 means xMin was too high.'),
         table(['xMin', 'xMin (avg)', 'Real (avg)', 'Bias', 'Average miss', 'Within 10 min', 'Real 60+', 'Matches'],
           xm.bands.map((r) => [r.band, f(r.pred), f(r.real), sg(r.bias), f(r.mae), pc(r.within10), pc(r.real60), String(r.n)]), { mark: (r) => r[0] === '80–90' }),

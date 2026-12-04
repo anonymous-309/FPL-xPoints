@@ -3,7 +3,7 @@
 
 For every league match of a player in his club's squad, the formula's minutes before the match are compared with
 the minutes he played:
-  - Usual minutes: his last 5 counted matches weighted 5-4-3-2-1 (newest first); matches he missed through an
+  - Usual minutes: his last 5 counted matches weighted as the site does (MINUTE_WEIGHTS, newest first); matches he missed through an
     absence FotMob listed, a yellow-card ban or the match he was sent off in are not counted.
   - Listed unavailable for the match: 0.
   - Back from an injury absence: the site's return rule (RETURN_RULES in fpl_xpoints.py) on his usual minutes.
@@ -229,10 +229,11 @@ def main():
 def summary(rows, out="site/xmin_accuracy.json"):
     """The Accuracy page's xMin card: players on 60+ xMin, matches with a red card, a ban or an injury picked up in
     the match left out. `rows` is xmin_backtest_rows.csv."""
+    rows = rows[rows["GW"].between(*F.ACC_GWS)]  # the first and last 5 gameweeks left out
     e = rows[rows["pred"] >= 60]
     bad = (e["red_cards"] > 0) | e["susp"] | e["sw_inmatch"] | (e["next_inj"] & (e["minutes"] < 90))
     c = e[~bad]
-    res = {"seasons": sorted(rows["season"].unique().tolist()), "removed": {"red": int((e["red_cards"] > 0).sum()), "ban": int(e["susp"].sum()),
+    res = {"seasons": sorted(rows["season"].unique().tolist()), "gws": list(F.ACC_GWS), "removed": {"red": int((e["red_cards"] > 0).sum()), "ban": int(e["susp"].sum()),
            "injured_in_match": int((e["sw_inmatch"] | (e["next_inj"] & (e["minutes"] < 90))).sum())}, "bands": []}
     for lo, hi, lab in ((80, 91, "80–90"), (70, 80, "70–80"), (60, 70, "60–70"), (60, 91, "All 60+")):
         s = c[(c["pred"] >= lo) & (c["pred"] < hi)]
@@ -247,6 +248,8 @@ def summary(rows, out="site/xmin_accuracy.json"):
     try:  # keep what other runs added (the by-gameweek bench table)
         old = json.loads(Path(out).read_text())
         res.update({k: v for k, v in old.items() if k not in res})
+        if isinstance(res.get("bench_by_gw"), dict):  # the by-gameweek table: the same gameweeks
+            res["bench_by_gw"]["rows"] = [r for r in res["bench_by_gw"].get("rows", []) if F.ACC_GWS[0] <= int(r.get("gw", 0)) <= F.ACC_GWS[1]]
     except (OSError, ValueError):
         pass
     Path(out).write_text(json.dumps(res, ensure_ascii=False, indent=1))
