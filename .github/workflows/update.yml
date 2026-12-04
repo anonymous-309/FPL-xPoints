@@ -77,7 +77,7 @@ jobs:
         with:
           path: fpl_data/20*
           key: fpl-history-v1
-      - name: Keep FotMob pages between runs (each is re-read only after 6 hours)
+      - name: Keep ESPN pages between runs (each is re-read only after 6 hours)
         uses: actions/cache@v4
         with:
           path: |
@@ -87,21 +87,10 @@ jobs:
           restore-keys: fotmob-
       - name: Download past seasons
         run: python fpl_xpoints.py download
-      - name: Keep FotMob player stats of every match (archive/fotmob, in case FotMob stops being readable)
-        continue-on-error: true
-        run: python tools/fotmob_archive.py 2025-26 2026-27
-      - name: FotMob goals with real assists (read once per finished season)
-        continue-on-error: true
-        timeout-minutes: 40
-        run: python tools/fotmob_goals.py 2023-24 2024-25 2025-26 2026-27
       - name: Premier League site line-ups, cards, goals with assists, injuries and player match stats (each finished match read once)
         continue-on-error: true
         timeout-minutes: 30
         run: python tools/pl_archive.py 2026-27
-      - name: Last season's cup, European and international matches of league players (Minutes test page; read once)
-        continue-on-error: true
-        timeout-minutes: 40
-        run: python tools/fotmob_extras.py 2025-26
       - name: Build the points table
         run: python fpl_xpoints.py site --out _site
       - name: Free Hit and Wildcard log (the final teams are kept by the run before the deadline)

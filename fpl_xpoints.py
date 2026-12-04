@@ -899,6 +899,8 @@ FOTMOB_TEAMS = {"AFC Bournemouth": "Bournemouth", "Brighton & Hove Albion": "Bri
 
 
 def _fotmob_get(path: str, params: dict) -> dict:
+    if os.environ.get("FPL_FOTMOB", "0") != "1":  # FotMob needs a token since late 2026: not asked at all (FPL_FOTMOB=1 to try)
+        raise RuntimeError("FotMob is off")
     url = f"{FOTMOB_API}/{path}?" + urllib.parse.urlencode(params)
     req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0 Safari/537.36",
                                                "Accept": "application/json", "Referer": "https://www.fotmob.com/"})
