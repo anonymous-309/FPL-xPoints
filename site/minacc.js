@@ -22,34 +22,43 @@
     return sec;
   }
   const rowsOf = (lines) => (lines || []).filter((l) => l.includes(' | ')).slice(1).map((l) => l.split(' | ').map((x) => x.trim()));
-  // the chances (Start, Appearance 1+, 60+, Under 60, Not playing) and Min60 / Min1, from backtest.txt
-  function drawChances(text) {
+  // Part 1 (all players) and Part 2 (core group): the chances and the minutes, from backtest.txt
+  const CH_HEAD = ['Figure', 'Matches', 'Predicted', 'Real', 'Skill', 'AUC'];
+  const MIN_HEAD = ['Figure', 'Matches', 'Predicted (avg)', 'Real (avg)', 'Average miss', 'Bias', 'Within 10 min'];
+  const legend = () => p(b('Chances'), ': ', b('Predicted'), ' = the average chance, ', b('Real'), ' = how often it happened, ', b('Skill'),
+    ' = how much better than giving every match the same average chance (0 = no better, 1 = perfect), ', b('AUC'),
+    ' = how well it ranks the matches where it happened above those where it did not (0.5 = a coin flip, 1 = perfect). ', b('Minutes'), ': ',
+    b('Average miss'), ' = how far the prediction was from his real minutes, ', b('Bias'), ' above 0 = predicted too high. ',
+    b('Minutes when under 60'), ' and ', b('Minutes when 60+'), ' compare his predicted minutes for that case (Min1, Min60) with what he played in the matches where it happened.');
+  function part(title, intro, ch, mins) {
+    if (!ch.length && !mins.length) return null;
+    return card(title, p(intro),
+      ch.length ? el('h3', { textContent: 'Chances' }) : null, ch.length ? table(CH_HEAD, ch) : null,
+      mins.length ? el('h3', { textContent: 'Minutes' }) : null, mins.length ? table(MIN_HEAD, mins) : null);
+  }
+  function drawParts(text) {
     const S = sections(text);
-    const main = rowsOf(S['Minutes chances']);
-    if (!main.length) return null;
-    const intro = (S['Minutes chances'] || []).find((l) => l.startsWith('Every')) || '';
-    const out = [el('h2', { textContent: 'How accurate the minutes chances are' }),
-      p(`Tested on last season (2025-26), GW6 to GW33 only: the first 5 gameweeks (form not known yet) and the last 5 (end-of-season rotation) are left out. Each chance was worked out before the match, the same way as now, and checked against what happened. ${intro}.`),
-      p(b('Predicted'), ' = the average chance; ', b('Real'), ' = how often it happened. ', b('Skill'), ': how much better than giving every match the same average chance (0 = no better, 1 = perfect). ', b('AUC'), ': how well it puts the matches where it happened above those where it did not (0.5 = a coin flip, 1 = perfect).'),
-      table(['Figure', 'Matches', 'Predicted', 'Real', 'Skill', 'AUC'], main)];
-    const core = rowsOf(S['Minutes chances, core group']);
-    if (core.length) {
-      const ci = (S['Minutes chances, core group'] || []).find((l) => l.startsWith('The core group')) || '';
-      out.push(el('h3', { textContent: 'Core group' }), p(`${ci}.`), table(['Figure', 'Matches', 'Predicted', 'Real', 'Skill', 'AUC'], core));
-    }
+    const intro = ((S['Minutes chances'] || []).find((l) => l.startsWith('Every')) || '').replace(/^Every test-season match/, 'Every match');
+    const ci = (S['Minutes chances, core group'] || []).find((l) => l.startsWith('The core group')) || '';
+    const lead = 'Last season (2025-26), GW6 to GW33 only: the first 5 gameweeks (form not known yet) and the last 5 (end-of-season rotation) are left out. Each figure was worked out before the match, the same way as now, and checked against what happened.';
+    const out = [p(lead), legend(),
+      part('Part 1. All players', `${intro}.`, rowsOf(S['Minutes chances']), rowsOf(S['Minutes, all players'])),
+      part('Part 2. Core group', `${ci}.`, rowsOf(S['Minutes chances, core group']), rowsOf(S['Minutes, core group']))].filter(Boolean);
     const byFig = {};
     rowsOf(S['Minutes chances, by predicted chance']).forEach((r) => { (byFig[r[0]] = byFig[r[0]] || []).push(r.slice(1)); });
-    Object.entries(byFig).forEach(([fig, rows]) => out.push(el('h3', { textContent: `${fig}: by predicted chance` }), table(['Predicted chance', 'Predicted', 'Real', 'Matches'], rows)));
-    return el('section', { className: 'acc-card' }, ...out);
+    const more = Object.entries(byFig).map(([fig, rows]) => [el('h3', { textContent: `${fig}: by predicted chance` }), table(['Predicted chance', 'Predicted', 'Real', 'Matches'], rows)]).flat();
+    return { parts: out, more };
   }
   function draw([text, xm]) {
     const box = $('accBox');
-    const first = text ? drawChances(text) : null;
+    const P = text ? drawParts(text) : { parts: [], more: [] };
+    const first = P.parts.length ? el('div', {}, ...P.parts) : null;
+    const moreBox = (...kids) => el('details', { className: 'acc-card' }, el('summary', { textContent: 'More detail: chances by predicted band, players on 60+ xMin (2024-25 and 2025-26)' }), ...kids);
     // 4b. minutes of the players worth buying (xMin 60+), from tools/xmin_backtest.py
     if (xm && xm.bands) {
       const pc = (x) => `${Math.round(x * 100)}%`, sg = (x) => `${x >= 0 ? '+' : ''}${f(x)}`;
       const top = xm.bands[0], tp = xm.top_by_pos || {};
-      box.replaceChildren(...(first ? [first] : []), card('How accurate xMin is: players worth buying (xMin 60+)',
+      box.replaceChildren(...(first ? [first] : []), moreBox(...P.more, card('How accurate xMin is: players worth buying (xMin 60+)',
         p(`Every league match of ${xm.seasons.join(' and ')}${xm.gws ? ` from GW${xm.gws[0]} to GW${xm.gws[1]}` : ''} where a player's xMin before the match was 60 or more, with the injuries and bans known from FotMob and Soccerway taken into account. Matches with a red card (${xm.removed.red}), a ban (${xm.removed.ban}) or an injury picked up in the match (${xm.removed.injured_in_match}) are left out: no forecast can see those coming. `,
           b('Average miss'), ' is how far xMin was from his real minutes; ', b('Bias'), ' above 0 means xMin was too high.'),
         table(['xMin', 'xMin (avg)', 'Real (avg)', 'Bias', 'Average miss', 'Within 10 min', 'Real 60+', 'Matches'],
@@ -67,7 +76,7 @@
             table(['GW', 'Date', 'Round', 'Not started', 'Of them 0 min', 'Players on 80+', 'Share'],
               R.map((r) => [`GW${r.gw}`, r.date, [r.midweek ? 'Midweek' : 'Weekend', r.note].filter(Boolean).join(', '), String(r.not_started), String(r.zero), String(r.n), `${(r.not_started / r.n * 100).toFixed(1)}%`]),
               { mark: (r) => parseFloat(r[6]) >= 9 })); })() : null,
-        p(b('70–80'), ' and ', b('60–70'), ': rotation risks. They miss the starting XI in about 1 match in 6 and 1 in 3. When they do start they play more than their xMin, so the figure is right as an average (for expected points) but any one match is a gamble.')));
+        p(b('70–80'), ' and ', b('60–70'), ': rotation risks. They miss the starting XI in about 1 match in 6 and 1 in 3. When they do start they play more than their xMin, so the figure is right as an average (for expected points) but any one match is a gamble.'))));
     }
 
     else box.replaceChildren(first || el('p', { className: 'meta', textContent: 'No minutes accuracy figures yet.' }));

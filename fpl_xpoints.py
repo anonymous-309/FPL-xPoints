@@ -3443,6 +3443,28 @@ def minutes_chance_report(pred: pd.DataFrame) -> None:
             base = np.full(len(hit), hit.mean())
             skill = 1 - np.mean((prob - hit) ** 2) / np.mean((base - hit) ** 2)
             print(f"{title} | {len(hit)} | {prob.mean():.1%} | {hit.mean():.1%} | {skill:+.3f} | {_auc(prob, hit):.3f}")
+    else:
+        c = None
+    # the minutes themselves: xMin over every match, his predicted minutes when he plays under 60 (Min1) and 60+ (Min60)
+    def minutes_rows(rows):
+        x = d[rows] if rows is not None else d
+        mm = x["minutes"].to_numpy(float)
+        out = []
+        for title, col, sel in (("xMin", "xmin", np.ones(len(x), bool)), ("Minutes when under 60", "m1", (mm > 0) & (mm < 60)),
+                                ("Minutes when 60+", "m60", mm >= 60)):
+            if col not in x or not sel.any():
+                continue
+            pr, re_ = pd.to_numeric(x[col], errors="coerce").to_numpy(float)[sel], mm[sel]
+            ok = ~np.isnan(pr)
+            e = pr[ok] - re_[ok]
+            out.append(f"{title} | {int(ok.sum())} | {pr[ok].mean():.1f} | {re_[ok].mean():.1f} | {np.abs(e).mean():.1f} | {e.mean():+.1f} | {(np.abs(e) <= 10).mean():.1%}")
+        return out
+    for name, rows in (("Minutes, all players", None), ("Minutes, core group", c)):
+        if rows is None and name.endswith("core group"):
+            continue
+        print(f"\n=== {name} ===")
+        print("figure | matches | predicted | real | average miss | bias | within 10 min")
+        print("\n".join(minutes_rows(rows)))
 
 
 def step_report(played: pd.DataFrame) -> None:
