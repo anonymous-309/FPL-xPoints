@@ -1,0 +1,68 @@
+// xPoints page, Accuracy tab: xPoints against real FPL points for the core group, GW6 to GW33 of last season (backtest.txt).
+(function () {
+  'use strict';
+  const $ = (id) => document.getElementById(id);
+  const el = (tag, props, ...kids) => { const n = Object.assign(document.createElement(tag), props || {}); n.append(...kids.filter((k) => k !== null && k !== undefined && k !== '')); return n; };
+  const p = (...kids) => el('p', {}, ...kids);
+  const b = (t) => el('b', { textContent: t });
+  const card = (title, ...kids) => el('section', { className: 'acc-card' }, el('h2', { textContent: title }), ...kids);
+  const table = (head, rows, opts = {}) => el('div', { className: 'wrap' }, el('table', { className: 'acc-table' },
+    el('thead', {}, el('tr', {}, ...head.map((h, k) => el('th', { scope: 'col', className: k && !(opts.text || []).includes(k) ? 'num' : '', textContent: h })))),
+    el('tbody', {}, ...rows.map((r) => el('tr', { className: opts.mark && opts.mark(r) ? 'on' : '' }, ...r.map((c, k) => el('td', { className: k && !(opts.text || []).includes(k) ? 'num' : '', textContent: c })))))));
+  function sections(text) {
+    const sec = {};
+    let cur = null;
+    text.split('\n').forEach((line) => {
+      const m = line.match(/^=== (.+?) ===/);
+      if (m) { cur = m[1]; sec[cur] = []; return; }
+      if (cur && line.trim()) sec[cur].push(line);
+    });
+    return sec;
+  }
+  const rowsOf = (lines) => (lines || []).filter((l) => l.includes(' | ')).slice(1).map((l) => l.split(' | ').map((x) => x.trim()));
+  const firstLine = (lines, start) => (lines || []).find((l) => l.startsWith(start)) || '';
+  function draw(text) {
+    const S = sections(text || '');
+    const main = rowsOf(S['xPoints accuracy, core group']);
+    if (!main.length) { $('accBox').replaceChildren(el('p', { className: 'meta', textContent: 'No xPoints accuracy figures yet.' })); return; }
+    const intro = firstLine(S['xPoints accuracy, core group'], 'The core group');
+    const all = main[0];
+    const out = [
+      card('How accurate xPoints is: the core group',
+        p(`Last season (2025-26), GW6 to GW33 only: the first 5 gameweeks (form not known yet) and the last 5 (end-of-season rotation) are left out. Each player's xPoints was worked out before the match, the same way as now, and checked against his real FPL points. ${intro}.`),
+        p(b('Average miss'), ' = how far xPoints was from his real points in one match; ', b('RMSE'), ' = the same, with big misses (a hat-trick, a red card) counting more; ',
+          b('Bias'), ' below 0 = xPoints was lower than what he scored; ', b('Correlation'), ' = how well xPoints ranks the matches (0 = no better than chance, 1 = perfect).'),
+        table(['Group', 'Matches', 'xPoints per match', 'Real per match', 'Average miss', 'RMSE', 'Bias', 'Correlation'], main, { mark: (r) => r[0] === 'All' }),
+        p(`One match is mostly luck: a goal or a clean sheet swings it by 4 to 10 points, so no forecast gets close to every match. Note too that the core group is picked after the season by the points they scored, so they are the players who did better than expected: real points above xPoints (bias ${all[6]}) is what any honest forecast shows for this group.`)),
+    ];
+    const parts = rowsOf(S['xPoints accuracy, core group, by part']);
+    if (parts.length) out.push(card('Where the points came from',
+      p('Per match, each part of xPoints against the real points from that part. A difference below 0 means the part was under-predicted.'),
+      table(['Part', 'xPoints per match', 'Real per match', 'Difference'], parts)));
+    const cap = rowsOf(S['xPoints accuracy, core group, captain pick']);
+    if (cap.length) out.push(card('Captain pick',
+      p(firstLine(S['xPoints accuracy, core group, captain pick'], 'Each gameweek') + '.'),
+      table(['Figure', 'Value'], cap, { mark: (r) => r[0].startsWith("The model's pick") })));
+    const tot = rowsOf(S['xPoints accuracy, core group, season totals']);
+    if (tot.length) out.push(card('Each player over GW6 to GW33',
+      p(firstLine(S['xPoints accuracy, core group, season totals'], 'Totals') + '. Over many matches the luck evens out, so totals are a fairer test than single matches.'),
+      el('details', {}, el('summary', { textContent: `All ${tot.length} players, by real points` }),
+        table(['Player', 'Position', 'Team', 'Matches', 'xPoints', 'Real', 'Difference'], tot, { text: [1, 2] }))));
+    $('accBox').replaceChildren(...out);
+  }
+  let loaded = false;
+  function show(v) {
+    document.querySelectorAll('#viewSeg button').forEach((x) => x.setAttribute('aria-pressed', String(x.dataset.view === v)));
+    const acc = v === 'accuracy';
+    $('accBox').hidden = !acc;
+    $('filters').hidden = acc;
+    document.querySelector('main').hidden = acc;
+    const ft = document.querySelector('footer'); if (ft) ft.hidden = acc;
+    if (acc && !loaded) {
+      loaded = true;
+      fetch('backtest.txt', { cache: 'no-cache' }).then((r) => (r.ok ? r.text() : null)).catch(() => null).then(draw)
+        .catch((e) => $('accBox').replaceChildren(el('p', { className: 'error', textContent: `Could not load the figures (${e.message}).` })));
+    }
+  }
+  document.querySelectorAll('#viewSeg button').forEach((x) => x.addEventListener('click', () => show(x.dataset.view)));
+})();
