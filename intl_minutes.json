@@ -17763,1120 +17763,3334 @@
 "e270190": {
 "name": "Wesley Fofana",
 "club": "CHE",
-"fetched": 0,
+"fetched": 1796362889.5701575,
 "matches": {},
 "nat": "France"
 },
 "e296410": {
 "name": "Levi Colwill",
 "club": "CHE",
-"fetched": 0,
+"fetched": 1796362889.5701575,
 "matches": {},
 "nat": "England"
 },
 "e300331": {
 "name": "Pep Chavarría",
 "club": "CHE",
-"fetched": 0,
+"fetched": 1796362889.5701575,
 "matches": {},
 "nat": "Spain"
 },
 "e308947": {
 "name": "Malo Gusto",
 "club": "CHE",
-"fetched": 0,
-"matches": {},
+"fetched": 1796362889.5701575,
+"matches": {
+"e760514": [
+"2026-07-14T19:00Z",
+"Spain",
+0,
+"World Cup",
+"France"
+],
+"e760516": [
+"2026-07-18T21:00Z",
+"England",
+90,
+"World Cup",
+"France"
+],
+"e401861151": [
+"2026-11-12T19:45Z",
+"Italy",
+76,
+"Nations League",
+"France"
+],
+"e401861177": [
+"2026-11-15T19:45Z",
+"Türkiye",
+0,
+"Nations League",
+"France"
+]
+},
 "nat": "France"
 },
 "e353951": {
 "name": "Jorrel Hato",
 "club": "CHE",
-"fetched": 0,
-"matches": {},
+"fetched": 1796362889.5701575,
+"matches": {
+"e401861041": [
+"2026-09-24T18:45Z",
+"Germany",
+0,
+"Nations League",
+"Netherlands"
+],
+"e401861068": [
+"2026-09-27T16:00Z",
+"Serbia",
+0,
+"Nations League",
+"Netherlands"
+],
+"e401861098": [
+"2026-10-01T18:45Z",
+"Greece",
+0,
+"Nations League",
+"Netherlands"
+],
+"e401861122": [
+"2026-10-04T18:45Z",
+"Serbia",
+32,
+"Nations League",
+"Netherlands"
+]
+},
 "nat": "Netherlands"
 },
 "e362486": {
 "name": "Marco Palestra",
 "club": "CHE",
-"fetched": 0,
-"matches": {},
+"fetched": 1796362889.5701575,
+"matches": {
+"e401861151": [
+"2026-11-12T19:45Z",
+"France",
+0,
+"Nations League",
+"Italy"
+],
+"e401861176": [
+"2026-11-15T19:45Z",
+"Belgium",
+28,
+"Nations League",
+"Italy"
+]
+},
 "nat": "Italy"
 },
 "e363218": {
 "name": "Aaron Anselmino",
 "club": "CHE",
-"fetched": 0,
-"matches": {},
+"fetched": 1796362889.5701575,
+"matches": {
+"e401930895": [
+"2026-11-17T23:00Z",
+"Costa Rica",
+19,
+"Friendly",
+"Argentina"
+]
+},
 "nat": "Argentina"
 },
 "e368317": {
 "name": "Josh Acheampong",
 "club": "CHE",
-"fetched": 0,
-"matches": {},
+"fetched": 1796362889.5701575,
+"matches": {
+"e732418": [
+"2026-09-25T18:30Z",
+"Kazakhstan U21",
+90,
+"uefa.euro_u21_qual",
+"England U21"
+],
+"e732445": [
+"2026-10-02T18:45Z",
+"Slovakia U21",
+90,
+"uefa.euro_u21_qual",
+"England U21"
+],
+"e732452": [
+"2026-10-06T17:00Z",
+"Republic of Ireland U21",
+0,
+"uefa.euro_u21_qual",
+"England U21"
+]
+},
 "nat": "England"
 },
 "e408508": {
 "name": "Olutayo Subuloye",
 "club": "CHE",
-"fetched": 0,
+"fetched": 1796362889.5701575,
 "matches": {},
 "nat": "England"
 },
 "e127262": {
 "name": "Jordan Henderson",
 "club": "CHE",
-"fetched": 0,
-"matches": {},
+"fetched": 1796362889.5701575,
+"matches": {
+"e760495": [
+"2026-07-01T16:00Z",
+"Congo DR",
+0,
+"World Cup",
+"England"
+],
+"e760505": [
+"2026-07-06T01:00Z",
+"Mexico",
+0,
+"World Cup",
+"England"
+],
+"e760512": [
+"2026-07-11T21:00Z",
+"Norway",
+0,
+"World Cup",
+"England"
+],
+"e760515": [
+"2026-07-15T19:00Z",
+"Argentina",
+0,
+"World Cup",
+"England"
+],
+"e760516": [
+"2026-07-18T21:00Z",
+"France",
+0,
+"World Cup",
+"England"
+]
+},
 "nat": "England"
 },
 "e265653": {
 "name": "Morgan Rogers",
 "club": "CHE",
-"fetched": 0,
-"matches": {},
+"fetched": 1796362889.5701575,
+"matches": {
+"e401861066": [
+"2026-09-26T18:45Z",
+"Spain",
+20,
+"Nations League",
+"England"
+],
+"e401861092": [
+"2026-09-29T18:45Z",
+"Czechia",
+90,
+"Nations League",
+"England"
+],
+"e401861113": [
+"2026-10-03T16:00Z",
+"Croatia",
+20,
+"Nations League",
+"England"
+],
+"e401861142": [
+"2026-10-06T18:45Z",
+"Czechia",
+90,
+"Nations League",
+"England"
+],
+"e401861150": [
+"2026-11-12T19:45Z",
+"Croatia",
+90,
+"Nations League",
+"England"
+],
+"e401861175": [
+"2026-11-15T19:45Z",
+"Spain",
+90,
+"Nations League",
+"England"
+]
+},
 "nat": "England"
 },
 "e289877": {
 "name": "Moisés Caicedo",
 "club": "CHE",
-"fetched": 0,
-"matches": {},
+"fetched": 1796362889.5701575,
+"matches": {
+"e760491": [
+"2026-07-01T02:00Z",
+"Mexico",
+90,
+"World Cup",
+"Ecuador"
+],
+"e401930898": [
+"2026-11-14T00:00Z",
+"Costa Rica",
+84,
+"Friendly",
+"Ecuador"
+],
+"e401930899": [
+"2026-11-17T23:30Z",
+"Bolivia",
+45,
+"Friendly",
+"Ecuador"
+]
+},
 "nat": "Ecuador"
 },
 "e296395": {
 "name": "Cole Palmer",
 "club": "CHE",
-"fetched": 0,
+"fetched": 1796362889.5701575,
 "matches": {},
 "nat": "England"
 },
 "e308217": {
 "name": "Romeo Lavia",
 "club": "CHE",
-"fetched": 0,
-"matches": {},
+"fetched": 1796362889.5701575,
+"matches": {
+"e401861052": [
+"2026-09-25T18:45Z",
+"Italy",
+16,
+"Nations League",
+"Belgium"
+],
+"e401861081": [
+"2026-09-28T18:45Z",
+"France",
+85,
+"Nations League",
+"Belgium"
+],
+"e401861109": [
+"2026-10-02T18:45Z",
+"Türkiye",
+29,
+"Nations League",
+"Belgium"
+],
+"e401861129": [
+"2026-10-05T18:45Z",
+"France",
+87,
+"Nations League",
+"Belgium"
+],
+"e401861176": [
+"2026-11-15T19:45Z",
+"Italy",
+76,
+"Nations League",
+"Belgium"
+]
+},
 "nat": "Belgium"
 },
 "e320760": {
 "name": "Valentín Barco",
 "club": "CHE",
-"fetched": 0,
-"matches": {},
+"fetched": 1796362889.5701575,
+"matches": {
+"e401921545": [
+"2026-10-01T00:00Z",
+"Bolivia",
+34,
+"Friendly",
+"Argentina"
+],
+"e401921544": [
+"2026-10-04T00:00Z",
+"Burkina Faso",
+21,
+"Friendly",
+"Argentina"
+],
+"e401921408": [
+"2026-10-06T23:00Z",
+"Benin",
+0,
+"Friendly",
+"Argentina"
+],
+"e401930876": [
+"2026-11-13T23:00Z",
+"Uruguay",
+0,
+"Friendly",
+"Argentina"
+],
+"e401930895": [
+"2026-11-17T23:00Z",
+"Costa Rica",
+0,
+"Friendly",
+"Argentina"
+]
+},
 "nat": "Argentina"
 },
 "e376274": {
 "name": "Geovany Quenda",
 "club": "CHE",
-"fetched": 0,
-"matches": {},
+"fetched": 1796362889.5701575,
+"matches": {
+"e732419": [
+"2026-09-25T15:30Z",
+"Bulgaria U21",
+88,
+"uefa.euro_u21_qual",
+"Portugal U21"
+],
+"e732430": [
+"2026-09-30T19:00Z",
+"Gibraltar U21",
+45,
+"uefa.euro_u21_qual",
+"Portugal U21"
+],
+"e732451": [
+"2026-10-06T16:30Z",
+"Czechia U21",
+35,
+"uefa.euro_u21_qual",
+"Portugal U21"
+],
+"e401861167": [
+"2026-11-14T19:45Z",
+"Denmark",
+0,
+"Nations League",
+"Portugal"
+],
+"e401861189": [
+"2026-11-17T19:45Z",
+"Wales",
+1,
+"Nations League",
+"Portugal"
+]
+},
 "nat": "Portugal"
 },
 "e399562": {
 "name": "Mahdi Nicoll-Jazuli",
 "club": "CHE",
-"fetched": 0,
+"fetched": 1796362889.5701575,
 "matches": {},
 "nat": "England"
 },
 "e399564": {
 "name": "Reggie Watson",
 "club": "CHE",
-"fetched": 0,
+"fetched": 1796362889.5701575,
 "matches": {},
 "nat": "England"
 },
 "e115271": {
 "name": "Danny Welbeck",
 "club": "CHE",
-"fetched": 0,
+"fetched": 1796362889.5701575,
 "matches": {},
 "nat": "England"
 },
 "e256115": {
 "name": "Pedro Neto",
 "club": "CHE",
-"fetched": 0,
-"matches": {},
+"fetched": 1796362889.5701575,
+"matches": {
+"e401861044": [
+"2026-09-24T18:45Z",
+"Wales",
+90,
+"Nations League",
+"Portugal"
+],
+"e401861073": [
+"2026-09-27T18:45Z",
+"Norway",
+87,
+"Nations League",
+"Portugal"
+],
+"e401861096": [
+"2026-10-01T18:45Z",
+"Denmark",
+81,
+"Nations League",
+"Portugal"
+],
+"e401861126": [
+"2026-10-04T18:45Z",
+"Norway",
+0,
+"Nations League",
+"Portugal"
+],
+"e401861167": [
+"2026-11-14T19:45Z",
+"Denmark",
+64,
+"Nations League",
+"Portugal"
+],
+"e401861189": [
+"2026-11-17T19:45Z",
+"Wales",
+90,
+"Nations League",
+"Portugal"
+]
+},
 "nat": "Portugal"
 },
 "e284960": {
 "name": "João Pedro",
 "club": "CHE",
-"fetched": 0,
+"fetched": 1796362889.5701575,
 "matches": {},
 "nat": "Brazil"
 },
 "e304871": {
 "name": "Emmanuel Emegha",
 "club": "CHE",
-"fetched": 0,
+"fetched": 1796362889.5701575,
 "matches": {},
 "nat": "Netherlands"
 },
 "e339879": {
 "name": "Jamie Gittens",
 "club": "CHE",
-"fetched": 0,
-"matches": {},
+"fetched": 1796362889.5701575,
+"matches": {
+"e732418": [
+"2026-09-25T18:30Z",
+"Kazakhstan U21",
+39,
+"uefa.euro_u21_qual",
+"England U21"
+]
+},
 "nat": "England"
 },
 "e376481": {
 "name": "Estêvão",
 "club": "CHE",
-"fetched": 0,
-"matches": {},
+"fetched": 1796362889.5701575,
+"matches": {
+"e401881899": [
+"2026-09-25T10:00Z",
+"Australia",
+76,
+"Friendly",
+"Brazil"
+],
+"e401881965": [
+"2026-09-29T10:00Z",
+"Australia",
+29,
+"Friendly",
+"Brazil"
+],
+"e401903233": [
+"2026-10-03T14:00Z",
+"India",
+67,
+"Friendly",
+"Brazil"
+],
+"e401916337": [
+"2026-11-14T10:15Z",
+"Japan",
+58,
+"Friendly",
+"Brazil"
+],
+"e401916335": [
+"2026-11-17T10:00Z",
+"Singapore",
+70,
+"Friendly",
+"Brazil"
+]
+},
 "nat": "Brazil"
 },
 "e143007": {
 "name": "Daniel Bentley",
 "club": "COV",
-"fetched": 0,
+"fetched": 1796362889.5701575,
 "matches": {},
 "nat": "England"
 },
 "e169619": {
 "name": "Ben Wilson",
 "club": "COV",
-"fetched": 0,
+"fetched": 1796362889.5701575,
 "matches": {},
 "nat": "England"
 },
 "e307069": {
 "name": "Carl Rushworth",
 "club": "COV",
-"fetched": 0,
+"fetched": 1796362889.5701575,
 "matches": {},
 "nat": "England"
 },
 "e143533": {
 "name": "Jake Bidwell",
 "club": "COV",
-"fetched": 0,
+"fetched": 1796362889.5701575,
 "matches": {},
 "nat": "England"
 },
 "e206172": {
 "name": "Jay Da Silva",
 "club": "COV",
-"fetched": 0,
-"matches": {},
+"fetched": 1796362889.5701575,
+"matches": {
+"e401861044": [
+"2026-09-24T18:45Z",
+"Portugal",
+90,
+"Nations League",
+"Wales"
+],
+"e401861070": [
+"2026-09-27T16:00Z",
+"Denmark",
+0,
+"Nations League",
+"Wales"
+],
+"e401861100": [
+"2026-10-01T18:45Z",
+"Norway",
+90,
+"Nations League",
+"Wales"
+],
+"e401861125": [
+"2026-10-04T18:45Z",
+"Denmark",
+90,
+"Nations League",
+"Wales"
+],
+"e401861165": [
+"2026-11-14T17:00Z",
+"Norway",
+90,
+"Nations League",
+"Wales"
+],
+"e401861189": [
+"2026-11-17T19:45Z",
+"Portugal",
+90,
+"Nations League",
+"Wales"
+]
+},
 "nat": "Wales"
 },
 "e241093": {
 "name": "Ethan Pinnock",
 "club": "COV",
-"fetched": 0,
+"fetched": 1796362889.5701575,
 "matches": {},
 "nat": "Jamaica"
 },
 "e260168": {
 "name": "Joel Latibeaudiere",
 "club": "COV",
-"fetched": 0,
-"matches": {},
+"fetched": 1796362889.5701575,
+"matches": {
+"e401900631": [
+"2026-09-26T00:00Z",
+"Guatemala",
+90,
+"concacaf.nations.league",
+"Jamaica"
+],
+"e401900612": [
+"2026-09-29T00:00Z",
+"Honduras",
+90,
+"concacaf.nations.league",
+"Jamaica"
+],
+"e401900602": [
+"2026-10-03T02:00Z",
+"El Salvador",
+84,
+"concacaf.nations.league",
+"Jamaica"
+],
+"e401929772": [
+"2026-11-15T01:00Z",
+"Mexico",
+90,
+"concacaf.nations.league",
+"Jamaica"
+],
+"e401929763": [
+"2026-11-18T02:30Z",
+"Mexico",
+82,
+"concacaf.nations.league",
+"Jamaica"
+]
+},
 "nat": "Jamaica"
 },
 "e261083": {
 "name": "Luke Woolfenden",
 "club": "COV",
-"fetched": 0,
+"fetched": 1796362889.5701575,
 "matches": {},
 "nat": "England"
 },
 "e281139": {
 "name": "Milan van Ewijk",
 "club": "COV",
-"fetched": 0,
+"fetched": 1796362889.5701575,
 "matches": {},
 "nat": "Netherlands"
 },
 "e294308": {
 "name": "Kaine Kesler Hayden",
 "club": "COV",
-"fetched": 0,
+"fetched": 1796362889.5701575,
 "matches": {},
 "nat": "England"
 },
 "e303931": {
 "name": "Bobby Thomas",
 "club": "COV",
-"fetched": 0,
+"fetched": 1796362889.5701575,
 "matches": {},
 "nat": "England"
 },
 "e319404": {
 "name": "Aurèle Amenda",
 "club": "COV",
-"fetched": 0,
-"matches": {},
+"fetched": 1796362889.5701575,
+"matches": {
+"e760498": [
+"2026-07-03T03:00Z",
+"Algeria",
+0,
+"World Cup",
+"Switzerland"
+],
+"e760508": [
+"2026-07-07T20:00Z",
+"Colombia",
+0,
+"World Cup",
+"Switzerland"
+],
+"e760513": [
+"2026-07-12T01:00Z",
+"Argentina",
+0,
+"World Cup",
+"Switzerland"
+]
+},
 "nat": "Switzerland"
 },
 "e374220": {
 "name": "Stephen Mfuni",
 "club": "COV",
-"fetched": 0,
-"matches": {},
+"fetched": 1796362889.5701575,
+"matches": {
+"e732418": [
+"2026-09-25T18:30Z",
+"Kazakhstan U21",
+90,
+"uefa.euro_u21_qual",
+"England U21"
+],
+"e732445": [
+"2026-10-02T18:45Z",
+"Slovakia U21",
+0,
+"uefa.euro_u21_qual",
+"England U21"
+],
+"e732452": [
+"2026-10-06T17:00Z",
+"Republic of Ireland U21",
+90,
+"uefa.euro_u21_qual",
+"England U21"
+],
+"e401930176": [
+"2026-11-13T19:30Z",
+"Portugal U21",
+28,
+"fifa.friendly_u21",
+"England U21"
+],
+"e401930175": [
+"2026-11-16T19:30Z",
+"France U21",
+90,
+"fifa.friendly_u21",
+"England U21"
+]
+},
 "nat": "England"
 },
 "e191337": {
 "name": "Matt Grimes",
 "club": "COV",
-"fetched": 0,
+"fetched": 1796362889.5701575,
 "matches": {},
 "nat": "England"
 },
 "e236912": {
 "name": "Gustavo Hamer",
 "club": "COV",
-"fetched": 0,
+"fetched": 1796362889.5701575,
 "matches": {},
 "nat": "Netherlands"
 },
 "e246954": {
 "name": "Ephron Mason-Clark",
 "club": "COV",
-"fetched": 0,
+"fetched": 1796362889.5701575,
 "matches": {},
 "nat": "Jamaica"
 },
 "e256015": {
 "name": "Victor Torp",
 "club": "COV",
-"fetched": 0,
+"fetched": 1796362889.5701575,
 "matches": {},
 "nat": "Denmark"
 },
 "e258491": {
 "name": "Frank Onyeka",
 "club": "COV",
-"fetched": 0,
-"matches": {},
+"fetched": 1796362889.5701575,
+"matches": {
+"e401920047": [
+"2026-09-25T16:00Z",
+"Madagascar",
+0,
+"caf.nations_qual",
+"Nigeria"
+],
+"e401920000": [
+"2026-09-29T16:00Z",
+"Guinea-Bissau",
+45,
+"caf.nations_qual",
+"Nigeria"
+]
+},
 "nat": "Nigeria"
 },
 "e277614": {
 "name": "Josh Eccles",
 "club": "COV",
-"fetched": 0,
+"fetched": 1796362889.5701575,
 "matches": {},
 "nat": "England"
 },
 "e286967": {
 "name": "Jack Rudoni",
 "club": "COV",
-"fetched": 0,
+"fetched": 1796362889.5701575,
 "matches": {},
 "nat": "England"
 },
 "e302002": {
 "name": "Tatsuhiro Sakamoto",
 "club": "COV",
-"fetched": 0,
-"matches": {},
+"fetched": 1796362889.5701575,
+"matches": {
+"e401916337": [
+"2026-11-14T10:15Z",
+"Brazil",
+18,
+"Friendly",
+"Japan"
+],
+"e401916336": [
+"2026-11-17T13:10Z",
+"Paraguay",
+45,
+"Friendly",
+"Japan"
+]
+},
 "nat": "Japan"
 },
 "e387659": {
 "name": "Caleb Yirenkyi",
 "club": "COV",
-"fetched": 0,
-"matches": {},
+"fetched": 1796362889.5701575,
+"matches": {
+"e401874514": [
+"2026-07-26T16:00Z",
+"AC Horsens",
+90,
+"den.1",
+"FC Nordsjælland"
+],
+"e401874461": [
+"2026-08-02T12:00Z",
+"Randers FC",
+90,
+"den.1",
+"FC Nordsjælland"
+],
+"e401920050": [
+"2026-09-24T19:00Z",
+"Ivory Coast",
+90,
+"caf.nations_qual",
+"Ghana"
+],
+"e401919999": [
+"2026-09-29T16:00Z",
+"Gambia",
+90,
+"caf.nations_qual",
+"Ghana"
+],
+"e401927214": [
+"2026-11-12T15:00Z",
+"Somalia",
+86,
+"caf.nations_qual",
+"Ghana"
+]
+},
 "nat": "Ghana"
 },
 "e194686": {
 "name": "Taiwo Awoniyi",
 "club": "COV",
-"fetched": 0,
-"matches": {},
+"fetched": 1796362889.5701575,
+"matches": {
+"e401920047": [
+"2026-09-25T16:00Z",
+"Madagascar",
+21,
+"caf.nations_qual",
+"Nigeria"
+],
+"e401920000": [
+"2026-09-29T16:00Z",
+"Guinea-Bissau",
+45,
+"caf.nations_qual",
+"Nigeria"
+],
+"e401927183": [
+"2026-11-13T16:00Z",
+"Tanzania",
+0,
+"caf.nations_qual",
+"Nigeria"
+],
+"e401927165": [
+"2026-11-17T13:00Z",
+"Tanzania",
+61,
+"caf.nations_qual",
+"Nigeria"
+]
+},
 "nat": "Nigeria"
 },
 "e220474": {
 "name": "Haji Wright",
 "club": "COV",
-"fetched": 0,
-"matches": {},
+"fetched": 1796362889.5701575,
+"matches": {
+"e760494": [
+"2026-07-02T00:00Z",
+"Bosnia-Herzegovina",
+0,
+"World Cup",
+"United States"
+],
+"e760507": [
+"2026-07-07T00:00Z",
+"Belgium",
+1,
+"World Cup",
+"United States"
+]
+},
 "nat": "USA"
 },
 "e240495": {
 "name": "Brandon Thomas-Asante",
 "club": "COV",
-"fetched": 0,
-"matches": {},
+"fetched": 1796362889.5701575,
+"matches": {
+"e401920050": [
+"2026-09-24T19:00Z",
+"Ivory Coast",
+64,
+"caf.nations_qual",
+"Ghana"
+],
+"e401919999": [
+"2026-09-29T16:00Z",
+"Gambia",
+45,
+"caf.nations_qual",
+"Ghana"
+],
+"e401927214": [
+"2026-11-12T15:00Z",
+"Somalia",
+4,
+"caf.nations_qual",
+"Ghana"
+],
+"e401927177": [
+"2026-11-16T15:00Z",
+"Somalia",
+58,
+"caf.nations_qual",
+"Ghana"
+]
+},
 "nat": "Ghana"
 },
 "e277383": {
 "name": "Yann Gboho",
 "club": "COV",
-"fetched": 0,
-"matches": {},
+"fetched": 1796362889.5701575,
+"matches": {
+"e401920050": [
+"2026-09-24T19:00Z",
+"Ghana",
+0,
+"caf.nations_qual",
+"Ivory Coast"
+],
+"e401919996": [
+"2026-09-29T19:00Z",
+"Somalia",
+7,
+"caf.nations_qual",
+"Ivory Coast"
+],
+"e401917861": [
+"2026-10-03T19:00Z",
+"Cameroon",
+78,
+"Friendly",
+"Ivory Coast"
+]
+},
 "nat": "France"
 },
 "e282647": {
 "name": "Ellis Simms",
 "club": "COV",
-"fetched": 0,
+"fetched": 1796362889.5701575,
 "matches": {},
 "nat": "England"
 },
 "e324541": {
 "name": "Loum Tchaouna",
 "club": "COV",
-"fetched": 0,
+"fetched": 1796362889.5701575,
 "matches": {},
 "nat": "France"
 },
 "e366817": {
 "name": "Sidiki Cherif",
 "club": "COV",
-"fetched": 0,
+"fetched": 1796362889.5701575,
 "matches": {},
 "nat": "France"
 },
 "e195738": {
 "name": "Walter Benítez",
 "club": "CRY",
-"fetched": 0,
+"fetched": 1796362889.5701575,
 "matches": {},
 "nat": "Argentina"
 },
 "e205981": {
 "name": "Remi Matthews",
 "club": "CRY",
-"fetched": 0,
+"fetched": 1796362889.5701575,
 "matches": {},
 "nat": "England"
 },
 "e234172": {
 "name": "Dean Henderson",
 "club": "CRY",
-"fetched": 0,
-"matches": {},
+"fetched": 1796362889.5701575,
+"matches": {
+"e760495": [
+"2026-07-01T16:00Z",
+"Congo DR",
+0,
+"World Cup",
+"England"
+],
+"e760505": [
+"2026-07-06T01:00Z",
+"Mexico",
+0,
+"World Cup",
+"England"
+],
+"e760512": [
+"2026-07-11T21:00Z",
+"Norway",
+0,
+"World Cup",
+"England"
+],
+"e760515": [
+"2026-07-15T19:00Z",
+"Argentina",
+0,
+"World Cup",
+"England"
+],
+"e760516": [
+"2026-07-18T21:00Z",
+"France",
+90,
+"World Cup",
+"England"
+]
+},
 "nat": "England"
 },
 "e3114844": {
 "name": "Lucca Benetton",
 "club": "CRY",
-"fetched": 0,
+"fetched": 1796362889.5701575,
 "matches": {},
 "nat": ""
 },
 "e225426": {
 "name": "Ben Chilwell",
 "club": "CRY",
-"fetched": 0,
+"fetched": 1796362889.5701575,
 "matches": {},
 "nat": "England"
 },
 "e231718": {
 "name": "Axel Disasi",
 "club": "CRY",
-"fetched": 0,
+"fetched": 1796362889.5701575,
 "matches": {},
 "nat": "France"
 },
 "e238004": {
 "name": "Takehiro Tomiyasu",
 "club": "CRY",
-"fetched": 0,
+"fetched": 1796362889.5701575,
 "matches": {},
 "nat": "Japan"
 },
 "e272585": {
 "name": "Chris Richards",
 "club": "CRY",
-"fetched": 0,
-"matches": {},
+"fetched": 1796362889.5701575,
+"matches": {
+"e401905189": [
+"2026-09-30T00:00Z",
+"Chile",
+27,
+"Friendly",
+"United States"
+],
+"e401905202": [
+"2026-10-04T02:00Z",
+"Mexico",
+90,
+"Friendly",
+"United States"
+],
+"e401905188": [
+"2026-10-07T00:00Z",
+"Canada",
+90,
+"Friendly",
+"United States"
+],
+"e401929710": [
+"2026-11-14T21:30Z",
+"Haiti",
+90,
+"concacaf.nations.league",
+"United States"
+],
+"e401929766": [
+"2026-11-18T00:00Z",
+"Haiti",
+45,
+"concacaf.nations.league",
+"United States"
+]
+},
 "nat": "USA"
 },
 "e276546": {
 "name": "Óscar Mingueza",
 "club": "CRY",
-"fetched": 0,
+"fetched": 1796362889.5701575,
 "matches": {},
 "nat": "Spain"
 },
 "e300853": {
 "name": "Tyrick Mitchell",
 "club": "CRY",
-"fetched": 0,
+"fetched": 1796362889.5701575,
 "matches": {},
 "nat": "England"
 },
 "e307870": {
 "name": "Chadi Riad",
 "club": "CRY",
-"fetched": 0,
-"matches": {},
+"fetched": 1796362889.5701575,
+"matches": {
+"e760502": [
+"2026-07-04T17:00Z",
+"Canada",
+0,
+"World Cup",
+"Morocco"
+],
+"e760510": [
+"2026-07-09T20:00Z",
+"France",
+0,
+"World Cup",
+"Morocco"
+]
+},
 "nat": "Morocco"
 },
 "e332648": {
 "name": "Anan Khalaili",
 "club": "CRY",
-"fetched": 0,
-"matches": {},
+"fetched": 1796362889.5701575,
+"matches": {
+"e401861048": [
+"2026-09-24T18:45Z",
+"Austria",
+90,
+"Nations League",
+"Israel"
+],
+"e401861072": [
+"2026-09-27T18:45Z",
+"Republic of Ireland",
+76,
+"Nations League",
+"Israel"
+],
+"e401861095": [
+"2026-10-01T18:45Z",
+"Kosovo",
+77,
+"Nations League",
+"Israel"
+]
+},
 "nat": "Israel"
 },
 "e358084": {
 "name": "Caleb Kporha",
 "club": "CRY",
-"fetched": 0,
+"fetched": 1796362889.5701575,
 "matches": {},
 "nat": "England"
 },
 "e386252": {
 "name": "Jaydee Canvot",
 "club": "CRY",
-"fetched": 0,
-"matches": {},
+"fetched": 1796362889.5701575,
+"matches": {
+"e732415": [
+"2026-09-25T15:00Z",
+"Iceland U21",
+90,
+"uefa.euro_u21_qual",
+"France U21"
+],
+"e732428": [
+"2026-09-29T16:00Z",
+"Estonia U21",
+44,
+"uefa.euro_u21_qual",
+"France U21"
+],
+"e732376": [
+"2026-10-03T17:00Z",
+"Luxembourg U21",
+37,
+"uefa.euro_u21_qual",
+"France U21"
+],
+"e732349": [
+"2026-10-06T17:00Z",
+"Switzerland U21",
+90,
+"uefa.euro_u21_qual",
+"France U21"
+],
+"e401931777": [
+"2026-11-13T17:30Z",
+"Italy U21",
+6,
+"fifa.friendly_u21",
+"France U21"
+],
+"e401930175": [
+"2026-11-16T19:30Z",
+"England U21",
+90,
+"fifa.friendly_u21",
+"France U21"
+]
+},
 "nat": "France"
 },
 "e388605": {
 "name": "Honest Ahanor",
 "club": "CRY",
-"fetched": 0,
-"matches": {},
+"fetched": 1796362889.5701575,
+"matches": {
+"e401861052": [
+"2026-09-25T18:45Z",
+"Belgium",
+0,
+"Nations League",
+"Italy"
+],
+"e732446": [
+"2026-10-05T16:15Z",
+"Poland U21",
+90,
+"uefa.euro_u21_qual",
+"Italy U21"
+],
+"e401861176": [
+"2026-11-15T19:45Z",
+"Belgium",
+0,
+"Nations League",
+"Italy"
+]
+},
 "nat": "Italy"
 },
 "e400110": {
 "name": "George King",
 "club": "CRY",
-"fetched": 0,
+"fetched": 1796362889.5701575,
 "matches": {},
 "nat": "England"
 },
 "e403867": {
 "name": "Dean Benamar",
 "club": "CRY",
-"fetched": 0,
+"fetched": 1796362889.5701575,
 "matches": {},
 "nat": "England"
 },
 "e409810": {
 "name": "Charlie Walker-Smith",
 "club": "CRY",
-"fetched": 0,
+"fetched": 1796362889.5701575,
 "matches": {},
 "nat": "Wales"
 },
 "e3141489": {
 "name": "Nathanael James Kalembo",
 "club": "CRY",
-"fetched": 0,
+"fetched": 1796362889.5701575,
 "matches": {},
 "nat": ""
 },
 "e168421": {
 "name": "Will Hughes",
 "club": "CRY",
-"fetched": 0,
+"fetched": 1796362889.5701575,
 "matches": {},
 "nat": "England"
 },
 "e197399": {
 "name": "Jefferson Lerma",
 "club": "CRY",
-"fetched": 0,
-"matches": {},
+"fetched": 1796362889.5701575,
+"matches": {
+"e760501": [
+"2026-07-04T01:30Z",
+"Ghana",
+90,
+"World Cup",
+"Colombia"
+],
+"e760508": [
+"2026-07-07T20:00Z",
+"Switzerland",
+82,
+"World Cup",
+"Colombia"
+],
+"e401921325": [
+"2026-11-14T00:00Z",
+"Chile",
+90,
+"Friendly",
+"Colombia"
+],
+"e401921304": [
+"2026-11-17T23:00Z",
+"Chile",
+45,
+"Friendly",
+"Colombia"
+]
+},
 "nat": "Colombia"
 },
 "e219362": {
 "name": "Daichi Kamada",
 "club": "CRY",
-"fetched": 0,
-"matches": {},
+"fetched": 1796362889.5701575,
+"matches": {
+"e401905330": [
+"2026-09-24T10:05Z",
+"Uruguay",
+45,
+"Friendly",
+"Japan"
+],
+"e401902642": [
+"2026-09-28T10:25Z",
+"Venezuela",
+45,
+"Friendly",
+"Japan"
+],
+"e401916337": [
+"2026-11-14T10:15Z",
+"Brazil",
+72,
+"Friendly",
+"Japan"
+]
+},
 "nat": "Japan"
 },
 "e266628": {
 "name": "Cheick Doucouré",
 "club": "CRY",
-"fetched": 0,
+"fetched": 1796362889.5701575,
 "matches": {},
 "nat": "Mali"
 },
 "e282230": {
 "name": "Quinten Timber",
 "club": "CRY",
-"fetched": 0,
-"matches": {},
+"fetched": 1796362889.5701575,
+"matches": {
+"e401861041": [
+"2026-09-24T18:45Z",
+"Germany",
+57,
+"Nations League",
+"Netherlands"
+],
+"e401861068": [
+"2026-09-27T16:00Z",
+"Serbia",
+10,
+"Nations League",
+"Netherlands"
+],
+"e401861098": [
+"2026-10-01T18:45Z",
+"Greece",
+45,
+"Nations League",
+"Netherlands"
+],
+"e401861122": [
+"2026-10-04T18:45Z",
+"Serbia",
+8,
+"Nations League",
+"Netherlands"
+],
+"e401861159": [
+"2026-11-13T19:45Z",
+"Greece",
+0,
+"Nations League",
+"Netherlands"
+],
+"e401861185": [
+"2026-11-16T19:45Z",
+"Germany",
+63,
+"Nations League",
+"Netherlands"
+]
+},
 "nat": "Netherlands"
 },
 "e297370": {
 "name": "Yéremy Pino",
 "club": "CRY",
-"fetched": 0,
-"matches": {},
+"fetched": 1796362889.5701575,
+"matches": {
+"e401861066": [
+"2026-09-26T18:45Z",
+"England",
+0,
+"Nations League",
+"Spain"
+],
+"e401861118": [
+"2026-10-03T18:45Z",
+"Czechia",
+45,
+"Nations League",
+"Spain"
+],
+"e401861137": [
+"2026-10-06T18:45Z",
+"Croatia",
+3,
+"Nations League",
+"Spain"
+],
+"e401861148": [
+"2026-11-12T19:45Z",
+"Czechia",
+66,
+"Nations League",
+"Spain"
+],
+"e401861175": [
+"2026-11-15T19:45Z",
+"England",
+0,
+"Nations League",
+"Spain"
+]
+},
 "nat": "Spain"
 },
 "e315668": {
 "name": "Darío Osorio",
 "club": "CRY",
-"fetched": 0,
-"matches": {},
+"fetched": 1796362889.5701575,
+"matches": {
+"e401900326": [
+"2026-09-26T23:00Z",
+"Canada",
+76,
+"Friendly",
+"Chile"
+],
+"e401905189": [
+"2026-09-30T00:00Z",
+"United States",
+90,
+"Friendly",
+"Chile"
+],
+"e401903298": [
+"2026-10-07T02:30Z",
+"Mexico",
+84,
+"Friendly",
+"Chile"
+],
+"e401921325": [
+"2026-11-14T00:00Z",
+"Colombia",
+80,
+"Friendly",
+"Chile"
+],
+"e401921304": [
+"2026-11-17T23:00Z",
+"Colombia",
+90,
+"Friendly",
+"Chile"
+]
+},
 "nat": "Chile"
 },
 "e333419": {
 "name": "Adam Wharton",
 "club": "CRY",
-"fetched": 0,
+"fetched": 1796362889.5701575,
 "matches": {},
 "nat": "England"
 },
 "e380963": {
 "name": "Sebastian Williams",
 "club": "CRY",
-"fetched": 0,
+"fetched": 1796362889.5701575,
 "matches": {},
 "nat": "England"
 },
 "e241012": {
 "name": "Ismaïla Sarr",
 "club": "CRY",
-"fetched": 0,
-"matches": {},
+"fetched": 1796362889.5701575,
+"matches": {
+"e760493": [
+"2026-07-01T20:00Z",
+"Belgium",
+120,
+"World Cup",
+"Senegal"
+]
+},
 "nat": "Senegal"
 },
 "e241187": {
 "name": "Jean-Philippe Mateta",
 "club": "CRY",
-"fetched": 0,
-"matches": {},
+"fetched": 1796362889.5701575,
+"matches": {
+"e760503": [
+"2026-07-04T21:00Z",
+"Paraguay",
+0,
+"World Cup",
+"France"
+],
+"e760510": [
+"2026-07-09T20:00Z",
+"Morocco",
+13,
+"World Cup",
+"France"
+],
+"e760514": [
+"2026-07-14T19:00Z",
+"Spain",
+0,
+"World Cup",
+"France"
+],
+"e760516": [
+"2026-07-18T21:00Z",
+"England",
+0,
+"World Cup",
+"France"
+]
+},
 "nat": "France"
 },
 "e252747": {
 "name": "Jørgen Strand Larsen",
 "club": "CRY",
-"fetched": 0,
-"matches": {},
+"fetched": 1796362889.5701575,
+"matches": {
+"e401861046": [
+"2026-09-24T18:45Z",
+"Denmark",
+0,
+"Nations League",
+"Norway"
+],
+"e401861073": [
+"2026-09-27T18:45Z",
+"Portugal",
+9,
+"Nations League",
+"Norway"
+],
+"e401861100": [
+"2026-10-01T18:45Z",
+"Wales",
+15,
+"Nations League",
+"Norway"
+],
+"e401861126": [
+"2026-10-04T18:45Z",
+"Portugal",
+23,
+"Nations League",
+"Norway"
+]
+},
 "nat": "Norway"
 },
 "e259486": {
 "name": "Eddie Nketiah",
 "club": "CRY",
-"fetched": 0,
+"fetched": 1796362889.5701575,
 "matches": {},
 "nat": "England"
 },
 "e273495": {
 "name": "Dwight McNeil",
 "club": "CRY",
-"fetched": 0,
+"fetched": 1796362889.5701575,
 "matches": {},
 "nat": "England"
 },
 "e288924": {
 "name": "Evann Guessand",
 "club": "CRY",
-"fetched": 0,
+"fetched": 1796362889.5701575,
 "matches": {},
 "nat": "Ivory Coast"
 },
 "e374519": {
 "name": "Zavier Gozo",
 "club": "CRY",
-"fetched": 0,
-"matches": {},
+"fetched": 1796362889.5701575,
+"matches": {
+"e401905203": [
+"2026-09-26T20:30Z",
+"Peru",
+28,
+"Friendly",
+"United States"
+],
+"e401905189": [
+"2026-09-30T00:00Z",
+"Chile",
+0,
+"Friendly",
+"United States"
+],
+"e401905202": [
+"2026-10-04T02:00Z",
+"Mexico",
+0,
+"Friendly",
+"United States"
+],
+"e401905188": [
+"2026-10-07T00:00Z",
+"Canada",
+0,
+"Friendly",
+"United States"
+]
+},
 "nat": "USA"
 },
 "e7441": {
 "name": "Mark Travers",
 "club": "EVE",
-"fetched": 0,
-"matches": {},
+"fetched": 1796362889.5701575,
+"matches": {
+"e401861170": [
+"2026-11-14T19:45Z",
+"Austria",
+0,
+"Nations League",
+"Republic of Ireland"
+],
+"e401861192": [
+"2026-11-17T19:45Z",
+"Kosovo",
+0,
+"Nations League",
+"Republic of Ireland"
+]
+},
 "nat": "Republic of Ireland"
 },
 "e148515": {
 "name": "Tom King",
 "club": "EVE",
-"fetched": 0,
-"matches": {},
+"fetched": 1796362889.5701575,
+"matches": {
+"e401861044": [
+"2026-09-24T18:45Z",
+"Portugal",
+0,
+"Nations League",
+"Wales"
+],
+"e401861070": [
+"2026-09-27T16:00Z",
+"Denmark",
+0,
+"Nations League",
+"Wales"
+],
+"e401861100": [
+"2026-10-01T18:45Z",
+"Norway",
+0,
+"Nations League",
+"Wales"
+],
+"e401861125": [
+"2026-10-04T18:45Z",
+"Denmark",
+0,
+"Nations League",
+"Wales"
+]
+},
 "nat": "Wales"
 },
 "e159443": {
 "name": "Jordan Pickford",
 "club": "EVE",
-"fetched": 0,
-"matches": {},
+"fetched": 1796362889.5701575,
+"matches": {
+"e401861066": [
+"2026-09-26T18:45Z",
+"Spain",
+0,
+"Nations League",
+"England"
+],
+"e401861092": [
+"2026-09-29T18:45Z",
+"Czechia",
+0,
+"Nations League",
+"England"
+],
+"e401861113": [
+"2026-10-03T16:00Z",
+"Croatia",
+90,
+"Nations League",
+"England"
+],
+"e401861142": [
+"2026-10-06T18:45Z",
+"Czechia",
+90,
+"Nations League",
+"England"
+],
+"e401861150": [
+"2026-11-12T19:45Z",
+"Croatia",
+90,
+"Nations League",
+"England"
+],
+"e401861175": [
+"2026-11-15T19:45Z",
+"Spain",
+0,
+"Nations League",
+"England"
+]
+},
 "nat": "England"
 },
 "e379897": {
 "name": "George Pickford",
 "club": "EVE",
-"fetched": 0,
+"fetched": 1796362889.5701575,
 "matches": {},
 "nat": "England"
 },
 "e4946": {
 "name": "Michael Keane",
 "club": "EVE",
-"fetched": 0,
+"fetched": 1796362889.5701575,
 "matches": {},
 "nat": "England"
 },
 "e155226": {
 "name": "James Tarkowski",
 "club": "EVE",
-"fetched": 0,
+"fetched": 1796362889.5701575,
 "matches": {},
 "nat": "England"
 },
 "e262594": {
 "name": "Vitaliy Mykolenko",
 "club": "EVE",
-"fetched": 0,
-"matches": {},
+"fetched": 1796362889.5701575,
+"matches": {
+"e401861054": [
+"2026-09-25T18:45Z",
+"Hungary",
+90,
+"Nations League",
+"Ukraine"
+],
+"e401861169": [
+"2026-11-14T19:45Z",
+"Northern Ireland",
+90,
+"Nations League",
+"Ukraine"
+],
+"e401861190": [
+"2026-11-17T19:45Z",
+"Georgia",
+90,
+"Nations League",
+"Ukraine"
+]
+},
 "nat": "Ukraine"
 },
 "e283586": {
 "name": "Jake O'Brien",
 "club": "EVE",
-"fetched": 0,
-"matches": {},
+"fetched": 1796362889.5701575,
+"matches": {
+"e401861045": [
+"2026-09-24T18:45Z",
+"Kosovo",
+90,
+"Nations League",
+"Republic of Ireland"
+],
+"e401861072": [
+"2026-09-27T18:45Z",
+"Israel",
+90,
+"Nations League",
+"Republic of Ireland"
+],
+"e401861094": [
+"2026-10-01T18:45Z",
+"Austria",
+15,
+"Nations League",
+"Republic of Ireland"
+],
+"e401861124": [
+"2026-10-04T18:45Z",
+"Israel",
+90,
+"Nations League",
+"Republic of Ireland"
+],
+"e401861170": [
+"2026-11-14T19:45Z",
+"Austria",
+21,
+"Nations League",
+"Republic of Ireland"
+],
+"e401861192": [
+"2026-11-17T19:45Z",
+"Kosovo",
+14,
+"Nations League",
+"Republic of Ireland"
+]
+},
 "nat": "Republic of Ireland"
 },
 "e286965": {
 "name": "Jarrad Branthwaite",
 "club": "EVE",
-"fetched": 0,
-"matches": {},
+"fetched": 1796362889.5701575,
+"matches": {
+"e401861066": [
+"2026-09-26T18:45Z",
+"Spain",
+1,
+"Nations League",
+"England"
+],
+"e401861092": [
+"2026-09-29T18:45Z",
+"Czechia",
+0,
+"Nations League",
+"England"
+],
+"e401861113": [
+"2026-10-03T16:00Z",
+"Croatia",
+0,
+"Nations League",
+"England"
+],
+"e401861142": [
+"2026-10-06T18:45Z",
+"Czechia",
+27,
+"Nations League",
+"England"
+],
+"e401861150": [
+"2026-11-12T19:45Z",
+"Croatia",
+0,
+"Nations League",
+"England"
+]
+},
 "nat": "England"
 },
 "e172850": {
 "name": "Jack Grealish",
 "club": "EVE",
-"fetched": 0,
+"fetched": 1796362889.5701575,
 "matches": {},
 "nat": "England"
 },
 "e178077": {
 "name": "Christian Nørgaard",
 "club": "EVE",
-"fetched": 0,
+"fetched": 1796362889.5701575,
 "matches": {},
 "nat": "Denmark"
 },
 "e214402": {
 "name": "Ainsley Maitland-Niles",
 "club": "EVE",
-"fetched": 0,
+"fetched": 1796362889.5701575,
 "matches": {},
 "nat": "England"
 },
 "e252389": {
 "name": "Kiernan Dewsbury-Hall",
 "club": "EVE",
-"fetched": 0,
+"fetched": 1796362889.5701575,
 "matches": {},
 "nat": "England"
 },
 "e276220": {
 "name": "James Garner",
 "club": "EVE",
-"fetched": 0,
-"matches": {},
+"fetched": 1796362889.5701575,
+"matches": {
+"e401861066": [
+"2026-09-26T18:45Z",
+"Spain",
+20,
+"Nations League",
+"England"
+],
+"e401861092": [
+"2026-09-29T18:45Z",
+"Czechia",
+0,
+"Nations League",
+"England"
+],
+"e401861113": [
+"2026-10-03T16:00Z",
+"Croatia",
+20,
+"Nations League",
+"England"
+],
+"e401861142": [
+"2026-10-06T18:45Z",
+"Czechia",
+27,
+"Nations League",
+"England"
+],
+"e401861150": [
+"2026-11-12T19:45Z",
+"Croatia",
+13,
+"Nations League",
+"England"
+]
+},
 "nat": "England"
 },
 "e282978": {
 "name": "Hayden Hackney",
 "club": "EVE",
-"fetched": 0,
+"fetched": 1796362889.5701575,
 "matches": {},
 "nat": "England"
 },
 "e302162": {
 "name": "Charly Alcaraz",
 "club": "EVE",
-"fetched": 0,
+"fetched": 1796362889.5701575,
 "matches": {},
 "nat": "Argentina"
 },
 "e311963": {
 "name": "Merlin Röhl",
 "club": "EVE",
-"fetched": 0,
+"fetched": 1796362889.5701575,
 "matches": {},
 "nat": "Germany"
 },
 "e378458": {
 "name": "Harrison Armstrong",
 "club": "EVE",
-"fetched": 0,
-"matches": {},
+"fetched": 1796362889.5701575,
+"matches": {
+"e732445": [
+"2026-10-02T18:45Z",
+"Slovakia U21",
+0,
+"uefa.euro_u21_qual",
+"England U21"
+],
+"e732452": [
+"2026-10-06T17:00Z",
+"Republic of Ireland U21",
+29,
+"uefa.euro_u21_qual",
+"England U21"
+],
+"e401930176": [
+"2026-11-13T19:30Z",
+"Portugal U21",
+61,
+"fifa.friendly_u21",
+"England U21"
+],
+"e401930175": [
+"2026-11-16T19:30Z",
+"France U21",
+15,
+"fifa.friendly_u21",
+"England U21"
+]
+},
 "nat": "England"
 },
 "e392052": {
 "name": "Harvey Foster",
 "club": "EVE",
-"fetched": 0,
+"fetched": 1796362889.5701575,
 "matches": {},
 "nat": "England"
 },
 "e410322": {
 "name": "Malik Olayiwola",
 "club": "EVE",
-"fetched": 0,
+"fetched": 1796362889.5701575,
 "matches": {},
 "nat": "England"
 },
 "e291307": {
 "name": "Brennan Johnson",
 "club": "EVE",
-"fetched": 0,
-"matches": {},
+"fetched": 1796362889.5701575,
+"matches": {
+"e401861044": [
+"2026-09-24T18:45Z",
+"Portugal",
+90,
+"Nations League",
+"Wales"
+],
+"e401861070": [
+"2026-09-27T16:00Z",
+"Denmark",
+83,
+"Nations League",
+"Wales"
+],
+"e401861100": [
+"2026-10-01T18:45Z",
+"Norway",
+14,
+"Nations League",
+"Wales"
+],
+"e401861125": [
+"2026-10-04T18:45Z",
+"Denmark",
+76,
+"Nations League",
+"Wales"
+],
+"e401861165": [
+"2026-11-14T17:00Z",
+"Norway",
+90,
+"Nations League",
+"Wales"
+],
+"e401861189": [
+"2026-11-17T19:45Z",
+"Portugal",
+27,
+"Nations League",
+"Wales"
+]
+},
 "nat": "Wales"
 },
 "e301166": {
 "name": "Thierno Barry",
 "club": "EVE",
-"fetched": 0,
+"fetched": 1796362889.5701575,
 "matches": {},
 "nat": "France"
 },
 "e340640": {
 "name": "Tyler Dibling",
 "club": "EVE",
-"fetched": 0,
-"matches": {},
+"fetched": 1796362889.5701575,
+"matches": {
+"e732418": [
+"2026-09-25T18:30Z",
+"Kazakhstan U21",
+11,
+"uefa.euro_u21_qual",
+"England U21"
+],
+"e732445": [
+"2026-10-02T18:45Z",
+"Slovakia U21",
+28,
+"uefa.euro_u21_qual",
+"England U21"
+],
+"e732452": [
+"2026-10-06T17:00Z",
+"Republic of Ireland U21",
+82,
+"uefa.euro_u21_qual",
+"England U21"
+]
+},
 "nat": "England"
 },
 "e367559": {
 "name": "Braiden Graham",
 "club": "EVE",
-"fetched": 0,
-"matches": {},
+"fetched": 1796362889.5701575,
+"matches": {
+"e401861079": [
+"2026-09-28T18:45Z",
+"Hungary",
+0,
+"Nations League",
+"Northern Ireland"
+],
+"e401861106": [
+"2026-10-02T18:45Z",
+"Ukraine",
+0,
+"Nations League",
+"Northern Ireland"
+],
+"e401758363": [
+"2026-10-06T16:00Z",
+"Greece U21",
+84,
+"uefa.euro_u21_qual",
+"Northern Ireland U21"
+],
+"e401861169": [
+"2026-11-14T19:45Z",
+"Ukraine",
+0,
+"Nations League",
+"Northern Ireland"
+],
+"e401861191": [
+"2026-11-17T19:45Z",
+"Hungary",
+0,
+"Nations League",
+"Northern Ireland"
+]
+},
 "nat": "Northern Ireland"
 },
 "e368864": {
 "name": "Tyrique George",
 "club": "EVE",
-"fetched": 0,
-"matches": {},
+"fetched": 1796362889.5701575,
+"matches": {
+"e732418": [
+"2026-09-25T18:30Z",
+"Kazakhstan U21",
+51,
+"uefa.euro_u21_qual",
+"England U21"
+],
+"e732445": [
+"2026-10-02T18:45Z",
+"Slovakia U21",
+62,
+"uefa.euro_u21_qual",
+"England U21"
+],
+"e732452": [
+"2026-10-06T17:00Z",
+"Republic of Ireland U21",
+29,
+"uefa.euro_u21_qual",
+"England U21"
+],
+"e401930176": [
+"2026-11-13T19:30Z",
+"Portugal U21",
+61,
+"fifa.friendly_u21",
+"England U21"
+],
+"e401930175": [
+"2026-11-16T19:30Z",
+"France U21",
+29,
+"fifa.friendly_u21",
+"England U21"
+]
+},
 "nat": "England"
 },
 "e149517": {
 "name": "Benjamin Lecomte",
 "club": "FUL",
-"fetched": 0,
+"fetched": 1796362889.5701575,
 "matches": {},
 "nat": "France"
 },
 "e153765": {
 "name": "Bernd Leno",
 "club": "FUL",
-"fetched": 0,
+"fetched": 1796362889.5701575,
 "matches": {},
 "nat": "Germany"
 },
 "e362553": {
 "name": "Alex Borto",
 "club": "FUL",
-"fetched": 0,
+"fetched": 1796362889.5701575,
 "matches": {},
 "nat": "USA"
 },
 "e379392": {
 "name": "Dino Kaiser",
 "club": "FUL",
-"fetched": 0,
+"fetched": 1796362889.5701575,
 "matches": {},
 "nat": "England"
 },
 "e190974": {
 "name": "Kenny Tete",
 "club": "FUL",
-"fetched": 0,
+"fetched": 1796362889.5701575,
 "matches": {},
 "nat": "Netherlands"
 },
 "e196081": {
 "name": "Joachim Andersen",
 "club": "FUL",
-"fetched": 0,
-"matches": {},
+"fetched": 1796362889.5701575,
+"matches": {
+"e401861046": [
+"2026-09-24T18:45Z",
+"Norway",
+90,
+"Nations League",
+"Denmark"
+],
+"e401861070": [
+"2026-09-27T16:00Z",
+"Wales",
+90,
+"Nations League",
+"Denmark"
+],
+"e401861096": [
+"2026-10-01T18:45Z",
+"Portugal",
+90,
+"Nations League",
+"Denmark"
+],
+"e401861125": [
+"2026-10-04T18:45Z",
+"Wales",
+90,
+"Nations League",
+"Denmark"
+],
+"e401861167": [
+"2026-11-14T19:45Z",
+"Portugal",
+82,
+"Nations League",
+"Denmark"
+],
+"e401861194": [
+"2026-11-17T19:45Z",
+"Norway",
+90,
+"Nations League",
+"Denmark"
+]
+},
 "nat": "Denmark"
 },
 "e197163": {
 "name": "Timothy Castagne",
 "club": "FUL",
-"fetched": 0,
-"matches": {},
+"fetched": 1796362889.5701575,
+"matches": {
+"e401861052": [
+"2026-09-25T18:45Z",
+"Italy",
+90,
+"Nations League",
+"Belgium"
+],
+"e401861081": [
+"2026-09-28T18:45Z",
+"France",
+90,
+"Nations League",
+"Belgium"
+],
+"e401861109": [
+"2026-10-02T18:45Z",
+"Türkiye",
+90,
+"Nations League",
+"Belgium"
+],
+"e401861129": [
+"2026-10-05T18:45Z",
+"France",
+90,
+"Nations League",
+"Belgium"
+],
+"e401861145": [
+"2026-11-12T17:00Z",
+"Türkiye",
+90,
+"Nations League",
+"Belgium"
+],
+"e401861176": [
+"2026-11-15T19:45Z",
+"Italy",
+90,
+"Nations League",
+"Belgium"
+]
+},
 "nat": "Belgium"
 },
 "e222396": {
 "name": "Antonee Robinson",
 "club": "FUL",
-"fetched": 0,
-"matches": {},
+"fetched": 1796362889.5701575,
+"matches": {
+"e401905203": [
+"2026-09-26T20:30Z",
+"Peru",
+28,
+"Friendly",
+"United States"
+],
+"e401905189": [
+"2026-09-30T00:00Z",
+"Chile",
+90,
+"Friendly",
+"United States"
+],
+"e401905202": [
+"2026-10-04T02:00Z",
+"Mexico",
+90,
+"Friendly",
+"United States"
+],
+"e401905188": [
+"2026-10-07T00:00Z",
+"Canada",
+16,
+"Friendly",
+"United States"
+],
+"e401929710": [
+"2026-11-14T21:30Z",
+"Haiti",
+90,
+"concacaf.nations.league",
+"United States"
+],
+"e401929766": [
+"2026-11-18T00:00Z",
+"Haiti",
+81,
+"concacaf.nations.league",
+"United States"
+]
+},
 "nat": "USA"
 },
 "e252031": {
 "name": "Jorge Cuenca",
 "club": "FUL",
-"fetched": 0,
+"fetched": 1796362889.5701575,
 "matches": {},
 "nat": "Spain"
 },
 "e263110": {
 "name": "Calvin Bassey",
 "club": "FUL",
-"fetched": 0,
-"matches": {},
+"fetched": 1796362889.5701575,
+"matches": {
+"e401920047": [
+"2026-09-25T16:00Z",
+"Madagascar",
+90,
+"caf.nations_qual",
+"Nigeria"
+],
+"e401920000": [
+"2026-09-29T16:00Z",
+"Guinea-Bissau",
+90,
+"caf.nations_qual",
+"Nigeria"
+],
+"e401927183": [
+"2026-11-13T16:00Z",
+"Tanzania",
+90,
+"caf.nations_qual",
+"Nigeria"
+],
+"e401927165": [
+"2026-11-17T13:00Z",
+"Tanzania",
+90,
+"caf.nations_qual",
+"Nigeria"
+]
+},
 "nat": "Nigeria"
 },
 "e313230": {
 "name": "David Affengruber",
 "club": "FUL",
-"fetched": 0,
-"matches": {},
+"fetched": 1796362889.5701575,
+"matches": {
+"e401861048": [
+"2026-09-24T18:45Z",
+"Israel",
+0,
+"Nations League",
+"Austria"
+],
+"e401861071": [
+"2026-09-27T16:00Z",
+"Kosovo",
+90,
+"Nations League",
+"Austria"
+],
+"e401861094": [
+"2026-10-01T18:45Z",
+"Republic of Ireland",
+45,
+"Nations League",
+"Austria"
+],
+"e401861121": [
+"2026-10-04T16:00Z",
+"Kosovo",
+0,
+"Nations League",
+"Austria"
+],
+"e401861170": [
+"2026-11-14T19:45Z",
+"Republic of Ireland",
+1,
+"Nations League",
+"Austria"
+],
+"e401861193": [
+"2026-11-17T19:45Z",
+"Israel",
+90,
+"Nations League",
+"Austria"
+]
+},
 "nat": "Austria"
 },
 "e376050": {
 "name": "Bradley Slade",
 "club": "FUL",
-"fetched": 0,
+"fetched": 1796362889.5701575,
 "matches": {},
 "nat": "England"
 },
 "e12172": {
 "name": "César Palacios",
 "club": "FUL",
-"fetched": 0,
+"fetched": 1796362889.5701575,
 "matches": {},
 "nat": "Spain"
 },
 "e140033": {
 "name": "Tom Cairney",
 "club": "FUL",
-"fetched": 0,
+"fetched": 1796362889.5701575,
 "matches": {},
 "nat": "Scotland"
 },
 "e193246": {
 "name": "Harrison Reed",
 "club": "FUL",
-"fetched": 0,
+"fetched": 1796362889.5701575,
 "matches": {},
 "nat": "England"
 },
 "e218998": {
 "name": "Sander Berge",
 "club": "FUL",
-"fetched": 0,
-"matches": {},
+"fetched": 1796362889.5701575,
+"matches": {
+"e401861046": [
+"2026-09-24T18:45Z",
+"Denmark",
+90,
+"Nations League",
+"Norway"
+],
+"e401861073": [
+"2026-09-27T18:45Z",
+"Portugal",
+90,
+"Nations League",
+"Norway"
+],
+"e401861100": [
+"2026-10-01T18:45Z",
+"Wales",
+90,
+"Nations League",
+"Norway"
+],
+"e401861126": [
+"2026-10-04T18:45Z",
+"Portugal",
+90,
+"Nations League",
+"Norway"
+],
+"e401861165": [
+"2026-11-14T17:00Z",
+"Wales",
+90,
+"Nations League",
+"Norway"
+],
+"e401861194": [
+"2026-11-17T19:45Z",
+"Denmark",
+90,
+"Nations League",
+"Norway"
+]
+},
 "nat": "Norway"
 },
 "e241328": {
 "name": "Ryan Sessegnon",
 "club": "FUL",
-"fetched": 0,
+"fetched": 1796362889.5701575,
 "matches": {},
 "nat": "England"
 },
 "e266697": {
 "name": "Emile Smith Rowe",
 "club": "FUL",
-"fetched": 0,
+"fetched": 1796362889.5701575,
 "matches": {},
 "nat": "England"
 },
 "e307111": {
 "name": "Oscar Bobb",
 "club": "FUL",
-"fetched": 0,
-"matches": {},
+"fetched": 1796362889.5701575,
+"matches": {
+"e401861046": [
+"2026-09-24T18:45Z",
+"Denmark",
+66,
+"Nations League",
+"Norway"
+],
+"e401861073": [
+"2026-09-27T18:45Z",
+"Portugal",
+18,
+"Nations League",
+"Norway"
+],
+"e401861100": [
+"2026-10-01T18:45Z",
+"Wales",
+49,
+"Nations League",
+"Norway"
+],
+"e401861126": [
+"2026-10-04T18:45Z",
+"Portugal",
+16,
+"Nations League",
+"Norway"
+],
+"e401861165": [
+"2026-11-14T17:00Z",
+"Wales",
+66,
+"Nations League",
+"Norway"
+],
+"e401861194": [
+"2026-11-17T19:45Z",
+"Denmark",
+13,
+"Nations League",
+"Norway"
+]
+},
 "nat": "Norway"
 },
 "e324164": {
 "name": "Shea Charles",
 "club": "FUL",
-"fetched": 0,
-"matches": {},
+"fetched": 1796362889.5701575,
+"matches": {
+"e401861049": [
+"2026-09-25T16:00Z",
+"Georgia",
+90,
+"Nations League",
+"Northern Ireland"
+],
+"e401861079": [
+"2026-09-28T18:45Z",
+"Hungary",
+90,
+"Nations League",
+"Northern Ireland"
+],
+"e401861106": [
+"2026-10-02T18:45Z",
+"Ukraine",
+90,
+"Nations League",
+"Northern Ireland"
+],
+"e401861132": [
+"2026-10-05T18:45Z",
+"Georgia",
+90,
+"Nations League",
+"Northern Ireland"
+],
+"e401861169": [
+"2026-11-14T19:45Z",
+"Ukraine",
+90,
+"Nations League",
+"Northern Ireland"
+],
+"e401861191": [
+"2026-11-17T19:45Z",
+"Hungary",
+90,
+"Nations League",
+"Northern Ireland"
+]
+},
 "nat": "Northern Ireland"
 },
 "e336460": {
 "name": "Hugo Larsson",
 "club": "FUL",
-"fetched": 0,
-"matches": {},
+"fetched": 1796362889.5701575,
+"matches": {
+"e401861051": [
+"2026-09-25T18:45Z",
+"Romania",
+0,
+"Nations League",
+"Sweden"
+],
+"e401861080": [
+"2026-09-28T18:45Z",
+"Poland",
+10,
+"Nations League",
+"Sweden"
+],
+"e401861107": [
+"2026-10-02T18:45Z",
+"Bosnia-Herzegovina",
+90,
+"Nations League",
+"Sweden"
+],
+"e401861128": [
+"2026-10-05T18:45Z",
+"Romania",
+36,
+"Nations League",
+"Sweden"
+],
+"e401861166": [
+"2026-11-14T19:45Z",
+"Bosnia-Herzegovina",
+90,
+"Nations League",
+"Sweden"
+],
+"e401861195": [
+"2026-11-17T19:45Z",
+"Poland",
+90,
+"Nations League",
+"Sweden"
+]
+},
 "nat": "Sweden"
 },
 "e364812": {
 "name": "Manuel Ángel",
 "club": "FUL",
-"fetched": 0,
+"fetched": 1796362889.5701575,
 "matches": {},
 "nat": "Spain"
 },
 "e365351": {
 "name": "Chibuzo Nwoko",
 "club": "FUL",
-"fetched": 0,
-"matches": {},
+"fetched": 1796362889.5701575,
+"matches": {
+"e401917360": [
+"2026-10-06T16:00Z",
+"Russia",
+83,
+"Friendly",
+"Nigeria"
+]
+},
 "nat": "England"
 },
 "e409541": {
 "name": "Josh King",
 "club": "FUL",
-"fetched": 0,
-"matches": {},
+"fetched": 1796362889.5701575,
+"matches": {
+"e732418": [
+"2026-09-25T18:30Z",
+"Kazakhstan U21",
+79,
+"uefa.euro_u21_qual",
+"England U21"
+],
+"e732445": [
+"2026-10-02T18:45Z",
+"Slovakia U21",
+19,
+"uefa.euro_u21_qual",
+"England U21"
+],
+"e732452": [
+"2026-10-06T17:00Z",
+"Republic of Ireland U21",
+61,
+"uefa.euro_u21_qual",
+"England U21"
+],
+"e401861150": [
+"2026-11-12T19:45Z",
+"Croatia",
+0,
+"Nations League",
+"England"
+]
+},
 "nat": "England"
 },
 "e87297": {
 "name": "Gonzalo García",
 "club": "FUL",
-"fetched": 0,
-"matches": {},
+"fetched": 1796362889.5701575,
+"matches": {
+"e732416": [
+"2026-09-25T15:30Z",
+"Finland U21",
+90,
+"uefa.euro_u21_qual",
+"Spain U21"
+],
+"e732432": [
+"2026-10-01T18:15Z",
+"San Marino U21",
+20,
+"uefa.euro_u21_qual",
+"Spain U21"
+],
+"e732453": [
+"2026-10-06T17:00Z",
+"Romania U21",
+61,
+"uefa.euro_u21_qual",
+"Spain U21"
+],
+"e401933835": [
+"2026-11-13T18:00Z",
+"Japan U21",
+61,
+"fifa.friendly_u21",
+"Spain U21"
+]
+},
 "nat": "Spain"
 },
 "e175063": {
 "name": "Alex Iwobi",
 "club": "FUL",
-"fetched": 0,
-"matches": {},
+"fetched": 1796362889.5701575,
+"matches": {
+"e401920047": [
+"2026-09-25T16:00Z",
+"Madagascar",
+90,
+"caf.nations_qual",
+"Nigeria"
+],
+"e401920000": [
+"2026-09-29T16:00Z",
+"Guinea-Bissau",
+90,
+"caf.nations_qual",
+"Nigeria"
+],
+"e401927183": [
+"2026-11-13T16:00Z",
+"Tanzania",
+90,
+"caf.nations_qual",
+"Nigeria"
+],
+"e401927165": [
+"2026-11-17T13:00Z",
+"Tanzania",
+29,
+"caf.nations_qual",
+"Nigeria"
+]
+},
 "nat": "Nigeria"
 },
 "e301525": {
 "name": "Rodrigo Muniz",
 "club": "FUL",
-"fetched": 0,
+"fetched": 1796362889.5701575,
 "matches": {},
 "nat": "Brazil"
 },
 "e330764": {
 "name": "Kevin",
 "club": "FUL",
-"fetched": 0,
+"fetched": 1796362889.5701575,
 "matches": {},
 "nat": "Brazil"
 },
 "e369363": {
 "name": "Jonah Kusi-Asare",
 "club": "FUL",
-"fetched": 0,
+"fetched": 1796362889.5701575,
 "matches": {},
 "nat": "Sweden"
 },
 "e392697": {
 "name": "Macauley Zepa",
 "club": "FUL",
-"fetched": 0,
+"fetched": 1796362889.5701575,
 "matches": {},
 "nat": "France"
 },
 "e157933": {
 "name": "Jack Butland",
 "club": "HUL",
-"fetched": 0,
+"fetched": 1796362889.5701575,
 "matches": {},
 "nat": "England"
 },
 "e191603": {
 "name": "Dillon Phillips",
 "club": "HUL",
-"fetched": 0,
+"fetched": 1796362889.5701575,
 "matches": {},
 "nat": "England"
 },
 "e284199": {
 "name": "Konstantinos Tzolakis",
 "club": "HUL",
-"fetched": 0,
-"matches": {},
+"fetched": 1796362889.5701575,
+"matches": {
+"e401861042": [
+"2026-09-24T18:45Z",
+"Serbia",
+90,
+"Nations League",
+"Greece"
+],
+"e401861074": [
+"2026-09-27T18:45Z",
+"Germany",
+90,
+"Nations League",
+"Greece"
+],
+"e401861098": [
+"2026-10-01T18:45Z",
+"Netherlands",
+90,
+"Nations League",
+"Greece"
+],
+"e401861123": [
+"2026-10-04T18:45Z",
+"Germany",
+90,
+"Nations League",
+"Greece"
+],
+"e401861159": [
+"2026-11-13T19:45Z",
+"Netherlands",
+90,
+"Nations League",
+"Greece"
+],
+"e401861188": [
+"2026-11-16T19:45Z",
+"Serbia",
+0,
+"Nations League",
+"Greece"
+]
+},
 "nat": "Greece"
 },
 "e414372": {
 "name": "Archie Howard",
 "club": "HUL",
-"fetched": 0,
+"fetched": 1796362889.5701575,
 "matches": {},
 "nat": "England"
 },
 "e168424": {
 "name": "John Egan",
 "club": "HUL",
-"fetched": 0,
-"matches": {},
+"fetched": 1796362889.5701575,
+"matches": {
+"e401861045": [
+"2026-09-24T18:45Z",
+"Kosovo",
+88,
+"Nations League",
+"Republic of Ireland"
+],
+"e401861072": [
+"2026-09-27T18:45Z",
+"Israel",
+0,
+"Nations League",
+"Republic of Ireland"
+],
+"e401861094": [
+"2026-10-01T18:45Z",
+"Austria",
+90,
+"Nations League",
+"Republic of Ireland"
+],
+"e401861124": [
+"2026-10-04T18:45Z",
+"Israel",
+0,
+"Nations League",
+"Republic of Ireland"
+],
+"e401861170": [
+"2026-11-14T19:45Z",
+"Austria",
+0,
+"Nations League",
+"Republic of Ireland"
+],
+"e401861192": [
+"2026-11-17T19:45Z",
+"Kosovo",
+76,
+"Nations League",
+"Republic of Ireland"
+]
+},
 "nat": "Republic of Ireland"
 },
 "e178051": {
 "name": "Semi Ajayi",
 "club": "HUL",
-"fetched": 0,
-"matches": {},
+"fetched": 1796362889.5701575,
+"matches": {
+"e401920047": [
+"2026-09-25T16:00Z",
+"Madagascar",
+90,
+"caf.nations_qual",
+"Nigeria"
+],
+"e401920000": [
+"2026-09-29T16:00Z",
+"Guinea-Bissau",
+90,
+"caf.nations_qual",
+"Nigeria"
+],
+"e401927183": [
+"2026-11-13T16:00Z",
+"Tanzania",
+1,
+"caf.nations_qual",
+"Nigeria"
+],
+"e401927165": [
+"2026-11-17T13:00Z",
+"Tanzania",
+90,
+"caf.nations_qual",
+"Nigeria"
+]
+},
 "nat": "Nigeria"
 },
 "e192929": {
 "name": "Matt Targett",
 "club": "HUL",
-"fetched": 0,
+"fetched": 1796362889.5701575,
 "matches": {},
 "nat": "England"
 },
 "e210139": {
 "name": "Paddy McNair",
 "club": "HUL",
-"fetched": 0,
-"matches": {},
+"fetched": 1796362889.5701575,
+"matches": {
+"e401861049": [
+"2026-09-25T16:00Z",
+"Georgia",
+1,
+"Nations League",
+"Northern Ireland"
+],
+"e401861079": [
+"2026-09-28T18:45Z",
+"Hungary",
+0,
+"Nations League",
+"Northern Ireland"
+],
+"e401861106": [
+"2026-10-02T18:45Z",
+"Ukraine",
+6,
+"Nations League",
+"Northern Ireland"
+],
+"e401861132": [
+"2026-10-05T18:45Z",
+"Georgia",
+4,
+"Nations League",
+"Northern Ireland"
+],
+"e401861169": [
+"2026-11-14T19:45Z",
+"Ukraine",
+0,
+"Nations League",
+"Northern Ireland"
+],
+"e401861191": [
+"2026-11-17T19:45Z",
+"Hungary",
+0,
+"Nations League",
+"Northern Ireland"
+]
+},
 "nat": "Northern Ireland"
 },
 "e231826": {
 "name": "Lewie Coyle",
 "club": "HUL",
-"fetched": 0,
+"fetched": 1796362889.5701575,
 "matches": {},
 "nat": "England"
 },
 "e243576": {
 "name": "Ryan Giles",
 "club": "HUL",
-"fetched": 0,
+"fetched": 1796362889.5701575,
 "matches": {},
 "nat": "England"
 },
 "e311173": {
 "name": "Brooke Norton-Cuffy",
 "club": "HUL",
-"fetched": 0,
-"matches": {},
+"fetched": 1796362889.5701575,
+"matches": {
+"e401930176": [
+"2026-11-13T19:30Z",
+"Portugal U21",
+61,
+"fifa.friendly_u21",
+"England U21"
+],
+"e401930175": [
+"2026-11-16T19:30Z",
+"France U21",
+45,
+"fifa.friendly_u21",
+"England U21"
+]
+},
 "nat": "England"
 },
 "e326187": {
 "name": "Charlie Hughes",
 "club": "HUL",
-"fetched": 0,
+"fetched": 1796362889.5701575,
 "matches": {},
 "nat": "England"
 },
 "e356212": {
 "name": "Nobel Mendy",
 "club": "HUL",
-"fetched": 0,
-"matches": {},
+"fetched": 1796362889.5701575,
+"matches": {
+"e401920048": [
+"2026-09-25T13:00Z",
+"Mozambique",
+0,
+"caf.nations_qual",
+"Senegal"
+],
+"e401920005": [
+"2026-09-29T13:00Z",
+"Ethiopia",
+0,
+"caf.nations_qual",
+"Senegal"
+],
+"e401927202": [
+"2026-11-12T19:00Z",
+"Sudan",
+0,
+"caf.nations_qual",
+"Senegal"
+]
+},
 "nat": "Senegal"
 },
 "e392320": {
 "name": "Lucas Herrington",
 "club": "HUL",
-"fetched": 0,
-"matches": {},
+"fetched": 1796362889.5701575,
+"matches": {
+"e401881899": [
+"2026-09-25T10:00Z",
+"Brazil",
+90,
+"Friendly",
+"Australia"
+],
+"e401881965": [
+"2026-09-29T10:00Z",
+"Brazil",
+90,
+"Friendly",
+"Australia"
+],
+"e401919978": [
+"2026-11-13T14:45Z",
+"Qatar",
+81,
+"Friendly",
+"Australia"
+],
+"e401919974": [
+"2026-11-17T16:00Z",
+"Jordan",
+90,
+"Friendly",
+"Australia"
+]
+},
 "nat": "Australia"
 },
 "e153613": {
 "name": "Matt Crooks",
 "club": "HUL",
-"fetched": 0,
+"fetched": 1796362889.5701575,
 "matches": {},
 "nat": "England"
 },
 "e194114": {
 "name": "Kieran Dowell",
 "club": "HUL",
-"fetched": 0,
+"fetched": 1796362889.5701575,
 "matches": {},
 "nat": "England"
 },
 "e239750": {
 "name": "Abdülkadir Ömür",
 "club": "HUL",
-"fetched": 0,
+"fetched": 1796362889.5701575,
 "matches": {},
 "nat": "Türkiye"
 },
