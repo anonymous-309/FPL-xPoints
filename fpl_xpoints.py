@@ -1167,10 +1167,19 @@ def cup_minutes(fx: dict, offline: bool) -> dict:
     page only: the minutes formula does not use them."""
     store = json.loads(CUP_MINUTES.read_text(encoding="utf-8")) if CUP_MINUTES.exists() else {}
     want = {str(m["mid"]) for t in fx["teams"] for m in t["matches"] if m["comp"] in CUP_CODES and m.get("score") is not None and m.get("mid")}
+    lg = {str(m["mid"]): m.get("lg") for t in fx["teams"] for m in t["matches"] if m.get("mid")}
     fetched = 0
     for mid in sorted(want - set(store)):
         if offline:
             break
+        if mid.startswith("e"):  # an ESPN match
+            try:
+                store[mid] = {"teams": espn_match_minutes(lg.get(mid) or "", mid[1:])}
+                fetched += 1
+            except Exception as e:
+                print(f"ESPN match {mid} not read ({e})")
+            time.sleep(0.3)
+            continue
         try:
             d = _fotmob_get("matchDetails", {"matchId": mid})
         except Exception as e:
@@ -1191,7 +1200,7 @@ def cup_minutes(fx: dict, offline: bool) -> dict:
         time.sleep(0.4)
     if fetched:
         CUP_MINUTES.write_text(json.dumps(store, ensure_ascii=False, indent=0), encoding="utf-8")
-    print(f"Cup minutes: {len(want)} finished cup matches, {fetched} read from FotMob now")
+    print(f"Cup minutes: {len(want)} finished cup matches, {fetched} read now")
     return store
 
 
@@ -1233,6 +1242,14 @@ def intl_minutes(cache: Path, offline: bool) -> dict:
     for fid in todo[:INTL_BATCH]:
         if offline:
             break
+        if fid.startswith("e"):  # an ESPN player
+            try:
+                store[fid]["matches"].update(espn_intl(cache, fid[1:], store[fid].get("nat") or ""))
+                store[fid]["fetched"] = now
+                fetched += 1
+            except Exception as e:
+                print(f"ESPN player {fid} not read ({e})")
+            continue
         try:
             d = _fotmob_get("playerData", {"id": fid})
         except Exception as e:
@@ -1252,7 +1269,7 @@ def intl_minutes(cache: Path, offline: bool) -> dict:
         time.sleep(0.35)
     if fetched or todo:
         INTL_MINUTES.write_text(json.dumps(store, ensure_ascii=False, indent=0), encoding="utf-8")
-    print(f"International minutes: {len(store)} players, {fetched} read from FotMob now, {max(0, len(todo) - fetched)} left for later runs")
+    print(f"International minutes: {len(store)} players, {fetched} read now, {max(0, len(todo) - fetched)} left for later runs")
     return store
 
 
@@ -1318,6 +1335,187 @@ def cup_tables(fx: dict, store: dict, boot: dict, players: dict) -> tuple[dict, 
                 mins = _fm_find(p, side) or 0  # not in the match squad (or a name that fits two players): 0
                 past.setdefault(p["id"], {}).setdefault(str(gw), []).append([m["comp"], opp, int(mins), m.get("t")])
     return past, nxt
+
+
+# ---------------------------------------------------------------- ESPN (public JSON of espn.com), since FotMob needs a token
+ESPN_SITE = "https://site.api.espn.com/apis/site/v2/sports/soccer"
+ESPN_WEB = "https://site.web.api.espn.com/apis/site/v2/sports/soccer"
+ESPN_COMPS = {"uefa.champions": "UCL", "uefa.champions_qual": "UCL", "uefa.europa": "UEL", "uefa.europa_qual": "UEL",
+              "uefa.europa.conf": "UECL", "uefa.europa.conf_qual": "UECL", "eng.league_cup": "EFL", "eng.fa": "FAC"}
+ESPN_AGE_H = 6  # club schedules and squads are read again after this long
+
+
+def _espn(url: str) -> dict:
+    return json.loads(_get(url))
+
+
+def espn_clubs(cache: Path, boot: dict, offline: bool) -> dict:
+    """{FPL team id: {"espn": id, "fixtures": [ESPN events, past and to come, every competition], "roster": [[ESPN
+    athlete id, name, citizenship]]}} for the 20 Premier League clubs, kept 6 hours in the cache."""
+    f = cache / "espn" / "clubs.json"
+    f.parent.mkdir(parents=True, exist_ok=True)
+    if f.exists() and (offline or time.time() - f.stat().st_mtime < ESPN_AGE_H * 3600):
+        return {int(k): v for k, v in json.loads(f.read_text()).items()}
+    if offline:
+        return {}
+    out = {}
+    try:
+        teams = [t["team"] for t in _espn(f"{ESPN_SITE}/eng.1/teams")["sports"][0]["leagues"][0]["teams"]]
+    except Exception as e:
+        print(f"ESPN teams not read ({e})")
+        return {}
+    by_key = {_club(t["name"]): t for t in boot["teams"]}
+    by_key.update({_club(t["short_name"]): t for t in boot["teams"]})
+    for et in teams:
+        ft = by_key.get(_club(et.get("displayName") or "")) or by_key.get(_club(et.get("shortDisplayName") or "")) or by_key.get(_club(et.get("name") or ""))
+        if not ft:
+            print(f"ESPN team {et.get('displayName')}: no FPL club")
+            continue
+        rec = {"espn": et["id"], "fixtures": [], "roster": []}
+        for fixture in ("false", "true"):
+            try:
+                rec["fixtures"] += _espn(f"{ESPN_WEB}/all/teams/{et['id']}/schedule?fixture={fixture}").get("events") or []
+            except Exception as e:
+                print(f"ESPN schedule {et.get('displayName')} not read ({e})")
+            time.sleep(0.3)
+        try:
+            rec["roster"] = [[a["id"], a.get("displayName"), (a.get("citizenship") or (a.get("citizenshipCountry") or {}).get("name") or "")]
+                             for a in _espn(f"{ESPN_SITE}/eng.1/teams/{et['id']}/roster").get("athletes") or []]
+        except Exception as e:
+            print(f"ESPN roster {et.get('displayName')} not read ({e})")
+        out[ft["id"]] = rec
+        time.sleep(0.3)
+    if out:
+        f.write_text(json.dumps(out, ensure_ascii=False))
+    print(f"ESPN: {len(out)} clubs, {sum(len(v['fixtures']) for v in out.values())} matches, {sum(len(v['roster']) for v in out.values())} players")
+    return out
+
+
+def espn_fixture_rows(rec: dict, espn_id: str, key_short: dict) -> list:
+    """Cup and European matches of one club from its ESPN schedule, in club_fixtures' form."""
+    rows, seen = [], set()
+    for e in rec.get("fixtures") or []:
+        lg = e.get("league") if isinstance(e.get("league"), dict) else {}
+        comp = ESPN_COMPS.get(lg.get("slug") or "")
+        if not comp or e.get("id") in seen:
+            continue
+        seen.add(e.get("id"))
+        c = (e.get("competitions") or [{}])[0]
+        sides = c.get("competitors") or []
+        me = next((x for x in sides if str((x.get("team") or {}).get("id")) == str(espn_id)), None)
+        opp = next((x for x in sides if x is not me), None)
+        if not me or not opp:
+            continue
+        st = ((c.get("status") or e.get("status") or {}).get("type") or {})
+        done = bool(st.get("completed"))
+        sc = lambda x: (x.get("score") or {}).get("displayValue") if isinstance(x.get("score"), dict) else x.get("score")
+        home = me.get("homeAway") == "home"
+        h, a = (me, opp) if home else (opp, me)
+        name = (opp.get("team") or {}).get("displayName") or "TBC"
+        rows.append({"t": e.get("date"), "comp": comp, "opp": name, "oppShort": key_short.get(_euro_key(name)) or _club_short(name), "home": home,
+                     "score": f"{sc(h)} - {sc(a)}" if done else None, "stage": (c.get("type") or {}).get("abbreviation") or "", "mid": f"e{e['id']}",
+                     "lg": lg.get("slug")})
+    return rows
+
+
+ESPN_CLUB_SLUGS = ("eng.", "uefa.champions", "uefa.europa", "club.", "friendly.", "esp.", "ita.", "ger.", "fra.", "ned.", "por.", "sco.", "usa.", "ksa.", "tur.")
+ESPN_INTL_NAMES = {"fifa.friendly": "Friendly", "uefa.nations": "Nations League", "fifa.world": "World Cup", "uefa.euro": "Euro",
+                   "fifa.worldq.uefa": "WC qualifier", "uefa.euroq": "Euro qualifier"}
+
+
+def espn_summary(cache: Path, slug: str, eid: str) -> dict:
+    """An ESPN match: {"t": kick-off, "done": finished, "teams": {team: {athlete id: [name, minutes]}}}, kept in the cache once finished."""
+    f = cache / "espn" / f"ev_{eid}.json"
+    if f.exists():
+        return json.loads(f.read_text())
+    d = _espn(f"{ESPN_SITE}/{slug}/summary?event={eid}")
+    comp = ((d.get("header") or {}).get("competitions") or [{}])[0]
+    st = (comp.get("status") or {}).get("type") or {}
+    detail = str(st.get("detail") or "")
+    end = 120 if any(k in detail.upper() for k in ("AET", "PEN", "EXTRA")) else 90
+    out = {"t": comp.get("date"), "done": bool(st.get("completed")), "teams": {}}
+    for r in d.get("rosters") or []:
+        team = (r.get("team") or {}).get("displayName") or ""
+        out["teams"][team] = {str((p.get("athlete") or {}).get("id")): [(p.get("athlete") or {}).get("displayName"), _espn_mins(p, end)] for p in r.get("roster") or [] if p.get("athlete")}
+    if out["done"]:
+        f.parent.mkdir(parents=True, exist_ok=True)
+        f.write_text(json.dumps(out, ensure_ascii=False))
+    return out
+
+
+def _espn_mins(p: dict, end: int) -> int:
+    sub = None
+    for pl in p.get("plays") or []:
+        if pl.get("substitution"):
+            m = re.match(r"(\d+)", str((pl.get("clock") or {}).get("displayValue") or ""))
+            if m:
+                sub = min(end, int(m.group(1)))
+                break
+    if p.get("starter"):
+        return sub if p.get("subbedOut") and sub is not None else end
+    if p.get("subbedIn") and sub is not None:
+        return max(1, end - sub)
+    return 0
+
+
+def espn_intl(cache: Path, aid: str, nat: str) -> dict:
+    """A player's national-team matches since INTL_FROM from his ESPN event log: {"e<id>": [kick-off, opponent,
+    minutes, competition, nation]}."""
+    d = _espn(f"https://sports.core.api.espn.com/v2/sports/soccer/athletes/{aid}/eventlog?limit=100")
+    out = {}
+    for it in (d.get("events") or {}).get("items") or []:
+        m = re.search(r"/leagues/([^/]+)/events/(\d+)", str((it.get("event") or {}).get("$ref") or ""))
+        if not m or m.group(1).startswith(ESPN_CLUB_SLUGS):
+            continue
+        slug, eid = m.groups()
+        try:
+            ev = espn_summary(cache, slug, eid)
+        except Exception as e:
+            print(f"ESPN match {eid} not read ({e})")
+            continue
+        if not ev.get("done") or str(ev.get("t") or "") < INTL_FROM:
+            continue
+        mine = next(((team, row) for team, row in ev["teams"].items() if str(aid) in row), None)
+        if not mine:
+            continue
+        team, row = mine
+        opp = next((t for t in ev["teams"] if t != team), "")
+        out[f"e{eid}"] = [ev["t"], opp, int(row[str(aid)][1] or 0), ESPN_INTL_NAMES.get(slug, slug), team or nat]
+        time.sleep(0.2)
+    return out
+
+
+def espn_match_minutes(slug: str, eid: str) -> dict:
+    """{team name: {player name: minutes}} of a finished match from ESPN's summary: a starter plays to the end or his
+    substitution, a substitute from his. 120 minutes when it went to extra time."""
+    d = _espn(f"{ESPN_SITE}/{slug}/summary?event={eid}")
+    detail = str((((d.get("header") or {}).get("competitions") or [{}])[0].get("status") or {}).get("type", {}).get("detail") or "")
+    end = 120 if any(k in detail.upper() for k in ("AET", "PEN", "EXTRA")) else 90
+    def minute(p):
+        for pl in p.get("plays") or []:
+            if pl.get("substitution"):
+                v = str((pl.get("clock") or {}).get("displayValue") or "")
+                m = re.match(r"(\d+)", v)
+                if m:
+                    return min(end, int(m.group(1)))
+        return None
+    out = {}
+    for r in d.get("rosters") or []:
+        team = (r.get("team") or {}).get("displayName") or ""
+        mins = {}
+        for p in r.get("roster") or []:
+            name = (p.get("athlete") or {}).get("displayName")
+            if not name:
+                continue
+            m = minute(p)
+            if p.get("starter"):
+                mins[name] = m if p.get("subbedOut") and m is not None else end
+            elif p.get("subbedIn") and m is not None:
+                mins[name] = max(1, end - m)
+            else:
+                mins[name] = 0
+        out[team] = mins
+    return out
 
 
 def club_fixtures(cache: Path, offline: bool) -> dict:
@@ -1403,6 +1601,23 @@ def club_fixtures(cache: Path, offline: bool) -> dict:
             short = key_short.get(_euro_key(name)) or _club_short(name)
             out[t["id"]].append({"t": st.get("utcTime"), "comp": CLUB_COMPS.get(tour, tour), "opp": name, "oppShort": short, "home": home,
                                  "score": st.get("scoreStr") if st.get("finished") else None, "stage": (m.get("tournament") or {}).get("stage") or "", "mid": m.get("id")})
+    if not table:  # FotMob not readable: cup and European matches, squads from ESPN
+        clubs = espn_clubs(cache, boot, offline)
+        for tid, rec in clubs.items():
+            if tid in out:
+                out[tid] += espn_fixture_rows(rec, rec["espn"], key_short)
+                members[teams[tid]["short_name"]] = [[name, f"e{aid}", nat, nat] for aid, name, nat in rec.get("roster") or []]
+        if clubs:
+            note = ""
+            missed = [t["name"] for i, t in teams.items() if i not in clubs]
+        # each club's last league line-up from the Premier League site (tools/pl_archive.py)
+        llf = Path(__file__).resolve().parent / "archive" / "pl" / "last_lineups.json"
+        if llf.exists():
+            by_key = {_club(t["name"]): t for t in boot["teams"]}
+            for club, lu in json.loads(llf.read_text(encoding="utf-8")).items():
+                t = by_key.get(_club(club))
+                if t and lu.get("starters"):
+                    lineups[t["short_name"]] = dict(lu, roles={})
     if missed:
         print(f"Club fixtures: no cup matches for {', '.join(missed)}")
     for ms in out.values():

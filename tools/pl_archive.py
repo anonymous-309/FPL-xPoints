@@ -408,6 +408,23 @@ def run(season: str) -> None:
     _save(fm_path, fm)
     _save(g_path, gl)
     print(f"PL -> FotMob-format archive {season}: {added} matches from the PL site, {replaced} FotMob matches given its line-ups and events, {len(fm)} in all")
+    try:  # each club's last league line-up, for the likely XI on Team news (FotMob's team pages gave it before)
+        last = {}
+        for mid, m in sorted(store.items(), key=lambda kv: str(kv[1].get("kickoff"))):
+            for side, key in (("home", "home_team"), ("away", "away_team")):
+                t = m["lineups"].get(key) or {}
+                form = t.get("formation") or {}
+                rows = form.get("lineup") or []
+                if not rows:
+                    continue
+                names = {str(p["id"]): _name(p) for p in t.get("players") or []}
+                pos = pl_pos(rows)
+                st = [{"name": names.get(str(i), ""), "pid": pos.get(str(i)), "x": round((k + 0.5) / len(row), 3), "y": round(0.1 + 0.8 * li / max(1, len(rows) - 1), 3)}
+                      for li, row in enumerate(rows) for k, i in enumerate(row)]
+                last[m[side]] = {"formation": form.get("formation"), "match": {"home": m["home"], "away": m["away"], "t": m.get("kickoff")}, "starters": st}
+        (ROOT / "pl" / "last_lineups.json").write_text(json.dumps(last, ensure_ascii=False))
+    except Exception as e:
+        print(f"Last line-ups not kept ({e})")
     try:
         player_stats(season, store)
     except Exception as e:

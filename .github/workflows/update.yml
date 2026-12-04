@@ -80,7 +80,9 @@ jobs:
       - name: Keep FotMob pages between runs (each is re-read only after 6 hours)
         uses: actions/cache@v4
         with:
-          path: fpl_data/api_cache/fotmob
+          path: |
+            fpl_data/api_cache/fotmob
+            fpl_data/api_cache/espn
           key: fotmob-${{ github.run_id }}
           restore-keys: fotmob-
       - name: Download past seasons
