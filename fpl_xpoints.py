@@ -150,7 +150,7 @@ GOAL_MODES = {"learned": (None, None, None, None), "equal": (1 / 3, 1 / 3, 1 / 3
               "g50_xg50": (0.5, 0.5, 0.0, 15.0)}
 CS_MODES = {"learned": None, "goals": (1.0, False), "mix90": (0.9, False), "mix70": (0.7, False), "mix50": (0.5, False), "mix30": (0.3, False), "venue70": (0.7, True)}
 PAST_GWS = 38  # played gameweeks shown on the Minutes page (the whole season so far)
-MINUTE_WEIGHTS = np.array([6.0, 5.0, 4.0, 3.0, 2.0])  # newest to oldest of the last 5 matches (5-4-3-2-1 before Dec 2026)
+MINUTE_WEIGHTS = np.array([5.0, 4.0, 3.0, 2.0, 1.0])  # newest to oldest of the last 5 matches
 BURN_IN_GWS = 6
 
 NEEDED = ["name", "position", "team", "element", "fixture", "opponent_team", "was_home",
@@ -388,7 +388,7 @@ def decayed_pre(keys: np.ndarray, x: np.ndarray, half_life: float, cap: int | No
 def ai_minute_detail(history: list[float]) -> tuple[float, float, float]:
     """Expected minutes and the chance of 1+ and 60+ minutes, from per-match minutes, oldest first (0 = did not play).
 
-    The last 5 matches weighted 6, 5, 4, 3, 2 from newest to oldest; fewer matches use the first weights.
+    The last 5 matches weighted 5, 4, 3, 2, 1 from newest to oldest; fewer matches use the first weights.
     The chances are the weighted share of the same matches with 1+ and 60+ minutes.
     """
     if not history:
@@ -427,7 +427,7 @@ def ai_minute(history: list[float]) -> float:
 
 def ai_minute_on_return(history: list[float]) -> tuple[float, float, float]:
     """AI Minute for a player coming back from an injury or ban: the matches he is missing right now are left out,
-    so the 6-5-4-3-2 formula runs on the matches before the absence."""
+    so the 5-4-3-2-1 formula runs on the matches before the absence."""
     end = len(history)
     while end > 0 and history[end - 1] == 0:
         end -= 1
@@ -474,7 +474,7 @@ def ai_minutes(keys: np.ndarray, mins: np.ndarray, matches: np.ndarray, reds: np
 
 
 def _start_detail(history: list[tuple[float, float]]) -> tuple[float, float, float]:
-    """Chance he starts (the last 5 matches weighted 6-5-4-3-2, newest first), and his average minutes in the starts
+    """Chance he starts (the last 5 matches weighted 5-4-3-2-1, newest first), and his average minutes in the starts
     and in the other matches of the same 5, from (minutes, started) per match, oldest first."""
     if not history:
         return np.nan, np.nan, np.nan
@@ -489,7 +489,7 @@ def _start_detail(history: list[tuple[float, float]]) -> tuple[float, float, flo
 
 
 def ai_starts(keys: np.ndarray, mins: np.ndarray, starts: np.ndarray, matches: np.ndarray, reds: np.ndarray, banned: np.ndarray) -> tuple[np.ndarray, ...]:
-    """The Start figure (the chance he starts, 6-5-4-3-2 over the last 5 matches) before each row of each key, with the
+    """The Start figure (the chance he starts, 5-4-3-2-1 over the last 5 matches) before each row of each key, with the
     same matches left out as in ai_minutes, and his minutes when starting and when not; then the same three for a
     player coming back from an absence (the zero-minute matches at the end left out)."""
     out = np.full((len(mins), 8), np.nan)
@@ -1081,7 +1081,7 @@ def injury_subs(cache: Path, offline: bool, boot: dict) -> tuple[set, set]:
         last = [r for _, r in sorted(lst)[-OOP_LAST:]]
         if pos_of.get(pid) != 2 or len(last) < OOP_KNOWN:
             continue
-        # share of his recent starts further forward, the newest weighted most (6-5-4-3-2)
+        # share of his recent starts further forward, the newest weighted most (5-4-3-2-1)
         w = list(range(1, len(last) + 1))
         share = sum(wi for wi, r in zip(w, last) if role_base(r) in OOP_MID_ROLES) / sum(w)
         share = share if share > OOP_MIN_SHARE else 0.0  # too little to matter: a plain defender
@@ -1931,7 +1931,7 @@ def mark_injuries(df: pd.DataFrame, log: list[dict], admin: dict | None = None, 
         df.loc[cover, "gk_cover"] = True
         df.loc[cover, "inj_note"] = "Came on for the injured starting goalkeeper and played " + df.loc[cover, "minutes"].fillna(0).astype(int).astype(str) + " minutes"
     # A match he got hurt in or a recovery match is left out only if it would pull his usual minutes down. Where he
-    # played at least the usual minutes the formula gives without it (6-5-4-3-2 of his 5 counted matches before it),
+    # played at least the usual minutes the formula gives without it (5-4-3-2-1 of his 5 counted matches before it),
     # keeping it can only raise them, so it counts as normal and is not flagged.
     cand = df.index[season & (df["inj_hurt"] | df["inj_rest"] | df["inj_tac"]) & ~df["gk_cover"] & (df["minutes"] > 0) & ~df.index.isin(list(manual_rows))]
     kept = 0
@@ -4255,7 +4255,7 @@ def minute_plan(status: str | None, news: str, news_added: str | None, chance: f
 
     Returns the share per fixture, whether his minutes should come from the matches before his current absence,
     a short note, and the gameweek he is back.
-    - A return date in the news (injury or ban): 0 before it, then his usual minutes from the 6-5-4-3-2 formula on
+    - A return date in the news (injury or ban): 0 before it, then his usual minutes from the 5-4-3-2-1 formula on
       the matches before the absence.
     - Injured with no return date: out for the typical days for that injury (see INJURY_DAYS), counted from the date
       of the news, at least the next gameweek.
@@ -4570,7 +4570,7 @@ def pitch_profile(frame: pd.DataFrame) -> pd.DataFrame:
 
 def start_patterns(hist: pd.DataFrame | None, team, pids: list) -> list[tuple[float, tuple]]:
     """Which of these players started together in the club's last matches with all of them fit, newest weighted
-    6-5-4-3-2: [(weight, started flags)]. Empty when fewer than PEN_PATTERN_MIN such matches."""
+    5-4-3-2-1: [(weight, started flags)]. Empty when fewer than PEN_PATTERN_MIN such matches."""
     if hist is None or len(pids) < 2:
         return []
     h = hist[(hist["team"] == team) & hist["pid"].isin(pids)]
@@ -5433,7 +5433,7 @@ def export_site(data_dir: Path, seasons: list[str], horizon: int, out_dir: Path,
             "fkOrder": None if pd.isna(pd.to_numeric(r.get("fk_order"), errors="coerce")) else int(pd.to_numeric(r["fk_order"], errors="coerce")),
             "cornerOrder": None if pd.isna(pd.to_numeric(r.get("corner_order"), errors="coerce")) else int(pd.to_numeric(r["corner_order"], errors="coerce")),
             "penMiss": round(float(r["pen_miss_rate"]), 4) if pd.notna(r.get("pen_miss_rate")) else None,
-            # Start (6-5-4-3-2 over his last 5 matches) and his minutes when starting and not, for penalty shares
+            # Start (5-4-3-2-1 over his last 5 matches) and his minutes when starting and not, for penalty shares
             "pitch": {"start": round(float(r["pit_start"]), 3), "last": int(r["pit_last"]), "ms": round(float(r["pit_ms"]), 1), "mb": round(float(r["pit_mb"]), 1)},
             "season": season_stats.get(r["pid"]), "seasonGw": season_rows.get(r["pid"], []), "pastGw": {ps: rows_.get(r["pid"], []) for ps, rows_ in past_rows.items() if rows_.get(r["pid"])}})
         g = p["byGw"].setdefault(str(int(r["GW"])), {"xpts": 0.0, "xmin": 0.0, "mins": [], "xg": 0.0, "xa": 0.0, "opp": [], "parts": {}, "full": {}, "lg": 0.0, "la": 0.0, "ly": 0.0, "lr": 0.0, "lps": 0.0, "lpm": 0.0, "log": 0.0, "xSaves": 0.0, "xConceded": 0.0, "bonus": 0.0, "xDefcon": 0.0, "xBps": 0.0, "noCs": 1.0, "noDef": 1.0, "noApp": 1.0, "no60": 1.0})
