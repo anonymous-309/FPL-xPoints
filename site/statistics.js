@@ -6,7 +6,10 @@
   const K = ['gw', 'opp', 'mins', 'starts', 'pts', 'g', 'a', 'xg', 'xa', 'xgot', 'pens', 'dc', 'bonus', 'bps', 'cs', 'saves', 'pensave', 'yc', 'rc', 'shots', 'kp', 'sot'];
   const I = Object.fromEntries(K.map((k, i) => [k, i]));
   const NPXG_PEN = 0.79;
-  const state = { data: null, pos: '', sort: 'pts', dir: -1, from: 1, to: 1, season: 'cur' };
+  const state = { data: null, pos: '', sort: 'pts', dir: -1, from: 1, to: 1, season: 'cur', venue: '' };
+  // a home match has its opponent in capitals (fpl_xpoints.py export_site)
+  const isHome = (r) => { const o = String(r[I.opp] || ''); return o !== '' && o === o.toUpperCase(); };
+  const venueOk = (r) => !state.venue || (state.venue === 'h') === isHome(r);
   const rowsOf = (p) => (state.season === 'cur' ? p.seasonGw : (p.pastGw || {})[state.season]) || [];
   // [key, label, digits, tooltip, group]: digits null = whole number; group colours the column
   // [key, label, digits, tooltip, group, per90able]: digits null = whole number; group colours the column
@@ -49,7 +52,7 @@
 
   // totals over the chosen gameweeks
   function stats(p) {
-    const rows = rowsOf(p).filter((r) => r[I.gw] >= state.from && r[I.gw] <= state.to);
+    const rows = rowsOf(p).filter((r) => r[I.gw] >= state.from && r[I.gw] <= state.to && venueOk(r));
     const s = Object.fromEntries(['mins', 'starts', 'pts', 'g', 'a', 'xg', 'xa', 'dc', 'bonus', 'bps', 'cs', 'saves', 'pensave', 'yc', 'rc'].map((k) => [k, rows.reduce((t, r) => t + (r[I[k]] || 0), 0)]));
     s.apps = rows.filter((r) => r[I.mins] > 0).length;
     s.ppm = s.apps ? s.pts / s.apps : null;
@@ -124,7 +127,7 @@
       const v = k === 'gw' ? 'Per 90' : ['opp', 'mins', 'starts'].includes(k) || !n90 || raw === null || raw === undefined ? '' : (raw / n90).toFixed(2);
       return el('td', { className: grp ? `grp-${grp}` : '', textContent: v });
     }));
-    $('pop-title').textContent = `${p.name}, ${p.team} ${p.position} £${p.price.toFixed(1)} · ${state.season !== 'cur' ? state.season + ' ' : ''}GW${state.from}–GW${state.to}`;
+    $('pop-title').textContent = `${p.name}, ${p.team} ${p.position} £${p.price.toFixed(1)} · ${state.season !== 'cur' ? state.season + ' ' : ''}GW${state.from}–GW${state.to}${state.venue ? (state.venue === 'h' ? ' · home' : ' · away') : ''}`;
     $('pop-body').replaceChildren(el('table', { className: 'stats inner' },
       el('thead', {}, groupRow(cols), el('tr', {}, ...GWCOLS.map(([, l, , grp]) => el('th', { textContent: l, className: grp ? `grp-${grp}` : '' })))),
       el('tbody', {}, ...body, tot, per90)));
@@ -172,6 +175,7 @@
   }
   $('filters').addEventListener('input', (e) => {
     if (e.target.id === 'season') setSeason();
+    if (e.target.id === 'venue') state.venue = $('venue').value;
     if (e.target.id === 'from' || e.target.id === 'to') {
       state.from = Number($('from').value); state.to = Number($('to').value);
       if (state.from > state.to) { [state.from, state.to] = [state.to, state.from]; fillRange([...$('from').options].map((o) => Number(o.value))); }
