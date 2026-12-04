@@ -150,7 +150,7 @@ GOAL_MODES = {"learned": (None, None, None, None), "equal": (1 / 3, 1 / 3, 1 / 3
               "g50_xg50": (0.5, 0.5, 0.0, 15.0)}
 CS_MODES = {"learned": None, "goals": (1.0, False), "mix90": (0.9, False), "mix70": (0.7, False), "mix50": (0.5, False), "mix30": (0.3, False), "venue70": (0.7, True)}
 PAST_GWS = 38  # played gameweeks shown on the Minutes page (the whole season so far)
-MINUTE_WEIGHTS = np.array([6.0, 5.0, 4.0, 3.0, 2.0])  # newest to oldest of the last 5 matches (6-5-4-3-2 before Dec 2026)
+MINUTE_WEIGHTS = np.array([6.0, 5.0, 4.0, 3.0, 2.0])  # newest to oldest of the last 5 matches (5-4-3-2-1 before Dec 2026)
 BURN_IN_GWS = 6
 
 NEEDED = ["name", "position", "team", "element", "fixture", "opponent_team", "was_home",
