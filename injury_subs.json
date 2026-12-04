@@ -25852,5 +25852,189 @@
 "home": [],
 "away": []
 }
+},
+"pl2645324": {
+"round": 13,
+"home": "Tottenham Hotspur",
+"away": "Fulham",
+"src": "pl",
+"injured": [],
+"starters": {
+"home": [
+[
+"Antonín Kinsky",
+11,
+0.5
+],
+[
+"Archie Gray",
+32,
+0.125
+],
+[
+"Jan Paul van Hecke",
+34,
+0.375
+],
+[
+"Micky van de Ven",
+36,
+0.625
+],
+[
+"Destiny Udogie",
+38,
+0.875
+],
+[
+"Sandro Tonali",
+73,
+0.167
+],
+[
+"Mateus Fernandes",
+75,
+0.5
+],
+[
+"Conor Gallagher",
+77,
+0.833
+],
+[
+"Pedro Porro",
+103,
+0.167
+],
+[
+"Omar Marmoush",
+105,
+0.5
+],
+[
+"Luca Williams-Barnett",
+107,
+0.833
+]
+],
+"away": [
+[
+"Bernd Leno",
+11,
+0.5
+],
+[
+"Kenny Tete",
+32,
+0.125
+],
+[
+"David Affengruber",
+34,
+0.375
+],
+[
+"Calvin Bassey",
+36,
+0.625
+],
+[
+"Antonee Robinson",
+38,
+0.875
+],
+[
+"Sander Berge",
+64,
+0.25
+],
+[
+"Shea Charles",
+66,
+0.75
+],
+[
+"Ryan Sessegnon",
+83,
+0.167
+],
+[
+"Josh King",
+85,
+0.5
+],
+[
+"Alex Iwobi",
+87,
+0.833
+],
+[
+"Rodrigo Muniz",
+115,
+0.5
+]
+]
+},
+"reds": [],
+"subs": [
+{
+"in": "Marcos Senesi",
+"out": "Jan Paul van Hecke",
+"home": true,
+"time": 45
+},
+{
+"in": "Lucas Bergvall",
+"out": "Conor Gallagher",
+"home": true,
+"time": 45
+},
+{
+"in": "Mohammed Kudus",
+"out": "Pedro Porro",
+"home": true,
+"time": 45
+},
+{
+"in": "Andy Robertson",
+"out": "Destiny Udogie",
+"home": true,
+"time": 73
+},
+{
+"in": "Dejan Kulusevski",
+"out": "Omar Marmoush",
+"home": true,
+"time": 84
+},
+{
+"in": "César Palacios",
+"out": "Alex Iwobi",
+"home": false,
+"time": 64
+},
+{
+"in": "Hugo Larsson",
+"out": "Josh King",
+"home": false,
+"time": 71
+},
+{
+"in": "Gonzalo García",
+"out": "Rodrigo Muniz",
+"home": false,
+"time": 71
+},
+{
+"in": "Tom Cairney",
+"out": "Ryan Sessegnon",
+"home": false,
+"time": 84
+}
+],
+"bcc": {
+"home": [],
+"away": []
+}
 }
 }
