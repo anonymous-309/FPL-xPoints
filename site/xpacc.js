@@ -45,7 +45,7 @@
       table(['Figure', 'Value'], cap, { mark: (r) => r[0].startsWith("The model's pick") })));
     const cal = rowsOf(S['xPoints accuracy, core group, by xPoints']);
     if (cal.length) out.push(card('By xPoints: average xPoints against average real points',
-      p('Every match grouped by its xPoints in steps of 0.5. If xPoints is right, the real average in each row sits close to the xPoints average; a difference below 0 means those matches scored more than predicted. Rows with few matches swing a lot, so look at the trend.'),
+      p('Every match grouped by its xPoints: under 2.5, steps of 0.5, then 5.0 and over. If xPoints is right, the real average in each row sits close to the xPoints average; a difference below 0 means those matches scored more than predicted. Rows with few matches swing a lot, so look at the trend.'),
       table(['xPoints', 'Matches', 'xPoints (avg)', 'Real (avg)', 'Difference'], cal, { mark: (r) => Number(r[1]) < 30 ? false : Math.abs(parseFloat(r[4])) >= 0.5 })));
     $('accBox').replaceChildren(...out);
   }
