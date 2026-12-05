@@ -26036,5 +26036,195 @@
 "home": [],
 "away": []
 }
+},
+"pl2645328": {
+"round": 14,
+"home": "Chelsea",
+"away": "Liverpool",
+"src": "pl",
+"injured": [],
+"starters": {
+"home": [
+[
+"Emiliano Martínez",
+11,
+0.5
+],
+[
+"Marco Palestra",
+32,
+0.125
+],
+[
+"Josh Acheampong",
+34,
+0.375
+],
+[
+"Levi Colwill",
+36,
+0.625
+],
+[
+"Pep Chavarría",
+38,
+0.875
+],
+[
+"Moisés Caicedo",
+64,
+0.25
+],
+[
+"Roméo Lavia",
+66,
+0.75
+],
+[
+"Cole Palmer",
+83,
+0.167
+],
+[
+"Morgan Rogers",
+85,
+0.5
+],
+[
+"Pedro Neto",
+87,
+0.833
+],
+[
+"Danny Welbeck",
+115,
+0.5
+]
+],
+"away": [
+[
+"Alisson Becker",
+11,
+0.5
+],
+[
+"Ronald Araujo",
+32,
+0.125
+],
+[
+"Jérémy Jacquet",
+34,
+0.375
+],
+[
+"Virgil van Dijk",
+36,
+0.625
+],
+[
+"Milos Kerkez",
+38,
+0.875
+],
+[
+"Alexis Mac Allister",
+64,
+0.25
+],
+[
+"Dominik Szoboszlai",
+66,
+0.75
+],
+[
+"Víctor Muñoz",
+83,
+0.167
+],
+[
+"Florian Wirtz",
+85,
+0.5
+],
+[
+"Bradley Barcola",
+87,
+0.833
+],
+[
+"Alexander Isak",
+115,
+0.5
+]
+]
+},
+"reds": [
+{
+"name": "Bradley Barcola",
+"home": false,
+"time": 60
+}
+],
+"subs": [
+{
+"in": "Emmanuel Emegha",
+"out": "Danny Welbeck",
+"home": true,
+"time": 61
+},
+{
+"in": "Malo Gusto",
+"out": "Marco Palestra",
+"home": true,
+"time": 73
+},
+{
+"in": "Estêvão",
+"out": "Cole Palmer",
+"home": true,
+"time": 83
+},
+{
+"in": "Valentín Barco",
+"out": "Pedro Neto",
+"home": true,
+"time": 83
+},
+{
+"in": "Trey Nyoni",
+"out": "Alexis Mac Allister",
+"home": false,
+"time": 64
+},
+{
+"in": "Lewis Koumas",
+"out": "Alexander Isak",
+"home": false,
+"time": 64
+},
+{
+"in": "Rio Ngumoha",
+"out": "Florian Wirtz",
+"home": false,
+"time": 83
+},
+{
+"in": "Joe Gomez",
+"out": "Ronald Araujo",
+"home": false,
+"time": 83
+},
+{
+"in": "James McConnell",
+"out": "Dominik Szoboszlai",
+"home": false,
+"time": 91
+}
+],
+"bcc": {
+"home": [],
+"away": []
+}
 }
 }
