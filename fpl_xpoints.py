@@ -3516,10 +3516,10 @@ def xpoints_core_report(pred: pd.DataFrame) -> None:
     print("player | position | team | matches | xPoints | real | difference")
     for _, w in t.assign(e=e).sort_values("r", ascending=False).iterrows():
         print(f"{w['name']} | {w['pos']} | {w['team']} | {int(w['n'])} | {w['x']:.1f} | {w['r']:.0f} | {w['e']:+.1f}")
-    # calibration: matches grouped by xPoints in steps of 0.2, average xPoints against average real points
+    # calibration: matches grouped by xPoints in steps of 0.5, average xPoints against average real points
     print("\n=== xPoints accuracy, core group, by xPoints ===")
     print("xPoints | matches | xPoints (avg) | real (avg) | difference")
-    edges = np.round(np.arange(0, 8.01, 0.2), 1)
+    edges = np.round(np.arange(0, 7.01, 0.5), 1)
     for lo, hi in zip(np.r_[-np.inf, edges], np.r_[edges, np.inf]):
         k = (x >= lo) & (x < hi)
         if k.sum():
