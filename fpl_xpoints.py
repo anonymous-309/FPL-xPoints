@@ -3519,7 +3519,7 @@ def xpoints_core_report(pred: pd.DataFrame) -> None:
     # calibration: matches grouped by xPoints in steps of 0.5, average xPoints against average real points
     print("\n=== xPoints accuracy, core group, by xPoints ===")
     print("xPoints | matches | xPoints (avg) | real (avg) | difference")
-    edges = np.round(np.arange(3.0, 5.01, 0.5), 1)  # under 3.0, steps of 0.5, then 5.0+
+    edges = np.round(np.arange(2.5, 5.01, 0.5), 1)  # under 2.5, steps of 0.5, then 5.0+
     for lo, hi in zip(np.r_[-np.inf, edges], np.r_[edges, np.inf]):
         k = (x >= lo) & (x < hi)
         if k.sum():
