@@ -43,11 +43,10 @@
     if (cap.length) out.push(card('Captain pick',
       p(firstLine(S['xPoints accuracy, core group, captain pick'], 'Each gameweek') + '.'),
       table(['Figure', 'Value'], cap, { mark: (r) => r[0].startsWith("The model's pick") })));
-    const tot = rowsOf(S['xPoints accuracy, core group, season totals']);
-    if (tot.length) out.push(card('Each player over GW6 to GW33',
-      p(firstLine(S['xPoints accuracy, core group, season totals'], 'Totals') + '. Over many matches the luck evens out, so totals are a fairer test than single matches.'),
-      el('details', {}, el('summary', { textContent: `All ${tot.length} players, by real points` }),
-        table(['Player', 'Position', 'Team', 'Matches', 'xPoints', 'Real', 'Difference'], tot, { text: [1, 2] }))));
+    const cal = rowsOf(S['xPoints accuracy, core group, by xPoints']);
+    if (cal.length) out.push(card('By xPoints: average xPoints against average real points',
+      p('Every match grouped by its xPoints in steps of 0.2. If xPoints is right, the real average in each row sits close to the xPoints average; a difference below 0 means those matches scored more than predicted. Rows with few matches swing a lot, so look at the trend.'),
+      table(['xPoints', 'Matches', 'xPoints (avg)', 'Real (avg)', 'Difference'], cal, { mark: (r) => Number(r[1]) < 30 ? false : Math.abs(parseFloat(r[4])) >= 0.5 })));
     $('accBox').replaceChildren(...out);
   }
   let loaded = false;
