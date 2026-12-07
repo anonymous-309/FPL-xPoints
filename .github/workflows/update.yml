@@ -22,6 +22,7 @@ permissions:
   contents: write  # to save injury_log.json back to the repo
   pages: write
   id-token: write
+  actions: read  # the gate checks whether today's 00:30 build ran
 
 concurrency:
   group: pages
@@ -36,6 +37,8 @@ jobs:
       - id: check
         env:
           CRON: ${{ github.event.schedule }}
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
         run: |
           python3 - <<'PY2' >> "$GITHUB_OUTPUT"
           import json, os, urllib.request, datetime as dt
@@ -47,6 +50,22 @@ jobs:
               print(f"go={'true' if uk[cron] else 'false'}"); raise SystemExit
           if cron != "30 */2 * * *":
               print("go=true"); raise SystemExit
+          # GitHub sometimes runs the 00:30 UK schedule very late or drops it: if no site build has finished since
+          # 00:30 UK today and it is more than an hour past, this 2-hourly run does it.
+          try:
+              lon = dt.datetime.now(ZoneInfo("Europe/London"))
+              slot = lon.replace(hour=0, minute=30, second=0, microsecond=0).astimezone(dt.timezone.utc)
+              if dt.datetime.now(dt.timezone.utc) - slot > dt.timedelta(hours=1):
+                  api = lambda u: json.loads(urllib.request.urlopen(urllib.request.Request(u, headers={"Authorization": f"Bearer {os.environ['GH_TOKEN']}", "Accept": "application/vnd.github+json"}), timeout=30).read())
+                  runs = api(f"https://api.github.com/repos/{os.environ['REPO']}/actions/workflows/update.yml/runs?per_page=30&created=>={slot:%Y-%m-%dT%H:%M:%SZ}")["workflow_runs"]
+                  built = any(j["name"] == "build-and-deploy" and j["conclusion"] == "success"
+                              for r in runs if r["id"] != int(os.environ.get("GITHUB_RUN_ID", 0)) for j in api(r["jobs_url"])["jobs"])
+                  if not built:
+                      print("go=true"); raise SystemExit
+          except SystemExit:
+              raise
+          except Exception:
+              pass
           try:
               req = urllib.request.Request("https://fantasy.premierleague.com/api/bootstrap-static/", headers={"User-Agent": "Mozilla/5.0"})
               ev = json.loads(urllib.request.urlopen(req, timeout=30).read())["events"]
