@@ -493,11 +493,15 @@
     // The options this gameweek: the best plan for each number of transfers used now (saving them, 1, 2, ... up to
     // all free transfers); each plan then makes its own best moves for the gameweeks after, to planDepth.
     const week0Chip = (chips.wildcard || []).includes(0) || (chips.freehit || []).includes(0);
-    const groups = [];
-    if (week0Chip) groups.push({ count: null, n: 3 });
-    else planCounts(state.team.ft, forcedN).forEach(([k, n]) => groups.push({ count: k, n }));
-    const saveBranches = depth > 1 && !week0Chip && !forcedN ? Math.max(1, countsFor(state.team.ft)[0]) : 1;
-    let planned = manual ? 1 : groups.reduce((a, g) => a + g.n, 0) + saveBranches - 1;
+    // With a Free Hit or Wildcard now, that week is one team (the best); the plans then differ in the first week
+    // with ordinary transfers after it (saving there, 1 FT, 2 FT, ...), so they are not just different chip teams.
+    const ordinaryAfter = (t0) => [...Array(depth).keys()].find((t) => t > t0 && !(chips.freehit || []).includes(t) && !(chips.wildcard || []).includes(t));
+    const chipBw = week0Chip ? ordinaryAfter(0) : undefined;
+    let groups = [];
+    if (week0Chip && chipBw === undefined) groups.push({ count: null, n: 3 });
+    else if (!week0Chip) planCounts(state.team.ft, forcedN).forEach(([k, n]) => groups.push({ count: k, n, t: 0, ft: state.team.ft }));
+    let saveBranches = depth > 1 && !week0Chip && !forcedN ? Math.max(1, countsFor(state.team.ft)[0]) : 1;
+    let planned = manual ? 1 : groups.reduce((a, g) => a + g.n, 0) + saveBranches - 1 + (chipBw !== undefined ? 12 : 0);
     const nPlans = planned; // the plans asked for; planned also grows when a plan is worked out again for the 0.5 rule
     let done = 0;
     const progress = (text) => $('out').replaceChildren(el('p', { className: 'working', textContent: text }),
@@ -541,11 +545,11 @@
       for (let t = from; t < depth; t++) if (g[t] && !(sol.weeks[t].hits > 0) && g[t].now < weekCost(sol.weeks[t]) - 1e-6) return t;
       return -1;
     };
-    const solveRule = async (extra) => {
+    const solveRule = async (extra, t0 = 0) => {
       let x = { ...extra };
       let sol = await solveWith(x);
       for (let k = 0; sol && k < depth; k++) {
-        const t = breaks(sol, 1);
+        const t = breaks(sol, t0 + 1);
         if (t < 0) break;
         planned++;
         x = { ...x, roll: [...(x.roll || []), t] };
@@ -553,7 +557,7 @@
         if (!again) break;
         sol = again;
       }
-      if (sol) sol.firstBreaks = breaks(sol, 0) === 0;
+      if (sol) sol.firstBreaks = breaks(sol, t0) === t0;
       return sol;
     };
     let dropped = 0;
@@ -569,18 +573,20 @@
       const runGroup = async (g) => {
         const local = [];
         const cuts = [];
+        const ct = g.t || 0;  // the week the plans in this group differ in
         // a plan left out by the rule makes room for the next best one (a few extra tries at most)
         for (let r = 0, shown = 0; shown < g.n && r < g.n + 3; r++) {
           if (r >= g.n) planned++;
           const extra = { cut: cuts.slice() };
-          if (g.count !== null) extra.count = [{ t: 0, n: g.count }];
-          const sol = await solveRule(extra);
+          if (g.count !== null) extra.count = [{ t: ct, n: g.count }];
+          const sol = await solveRule(extra, ct);
           if (!sol) continue;
-          const opt = S.option(sol.input, sol.values, 0);
+          const opt = S.option(sol.input, sol.values, ct);
           cuts.push(opt);
           if (local.some((o) => S.sameOption(o.opt, opt))) continue;
-          if (sol.firstBreaks && g.count !== null && g.count > forcedN) { dropped++; continue; }
-          local.push({ t: 0, opt, sol, count: g.count, roll: g.count !== null && g.count === forcedN });
+          const base0 = ct ? 0 : forcedN;
+          if (sol.firstBreaks && g.count !== null && g.count > base0) { dropped++; continue; }
+          local.push({ t: ct, opt, sol, count: g.count, roll: g.count !== null && g.count === base0, ct, ftAt: g.ft });
           shown++;
         }
         // Saving now: more branches with different moves next gameweek, so one strong move there does not hide the
@@ -588,18 +594,26 @@
         // The branches differ in the next gameweek with ordinary transfers: a Free Hit (one team, back after) or a
         // Wildcard week is skipped, so the branches are not just different Free Hit teams.
         const save = local.find((o) => o.roll && o.count === g.count);
-        const bw = [...Array(depth).keys()].slice(1).find((t) => !(chips.freehit || []).includes(t) && !(chips.wildcard || []).includes(t));
-        if (save && g.count === forcedN && bw !== undefined) {
+        const bw = ordinaryAfter(ct);
+        if (save && bw !== undefined) {
           const nextCuts = [S.option(save.sol.input, save.sol.values, bw)];
           for (let r = 2; r <= saveBranches; r++) {
-            const sol = await solveRule({ count: [{ t: 0, n: g.count }], cut: nextCuts.slice() });
+            const sol = await solveRule({ count: [{ t: ct, n: g.count }], cut: nextCuts.slice() }, ct);
             if (!sol) break;
-            local.push({ t: 0, opt: S.option(sol.input, sol.values, 0), sol, count: g.count, roll: true, branch: true });
+            local.push({ t: ct, opt: S.option(sol.input, sol.values, ct), sol, count: g.count, roll: true, branch: true, ct, ftAt: g.ft });
             nextCuts.push(S.option(sol.input, sol.values, bw));
           }
         }
         return local;
       };
+      if (!manual && chipBw !== undefined) {
+        // the free transfers in hand at that week, from the best plan with no limit
+        const first = await solveRule({}, chipBw);
+        const ftB = first ? first.weeks[chipBw].freeTransfers : state.team.ft;
+        groups = planCounts(ftB, 0).map(([k, n]) => ({ count: k, n, t: chipBw, ft: ftB }));
+        saveBranches = ordinaryAfter(chipBw) !== undefined ? Math.max(1, countsFor(ftB)[0]) : 1;
+        planned = done + groups.reduce((a, g) => a + g.n, 0) + saveBranches - 1;
+      }
       const todo = manual ? [] : groups.slice();
       const found = new Array(todo.length);
       const lanes = Math.max(1, Math.min(PARALLEL_MAX, navigator.hardwareConcurrency || 2));
@@ -928,8 +942,11 @@
   function optionsView(P, options, gws) {
     const depth = state.plan.depth;
     const bestRaw = Math.max(...options.map((o) => o.totalRaw ?? -Infinity)), bestT = Math.max(...options.map((o) => o.total)), bestWin = Math.max(...options.map((o) => o.win));
-    const label = (o) => (o.manual ? 'My transfers' : o.count === null ? (state.plan.chips.wildcard || []).includes(0) ? 'Wildcard' : 'Free Hit'
-      : o.roll ? (o.count ? 'Forced only' : 'Save') : o.count > state.team.ft ? `${state.team.ft} FT + ${o.count - state.team.ft} hit${o.count - state.team.ft > 1 ? 's' : ''}` : `${o.count} FT`);
+    const chipName = () => ((state.plan.chips.wildcard || []).includes(0) ? 'Wildcard' : 'Free Hit');
+    const countText = (o, ft) => (o.roll ? (o.count ? 'Forced only' : 'Save') : o.count > ft ? `${ft} FT + ${o.count - ft} hit${o.count - ft > 1 ? 's' : ''}` : `${o.count} FT`);
+    // after a Free Hit or Wildcard now, the plans are named by what they do in the first ordinary week
+    const label = (o) => (o.manual ? 'My transfers' : o.count === null ? chipName()
+      : o.ct ? `${chipName()}, then ${countText(o, o.ftAt)} GW${gws[o.ct]}` : countText(o, state.team.ft));
     const order = { GK: 0, DEF: 1, MID: 2, FWD: 3 };
     const byPos = (a, b) => order[P[a].position] - order[P[b].position] || P[b].price - P[a].price;
     const holdW = state.plan.holdW || [];
