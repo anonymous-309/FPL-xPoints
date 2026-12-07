@@ -156,6 +156,23 @@
     const shown = list.filter((p) => p.st.mins >= mm)
       .sort((a, b) => { const x = val(a, state.sort) ?? -1, y = val(b, state.sort) ?? -1; return (x < y ? -1 : x > y ? 1 : 0) * state.dir; });
     const body = [];
+    // a Total row first: every column added up over the players shown (Pts/match from the totals)
+    if (shown.length) {
+      const tot = { mins: 0 };
+      COLS.forEach(([k]) => {
+        if (k === 'name' || k === 'price') return;
+        const vs = shown.map((p) => p.st[k]).filter((v) => v !== null && v !== undefined && !Number.isNaN(v));
+        tot[k] = vs.length ? vs.reduce((a, v) => a + v, 0) : null;
+      });
+      tot.ppm = tot.apps ? tot.pts / tot.apps : null;
+      const T = { st: tot };
+      body.push(el('tr', { className: 'total sum-row' }, ...shownCols().map(([k, , d, , grp]) => {
+        if (k === 'name') return el('td', { className: 'player' }, el('b', { textContent: 'Total' }), el('span', { textContent: `${shown.length} player${shown.length > 1 ? 's' : ''}` }));
+        if (k === 'price') return el('td', { textContent: '' });
+        const [v, dd] = shownVal(T, k, d, COLS.find((x) => x[0] === k)[5]);
+        return el('td', { textContent: fmt(v, dd), className: grp ? `grp-${grp}` : '' });
+      })));
+    }
     shown.forEach((p) => {
       const tr = el('tr', { className: 'stat-row' }, ...shownCols().map(([k, , d, , grp]) => {
         if (k === 'name') return el('td', { className: 'player', title: 'Tap for each gameweek' }, el('b', { textContent: p.name }), el('span', { textContent: `${p.team} ${p.position}` }));
