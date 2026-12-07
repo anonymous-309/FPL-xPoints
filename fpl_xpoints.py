@@ -5459,7 +5459,7 @@ def export_site(data_dir: Path, seasons: list[str], horizon: int, out_dir: Path,
     cur = pd.DataFrame({"pid": played["pid"], "GW": played["GW"], "mins": num("minutes"), "starts": num("starts"), "xg": num("expected_goals"), "xa": num("expected_assists"),
                         "dc": num("defensive_contribution"), "goals": num("goals_scored"), "assists": num("assists"), "pts": num("total_points"),
                         "bonus": num("bonus"), "bps": num("bps"), "saves": num("saves"), "pensave": num("penalties_saved"),
-                        "xgot": num("core_xgot"), "pens": num("core_pen_scored") + num("core_pen_missed"), "peng": num("core_pen_scored"),
+                        "xgot": num("core_xgot"), "pens": num("core_pen_scored") + num("core_pen_missed"), "peng": num("core_pen_scored"), "penm": num("penalties_missed"),
                         "ra": pd.to_numeric(ra_all.reindex(played.index), errors="coerce"), "has_core": played.get("has_core", pd.Series(False, index=played.index)).fillna(False).astype(bool),
                         "yc": num("yellow_cards"), "rc": num("red_cards"),
                         "cs": num("clean_sheets") if "clean_sheets" in played else (num("minutes").ge(60) & num("ga").eq(0)).astype(float)})
@@ -5496,7 +5496,7 @@ def export_site(data_dir: Path, seasons: list[str], horizon: int, out_dir: Path,
                          int(r.saves), int(r.pensave), int(r.yc), int(r.rc),
                          int(r.shots) if r.has_core else None, int(r.kp) if r.has_core else None,
                          int(r.sot) if r.has_core else None, int(r.peng) if r.has_core else None,
-                         None if pd.isna(r.ra) else int(round(r.ra))] for r in g.itertuples()]
+                         None if pd.isna(r.ra) else int(round(r.ra)), int(r.penm)] for r in g.itertuples()]
         return out
     # penalties out of shots and shots on target (a penalty taken is a shot; a scored or saved one is on target)
     cur["shots"] = (num("core_shots") - num("core_pen_scored") - num("core_pen_missed")).clip(lower=0)
@@ -5511,7 +5511,7 @@ def export_site(data_dir: Path, seasons: list[str], horizon: int, out_dir: Path,
         pc = pd.DataFrame({"pid": pv["pid"], "GW": pv["GW"], "mins": nm("minutes"), "starts": nm("starts"), "xg": nm("expected_goals"), "xa": nm("expected_assists"),
                            "dc": nm("defensive_contribution"), "goals": nm("goals_scored"), "assists": nm("assists"), "pts": nm("total_points"),
                            "bonus": nm("bonus"), "bps": nm("bps"), "saves": nm("saves"), "pensave": nm("penalties_saved"),
-                           "xgot": nm("core_xgot"), "pens": nm("core_pen_scored") + nm("core_pen_missed"), "peng": nm("core_pen_scored"),
+                           "xgot": nm("core_xgot"), "pens": nm("core_pen_scored") + nm("core_pen_missed"), "peng": nm("core_pen_scored"), "penm": nm("penalties_missed"),
                            "ra": pd.to_numeric(ra_all.reindex(pv.index), errors="coerce"),
                            "has_core": pv.get("has_core", pd.Series(False, index=pv.index)).fillna(False).astype(bool),
                            "yc": nm("yellow_cards"), "rc": nm("red_cards"),
