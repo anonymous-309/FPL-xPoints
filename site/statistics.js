@@ -17,7 +17,7 @@
     ['ppm', 'Pts/match', 2, 'Points per match played'], ['gwPts', 'GW pts', null, 'Points in the last gameweek of the range'], ['price', 'Price', 1],
     ['mins', 'Minutes', null], ['starts', 'Starts', null],
     ['shots', 'Shots', null, 'Non-penalty shots (FPL Core)', 'gls', 1], ['sot', 'SoT', null, 'Non-penalty shots on target (FPL Core)', 'gls', 1],
-    ['g', 'G', null, 'Goals', 'gls', 1], ['peng', 'penG', null, 'Penalty goals (FPL Core)', 'gls', 1], ['xg', 'xG', 2, 'Expected goals, penalties included', 'gls', 1], ['npxg', 'npxG', 2, 'Non-penalty xG: xG less 0.79 for each penalty taken', 'gls', 1],
+    ['g', 'G', null, 'Goals', 'gls', 1], ['npg', 'npG', null, 'Non-penalty goals: goals less penalty goals', 'gls', 1], ['peng', 'penG', null, 'Penalty goals (FPL Core)', 'gls', 1], ['xg', 'xG', 2, 'Expected goals, penalties included', 'gls', 1], ['npxg', 'npxG', 2, 'Non-penalty xG: xG less 0.79 for each penalty taken', 'gls', 1],
     ['xgot', 'xGoT', 2, 'Expected goals on target: the shot\'s placement counted too', 'gls', 1], ['gmxg', 'G−xG', 2, 'Goals less xG: above 0 = scoring more than his chances', 'gls', 1],
     ['kp', 'Chances created', null, 'Chances created: passes that led to a shot (FPL Core)', 'ast', 1],
     ['a', 'A', null, 'Assists as FPL counts them', 'ast', 1], ['ra', 'Real A', null, 'Real (Opta) assists: the last pass before a goal', 'ast', 1],
@@ -77,6 +77,7 @@
     s.sot = core ? rows.reduce((t, r) => t + (r[I.sot] || 0), 0) : null;
     s.sot90 = n90 && core ? s.sot / n90 : null;
     s.peng = core ? rows.reduce((t, r) => t + (r[I.peng] || 0), 0) : null;
+    s.npg = core ? s.g - s.peng : null;
     // real and fantasy assists: over the matches whose goals are known (the rest left out)
     const known = rows.filter((r) => r[I.ra] !== null && r[I.ra] !== undefined);
     s.ra = known.length ? known.reduce((t, r) => t + r[I.ra], 0) : null;
@@ -100,7 +101,7 @@
 
   // the player's matches, one row per gameweek, in a popup; columns in the same groups as the table
   const GWCOLS = [['gw', 'GW'], ['opp', 'Opp'], ['mins', 'Min'], ['starts', 'Start'], ['pts', 'Pts'],
-    ['shots', 'Shots', null, 'gls'], ['sot', 'SoT', null, 'gls'], ['g', 'G', null, 'gls'], ['peng', 'penG', null, 'gls'], ['xg', 'xG', 2, 'gls'], ['npxg', 'npxG', 2, 'gls'], ['xgot', 'xGoT', 2, 'gls'], ['gmxg', 'G−xG', 2, 'gls'],
+    ['shots', 'Shots', null, 'gls'], ['sot', 'SoT', null, 'gls'], ['g', 'G', null, 'gls'], ['npg', 'npG', null, 'gls'], ['peng', 'penG', null, 'gls'], ['xg', 'xG', 2, 'gls'], ['npxg', 'npxG', 2, 'gls'], ['xgot', 'xGoT', 2, 'gls'], ['gmxg', 'G−xG', 2, 'gls'],
     ['kp', 'CC', null, 'ast'], ['a', 'A', null, 'ast'], ['ra', 'Real A', null, 'ast'], ['fa', 'Fantasy A', null, 'ast'], ['xa', 'xA', 2, 'ast'], ['gi', 'GI', null, 'gia'], ['xgi', 'xGI', 2, 'gia'], ['npxgxa', 'npxG+xA', 2, 'gia'],
     ['cs', 'CS', null, 'def'], ['dc', 'DefCon', null, 'def'], ['saves', 'Saves', null, 'def'], ['pensave', 'Pen saves', null, 'def'],
     ['bonus', 'Bonus', null, 'oth'], ['bps', 'BPS', null, 'oth'], ['yc', 'YC', null, 'oth'], ['rc', 'RC', null, 'oth']];
@@ -114,6 +115,7 @@
     if (k === 'gmxg') return r[I.g] - r[I.xg];
     if (k === 'gi') return r[I.g] + r[I.a];
     if (k === 'fa') return fantasyA(r);
+    if (k === 'npg') return r[I.peng] === null || r[I.peng] === undefined ? null : r[I.g] - r[I.peng];
     if (k === 'xgi') return r[I.xg] + r[I.xa];
     if (k === 'npxgxa') return r[I.xgot] === null ? null : Math.max(0, r[I.xg] - NPXG_PEN * (r[I.pens] || 0)) + r[I.xa];
     return r[I[k]];
