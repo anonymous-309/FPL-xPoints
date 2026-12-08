@@ -127,7 +127,11 @@ RARE_MEMORY = {"yc": (1e9, 114, 20.0), "og": (1e9, 114, 200.0), "ps": (24, 76, 4
 # lower this once a few more seasons of counted penalties exist.
 K_PEN_MISS = 1e6
 DC_PRIOR_DEFAULT = 8.0  # defensive actions per 90 before any are counted
-PROMOTED_ATT, PROMOTED_DEF = 0.85, 1.15  # starting belief for newly promoted teams
+PROMOTED_ATT, PROMOTED_DEF = float(os.environ.get("FPL_PROMOTED_ATT", "0.85")), float(os.environ.get("FPL_PROMOTED_DEF", "1.15"))  # starting belief for newly promoted teams
+# A newly promoted team starts from that belief alone: its Premier League record from before (seasons ago, another squad and
+# manager) is dropped (Dec 2026)
+PROMOTED_RESET = os.environ.get("FPL_PROMOTED_RESET", "1") != "0"
+TEAM_RESET: set = set()  # (team, season index) whose earlier record is dropped, set by team_features
 LEAGUE_XG_FALLBACK = 1.35
 EPS = 1e-3
 TEAM_CARRY = 1.0   # share of a team's record kept when a new season starts
@@ -543,6 +547,8 @@ def team_pre(keys: np.ndarray, x: np.ndarray, periods: np.ndarray) -> np.ndarray
         if q != prev_period:
             s *= TEAM_CARRY
             hist = [h * TEAM_CARRY for h in hist]
+            if (k, int(q)) in TEAM_RESET:
+                s, hist = 0.0, []
             prev_period = q
         out[i] = s
         hist.append(v)
@@ -606,6 +612,9 @@ def team_features(df: pd.DataFrame) -> pd.DataFrame:
         i = int(tf // 100)
         return i > 0 and i - 1 in seen and team not in seen[i - 1]
     prom = np.array([promoted(a, b) for a, b in zip(t["team"], t["tf"])])
+    TEAM_RESET.clear()
+    if PROMOTED_RESET:
+        TEAM_RESET.update((a, int(b // 100)) for a, b, p in zip(t["team"], t["tf"], prom) if p)
 
     keys = t["team"].to_numpy()
     periods = (t["tf"].to_numpy() // 100)
