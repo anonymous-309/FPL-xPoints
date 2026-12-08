@@ -131,6 +131,9 @@ PROMOTED_ATT, PROMOTED_DEF = float(os.environ.get("FPL_PROMOTED_ATT", "0.85")), 
 # A newly promoted team starts from that belief alone: its Premier League record from before (seasons ago, another squad and
 # manager) is dropped (Dec 2026)
 PROMOTED_RESET = os.environ.get("FPL_PROMOTED_RESET", "1") != "0"
+# ...and that belief counts as PROMOTED_K made-up matches at the start, one fewer after each real match (12 made-up and 0
+# real, 11 and 1, ... 0 and 12; then real matches only). 0: the usual K_TEAM / K_TEAM_GOALS all season
+PROMOTED_K = float(os.environ.get("FPL_PROMOTED_K", "12"))
 TEAM_RESET: set = set()  # (team, season index) whose earlier record is dropped, set by team_features
 LEAGUE_XG_FALLBACK = 1.35
 EPS = 1e-3
@@ -619,18 +622,26 @@ def team_features(df: pd.DataFrame) -> pd.DataFrame:
     keys = t["team"].to_numpy()
     periods = (t["tf"].to_numpy() // 100)
     sn = team_pre(keys, t["n"].to_numpy(float), periods)
-    t["att_ratio"] = ((team_pre(keys, t["xg"].to_numpy(float), periods)
-                       + K_TEAM * t["league"] * np.where(prom, PROMOTED_ATT, 1.0))
-                      / (sn + K_TEAM)) / t["league"]
-    t["def_ratio"] = ((team_pre(keys, t["xga"].to_numpy(float), periods)
-                       + K_TEAM * t["league"] * np.where(prom, PROMOTED_DEF, 1.0))
-                      / (sn + K_TEAM)) / t["league"]
-    t["att_g_ratio"] = ((team_pre(keys, t["gf"].to_numpy(float), periods)
-                         + K_TEAM_GOALS * t["league_g"] * np.where(prom, PROMOTED_ATT, 1.0))
-                        / (sn + K_TEAM_GOALS)) / t["league_g"]
-    t["def_g_ratio"] = ((team_pre(keys, t["ga"].to_numpy(float), periods)
-                         + K_TEAM_GOALS * t["league_g"] * np.where(prom, PROMOTED_DEF, 1.0))
-                        / (sn + K_TEAM_GOALS)) / t["league_g"]
+    # made-up matches at the belief: a newly promoted team's fall by one with each real match this season
+    played = t.groupby([t["team"], periods])["n"].cumsum().to_numpy(float) - t["n"].to_numpy(float)
+    if PROMOTED_K > 0:
+        kx = np.where(prom, np.maximum(PROMOTED_K - played, 0.0), K_TEAM)
+        kg = np.where(prom, np.maximum(PROMOTED_K - played, 0.0), K_TEAM_GOALS)
+    else:
+        kx, kg = np.full(len(t), K_TEAM), np.full(len(t), K_TEAM_GOALS)
+    safe = lambda a: np.where(a > 0, a, np.nan)
+    t["att_ratio"] = np.nan_to_num(((team_pre(keys, t["xg"].to_numpy(float), periods)
+                       + kx * t["league"] * np.where(prom, PROMOTED_ATT, 1.0))
+                      / safe(sn + kx)) / t["league"], nan=PROMOTED_ATT)
+    t["def_ratio"] = np.nan_to_num(((team_pre(keys, t["xga"].to_numpy(float), periods)
+                       + kx * t["league"] * np.where(prom, PROMOTED_DEF, 1.0))
+                      / safe(sn + kx)) / t["league"], nan=PROMOTED_DEF)
+    t["att_g_ratio"] = np.nan_to_num(((team_pre(keys, t["gf"].to_numpy(float), periods)
+                         + kg * t["league_g"] * np.where(prom, PROMOTED_ATT, 1.0))
+                        / safe(sn + kg)) / t["league_g"], nan=PROMOTED_ATT)
+    t["def_g_ratio"] = np.nan_to_num(((team_pre(keys, t["ga"].to_numpy(float), periods)
+                         + kg * t["league_g"] * np.where(prom, PROMOTED_DEF, 1.0))
+                        / safe(sn + kg)) / t["league_g"], nan=PROMOTED_DEF)
     # shots on target (no penalties) for and against, where FPL Core Insights has the match: for the saves model
     sns = team_pre(keys, t["ns"].to_numpy(float), periods)
     # xG on target for and against (Core Insights matches, from 2024-25), padded toward the team's xG rating; the
