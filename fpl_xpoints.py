@@ -196,7 +196,7 @@ GOAL_MODES = {"learned": (None, None, None, None), "equal": (1 / 3, 1 / 3, 1 / 3
               "g50_k5": (0.5, 0.25, 0.25, 5.0), "g50_k2": (0.5, 0.25, 0.25, 2.0), "equal_k5": (1 / 3, 1 / 3, 1 / 3, 5.0), "equal_k2": (1 / 3, 1 / 3, 1 / 3, 2.0),
               "xg_only": (0.0, 1.0, 0.0, 15.0), "goals_only": (1.0, 0.0, 0.0, 15.0), "goals_only_k5": (1.0, 0.0, 0.0, 5.0), "goals_only_k2": (1.0, 0.0, 0.0, 2.0),
               "g50_xg50": (0.5, 0.5, 0.0, 15.0)}
-CS_MODES = {"learned": None, "goals": (1.0, False), "mix90": (0.9, False), "mix70": (0.7, False), "mix50": (0.5, False), "mix30": (0.3, False), "venue70": (0.7, True)}
+CS_MODES = {"learned": None, "goals": (1.0, False), "mix90": (0.9, False), "mix70": (0.7, False), "mix60": (0.6, False), "mix50": (0.5, False), "mix40": (0.4, False), "mix30": (0.3, False), "venue70": (0.7, True)}
 PAST_GWS = 38  # played gameweeks shown on the Minutes page (the whole season so far)
 MINUTE_WEIGHTS = np.array([float(x) for x in os.environ.get("FPL_MINUTE_WEIGHTS", "5,4,3,2,1").split(",")])  # newest to oldest of the last 5 matches (5-4-3-2-1 tried in Dec 2026; 5-4-3-2-1 tested slightly more accurate on GW6-33)
 # The Minutes accuracy figures leave out the first and last 5 gameweeks of the season (form not yet known; end-of-season rotation)
@@ -2512,7 +2512,8 @@ _gb = os.environ.get("FPL_GOAL_BLEND", "")  # goal blend (GOAL_MODES), experimen
 GLMS["goals"] = (GLMS["goals"][0], [(f"blend_{_gb}" if (f == "blend_g50" and _gb) else f) for f in GLMS["goals"][1] if f not in _gd])
 TEAM_FEATS_LEARNED = ["l_team_def", "gap_team_def", "l_opp_att", "gap_opp_att", "was_home"]
 # Clean sheets and goals conceded: real goals weighted 70%, xG 30%, with one home/away factor for all teams.
-TEAM_FEATS_DEFAULT = ["cs_def_mix70", "cs_att_mix70", "was_home"]
+_csm = os.environ.get("FPL_CS_MODE", "mix70")
+TEAM_FEATS_DEFAULT = [f"cs_def_{_csm}", f"cs_att_{_csm}", "was_home"]
 TEAM_FEATS = TEAM_FEATS_DEFAULT
 # Expected BPS and defensive actions per 90 (shown on Chance 90min; they feed bonus and DefCon%).
 BPS_FEATS = ["l_bps", "form_bps", "rel_bps", "l_team_att", "gap_team_att", "l_team_def", "gap_team_def", "l_opp_att", "gap_opp_att", "l_opp_def", "gap_opp_def", "was_home"] + PDUM
