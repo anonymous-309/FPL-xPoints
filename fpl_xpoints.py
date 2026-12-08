@@ -174,7 +174,10 @@ TEAM_ADJ_ALL = os.environ.get("FPL_TEAM_ADJ_ALL", "1") != "0"  # the same for ev
 TEAM_RESET: set = set()  # (team, season index) whose earlier record is dropped, set by team_features
 LEAGUE_XG_FALLBACK = 1.35
 EPS = 1e-3
-TEAM_CARRY = 1.0   # share of a team's record kept when a new season starts
+TEAM_CARRY = float(os.environ.get("FPL_TEAM_CARRY", "1.0"))   # share of a team's record kept when a new season starts
+# If above 0: a team's record is this season's matches plus its latest TEAM_PREV_MATCHES of the season before (not a
+# fixed number of matches); older ones are dropped
+TEAM_PREV_MATCHES = int(os.environ.get("FPL_TEAM_PREV_MATCHES", "0"))
 TEAM_WINDOW = 0    # if above 0, use only this many latest matches, equally weighted
 MAX_BAN_MATCHES = 4
 HIST_PEN_SHARE = {1: 0.85, 2: 0.12, 3: 0.03}  # share of team penalties by FPL order, used for past seasons
@@ -580,19 +583,25 @@ def team_pre(keys: np.ndarray, x: np.ndarray, periods: np.ndarray) -> np.ndarray
             hist.append(v)
         return out
     d = 0.5 ** (1 / HL_TEAM)
-    s, prev, prev_period, hist = 0.0, object(), None, []
+    s, prev, prev_period, hist, qs = 0.0, object(), None, [], []
     for i, (k, v, q) in enumerate(zip(keys, x, periods)):
         if k != prev:
-            s, prev, prev_period, hist = 0.0, k, q, []
+            s, prev, prev_period, hist, qs = 0.0, k, q, [], []
         if q != prev_period:
             s *= TEAM_CARRY
             hist = [h * TEAM_CARRY for h in hist]
             if (k, int(q)) in TEAM_RESET:
-                s, hist = 0.0, []
+                s, hist, qs = 0.0, [], []
+            if TEAM_PREV_MATCHES > 0:  # last season's latest matches only; older seasons dropped
+                keep = [j for j, p_ in enumerate(qs) if p_ == prev_period][-TEAM_PREV_MATCHES:]
+                hist, qs = [hist[j] for j in keep], [qs[j] for j in keep]
+                s = sum(h * d ** j for j, h in enumerate(reversed(hist)))
             prev_period = q
         out[i] = s
         hist.append(v)
-        hist = hist[-TEAM_HISTORY:]
+        qs.append(q)
+        if TEAM_PREV_MATCHES <= 0:
+            hist, qs = hist[-TEAM_HISTORY:], qs[-TEAM_HISTORY:]
         s = sum(h * d ** j for j, h in enumerate(reversed(hist)))
     return out
 
