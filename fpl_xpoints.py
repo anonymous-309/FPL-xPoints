@@ -134,6 +134,10 @@ PROMOTED_RESET = os.environ.get("FPL_PROMOTED_RESET", "1") != "0"
 # ...and that belief counts as PROMOTED_K made-up matches at the start, one fewer after each real match (12 made-up and 0
 # real, 11 and 1, ... 0 and 12; then real matches only). 0: the usual K_TEAM / K_TEAM_GOALS all season
 PROMOTED_K = float(os.environ.get("FPL_PROMOTED_K", "12"))
+# Team ratings adjusted for the opponents and venues faced: each match's xG and goals are divided by what the opponent
+# (as rated before that match) and home or away would give an average side, so a run of hard fixtures does not make a
+# side look weak. The number of passes (0: plain averages)
+TEAM_ADJ = int(os.environ.get("FPL_TEAM_ADJ", "0"))
 TEAM_RESET: set = set()  # (team, season index) whose earlier record is dropped, set by team_features
 LEAGUE_XG_FALLBACK = 1.35
 EPS = 1e-3
@@ -588,10 +592,13 @@ def team_features(df: pd.DataFrame) -> pd.DataFrame:
     fx["gf"] = fx["gf"].fillna(0.0)
     against = fx[["season", "fixture", "team", "xg", "gf", "sot", "dcm", "xo"]].rename(columns={"team": "opp", "xg": "xga", "gf": "ga", "sot": "sota", "dcm": "dca", "xo": "xoa"})
     fx = fx.merge(against, on=["season", "fixture", "opp"], how="left")
+    home = df.drop_duplicates(["season", "fixture", "team"])[["season", "fixture", "team", "was_home"]]
+    fx = fx.merge(home, on=["season", "fixture", "team"], how="left")
     fx["sota"] = fx["sota"].fillna(0.0) * fx["ns"]
     fx["sot"] = fx["sot"] * fx["ns"]
     fx["xoa"] = fx["xoa"].fillna(0.0) * fx["ns"]
     fx["xo"] = fx["xo"] * fx["ns"]
+    fx["xg_raw"], fx["xga_raw"], fx["gf_raw"], fx["ga_raw"] = fx["xg"], fx["xga"], fx["gf"], fx["ga"]
     t = fx.groupby(["team", "tf"], as_index=False).agg(n=("xg", "size"), xg=("xg", "sum"), xga=("xga", "sum"), gf=("gf", "sum"), ga=("ga", "sum"),
                                                      sot=("sot", "sum"), sota=("sota", "sum"), ns=("ns", "sum"), xo=("xo", "sum"), xoa=("xoa", "sum"),
                                                      dcm=("dcm", "sum"), dca=("dca", lambda x: x.fillna(0).sum()), nd=("nd", "sum"))
@@ -630,18 +637,42 @@ def team_features(df: pd.DataFrame) -> pd.DataFrame:
     else:
         kx, kg = np.full(len(t), K_TEAM), np.full(len(t), K_TEAM_GOALS)
     safe = lambda a: np.where(a > 0, a, np.nan)
-    t["att_ratio"] = np.nan_to_num(((team_pre(keys, t["xg"].to_numpy(float), periods)
-                       + kx * t["league"] * np.where(prom, PROMOTED_ATT, 1.0))
-                      / safe(sn + kx)) / t["league"], nan=PROMOTED_ATT)
-    t["def_ratio"] = np.nan_to_num(((team_pre(keys, t["xga"].to_numpy(float), periods)
-                       + kx * t["league"] * np.where(prom, PROMOTED_DEF, 1.0))
-                      / safe(sn + kx)) / t["league"], nan=PROMOTED_DEF)
-    t["att_g_ratio"] = np.nan_to_num(((team_pre(keys, t["gf"].to_numpy(float), periods)
-                         + kg * t["league_g"] * np.where(prom, PROMOTED_ATT, 1.0))
-                        / safe(sn + kg)) / t["league_g"], nan=PROMOTED_ATT)
-    t["def_g_ratio"] = np.nan_to_num(((team_pre(keys, t["ga"].to_numpy(float), periods)
-                         + kg * t["league_g"] * np.where(prom, PROMOTED_DEF, 1.0))
-                        / safe(sn + kg)) / t["league_g"], nan=PROMOTED_DEF)
+    def rate(col, k, lg, belief):
+        return np.nan_to_num(((team_pre(keys, t[col].to_numpy(float), periods) + k * t[lg] * belief) / safe(sn + k)) / t[lg], nan=1.0)
+    def all_ratios():
+        t["att_ratio"] = rate("xg", kx, "league", np.where(prom, PROMOTED_ATT, 1.0))
+        t["def_ratio"] = rate("xga", kx, "league", np.where(prom, PROMOTED_DEF, 1.0))
+        t["att_g_ratio"] = rate("gf", kg, "league_g", np.where(prom, PROMOTED_ATT, 1.0))
+        t["def_g_ratio"] = rate("ga", kg, "league_g", np.where(prom, PROMOTED_DEF, 1.0))
+    all_ratios()
+    if TEAM_ADJ > 0:
+        # home and away scoring against the league average, from matches before each gameweek
+        hx = fx.assign(h=fx["was_home"].astype(float))
+        hb = hx.groupby("tf").apply(lambda g: pd.Series({"hx": (g["xg_raw"] * g["h"]).sum(), "ax": (g["xg_raw"] * (1 - g["h"])).sum(),
+                                                         "hg": (g["gf_raw"] * g["h"]).sum(), "ag": (g["gf_raw"] * (1 - g["h"])).sum(),
+                                                         "hn": g["h"].sum(), "an": (1 - g["h"]).sum()}), include_groups=False)
+        hb = hb.reindex(sorted(set(hb.index) | set(t["tf"]))).fillna(0.0).cumsum().shift(1).fillna(0.0)
+        tot = lambda h, a: (hb[h] + hb[a]) / (hb["hn"] + hb["an"]).replace(0, np.nan)
+        venue = {"hx": (hb["hx"] / hb["hn"].replace(0, np.nan) / tot("hx", "ax")).fillna(1.0).clip(0.7, 1.4),
+                 "ax": (hb["ax"] / hb["an"].replace(0, np.nan) / tot("hx", "ax")).fillna(1.0).clip(0.7, 1.4),
+                 "hg": (hb["hg"] / hb["hn"].replace(0, np.nan) / tot("hg", "ag")).fillna(1.0).clip(0.7, 1.4),
+                 "ag": (hb["ag"] / hb["an"].replace(0, np.nan) / tot("hg", "ag")).fillna(1.0).clip(0.7, 1.4)}
+        home_f = fx["was_home"].astype(bool).to_numpy()
+        vx_for = np.where(home_f, fx["tf"].map(venue["hx"]), fx["tf"].map(venue["ax"]))
+        vx_against = np.where(home_f, fx["tf"].map(venue["ax"]), fx["tf"].map(venue["hx"]))
+        vg_for = np.where(home_f, fx["tf"].map(venue["hg"]), fx["tf"].map(venue["ag"]))
+        vg_against = np.where(home_f, fx["tf"].map(venue["ag"]), fx["tf"].map(venue["hg"]))
+        for _ in range(TEAM_ADJ):
+            r = t.set_index(["team", "tf"])[["att_ratio", "def_ratio", "att_g_ratio", "def_g_ratio"]]
+            o = r.reindex(pd.MultiIndex.from_arrays([fx["opp"], fx["tf"]])).to_numpy()
+            o = np.where(np.isfinite(o) & (o > 0), o, 1.0).clip(0.4, 2.5)
+            adj = pd.DataFrame({"team": fx["team"], "tf": fx["tf"],
+                                "xg": fx["xg_raw"] / (o[:, 1] * vx_for), "xga": fx["xga_raw"].fillna(0.0) / (o[:, 0] * vx_against),
+                                "gf": fx["gf_raw"] / (o[:, 3] * vg_for), "ga": fx["ga_raw"].fillna(0.0) / (o[:, 2] * vg_against)})
+            s_ = adj.groupby(["team", "tf"])[["xg", "xga", "gf", "ga"]].sum()
+            s_ = s_.reindex(pd.MultiIndex.from_arrays([t["team"], t["tf"]])).fillna(0.0).to_numpy()
+            t["xg"], t["xga"], t["gf"], t["ga"] = s_[:, 0], s_[:, 1], s_[:, 2], s_[:, 3]
+            all_ratios()
     # shots on target (no penalties) for and against, where FPL Core Insights has the match: for the saves model
     sns = team_pre(keys, t["ns"].to_numpy(float), periods)
     # xG on target for and against (Core Insights matches, from 2024-25), padded toward the team's xG rating; the
@@ -665,8 +696,8 @@ def team_features(df: pd.DataFrame) -> pd.DataFrame:
 def venue_ratings(df: pd.DataFrame, fx: pd.DataFrame, overall: pd.DataFrame) -> pd.DataFrame:
     """Each team's goals scored and conceded at home and away, shrunk toward its overall goal record."""
     home = df.drop_duplicates(["season", "fixture", "team"])[["season", "fixture", "team", "was_home"]]
-    v = fx.merge(home, on=["season", "fixture", "team"], how="left").rename(columns={"was_home": "home"})
-    v = v.groupby(["team", "home", "tf"], as_index=False).agg(n=("gf", "size"), gf=("gf", "sum"), ga=("ga", "sum"))
+    v = fx.drop(columns=["was_home"], errors="ignore").merge(home, on=["season", "fixture", "team"], how="left").rename(columns={"was_home": "home"})
+    v = v.groupby(["team", "home", "tf"], as_index=False).agg(n=("gf_raw", "size"), gf=("gf_raw", "sum"), ga=("ga_raw", "sum"))
     sides = pd.concat([df[["team", "was_home", "tf"]].rename(columns={"was_home": "home"}),
                        df[["opp", "was_home", "tf"]].rename(columns={"opp": "team"}).assign(home=lambda x: 1 - x["was_home"]).drop(columns="was_home")])
     sides = sides.drop_duplicates()
