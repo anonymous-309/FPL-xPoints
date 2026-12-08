@@ -134,6 +134,32 @@ PROMOTED_RESET = os.environ.get("FPL_PROMOTED_RESET", "1") != "0"
 # ...and that belief counts as PROMOTED_K made-up matches at the start, one fewer after each real match (12 made-up and 0
 # real, 11 and 1, ... 0 and 12; then real matches only). 0: the usual K_TEAM / K_TEAM_GOALS all season
 PROMOTED_K = float(os.environ.get("FPL_PROMOTED_K", "12"))
+# "fade": the made-up matches fall by one per real match (above); "const": they stay at PROMOTED_K all season (the
+# promotion season's record kept at the weight of a few matches, never decayed)
+PROMOTED_K_MODE = os.environ.get("FPL_PROMOTED_K_MODE", "fade")
+# The starting belief: "fixed" (PROMOTED_ATT / PROMOTED_DEF for every promoted side) or "champ": half that, half the
+# side's own Championship xG and xGA per match (archive/championship_xg.csv) scaled to the Premier League by the average
+# drop of the sides promoted in 2024 and 2025 (xG x 0.425, xGA x 1.391; mixed half and half, which predicted their first
+# season best when each was left out in turn)
+PROMOTED_PRIOR = os.environ.get("FPL_PROMOTED_PRIOR", "fixed")
+CHAMP_XG_FILE = Path(__file__).resolve().parent / "archive" / "championship_xg.csv"
+CHAMP_ATT_F, CHAMP_DEF_F, CHAMP_MIX = 0.425, 1.391, 0.5
+
+
+def promoted_belief(team: str, season: str) -> tuple[float, float]:
+    """(attack, defence) starting belief of a newly promoted side, against the league average."""
+    if PROMOTED_PRIOR == "champ":
+        try:
+            c = pd.read_csv(CHAMP_XG_FILE)
+            row = c[(c["pl_season"] == season) & (c["team"].map(_club) == _club(team))]
+            if len(row):
+                r = row.iloc[0]
+                att = CHAMP_ATT_F * float(r["xg"]) / float(r["matches"])
+                dfn = CHAMP_DEF_F * float(r["xga"]) / float(r["matches"])
+                return PROMOTED_ATT ** (1 - CHAMP_MIX) * att ** CHAMP_MIX, PROMOTED_DEF ** (1 - CHAMP_MIX) * dfn ** CHAMP_MIX
+        except Exception as e:
+            print(f"Championship xG not read ({e})")
+    return PROMOTED_ATT, PROMOTED_DEF
 # Team ratings adjusted for the opponents and venues faced: each match's xG and goals are divided by what the opponent
 # (as rated before that match) and home or away would give an average side, so a run of hard fixtures does not make a
 # side look weak. The number of passes (0: plain averages)
@@ -635,7 +661,10 @@ def team_features(df: pd.DataFrame) -> pd.DataFrame:
     sn = team_pre(keys, t["n"].to_numpy(float), periods)
     # made-up matches at the belief: a newly promoted team's fall by one with each real match this season
     played = t.groupby([t["team"], periods])["n"].cumsum().to_numpy(float) - t["n"].to_numpy(float)
-    if PROMOTED_K > 0:
+    if PROMOTED_K > 0 and PROMOTED_K_MODE == "const":
+        kx = np.where(prom, PROMOTED_K, K_TEAM)
+        kg = np.where(prom, PROMOTED_K, K_TEAM_GOALS)
+    elif PROMOTED_K > 0:
         kx = np.where(prom, np.maximum(PROMOTED_K - played, 0.0), K_TEAM)
         kg = np.where(prom, np.maximum(PROMOTED_K - played, 0.0), K_TEAM_GOALS)
     else:
@@ -643,11 +672,18 @@ def team_features(df: pd.DataFrame) -> pd.DataFrame:
     safe = lambda a: np.where(a > 0, a, np.nan)
     def rate(col, k, lg, belief):
         return np.nan_to_num(((team_pre(keys, t[col].to_numpy(float), periods) + k * t[lg] * belief) / safe(sn + k)) / t[lg], nan=1.0)
+    sname = df.groupby("season_idx")["season"].first().to_dict()
+    belief = {}
+    for a, b, p in zip(t["team"], t["tf"], prom):
+        if p and (a, int(b // 100)) not in belief:
+            belief[(a, int(b // 100))] = promoted_belief(a, sname.get(int(b // 100), ""))
+    b_att = np.array([belief.get((a, int(b // 100)), (1.0, 1.0))[0] if p else 1.0 for a, b, p in zip(t["team"], t["tf"], prom)])
+    b_def = np.array([belief.get((a, int(b // 100)), (1.0, 1.0))[1] if p else 1.0 for a, b, p in zip(t["team"], t["tf"], prom)])
     def all_ratios():
-        t["att_ratio"] = rate("xg", kx, "league", np.where(prom, PROMOTED_ATT, 1.0))
-        t["def_ratio"] = rate("xga", kx, "league", np.where(prom, PROMOTED_DEF, 1.0))
-        t["att_g_ratio"] = rate("gf", kg, "league_g", np.where(prom, PROMOTED_ATT, 1.0))
-        t["def_g_ratio"] = rate("ga", kg, "league_g", np.where(prom, PROMOTED_DEF, 1.0))
+        t["att_ratio"] = rate("xg", kx, "league", b_att)
+        t["def_ratio"] = rate("xga", kx, "league", b_def)
+        t["att_g_ratio"] = rate("gf", kg, "league_g", b_att)
+        t["def_g_ratio"] = rate("ga", kg, "league_g", b_def)
     all_ratios()
     if TEAM_ADJ > 0:
         # home and away scoring against the league average, from matches before each gameweek
