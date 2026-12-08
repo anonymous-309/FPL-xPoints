@@ -137,6 +137,9 @@ PROMOTED_K = float(os.environ.get("FPL_PROMOTED_K", "12"))
 # "fade": the made-up matches fall by one per real match (above); "const": they stay at PROMOTED_K all season (the
 # promotion season's record kept at the weight of a few matches, never decayed)
 PROMOTED_K_MODE = os.environ.get("FPL_PROMOTED_K_MODE", "fade")
+# ...but never below this many all season (the average promoted side's record keeps a small say: a promoted side
+# conceding far fewer goals than its xG over a dozen matches is not taken at its word)
+PROMOTED_K_MIN = float(os.environ.get("FPL_PROMOTED_K_MIN", "5"))
 # The starting belief: "fixed" (PROMOTED_ATT / PROMOTED_DEF for every promoted side) or "champ": half that, half the
 # side's own Championship xG and xGA per match (archive/championship_xg.csv) scaled to the Premier League by the average
 # drop of the sides promoted in 2024 and 2025 (xG x 0.425, xGA x 1.391; mixed half and half, which predicted their first
@@ -665,8 +668,8 @@ def team_features(df: pd.DataFrame) -> pd.DataFrame:
         kx = np.where(prom, PROMOTED_K, K_TEAM)
         kg = np.where(prom, PROMOTED_K, K_TEAM_GOALS)
     elif PROMOTED_K > 0:
-        kx = np.where(prom, np.maximum(PROMOTED_K - played, 0.0), K_TEAM)
-        kg = np.where(prom, np.maximum(PROMOTED_K - played, 0.0), K_TEAM_GOALS)
+        kx = np.where(prom, np.maximum(PROMOTED_K - played, PROMOTED_K_MIN), K_TEAM)
+        kg = np.where(prom, np.maximum(PROMOTED_K - played, PROMOTED_K_MIN), K_TEAM_GOALS)
     else:
         kx, kg = np.full(len(t), K_TEAM), np.full(len(t), K_TEAM_GOALS)
     safe = lambda a: np.where(a > 0, a, np.nan)
