@@ -4131,6 +4131,10 @@ def report(pred: pd.DataFrame, out_csv: Path) -> pd.DataFrame:
     agg |= {"name": "last", "team": "last", "position": "last", "min_long": "last"}
     gw = pred.groupby(["season", "GW", "pid"], as_index=False).agg(agg)
     gw.to_csv(out_csv, index=False)
+    if {"p_cs", "conc90", "ga", "fixture"} <= set(pred.columns):  # team odds per match, for checking the team ratings
+        (pred.dropna(subset=["ga"]).groupby(["season", "fixture", "team"], as_index=False)
+         .agg(GW=("GW", "first"), p_cs=("p_cs", "first"), conc90=("conc90", "first"), ga=("ga", "first"), gf=("gf", "first"))
+         .to_csv(out_csv.with_name(out_csv.stem.replace("backtest_", "teams_") + ".csv"), index=False))
 
     regular = gw[gw["min_long"] >= 45]
     tables = {"All player-GWs": gw, "Regulars (prior avg >=45 min)": regular}
