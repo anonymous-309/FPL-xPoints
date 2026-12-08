@@ -10,16 +10,15 @@ import datetime as dt
 import json
 import math
 import sys
+import time
 import urllib.request
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 STORE = ROOT / "archive" / "elo" / "matches.json"
 SITE = "https://site.api.espn.com/apis/site/v2/sports/soccer"
-LEAGUES = {"eng.1": 1, "eng.2": 2, "eng.3": 3, "eng.fa": 0, "eng.league_cup": 0}
-FROM = dt.date(2018, 7, 1)
 K, HOME = 20.0, 60.0
-SEED = {1: 1600.0, 2: 1450.0, 3: 1350.0, 0: 1300.0}
+SEED = {1: 1600.0, 2: 1450.0, 3: 1350.0}
 
 
 def _get(url: str) -> dict:
@@ -32,42 +31,58 @@ def _get(url: str) -> dict:
     raise err
 
 
+WEB = "https://site.web.api.espn.com/apis/site/v2/sports/soccer"
+SEASONS = list(range(2019, dt.date.today().year + 1))  # ESPN season = the year it starts
+
+
 def fetch(store: Path = STORE) -> dict:
-    """{"months": {"eng.1 2024-08": done}, "matches": [[date, league, home id, home name, away id, away name, hg, ag]]}"""
-    data = json.loads(store.read_text()) if store.exists() else {"months": {}, "matches": []}
+    """{"done": ["2024 eng.2 123", ...], "matches": [[date, competition, home id, home name, away id, away name, hg, ag]]}
+    from each Premier League and Championship club's schedule of the season (every competition; matches against clubs
+    outside those two leagues are kept only if both are English clubs seen here). Past seasons are read once."""
+    data = json.loads(store.read_text()) if store.exists() else {"done": [], "matches": []}
+    data.setdefault("done", [])
     seen = {(m[0], m[2], m[4]) for m in data["matches"]}
-    today = dt.date.today()
-    for lg in LEAGUES:
-        d = FROM
-        while d <= today:
-            key = f"{lg} {d:%Y-%m}"
-            end = (d.replace(day=28) + dt.timedelta(days=4)).replace(day=1) - dt.timedelta(days=1)
-            done = data["months"].get(key)
-            if not done or end >= today - dt.timedelta(days=3):  # a month is read again until it is over
+    this = SEASONS[-1] if dt.date.today().month >= 7 else SEASONS[-1] - 1
+    for yr in SEASONS:
+        if yr > this:
+            break
+        for lg in ("eng.1", "eng.2"):
+            try:
+                teams = [t["team"] for t in _get(f"{SITE}/{lg}/teams?season={yr}")["sports"][0]["leagues"][0]["teams"]]
+            except Exception as e:
+                print(f"{yr} {lg} teams: not read ({e})")
+                continue
+            for t in teams:
+                key = f"{yr} {lg} {t['id']}"
+                if key in data["done"] and yr < this:
+                    continue
+                time.sleep(0.4)
                 try:
-                    ev = _get(f"{SITE}/{lg}/scoreboard?dates={d:%Y%m%d}-{end:%Y%m%d}&limit=900").get("events") or []
+                    ev = _get(f"{WEB}/all/teams/{t['id']}/schedule?season={yr}&fixture=false").get("events") or []
                 except Exception as e:
-                    print(f"{key}: not read ({e})")
-                    ev = None
-                if ev is not None:
-                    for e in ev:
-                        c = (e.get("competitions") or [{}])[0]
-                        if not (c.get("status", {}).get("type", {}).get("completed")):
-                            continue
-                        side = {x.get("homeAway"): x for x in c.get("competitors", [])}
-                        h, a = side.get("home"), side.get("away")
-                        if not h or not a:
-                            continue
-                        try:
-                            hg, ag = int(h["score"]), int(a["score"])
-                        except Exception:
-                            continue
-                        row = [e["date"][:10], lg, h["team"]["id"], h["team"].get("displayName"), a["team"]["id"], a["team"].get("displayName"), hg, ag]
-                        if (row[0], row[2], row[4]) not in seen:
-                            seen.add((row[0], row[2], row[4]))
-                            data["matches"].append(row)
-                    data["months"][key] = end < today
-            d = end + dt.timedelta(days=1)
+                    print(f"{key} {t.get('displayName')}: not read ({e})")
+                    continue
+                for e in ev:
+                    c = (e.get("competitions") or [{}])[0]
+                    if not (c.get("status", {}).get("type", {}).get("completed")):
+                        continue
+                    side = {x.get("homeAway"): x for x in c.get("competitors", [])}
+                    h, a = side.get("home"), side.get("away")
+                    if not h or not a:
+                        continue
+                    sc = lambda x: (x.get("score") or {}).get("value") if isinstance(x.get("score"), dict) else x.get("score")
+                    try:
+                        hg, ag = int(float(sc(h))), int(float(sc(a)))
+                    except Exception:
+                        continue
+                    comp = ((e.get("league") or {}).get("slug") or (e.get("season") or {}).get("slug") or "")
+                    row = [e["date"][:10], comp, str(h["team"]["id"]), h["team"].get("displayName"), str(a["team"]["id"]), a["team"].get("displayName"), hg, ag]
+                    if (row[0], row[2], row[4]) not in seen:
+                        seen.add((row[0], row[2], row[4]))
+                        data["matches"].append(row)
+                if yr < this:
+                    data["done"].append(key)
+                data.setdefault("level", {})[f"{yr} {t['id']}"] = 1 if lg == "eng.1" else 2
     data["matches"].sort()
     store.parent.mkdir(parents=True, exist_ok=True)
     store.write_text(json.dumps(data, separators=(",", ":")))
@@ -81,18 +96,22 @@ def ratings(data: dict, dates: list[str]) -> dict:
     name: dict = {}
     out = {}
     want = sorted(dates)
+    lv_of = data.get("level", {})
+    english = {k.split()[1] for k in lv_of}
     for m in data["matches"]:
+        if m[2] not in english or m[4] not in english:
+            continue
         while want and m[0] >= want[0]:
             out[want.pop(0)] = {k: [name[k], round(v, 1), level.get(k)] for k, v in elo.items()}
         day, lg, hid, hn, aid, an, hg, ag = m
-        lv = LEAGUES[lg]
+        yr = int(day[:4]) - (1 if int(day[5:7]) < 7 else 0)
         for i, n in ((hid, hn), (aid, an)):
             name[i] = n
+            lv = lv_of.get(f"{yr} {i}", 3)
             if i not in elo:
                 elo[i] = SEED[lv]
-            if lv:
-                level[i] = lv
-        neutral = lg == "eng.fa" and day[5:7] in ("04", "05")  # FA Cup semi-finals and final at Wembley
+            level[i] = lv
+        neutral = "fa" in lg and day[5:7] in ("04", "05")  # FA Cup semi-finals and final at Wembley
         dr = elo[hid] - elo[aid] + (0 if neutral else HOME)
         exp = 1 / (1 + 10 ** (-dr / 400))
         res = 1.0 if hg > ag else 0.5 if hg == ag else 0.0
