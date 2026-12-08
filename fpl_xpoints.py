@@ -127,7 +127,7 @@ RARE_MEMORY = {"yc": (1e9, 114, 20.0), "og": (1e9, 114, 200.0), "ps": (24, 76, 4
 # lower this once a few more seasons of counted penalties exist.
 K_PEN_MISS = 1e6
 DC_PRIOR_DEFAULT = 8.0  # defensive actions per 90 before any are counted
-PROMOTED_ATT, PROMOTED_DEF = float(os.environ.get("FPL_PROMOTED_ATT", "0.85")), float(os.environ.get("FPL_PROMOTED_DEF", "1.15"))  # starting belief for newly promoted teams
+PROMOTED_ATT, PROMOTED_DEF = float(os.environ.get("FPL_PROMOTED_ATT", "0.70")), float(os.environ.get("FPL_PROMOTED_DEF", "1.30"))  # starting belief for newly promoted teams
 # A newly promoted team starts from that belief alone: its Premier League record from before (seasons ago, another squad and
 # manager) is dropped (Dec 2026)
 PROMOTED_RESET = os.environ.get("FPL_PROMOTED_RESET", "1") != "0"
@@ -137,7 +137,10 @@ PROMOTED_K = float(os.environ.get("FPL_PROMOTED_K", "12"))
 # Team ratings adjusted for the opponents and venues faced: each match's xG and goals are divided by what the opponent
 # (as rated before that match) and home or away would give an average side, so a run of hard fixtures does not make a
 # side look weak. The number of passes (0: plain averages)
-TEAM_ADJ = int(os.environ.get("FPL_TEAM_ADJ", "0"))
+TEAM_ADJ = int(os.environ.get("FPL_TEAM_ADJ", "1"))
+# ...used only for a newly promoted team until it has played this many matches of the season (about one against every
+# side, half at home): then its plain record again. 0: every team, all the time
+TEAM_ADJ_UNTIL = int(os.environ.get("FPL_TEAM_ADJ_UNTIL", "19"))
 TEAM_RESET: set = set()  # (team, season index) whose earlier record is dropped, set by team_features
 LEAGUE_XG_FALLBACK = 1.35
 EPS = 1e-3
@@ -662,6 +665,8 @@ def team_features(df: pd.DataFrame) -> pd.DataFrame:
         vx_against = np.where(home_f, fx["tf"].map(venue["ax"]), fx["tf"].map(venue["hx"]))
         vg_for = np.where(home_f, fx["tf"].map(venue["hg"]), fx["tf"].map(venue["ag"]))
         vg_against = np.where(home_f, fx["tf"].map(venue["ag"]), fx["tf"].map(venue["hg"]))
+        plain = t[["att_ratio", "def_ratio", "att_g_ratio", "def_g_ratio"]].copy()
+        raw_sums = t[["xg", "xga", "gf", "ga"]].copy()
         for _ in range(TEAM_ADJ):
             r = t.set_index(["team", "tf"])[["att_ratio", "def_ratio", "att_g_ratio", "def_g_ratio"]]
             o = r.reindex(pd.MultiIndex.from_arrays([fx["opp"], fx["tf"]])).to_numpy()
@@ -669,10 +674,19 @@ def team_features(df: pd.DataFrame) -> pd.DataFrame:
             adj = pd.DataFrame({"team": fx["team"], "tf": fx["tf"],
                                 "xg": fx["xg_raw"] / (o[:, 1] * vx_for), "xga": fx["xga_raw"].fillna(0.0) / (o[:, 0] * vx_against),
                                 "gf": fx["gf_raw"] / (o[:, 3] * vg_for), "ga": fx["ga_raw"].fillna(0.0) / (o[:, 2] * vg_against)})
+            # kept at the league's level: each gameweek's adjusted totals scaled back to its real totals
+            for c, rc in (("xg", "xg_raw"), ("xga", "xga_raw"), ("gf", "gf_raw"), ("ga", "ga_raw")):
+                f = fx.groupby("tf")[rc].transform(lambda x: x.fillna(0.0).sum()) / adj.groupby("tf")[c].transform("sum").replace(0, np.nan)
+                adj[c] = adj[c] * f.fillna(1.0).to_numpy()
             s_ = adj.groupby(["team", "tf"])[["xg", "xga", "gf", "ga"]].sum()
             s_ = s_.reindex(pd.MultiIndex.from_arrays([t["team"], t["tf"]])).fillna(0.0).to_numpy()
             t["xg"], t["xga"], t["gf"], t["ga"] = s_[:, 0], s_[:, 1], s_[:, 2], s_[:, 3]
             all_ratios()
+        if TEAM_ADJ_UNTIL > 0:  # adjusted only for a promoted side's first matches
+            keep = ~(prom & (played < TEAM_ADJ_UNTIL))
+            for c in plain:
+                t.loc[keep, c] = plain.loc[keep, c]
+        t[["xg", "xga", "gf", "ga"]] = raw_sums
     # shots on target (no penalties) for and against, where FPL Core Insights has the match: for the saves model
     sns = team_pre(keys, t["ns"].to_numpy(float), periods)
     # xG on target for and against (Core Insights matches, from 2024-25), padded toward the team's xG rating; the
