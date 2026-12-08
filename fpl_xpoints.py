@@ -141,6 +141,7 @@ TEAM_ADJ = int(os.environ.get("FPL_TEAM_ADJ", "1"))
 # ...used only for a newly promoted team until it has played this many matches of the season (about one against every
 # side, half at home): then its plain record again. 0: every team, all the time
 TEAM_ADJ_UNTIL = int(os.environ.get("FPL_TEAM_ADJ_UNTIL", "19"))
+TEAM_ADJ_ALL = os.environ.get("FPL_TEAM_ADJ_ALL", "0") != "0"  # the same for every team (its first matches of each season), not only promoted ones
 TEAM_RESET: set = set()  # (team, season index) whose earlier record is dropped, set by team_features
 LEAGUE_XG_FALLBACK = 1.35
 EPS = 1e-3
@@ -683,7 +684,7 @@ def team_features(df: pd.DataFrame) -> pd.DataFrame:
             t["xg"], t["xga"], t["gf"], t["ga"] = s_[:, 0], s_[:, 1], s_[:, 2], s_[:, 3]
             all_ratios()
         if TEAM_ADJ_UNTIL > 0:  # adjusted only for a promoted side's first matches
-            keep = ~(prom & (played < TEAM_ADJ_UNTIL))
+            keep = ~((prom | TEAM_ADJ_ALL) & (played < TEAM_ADJ_UNTIL))
             for c in plain:
                 t.loc[keep, c] = plain.loc[keep, c]
         t[["xg", "xga", "gf", "ga"]] = raw_sums
