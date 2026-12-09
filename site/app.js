@@ -104,7 +104,7 @@
   }
 
   function header(gws) {
-    const columns = [['name', 'Player'], ['price', 'Price'], ['xmin', 'Avg xMin'], ...gws.map((g) => [String(g), `GW${g}`]), ['total', 'Total'], ['decay', 'Total decay']];
+    const columns = [['name', 'Player'], ['price', 'Price'], ['total', 'Total'], ['decay', 'Total decay'], ['xmin', 'Avg xMin'], ...gws.map((g) => [String(g), `GW${g}`])];
     $('table').tHead.replaceChildren(el('tr', {}, ...columns.map(([key, label]) => {
       const th = el('th', { scope: 'col' }, el('button', { type: 'button', textContent: label, onclick: () => {
         if (state.sort === key) state.dir *= -1; else { state.sort = key; state.dir = key === 'name' ? 1 : -1; }
@@ -133,7 +133,7 @@
     const a = avgMins(p, gws);
     const xmin = a.avg !== null ? el('td', { className: a.edited ? 'xmin-ro edited' : 'xmin-ro', textContent: Math.round(a.avg), title: `Average minutes per match, GW${gws[0]}-${gws[gws.length - 1]}${a.edited ? ', with your minutes' : ''}. Edit on the Minutes page.` })
       : el('td', { className: 'none', textContent: '–' });
-    const tr = el('tr', {}, name, el('td', { textContent: `£${p.price.toFixed(1)}` }), xmin, ...cells, el('td', { className: 'total', textContent: f1(total(p, gws)) }), el('td', { className: 'total', title: 'Each later gameweek counts 0.85 times the one before', textContent: f1(decayTotal(p, gws)) }));
+    const tr = el('tr', {}, name, el('td', { textContent: `£${p.price.toFixed(1)}` }), el('td', { className: 'total', textContent: f1(total(p, gws)) }), el('td', { className: 'total', title: 'Each later gameweek counts 0.85 times the one before', textContent: f1(decayTotal(p, gws)) }), xmin, ...cells);
     tr.dataset.pid = p.id;
     return tr;
   }
