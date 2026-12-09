@@ -140,7 +140,12 @@ PROMOTED_K_MODE = os.environ.get("FPL_PROMOTED_K_MODE", "fade")
 # ...but never below this many all season (the average promoted side's record keeps a small say: a promoted side
 # conceding far fewer goals than its xG over a dozen matches is not taken at its word)
 PROMOTED_K_MIN = float(os.environ.get("FPL_PROMOTED_K_MIN", "5"))
-PROMOTED_K_STEP = float(os.environ.get("FPL_PROMOTED_K_STEP", "2"))  # real matches per made-up match taken away
+PROMOTED_K_STEP = float(os.environ.get("FPL_PROMOTED_K_STEP", "2"))
+# "1": a promoted side's made-up matches sit in its record as its oldest matches, decayed like the real ones; the
+# oldest is dropped every PROMOTED_K_STEP real matches, down to none (no PROMOTED_K_MIN)
+PROMOTED_CHAIN = os.environ.get("FPL_PROMOTED_CHAIN", "0") != "0"
+# "0": no made-up league-average matches for the other teams (their own record only)
+ESTABLISHED_K = os.environ.get("FPL_ESTABLISHED_K", "1") != "0"  # real matches per made-up match taken away
 # The starting belief: "fixed" (PROMOTED_ATT / PROMOTED_DEF for every promoted side) or "champ": half that, half the
 # side's own Championship xG and xGA per match (archive/championship_xg.csv) scaled to the Premier League by the average
 # drop of the sides promoted in 2024 and 2025 (xG x 0.425, xGA x 1.391; mixed half and half, which predicted their first
@@ -690,12 +695,20 @@ def team_features(df: pd.DataFrame) -> pd.DataFrame:
     sn = team_pre(keys, t["n"].to_numpy(float), periods)
     # made-up matches at the belief: a newly promoted team's fall by one with each real match this season
     played = t.groupby([t["team"], periods])["n"].cumsum().to_numpy(float) - t["n"].to_numpy(float)
-    if PROMOTED_K > 0 and PROMOTED_K_MODE == "const":
-        kx = np.where(prom, PROMOTED_K, K_TEAM)
-        kg = np.where(prom, PROMOTED_K, K_TEAM_GOALS)
+    kxe, kge = (K_TEAM, K_TEAM_GOALS) if ESTABLISHED_K else (0.0, 0.0)
+    if PROMOTED_K > 0 and PROMOTED_CHAIN:
+        dch = 0.5 ** (1 / HL_TEAM)
+        kv = np.maximum(PROMOTED_K - np.floor(played / PROMOTED_K_STEP), 0.0)
+        # weights of the made-up entries, older than the real ones: positions played .. played + kv - 1
+        vw = dch ** played * (1 - dch ** kv) / (1 - dch)
+        kx = np.where(prom, vw, kxe)
+        kg = np.where(prom, vw, kge)
+    elif PROMOTED_K > 0 and PROMOTED_K_MODE == "const":
+        kx = np.where(prom, PROMOTED_K, kxe)
+        kg = np.where(prom, PROMOTED_K, kge)
     elif PROMOTED_K > 0:
-        kx = np.where(prom, np.maximum(PROMOTED_K - played / PROMOTED_K_STEP, PROMOTED_K_MIN), K_TEAM)
-        kg = np.where(prom, np.maximum(PROMOTED_K - played / PROMOTED_K_STEP, PROMOTED_K_MIN), K_TEAM_GOALS)
+        kx = np.where(prom, np.maximum(PROMOTED_K - played / PROMOTED_K_STEP, PROMOTED_K_MIN), kxe)
+        kg = np.where(prom, np.maximum(PROMOTED_K - played / PROMOTED_K_STEP, PROMOTED_K_MIN), kge)
     else:
         kx, kg = np.full(len(t), K_TEAM), np.full(len(t), K_TEAM_GOALS)
     safe = lambda a: np.where(a > 0, a, np.nan)
