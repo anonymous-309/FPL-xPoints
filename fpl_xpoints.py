@@ -145,7 +145,9 @@ PROMOTED_K_STEP = float(os.environ.get("FPL_PROMOTED_K_STEP", "2"))
 # oldest is dropped every PROMOTED_K_STEP real matches, down to none (no PROMOTED_K_MIN)
 PROMOTED_CHAIN = os.environ.get("FPL_PROMOTED_CHAIN", "1") != "0"  # on since Dec 2026 (as accurate as the floor of 5, simpler)
 # "0": no made-up league-average matches for the other teams (their own record only)
-ESTABLISHED_K = os.environ.get("FPL_ESTABLISHED_K", "1") != "0"  # real matches per made-up match taken away
+ESTABLISHED_K = os.environ.get("FPL_ESTABLISHED_K", "1") != "0"
+# "1": a promoted side also gets the other teams' league-average made-up matches (4 for xG, 8 for goals), on top of its own
+PROMOTED_PLUS_K = os.environ.get("FPL_PROMOTED_PLUS_K", "0") != "0"  # real matches per made-up match taken away
 # The starting belief: "fixed" (PROMOTED_ATT / PROMOTED_DEF for every promoted side) or "champ": half that, half the
 # side's own Championship xG and xGA per match (archive/championship_xg.csv) scaled to the Premier League by the average
 # drop of the sides promoted in 2024 and 2025 (xG x 0.425, xGA x 1.391; mixed half and half, which predicted their first
@@ -723,11 +725,18 @@ def team_features(df: pd.DataFrame) -> pd.DataFrame:
             belief[(a, int(b // 100))] = promoted_belief(a, sname.get(int(b // 100), ""))
     b_att = np.array([belief.get((a, int(b // 100)), (1.0, 1.0))[0] if p else 1.0 for a, b, p in zip(t["team"], t["tf"], prom)])
     b_def = np.array([belief.get((a, int(b // 100)), (1.0, 1.0))[1] if p else 1.0 for a, b, p in zip(t["team"], t["tf"], prom)])
+    if PROMOTED_PLUS_K:  # league-average ones added: one pool of made-up matches at the mixed level
+        ex, eg = np.where(prom, K_TEAM, 0.0), np.where(prom, K_TEAM_GOALS, 0.0)
+        mix_lvl = lambda kk, e, bb: np.where(kk + e > 0, (kk * bb + e) / np.maximum(kk + e, 1e-9), 1.0)
+        bxa, bxd, bga, bgd = mix_lvl(kx, ex, b_att), mix_lvl(kx, ex, b_def), mix_lvl(kg, eg, b_att), mix_lvl(kg, eg, b_def)
+        kx, kg = kx + ex, kg + eg
+    else:
+        bxa, bxd, bga, bgd = b_att, b_def, b_att, b_def
     def all_ratios():
-        t["att_ratio"] = rate("xg", kx, "league", b_att)
-        t["def_ratio"] = rate("xga", kx, "league", b_def)
-        t["att_g_ratio"] = rate("gf", kg, "league_g", b_att)
-        t["def_g_ratio"] = rate("ga", kg, "league_g", b_def)
+        t["att_ratio"] = rate("xg", kx, "league", bxa)
+        t["def_ratio"] = rate("xga", kx, "league", bxd)
+        t["att_g_ratio"] = rate("gf", kg, "league_g", bga)
+        t["def_g_ratio"] = rate("ga", kg, "league_g", bgd)
     all_ratios()
     if TEAM_ADJ > 0:
         # home and away scoring against the league average, from matches before each gameweek
