@@ -168,6 +168,9 @@ def promoted_belief(team: str, season: str) -> tuple[float, float]:
 # (as rated before that match) and home or away would give an average side, so a run of hard fixtures does not make a
 # side look weak. The number of passes (0: plain averages)
 TEAM_ADJ = int(os.environ.get("FPL_TEAM_ADJ", "1"))
+# League averages (the level every team is rated against): "all" matches since the data starts, "hl24" decayed by
+# gameweek with that half-life, "w38" the latest 38 gameweeks only
+LEAGUE_MODE = os.environ.get("FPL_LEAGUE_MODE", "all")
 # ...used only for a newly promoted team until it has played this many matches of the season (about one against every
 # side, half at home): then its plain record again. 0: every team, all the time
 TEAM_ADJ_UNTIL = int(os.environ.get("FPL_TEAM_ADJ_UNTIL", "19"))
@@ -648,7 +651,18 @@ def team_features(df: pd.DataFrame) -> pd.DataFrame:
     pairs = pd.concat([df[["team", "tf"]], df[["opp", "tf"]].rename(columns={"opp": "team"})]).drop_duplicates()
     t = pairs.merge(t, on=["team", "tf"], how="left").fillna(0.0).sort_values(["team", "tf"])
 
-    by_t = t.groupby("tf")[["n", "xg", "gf", "sot", "ns", "dcm", "nd", "xo"]].sum().sort_index().cumsum().shift(1).fillna(0.0)
+    per_t = t.groupby("tf")[["n", "xg", "gf", "sot", "ns", "dcm", "nd", "xo"]].sum().sort_index()
+    if LEAGUE_MODE.startswith("hl"):  # league averages decayed by gameweek, recent ones counting more
+        dd = 0.5 ** (1 / float(LEAGUE_MODE[2:]))
+        acc, rows_ = np.zeros(per_t.shape[1]), []
+        for vals in per_t.to_numpy(float):
+            rows_.append(acc.copy())
+            acc = acc * dd + vals
+        by_t = pd.DataFrame(rows_, index=per_t.index, columns=per_t.columns)
+    elif LEAGUE_MODE.startswith("w"):  # only the latest gameweeks
+        by_t = per_t.rolling(int(LEAGUE_MODE[1:]), min_periods=1).sum().shift(1).fillna(0.0)
+    else:
+        by_t = per_t.cumsum().shift(1).fillna(0.0)
     lg_xo = (by_t["xo"] / by_t["ns"].replace(0, np.nan)).fillna(LEAGUE_XG_FALLBACK)
     t["league_xo"] = t["tf"].map(lg_xo).replace(0, LEAGUE_XG_FALLBACK)
     lg_dc = (by_t["dcm"] / by_t["nd"].replace(0, np.nan)).fillna(60.0)
