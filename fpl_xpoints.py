@@ -1305,6 +1305,24 @@ def fdr_table(res: pd.DataFrame, df: pd.DataFrame | None = None) -> dict:
             "opp": str(r["opp"]).upper() if r["home"] else str(r["opp"]).lower(), "home": bool(r["home"]),
             "xgf": round(float(r["scored"]), 3) if pd.notna(r["scored"]) else None, "xga": round(float(r["conc"]), 3), "cs": round(float(r["cs"]), 4)})
     payload = {"gws": sorted(int(g) for g in res["GW"].unique()), "teams": out, "names": dict(zip(res["team_short"].astype(str), res["team"].astype(str)))}
+    # each club's own strength from the team ratings (the same as Team odds: latest 76 matches, half-life 24, real goals
+    # and xG mixed, opponents and venue put level), against an average side: the FDR ranking uses these, so a club's
+    # coming opponents do not colour its own strength
+    try:
+        w = CS_MODES.get(_csm, (0.3, False))[0]
+        short = dict(zip(res["team"].astype(str), res["team_short"].astype(str)))
+        rat = {}
+        for team, T in TEAM_STEPS.items():
+            if str(team) in short and T.get("attG") and T.get("att"):
+                rat[short[str(team)]] = {"att": round(T["attG"] ** w * T["att"] ** (1 - w), 4), "def": round(T["defG"] ** w * T["def"] ** (1 - w), 4)}
+        if rat:
+            lg = float(np.mean([T["leagueGoals"] for T in TEAM_STEPS.values() if T.get("leagueGoals")]))
+            payload["ratings"] = rat
+            payload["ratingLeague"] = round(lg, 3)
+            payload["ratingHome"] = round(float(np.exp(-CONC_COEF.get("home", -0.18) / 2)), 4)  # half the home edge each way
+            payload["ratingMix"] = w
+    except Exception as e:
+        print(f"FDR ratings not added ({e})")
     if df is not None:
         try:
             payload.update(fdr_strength(df, res))
