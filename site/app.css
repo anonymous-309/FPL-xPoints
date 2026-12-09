@@ -54,6 +54,7 @@ td.gw { min-width: 86px; padding: 3px 8px; border-left: 2px solid var(--paper); 
 .gw small { font-size: 11px; }
 td.none { color: #9aa9a0; text-align: center; }
 td.total { font: 700 18px/1 var(--display); border-left: 1px solid var(--line); }
+td.total + td:not(.total) { border-left: 1px solid var(--line); }
 footer { padding: 12px clamp(16px, 3vw, 36px) 20px; color: var(--muted); font-size: 12.5px; }
 footer p { margin: 0; max-width: 90ch; }
 #warnings { color: var(--warn); }
