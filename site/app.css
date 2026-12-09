@@ -878,3 +878,6 @@ table.stats thead tr:nth-child(2) th:first-child { z-index: 5; }
 .calc-table tr.calc-cap th, .calc-table tr.calc-bench th { color: #1d4b33; }
 .calc-table tfoot th, .calc-table tfoot td { font-weight: 700; border-top: 2px solid #0003; border-bottom: 0; }
 .week-pts .info-btn { vertical-align: middle; }
+.steps-formula { margin: 4px 0 12px; padding: 8px 12px; background: var(--paper); border-left: 4px solid var(--turf); font-variant-numeric: tabular-nums; }
+.steps p { line-height: 1.5; }
+.steps-pick { display: block; margin: 8px 0 12px; font-weight: 650; }
