@@ -64,7 +64,7 @@
    "xConceded": [
     "Conceded",
     "Goals his team is expected to concede",
-    "His team's defence and the opponent's attack (real goals 70%, xG 30%), home or away",
+    "His team's defence and the opponent's attack (real goals 30%, xG 70%), home or away",
     "GK/DEF: −1 point per 2 goals conceded, as the expected value of (goals conceded while he is on ÷ 2, rounded down), times Appearance 60+"
    ],
    "xDefcon": [

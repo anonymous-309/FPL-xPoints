@@ -43,7 +43,7 @@
     const e = homeEdge();
     const k = (home ? 1 : -1) * VENUE_WEIGHT;
     const xgf = base.xgf + k * e.xgf, xga = base.xga + k * e.xga;
-    return { xgf, xga, text: `expected goals a match ${home ? 'at home' : 'away'}: ${xgf.toFixed(2)} scored, ${xga.toFixed(2)} conceded (all its coming matches, half the league's home edge ${home ? 'added' : 'taken off'}; model: real goals 70%, xG 30%, recent matches weigh more)` };
+    return { xgf, xga, text: `expected goals a match ${home ? 'at home' : 'away'}: ${xgf.toFixed(2)} scored, ${xga.toFixed(2)} conceded (all its coming matches, half the league's home edge ${home ? 'added' : 'taken off'}; model: real goals 30%, xG 70%, recent matches weigh more)` };
   }
   function strength(kind) {
     const list = [];
@@ -66,7 +66,7 @@
       return el('div', { className: 'fdr-rank' }, el('table', { className: 'minutes' },
         el('caption', { textContent: name }),
         el('thead', {}, el('tr', {}, el('th', { scope: 'col', className: 'num', textContent: '#' }), el('th', { scope: 'col', textContent: 'Opponent' }),
-          el('th', { scope: 'col', className: 'num', textContent: STRENGTH[kind].head, title: 'Expected goals a match (model: real goals 70%, xG 30%)' }))),
+          el('th', { scope: 'col', className: 'num', textContent: STRENGTH[kind].head, title: 'Expected goals a match (model: real goals 30%, xG 70%)' }))),
         el('tbody', {}, ...list.map((x, i) => el('tr', { title: `${data.names[x.short] || x.short} ${x.home ? 'at home' : 'away'}, FDR ${x.tier}. ${x.s.text}` },
           el('td', { className: 'num', textContent: String(i + 1) }),
           el('td', {}, el('span', { className: `fdr-m r${x.tier}` }, el('b', { textContent: `${x.short} (${x.home ? 'A' : 'H'})` }), el('small', { textContent: String(x.tier) }))),
