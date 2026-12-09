@@ -42,8 +42,8 @@
     if (r) {  // the club's own strength against an average side (team ratings), home or away
       const lg = data.ratingLeague || 1.4, e = data.ratingHome || 1.1;
       const xgf = lg * r.att * (home ? e : 1 / e), xga = lg * r.def * (home ? 1 / e : e);
-      const mix = Math.round((data.ratingMix ?? 0.3) * 100);
-      return { xgf, xga, text: `expected goals a match against an average side ${home ? 'at home' : 'away'}: ${xgf.toFixed(2)} scored, ${xga.toFixed(2)} conceded (team ratings: latest 76 matches, half-life 24, real goals ${mix}%, xG ${100 - mix}%, opponents and venue put level)` };
+      const mix = Math.round((data.ratingMix ?? 0.3) * 100), [wn, hl] = data.ratingWindow || [38, 12];
+      return { xgf, xga, text: `expected goals a match against an average side ${home ? 'at home' : 'away'}: ${xgf.toFixed(2)} scored, ${xga.toFixed(2)} conceded (team ratings: latest ${wn} matches, half-life ${hl}, real goals ${mix}%, xG ${100 - mix}%, opponents and venue put level)` };
     }
     const t = data.teams[short];
     const base = avgOf(data.gws.flatMap((g) => t[g] || []));

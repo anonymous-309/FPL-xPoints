@@ -184,6 +184,9 @@ TEAM_ADJ_UNTIL = int(os.environ.get("FPL_TEAM_ADJ_UNTIL", "19"))
 TEAM_ADJ_ALL = os.environ.get("FPL_TEAM_ADJ_ALL", "1") != "0"  # the same for every team (its first matches of each season), not only promoted ones
 CONC_COEF: dict = {}
 TEAM_STEPS: dict = {}  # team -> its rating's working at the latest row (see team_features)
+FDR_STEPS: dict = {}  # the same working on the FDR page's shorter window (FDR_HISTORY matches, half-life FDR_HL)
+FDR_HISTORY = int(os.environ.get("FPL_FDR_HISTORY", "38"))
+FDR_HL = float(os.environ.get("FPL_FDR_HL", "12"))
 TEAM_RESET: set = set()  # (team, season index) whose earlier record is dropped, set by team_features
 LEAGUE_XG_FALLBACK = 1.35
 EPS = 1e-3
@@ -1290,6 +1293,24 @@ def _club_short(name: str) -> str:
 CUP_MINUTES = Path("cup_minutes.json")  # FotMob minutes of Premier League players in cup and European matches, kept in the repo
 
 
+def fdr_steps(df: pd.DataFrame) -> None:
+    """The team ratings again on the FDR page's own window (latest 38 matches, half-life 12): recent form counts more
+    there than on Team odds (76 matches, half-life 24). Team odds and xPoints keep their own ratings."""
+    global HL_TEAM, TEAM_HISTORY
+    keep, saved = (HL_TEAM, TEAM_HISTORY), dict(TEAM_STEPS)
+    FDR_STEPS.clear()
+    try:
+        HL_TEAM, TEAM_HISTORY = FDR_HL, FDR_HISTORY
+        team_features(df)
+        FDR_STEPS.update(TEAM_STEPS)
+    except Exception as e:
+        print(f"FDR ratings ({FDR_HISTORY}/{FDR_HL:g}) not worked out ({e}); the FDR uses the Team odds ratings")
+    finally:
+        HL_TEAM, TEAM_HISTORY = keep
+        TEAM_STEPS.clear()
+        TEAM_STEPS.update(saved)
+
+
 def fdr_table(res: pd.DataFrame, df: pd.DataFrame | None = None) -> dict:
     """Fixture difficulty from our own model, per club and coming match: goals it is expected to score (the other
     side's expected goals conceded) and to concede, and its clean sheet chance. For reference only."""
@@ -1305,22 +1326,24 @@ def fdr_table(res: pd.DataFrame, df: pd.DataFrame | None = None) -> dict:
             "opp": str(r["opp"]).upper() if r["home"] else str(r["opp"]).lower(), "home": bool(r["home"]),
             "xgf": round(float(r["scored"]), 3) if pd.notna(r["scored"]) else None, "xga": round(float(r["conc"]), 3), "cs": round(float(r["cs"]), 4)})
     payload = {"gws": sorted(int(g) for g in res["GW"].unique()), "teams": out, "names": dict(zip(res["team_short"].astype(str), res["team"].astype(str)))}
-    # each club's own strength from the team ratings (the same as Team odds: latest 76 matches, half-life 24, real goals
+    # each club's own strength from the team ratings (as Team odds but on its own window, latest 38 matches, half-life 12; real goals
     # and xG mixed, opponents and venue put level), against an average side: the FDR ranking uses these, so a club's
     # coming opponents do not colour its own strength
     try:
         w = CS_MODES.get(_csm, (0.3, False))[0]
         short = dict(zip(res["team"].astype(str), res["team_short"].astype(str)))
         rat = {}
-        for team, T in TEAM_STEPS.items():
+        steps = FDR_STEPS or TEAM_STEPS
+        for team, T in steps.items():
             if str(team) in short and T.get("attG") and T.get("att"):
                 rat[short[str(team)]] = {"att": round(T["attG"] ** w * T["att"] ** (1 - w), 4), "def": round(T["defG"] ** w * T["def"] ** (1 - w), 4)}
         if rat:
-            lg = float(np.mean([T["leagueGoals"] for T in TEAM_STEPS.values() if T.get("leagueGoals")]))
+            lg = float(np.mean([T["leagueGoals"] for T in steps.values() if T.get("leagueGoals")]))
             payload["ratings"] = rat
             payload["ratingLeague"] = round(lg, 3)
             payload["ratingHome"] = round(float(np.exp(-CONC_COEF.get("home", -0.18) / 2)), 4)  # half the home edge each way
             payload["ratingMix"] = w
+            payload["ratingWindow"] = [FDR_HISTORY, FDR_HL] if FDR_STEPS else [TEAM_HISTORY, HL_TEAM]
     except Exception as e:
         print(f"FDR ratings not added ({e})")
     if df is not None:
@@ -2208,6 +2231,7 @@ def build_features(df: pd.DataFrame, fm_oop: dict | None = None) -> pd.DataFrame
     df["tf"] = np.where(df["future"], last_hist + 1, df["t"])  # future GWs all see the same history
 
     ratings, venue = team_features(df)
+    fdr_steps(df)
     ratings = ratings.drop(columns="league_g")
     df = df.merge(ratings.rename(columns={"att_ratio": "team_att", "def_ratio": "team_def", "att_g_ratio": "team_att_g", "def_g_ratio": "team_def_g",
                                           "sot_att": "team_sot_att", "sot_def": "team_sot_def", "dc_made": "team_dc_made", "dc_allowed": "team_dc_allowed"}), on=["team", "tf"], how="left")
