@@ -57,8 +57,10 @@
     $('tableBox').hidden = state.view !== 'table';
     $('list').hidden = state.view !== 'matches';
     $('accBox').hidden = state.view !== 'accuracy';
+    $('stepsBox').hidden = state.view !== 'steps';
     $('gw').closest('label').hidden = state.view === 'accuracy';
     if (state.view === 'accuracy') { window.TeamAcc.render($('accBox')); return; }
+    if (state.view === 'steps') { window.TeamSteps.render($('stepsBox'), $('gw').value); return; }
     if (state.view === 'table') { renderTable(); return; }
     const gw = $('gw').value;
     const list = (state.matches[gw] || []).slice();

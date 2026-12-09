@@ -175,6 +175,8 @@ LEAGUE_MODE = os.environ.get("FPL_LEAGUE_MODE", "all")
 # side, half at home): then its plain record again. 0: every team, all the time
 TEAM_ADJ_UNTIL = int(os.environ.get("FPL_TEAM_ADJ_UNTIL", "19"))
 TEAM_ADJ_ALL = os.environ.get("FPL_TEAM_ADJ_ALL", "1") != "0"  # the same for every team (its first matches of each season), not only promoted ones
+CONC_COEF: dict = {}
+TEAM_STEPS: dict = {}  # team -> its rating's working at the latest row (see team_features)
 TEAM_RESET: set = set()  # (team, season index) whose earlier record is dropped, set by team_features
 LEAGUE_XG_FALLBACK = 1.35
 EPS = 1e-3
@@ -698,7 +700,9 @@ def team_features(df: pd.DataFrame) -> pd.DataFrame:
         kx, kg = np.full(len(t), K_TEAM), np.full(len(t), K_TEAM_GOALS)
     safe = lambda a: np.where(a > 0, a, np.nan)
     def rate(col, k, lg, belief):
-        return np.nan_to_num(((team_pre(keys, t[col].to_numpy(float), periods) + k * t[lg] * belief) / safe(sn + k)) / t[lg], nan=1.0)
+        pre = team_pre(keys, t[col].to_numpy(float), periods)
+        t[f"pre_{col}"] = pre
+        return np.nan_to_num(((pre + k * t[lg] * belief) / safe(sn + k)) / t[lg], nan=1.0)
     sname = df.groupby("season_idx")["season"].first().to_dict()
     belief = {}
     for a, b, p in zip(t["team"], t["tf"], prom):
@@ -729,7 +733,7 @@ def team_features(df: pd.DataFrame) -> pd.DataFrame:
         vx_against = np.where(home_f, fx["tf"].map(venue["ax"]), fx["tf"].map(venue["hx"]))
         vg_for = np.where(home_f, fx["tf"].map(venue["hg"]), fx["tf"].map(venue["ag"]))
         vg_against = np.where(home_f, fx["tf"].map(venue["ag"]), fx["tf"].map(venue["hg"]))
-        plain = t[["att_ratio", "def_ratio", "att_g_ratio", "def_g_ratio"]].copy()
+        plain = t[["att_ratio", "def_ratio", "att_g_ratio", "def_g_ratio", "pre_xg", "pre_xga", "pre_gf", "pre_ga"]].copy()
         raw_sums = t[["xg", "xga", "gf", "ga"]].copy()
         for _ in range(TEAM_ADJ):
             r = t.set_index(["team", "tf"])[["att_ratio", "def_ratio", "att_g_ratio", "def_g_ratio"]]
@@ -750,6 +754,7 @@ def team_features(df: pd.DataFrame) -> pd.DataFrame:
             keep = ~((prom | TEAM_ADJ_ALL) & (played < TEAM_ADJ_UNTIL))
             for c in plain:
                 t.loc[keep, c] = plain.loc[keep, c]
+            t["adjusted"] = ~keep
         t[["xg", "xga", "gf", "ga"]] = raw_sums
     # shots on target (no penalties) for and against, where FPL Core Insights has the match: for the saves model
     sns = team_pre(keys, t["ns"].to_numpy(float), periods)
@@ -768,6 +773,15 @@ def team_features(df: pd.DataFrame) -> pd.DataFrame:
     t["dc_made"] = ((team_pre(keys, t["dcm"].to_numpy(float), periods) + K_TEAM * t["league_dc"]) / (snd + K_TEAM)) / t["league_dc"]
     t["dc_allowed"] = ((team_pre(keys, t["dca"].to_numpy(float), periods) + K_TEAM * t["league_dc"]) / (snd + K_TEAM)) / t["league_dc"]
     out = t[["team", "tf", "att_ratio", "def_ratio", "att_g_ratio", "def_g_ratio", "league_g", "sot_att", "sot_def", "dc_made", "dc_allowed"]]
+    # each team's working at its latest row (the rating its next match uses), for the Team odds page's Steps tab
+    TEAM_STEPS.clear()
+    t["_sn"], t["_kx"], t["_kg"], t["_ba"], t["_bd"], t["_played"], t["_prom"] = sn, kx, kg, b_att, b_def, played, prom
+    for _, r in t.sort_values("tf").groupby("team").tail(1).iterrows():
+        TEAM_STEPS[r["team"]] = {k: (round(float(r[c]), 4) if c not in ("_prom", "adjusted") else bool(r[c])) for k, c in (
+            ("realWeight", "_sn"), ("fakeX", "_kx"), ("fakeG", "_kg"), ("beliefAtt", "_ba"), ("beliefDef", "_bd"), ("played", "_played"),
+            ("promoted", "_prom"), ("leagueXg", "league"), ("leagueGoals", "league_g"), ("sumXg", "pre_xg"), ("sumXga", "pre_xga"),
+            ("sumGf", "pre_gf"), ("sumGa", "pre_ga"), ("att", "att_ratio"), ("def", "def_ratio"), ("attG", "att_g_ratio"), ("defG", "def_g_ratio"),
+            ("adjusted", "adjusted")) if c in t}
     return out, venue_ratings(df, fx, out)
 
 
@@ -2794,6 +2808,13 @@ class XPointsModel:
                 self.dc_combine = LogisticRegression(C=1.0, max_iter=1000).fit(X, hit)
         tm = train.dropna(subset=["ga"]).groupby(["season", "fixture", "team"], as_index=False).first()
         self.conceded = _glm().fit(tm[TEAM_FEATS], tm["ga"].to_numpy())
+        try:  # goals conceded = exp(a + b1 x ln(defence) + b2 x ln(opponent attack) + b3 x home), for the Steps tab
+            sc, reg = self.conceded[0], self.conceded[-1]
+            b = reg.coef_ / sc.scale_
+            CONC_COEF.update({"a": float(reg.intercept_ - (b * sc.mean_).sum()), "def": float(b[0]), "att": float(b[1]),
+                              "home": float(b[2]) if len(b) > 2 else 0.0, "feats": list(TEAM_FEATS)})
+        except Exception:
+            pass
         return self
 
     @staticmethod
@@ -5841,6 +5862,20 @@ def export_site(data_dir: Path, seasons: list[str], horizon: int, out_dir: Path,
     for _, t in teams.iterrows():
         print(f'Clean sheet GW{first}: {t["team"]} vs {t["opp"]}: {t["p_cs"]:.1%}, expected conceded {t["conc90"]:.2f}')
     hist_rows = res  # future rows carry the features built from all earlier matches
+    try:  # Team odds > Steps: how each team's goals and clean sheet odds are worked out
+        w = CS_MODES.get(_csm, (0.7, False))[0] if CS_MODES.get(_csm) else 0.7
+        fxr = res[res["GW"].isin([int(g) for g in payload["gws"]])].drop_duplicates(["GW", "fixture", "team"])
+        rows = [{"gw": int(r["GW"]), "team": str(r["team"]), "opp": str(r["opp"]), "home": bool(r["was_home"]),
+                 "defX": round(float(r["team_def"]), 4), "defG": round(float(r["team_def_g"]), 4),
+                 "oppAttX": round(float(r["opp_att"]), 4), "oppAttG": round(float(r["opp_att_g"]), 4),
+                 "conc": round(float(r["conc90"]), 3), "cs": round(float(r["p_cs"]), 4)} for _, r in fxr.iterrows()]
+        steps = {"mixGoals": w, "conc": CONC_COEF, "teams": TEAM_STEPS, "matches": rows,
+                 "settings": {"halfLife": HL_TEAM, "history": TEAM_HISTORY, "kTeam": K_TEAM, "kTeamGoals": K_TEAM_GOALS,
+                              "promotedK": PROMOTED_K, "promotedKMin": PROMOTED_K_MIN, "promotedKStep": PROMOTED_K_STEP,
+                              "adjustUntil": TEAM_ADJ_UNTIL, "leagueMode": LEAGUE_MODE}}
+        (out_dir / "team_steps.json").write_text(json.dumps(steps, separators=(",", ":")), encoding="utf-8")
+    except Exception as e:
+        print(f"team_steps.json not written ({e})")
     hull = res[res["team"].astype(str).str.contains("Hull")].drop_duplicates(["GW", "fixture"]).sort_values("GW")
     for _, r in hull.iterrows():
         print(f'Hull GW{int(r["GW"])} v {r["opp_short"]} {"H" if r["was_home"] else "A"}: CS {r["p_cs"]:.1%}, conceded {r["conc90"]:.2f} | Hull def xGC ratio {r["team_def"]:.2f}, goals-conceded ratio {r["team_def_g"]:.2f} | '
