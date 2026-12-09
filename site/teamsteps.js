@@ -56,7 +56,7 @@
       const fa = attMix ** (c.att || 0);
       const fh = Math.exp((c.home || 0) * (m.home ? 1 : 0));
       const lam = base * fd * fa * fh;
-      const made = (X) => (X.promoted ? `promoted side: made-up matches at ${f2(X.beliefAtt)} attack / ${f2(X.beliefDef)} defence (${S.promotedK} at the start, one fewer every ${S.promotedKStep} matches, never under ${S.promotedKMin})`
+      const made = (X) => (X.promoted ? `promoted side: ${S.promotedK} made-up matches at ${f2(X.beliefAtt)} attack / ${f2(X.beliefDef)} defence, kept as its oldest matches and decayed like the real ones; the oldest goes every ${S.promotedKStep} real matches, none left after ${S.promotedK * S.promotedKStep} (now worth ${f2(X.fakeX)} matches)`
         : `made-up matches at the league average (1.00): ${S.kTeam} for xG, ${S.kTeamGoals} for goals`);
       out.push(el('h2', { textContent: `GW${m.gw}: ${m.team} v ${m.opp} (${m.home ? 'home' : 'away'})` }),
         card(`Step 1. ${m.team}'s defence`,

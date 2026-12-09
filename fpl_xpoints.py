@@ -143,7 +143,7 @@ PROMOTED_K_MIN = float(os.environ.get("FPL_PROMOTED_K_MIN", "5"))
 PROMOTED_K_STEP = float(os.environ.get("FPL_PROMOTED_K_STEP", "2"))
 # "1": a promoted side's made-up matches sit in its record as its oldest matches, decayed like the real ones; the
 # oldest is dropped every PROMOTED_K_STEP real matches, down to none (no PROMOTED_K_MIN)
-PROMOTED_CHAIN = os.environ.get("FPL_PROMOTED_CHAIN", "0") != "0"
+PROMOTED_CHAIN = os.environ.get("FPL_PROMOTED_CHAIN", "1") != "0"  # on since Dec 2026 (as accurate as the floor of 5, simpler)
 # "0": no made-up league-average matches for the other teams (their own record only)
 ESTABLISHED_K = os.environ.get("FPL_ESTABLISHED_K", "1") != "0"  # real matches per made-up match taken away
 # The starting belief: "fixed" (PROMOTED_ATT / PROMOTED_DEF for every promoted side) or "champ": half that, half the
