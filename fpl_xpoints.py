@@ -97,7 +97,7 @@ PEN_SAVE_PTS = 5
 PEN_MISS_PTS = -2
 OWN_GOAL_PTS = -2
 
-HL_LONG, HL_SHORT, HL_MIN_SHORT, HL_MIN_LONG, HL_TEAM = float(os.environ.get("FPL_HL_LONG", "12")), 4, 2, 8, float(os.environ.get("FPL_HL_TEAM", "24"))  # team ratings: half-life 24 over the latest 76 matches (Dec 2026; was 12 over 38: better clean sheet and goals odds on 2025-26 and 2024-25)
+HL_LONG, HL_SHORT, HL_MIN_SHORT, HL_MIN_LONG, HL_TEAM = float(os.environ.get("FPL_HL_LONG", "12")), 4, 2, 8, float(os.environ.get("FPL_HL_TEAM", "12"))  # team ratings: half-life 12 over the latest 38 matches (back from 24 over 76 on 10 Dec 2026, to compare with the bookmakers; 76/24 tested a little better on 2025-26, level on 2024-25)
 K_PLAYER, K_SHORT, K_FINISH, K_TEAM, K_TEAM_GOALS, K_RED, K_PEN = 5.0, 2.0, 15.0, 4.0, 8.0, 40.0, 60.0
 # Midfielders are split in two by their recent touches in the opposition box per 90 for the average his goals and
 # assists record is padded with: attacking (wingers, No. 10s, a midfielder playing up front) at MID_ATTACK_BOX or more,
@@ -202,7 +202,7 @@ PEN_CONVERSION, PEN_XG = 0.79, 0.79  # a penalty is worth 0.79 xG (FotMob / Opta
 PEN_SAVE_SHARE = 0.12  # share of penalties saved, used until penalties are counted
 SET_PIECE_COLS = {"penalties_order": "pen_order", "direct_freekicks_order": "fk_order", "corners_and_indirect_freekicks_order": "corner_order"}
 HL_FINISH, K_XGOT, K_FINISH_XG = float(os.environ.get("FPL_HL_FINISH", "12")), 8.0, 15.0  # finishing: same half-life as the rest, shrunk by xG volume
-TEAM_HISTORY = int(os.environ.get("FPL_TEAM_HISTORY", "76"))  # the team ratings' latest matches
+TEAM_HISTORY = int(os.environ.get("FPL_TEAM_HISTORY", "38"))  # the team ratings' latest matches
 HISTORY_MATCHES = int(os.environ.get("FPL_HISTORY", "38"))  # every decayed record uses only each player's or team's latest 38 matches
 PEN_XGOT_SCORED, PEN_XGOT_MISSED = 0.95, 0.3   # rough xGOT of a scored and a missed penalty (FotMob rates each one by where it went)
 HL_ROLE, ROLE_MIN_90S = 6, 3.0  # playing role from recent matches, needs about 270 recent minutes
@@ -1299,6 +1299,8 @@ def fdr_steps(df: pd.DataFrame) -> None:
     global HL_TEAM, TEAM_HISTORY
     keep, saved = (HL_TEAM, TEAM_HISTORY), dict(TEAM_STEPS)
     FDR_STEPS.clear()
+    if (FDR_HL, FDR_HISTORY) == (HL_TEAM, TEAM_HISTORY):  # same window as Team odds: its ratings as they are
+        return
     try:
         HL_TEAM, TEAM_HISTORY = FDR_HL, FDR_HISTORY
         team_features(df)
@@ -6135,7 +6137,7 @@ def tune(data_dir: Path, seasons: list[str], step: int, offline: bool) -> None:
             row["ManUtd_cs"] = lookup.get("Man Utd", np.nan)
             row["ManCity_cs"] = lookup.get("Man City", np.nan)
         rows.append(row)
-    HL_TEAM, TEAM_CARRY, TEAM_WINDOW = float(os.environ.get("FPL_HL_TEAM", "24")), 1.0, 0
+    HL_TEAM, TEAM_CARRY, TEAM_WINDOW = float(os.environ.get("FPL_HL_TEAM", "12")), 1.0, 0
     print("\n=== Team rating comparison, lower logloss and market_MAE are better ===")
     print(pd.DataFrame(rows).round(4).to_string(index=False))
 
