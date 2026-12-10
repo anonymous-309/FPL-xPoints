@@ -149,7 +149,7 @@
   function render() {
     if (!state.data) return;
     header();
-    const q = $('search').value.trim().toLowerCase(), team = $('team').value, max = parseFloat($('price').value), mm = parseFloat($('minmins').value) || 0;
+    const q = $('search').value.trim().toLowerCase(), team = $('team').value, max = parseFloat($('price').value.replace(',', '.')), mm = parseFloat($('minmins').value) || 0;
     const list = state.data.players.filter((p) => (!state.pos || p.position === state.pos) && (!team || p.team === team)
       && (!(max > 0) || p.price <= max) && (!q || p.name.toLowerCase().includes(q) || p.fullName.toLowerCase().includes(q)));
     list.forEach((p) => { p.st = stats(p); });

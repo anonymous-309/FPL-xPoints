@@ -353,7 +353,7 @@
     if (!state.sort || (state.sort !== 'order' && !columns().some(([k]) => k === state.sort))) { state.sort = 'order'; state.dir = 1; }
     header();
     $('order').setAttribute('aria-pressed', String(state.sort === 'order'));
-    const q = $('search').value.trim().toLowerCase(), team = $('team').value, max = parseFloat($('price').value);
+    const q = $('search').value.trim().toLowerCase(), team = $('team').value, max = parseFloat($('price').value.replace(',', '.'));
     const value = sortValue(state.sort);
     const list = state.data.players
       .filter((p) => (!state.pos || p.position === state.pos) && (!team || p.team === team) && (!(max > 0) || p.price <= max)

@@ -239,7 +239,7 @@
     if (!state.data) return;
     header();
     $('order').setAttribute('aria-pressed', String(state.sort === 'order'));
-    const gw = $('gw').value, q = $('search').value.trim().toLowerCase(), team = $('team').value, max = parseFloat($('price').value);
+    const gw = $('gw').value, q = $('search').value.trim().toLowerCase(), team = $('team').value, max = parseFloat($('price').value.replace(',', '.'));
     const rank = state.sort === 'order' ? XMin.order(state.data, state.overrides) : null;
     const value = (p, d) => (rank ? rank(p) : state.sort === 'name' ? p.name.toLowerCase() : state.sort === 'price' ? p.price : state.sort === 'opp' ? d.opp.join() : d[state.sort]);
     const list = state.data.players

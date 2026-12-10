@@ -91,7 +91,7 @@
   function filtered(gws) {
     const q = $('search').value.trim().toLowerCase();
     const team = $('team').value;
-    const max = parseFloat($('price').value);
+    const max = parseFloat($('price').value.replace(',', '.'));
     const value = {
       name: (p) => p.name.toLowerCase(), price: (p) => p.price, xmin: (p) => { const a = avgMins(p, gws).avg; return a === null ? -1 : a; }, total: (p) => total(p, gws), decay: (p) => decayTotal(p, gws),
     }[state.sort] || ((p) => (p.byGw[state.sort] ? view(p, state.sort).xpts : -99));
