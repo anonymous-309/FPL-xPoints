@@ -1974,6 +1974,7 @@ def slot_pos_role(role: str) -> str:
 
 
 _PREV_ROLES: dict | None = None
+XI_FLOOR_MIN = 10.0  # likely XI: minutes counted for a fit player with 0 expected minutes, at a place he has played
 
 
 def prev_roles() -> dict:
@@ -2108,9 +2109,19 @@ def likely_xi(squad: list[dict], lineup: dict | None, gw: int) -> tuple[list[dic
     # The XI: every place of the last line-up filled so that expected minutes times fit add up to the most (an
     # assignment problem), so a centre back's injury can move the right back inside and bring in another right back.
     from scipy.optimize import linear_sum_assignment
-    cands = [q for q in squad if xmin(q) > 0]
+    # a fit player our minutes leave at 0 (no league minutes lately, like a centre back who plays only the cups)
+    # still counts as 10 minutes where he suits the place: he comes in when the regulars there are out, rather
+    # than a full-back moved inside
+    fit_now = lambda q: (q.get("status") or "a") == "a" and q["position"] != "GK"
+    cands = [q for q in squad if xmin(q) > 0 or (fit_now(q) and q["id"] in roles)]
     slot_roles = [slot_role(st) for st, _ in starters]
-    value = np.array([[xmin(q) * fit(q, r) for q in cands] for r in slot_roles]) if cands else np.zeros((len(slot_roles), 0))
+    def worth(q, r):
+        f = fit(q, r)
+        m = xmin(q)
+        if m < XI_FLOOR_MIN and fit_now(q) and q["id"] in roles and f >= 0.75:
+            m = XI_FLOOR_MIN
+        return m * f
+    value = np.array([[worth(q, r) for q in cands] for r in slot_roles]) if cands else np.zeros((len(slot_roles), 0))
     out = []
     if value.size:
         rows_i, cols_i = linear_sum_assignment(-value)
