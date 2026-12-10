@@ -1887,7 +1887,7 @@ def club_fixtures(cache: Path, offline: bool) -> dict:
             short = teams[tid]["short_name"]
             if short not in lineups:
                 continue
-            cup = {}
+            cup, used, ncup = {}, {}, 0
             for e in rec.get("fixtures") or []:
                 lg = e.get("league") if isinstance(e.get("league"), dict) else {}
                 slug = lg.get("slug") or ""
@@ -1900,11 +1900,25 @@ def club_fixtures(cache: Path, offline: bool) -> dict:
                 except Exception as ex:
                     print(f"ESPN line-up {e.get('id')} not read ({ex})")
                     continue
-                for nm, (abbr, fm) in ((sm.get("pos") or {}).get(str(rec["espn"])) or {}).items():
+                starts = (sm.get("pos") or {}).get(str(rec["espn"])) or {}
+                for nm, (abbr, fm) in starts.items():
                     pid = espn_place(abbr, fm)
                     if nm and pid:
                         cc = cup.setdefault(nm, {})
                         cc[pid] = cc.get(pid, 0) + 1
+                # each player's cup minutes: [matches played, starts, minutes, minutes in his starts]
+                side = next((v for v in (sm.get("teams") or {}).values() if set(starts) & {x[0] for x in v.values()}), None)
+                if side:
+                    ncup += 1
+                    for nm, mins in side.values():
+                        if nm and mins:
+                            u = used.setdefault(nm, [0, 0, 0, 0])
+                            u[0] += 1
+                            u[2] += mins
+                            if nm in starts:
+                                u[1] += 1
+                                u[3] += mins
+            lineups[short]["cup"] = {"n": ncup, "players": used}
             rl = lineups[short].setdefault("roles", {})
             for nm, cc in cup.items():
                 have = [x for x in str(rl.get(nm) or "").split(",") if x]
@@ -1974,6 +1988,7 @@ def slot_pos_role(role: str) -> str:
 
 
 _PREV_ROLES: dict | None = None
+XI_CUP_WEIGHT = 0.5  # likely XI: share of his cup minutes per club cup match added to his expected minutes
 XI_FLOOR_MIN = 10.0  # likely XI: minutes counted for a fit player with 0 expected minutes, at a place he has played
 
 
@@ -2113,13 +2128,26 @@ def likely_xi(squad: list[dict], lineup: dict | None, gw: int) -> tuple[list[dic
     # still counts as 10 minutes where he suits the place: he comes in when the regulars there are out, rather
     # than a full-back moved inside
     fit_now = lambda q: (q.get("status") or "a") == "a" and q["position"] != "GK"
-    cands = [q for q in squad if xmin(q) > 0 or (fit_now(q) and q["id"] in roles)]
+    # this season's cup minutes (ESPN): the squad players a club turns to in the cups are those it turns to when
+    # its regulars are out
+    cupd = lineup.get("cup") or {}
+    cup_n, cup = int(cupd.get("n") or 0), {}
+    for nm, u in (cupd.get("players") or {}).items():
+        q = find(nm)
+        if q:
+            c = cup.setdefault(q["id"], [0, 0, 0, 0])
+            for i in range(4):
+                c[i] += u[i]
+    cup_share = lambda q: (cup.get(q["id"], [0, 0, 0, 0])[2] / cup_n) if cup_n else 0.0
+    cands = [q for q in squad if xmin(q) > 0 or (fit_now(q) and (q["id"] in roles or q["id"] in cup))]
     slot_roles = [slot_role(st) for st, _ in starters]
     def worth(q, r):
         f = fit(q, r)
         m = xmin(q)
-        if m < XI_FLOOR_MIN and fit_now(q) and q["id"] in roles and f >= 0.75:
-            m = XI_FLOOR_MIN
+        if fit_now(q):
+            m += XI_CUP_WEIGHT * cup_share(q)  # his cup minutes per cup match, half weight
+            if m < XI_FLOOR_MIN and q["id"] in roles and f >= 0.75:
+                m = XI_FLOOR_MIN
         return m * f
     value = np.array([[worth(q, r) for q in cands] for r in slot_roles]) if cands else np.zeros((len(slot_roles), 0))
     out = []
@@ -2132,7 +2160,11 @@ def likely_xi(squad: list[dict], lineup: dict | None, gw: int) -> tuple[list[dic
             if j is None or value[k, j] <= 0:
                 continue
             c = cands[j]
-            out.append(dict(row(c, st["x"], st["y"], c["id"] not in before, None), role=slot_roles[k]))
+            o = dict(row(c, st["x"], st["y"], c["id"] not in before, None), role=slot_roles[k])
+            u = cup.get(c["id"])
+            if o["new"] and xmin(c) < 45 and u and u[1]:  # a stand-in: shown with his minutes in his cup starts
+                o.update(xmin=min(90, round(u[3] / u[1])), cupMin=True, cupStarts=u[1])
+            out.append(o)
     chosen = {o["name"] for o in out}
     gone = [q["name"] if q else st["name"] for st, q in starters if (q["name"] if q else st["name"]) not in chosen]
     m = lineup.get("match") or {}

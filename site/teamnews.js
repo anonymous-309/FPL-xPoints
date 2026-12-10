@@ -49,16 +49,17 @@ function foldName(x) { return String(x || '').replace(/ß/g, 'ss').replace(/[ø�
         el('span', { className: 'tn-box top' }), el('span', { className: 'tn-box bottom' }), el('span', { className: 'tn-half' }), el('span', { className: 'tn-circle' }),
         ...t.xi.map((x) => {
           const c = chance.get(x.name);
-          const node = el('span', { className: `tn-p${x.new ? ' new' : ''}${c != null ? ' doubt' : ''}`, title: `${x.name}${x.role ? ' · ' + x.role : ''} · ${x.xmin} expected minutes${x.new ? ' · not in the last league XI' : ''}${c != null ? ' · ' + c + '% chance of playing' : ''}` },
+          const node = el('span', { className: `tn-p${x.new ? ' new' : ''}${c != null ? ' doubt' : ''}`, title: `${x.name}${x.role ? ' · ' + x.role : ''} · ${x.cupMin ? `${x.xmin} minutes a start in his ${x.cupStarts} cup start${x.cupStarts > 1 ? 's' : ''} (stand-in; our expected minutes are for the league)` : `${x.xmin} expected minutes`}${x.new ? ' · not in the last league XI' : ''}${c != null ? ' · ' + c + '% chance of playing' : ''}` },
             el('i', { className: `tn-shirt ${x.pos}` }, c != null ? el('em', { textContent: `${c}%` }) : null),
-            el('b', { textContent: x.name }), el('small', { textContent: `${x.xmin}'` }));
+            el('b', { textContent: x.name }), el('small', { textContent: `${x.cupMin ? '~' : ''}${x.xmin}'` }));
           // keeper at the bottom, team attacking upwards: FotMob's x runs from the team's right (0) to its left (1), so
           // the right back is drawn on the right and the left winger on the left
           node.style.left = `${((1 - x.x) * 100).toFixed(1)}%`;
           node.style.top = `${((1 - x.y) * 100).toFixed(1)}%`;
           return node;
         })),
-      el('p', { className: 'tn-changes' }, changes.length || gone.length ? `Changes from the last league XI${vs ? ' (' + vs + ')' : ''}: in ${changes.map((x) => x.name).join(', ') || '–'}; out ${gone.join(', ') || '–'}` : t.formation ? `Same XI as the last league match${vs ? ' (' + vs + ')' : ''}` : 'No recent line-up: the players with the most expected minutes')) : null;
+      el('p', { className: 'tn-changes' }, changes.length || gone.length ? `Changes from the last league XI${vs ? ' (' + vs + ')' : ''}: in ${changes.map((x) => x.name).join(', ') || '–'}; out ${gone.join(', ') || '–'}` : t.formation ? `Same XI as the last league match${vs ? ' (' + vs + ')' : ''}` : 'No recent line-up: the players with the most expected minutes'),
+        t.xi.some((x) => x.cupMin) ? el('p', { className: 'tn-changes' }, '~ minutes: a stand-in for an absent regular, shown with his average minutes in his cup starts this season') : null) : null;
     return el('article', { className: 'sp-card tn-card' },
       el('div', { className: 'sp-head' },
         el('h2', { textContent: t.name }),
