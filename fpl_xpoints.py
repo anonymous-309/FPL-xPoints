@@ -1909,6 +1909,53 @@ def slot_pos_role(role: str) -> str:
     return {"GK": "GK", "RB": "DEF", "LB": "DEF", "CB": "DEF", "RWB": "DEF", "LWB": "DEF", "ST": "FWD"}.get(role_base(role), "MID")  # a player outside it comes in for a starter of his position we expect at least this many fewer minutes from
 
 
+_PREV_ROLES: dict | None = None
+
+
+def prev_roles() -> dict:
+    """Name key -> {FotMob position id: starts} from earlier seasons' line-ups in the archive (2025-26 so far; FotMob's
+    squad positions are no longer read, and the 2024-25 archive has no line-ups)."""
+    global _PREV_ROLES
+    if _PREV_ROLES is None:
+        _PREV_ROLES = {}
+        root = Path(__file__).resolve().parent / "archive" / "fotmob"
+        for season in HIST_SEASONS:
+            f = root / f"{season}.json.gz"
+            if not f.exists():
+                continue
+            try:
+                for m in json.loads(gzip.decompress(f.read_bytes())).values():
+                    for side in ((m.get("lineup") or {}).get("home") or {}, (m.get("lineup") or {}).get("away") or {}):
+                        for st in side.get("starters") or []:
+                            if len(st) >= 3 and st[1] and st[2]:
+                                c = _PREV_ROLES.setdefault(_name_key(st[1]), {})
+                                c[int(st[2])] = c.get(int(st[2]), 0) + 1
+            except Exception as e:
+                print(f"Earlier line-ups {season} not read ({e})")
+    return _PREV_ROLES
+
+
+def _prev_roles_of(p: dict) -> list[str]:
+    """His roles from earlier seasons, most started first: his name matched as in likely_xi (one clear match only)."""
+    pr = prev_roles()
+    if not pr:
+        return []
+    full, short = _name_key(p.get("fullName") or p["name"]), _name_key(p["name"])
+    hit = pr.get(full) or pr.get(short)
+    if hit is None:
+        # every word of the earlier name in his full name, and his short name in the earlier name (so that "João Pedro"
+        # is not Costinha, João Pedro Loureiro da Costa)
+        fw, sw = set(full.split()), {w for w in short.split() if len(w) > 1}
+        ms = [k for k in pr if k and set(k.split()) <= fw and sw <= set(k.split())]
+        hit = pr[ms[0]] if len(ms) == 1 else None
+    out = []
+    for pid, _ in sorted((hit or {}).items(), key=lambda kv: -kv[1]):
+        r = ROLE_OF(pid)
+        if r not in out:
+            out.append(r)
+    return out
+
+
 def likely_xi(squad: list[dict], lineup: dict | None, gw: int) -> tuple[list[dict], str | None, dict | None]:
     """The club's last league line-up (FotMob: formation and each starter's place), every place filled with the
     players that make expected minutes times fit for the place add up to the most. Without a line-up: the keeper and
@@ -1958,6 +2005,12 @@ def likely_xi(squad: list[dict], lineup: dict | None, gw: int) -> tuple[list[dic
                 return "RST" if st["x"] < 0.5 else "LST"
         return r
 
+    # then his places in earlier seasons, after this season's
+    for q in squad:
+        rs = roles.get(q["id"])
+        prev = _prev_roles_of(q)
+        if prev:
+            roles[q["id"]] = (rs or []) + [r for r in prev if r not in (rs or [])]
     starters = [(st, find(st["name"] or "")) for st in lineup["starters"]]
     for st, q in starters:  # what he played last time is a role of his too
         if q:
