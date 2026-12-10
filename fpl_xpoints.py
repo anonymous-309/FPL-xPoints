@@ -187,8 +187,8 @@ TEAM_ADJ_ALL = os.environ.get("FPL_TEAM_ADJ_ALL", "1") != "0"  # the same for ev
 CONC_COEF: dict = {}
 TEAM_STEPS: dict = {}  # team -> its rating's working at the latest row (see team_features)
 FDR_STEPS: dict = {}  # the same working on the FDR page's shorter window (FDR_HISTORY matches, half-life FDR_HL)
-FDR_HISTORY = int(os.environ.get("FPL_FDR_HISTORY", "76"))
-FDR_HL = float(os.environ.get("FPL_FDR_HL", "24"))
+FDR_HISTORY = int(os.environ.get("FPL_FDR_HISTORY", "38"))
+FDR_HL = float(os.environ.get("FPL_FDR_HL", "12"))
 TEAM_RESET: set = set()  # (team, season index) whose earlier record is dropped, set by team_features
 LEAGUE_XG_FALLBACK = 1.35
 EPS = 1e-3
