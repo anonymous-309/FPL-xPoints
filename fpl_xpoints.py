@@ -1847,7 +1847,7 @@ def club_fixtures(cache: Path, offline: bool) -> dict:
             for club, lu in json.loads(llf.read_text(encoding="utf-8")).items():
                 t = by_key.get(_club(club))
                 if t and lu.get("starters"):
-                    lineups[t["short_name"]] = dict(lu, roles={})
+                    lineups[t["short_name"]] = dict(lu, roles=lu.get("roles") or {})
     if missed:
         print(f"Club fixtures: no cup matches for {', '.join(missed)}")
     for ms in out.values():
@@ -1943,8 +1943,9 @@ def likely_xi(squad: list[dict], lineup: dict | None, gw: int) -> tuple[list[dic
     roles = {}
     for nm, ids in (lineup.get("roles") or {}).items():
         q = find(nm)
-        if q:
-            roles[q["id"]] = [ROLE_OF(int(x)) for x in str(ids).split(",") if x.strip().isdigit()]
+        if q:  # one player under two spellings: his places from both
+            rs = roles.setdefault(q["id"], [])
+            rs += [r for r in (ROLE_OF(int(x)) for x in str(ids).split(",") if x.strip().isdigit()) if r not in rs]
     def slot_role(st):
         """The role of a place in the line-up. FotMob gives wide forwards in a front three a striker's id, so in the
         front line the place's side decides: FotMob's x runs from the team's right (0) to its left (1)."""

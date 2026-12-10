@@ -409,7 +409,7 @@ def run(season: str) -> None:
     _save(g_path, gl)
     print(f"PL -> FotMob-format archive {season}: {added} matches from the PL site, {replaced} FotMob matches given its line-ups and events, {len(fm)} in all")
     try:  # each club's last league line-up, for the likely XI on Team news (FotMob's team pages gave it before)
-        last = {}
+        last, seen = {}, {}
         for mid, m in sorted(store.items(), key=lambda kv: str(kv[1].get("kickoff"))):
             for side, key in (("home", "home_team"), ("away", "away_team")):
                 t = m["lineups"].get(key) or {}
@@ -422,6 +422,12 @@ def run(season: str) -> None:
                 st = [{"name": names.get(str(i), ""), "pid": pos.get(str(i)), "x": round((k + 0.5) / len(row), 3), "y": round(0.1 + 0.8 * li / max(1, len(rows) - 1), 3)}
                       for li, row in enumerate(rows) for k, i in enumerate(row)]
                 last[m[side]] = {"formation": form.get("formation"), "match": {"home": m["home"], "away": m["away"], "t": m.get("kickoff")}, "starters": st}
+                for x in st:  # every place he started in this season, for the likely XI's fit (FotMob's squad positions are gone)
+                    if x["name"] and x["pid"] is not None:
+                        c = seen.setdefault(m[side], {}).setdefault(x["name"], {})
+                        c[x["pid"]] = c.get(x["pid"], 0) + 1
+        for club, lu in last.items():  # his places, most started first (FotMob's positionIds format)
+            lu["roles"] = {nm: ",".join(str(k) for k, _ in sorted(c.items(), key=lambda kv: -kv[1])) for nm, c in seen.get(club, {}).items()}
         (ROOT / "pl" / "last_lineups.json").write_text(json.dumps(last, ensure_ascii=False))
     except Exception as e:
         print(f"Last line-ups not kept ({e})")
