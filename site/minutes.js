@@ -1,3 +1,5 @@
+// search without accents: Guéhi = guehi, Groß = gross
+function foldName(x) { return String(x || '').replace(/ß/g, 'ss').replace(/[øØ]/g, 'o').replace(/[æÆ]/g, 'ae').replace(/[łŁ]/g, 'l').replace(/[đĐ]/g, 'd').replace(/ı/g, 'i').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(); }
 (function () {
   'use strict';
   // Min60 and Min1: his minutes in his recent matches of 60+ and of 1-59 (same last 5 and weights as the usual minutes)
@@ -353,11 +355,11 @@
     if (!state.sort || (state.sort !== 'order' && !columns().some(([k]) => k === state.sort))) { state.sort = 'order'; state.dir = 1; }
     header();
     $('order').setAttribute('aria-pressed', String(state.sort === 'order'));
-    const q = $('search').value.trim().toLowerCase(), team = $('team').value, max = parseFloat($('price').value.replace(',', '.'));
+    const q = foldName($('search').value.trim()), team = $('team').value, max = parseFloat($('price').value.replace(',', '.'));
     const value = sortValue(state.sort);
     const list = state.data.players
       .filter((p) => (!state.pos || p.position === state.pos) && (!team || p.team === team) && (!(max > 0) || p.price <= max)
-        && (!state.flagged || flaggedPlayer(p)) && (!q || p.name.toLowerCase().includes(q) || p.fullName.toLowerCase().includes(q)));
+        && (!state.flagged || flaggedPlayer(p)) && (!q || foldName(p.name).includes(q) || foldName(p.fullName).includes(q)));
     const v = new Map(list.map((p) => [p, value(p)]));
     list.sort((a, b) => { const x = v.get(a), y = v.get(b); return (x < y ? -1 : x > y ? 1 : 0) * state.dir; });
     // rows are drawn a page at a time as you scroll, so the page opens quickly

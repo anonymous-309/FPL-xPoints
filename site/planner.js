@@ -1,3 +1,5 @@
+// search without accents: Guéhi = guehi, Groß = gross
+function foldName(x) { return String(x || '').replace(/ß/g, 'ss').replace(/[øØ]/g, 'o').replace(/[æÆ]/g, 'ae').replace(/[łŁ]/g, 'l').replace(/[đĐ]/g, 'd').replace(/ı/g, 'i').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(); }
 (function () {
   'use strict';
   const $ = (id) => document.getElementById(id);
@@ -1471,9 +1473,9 @@
       return th;
     };
     const fill = () => {
-      const q = search.value.trim().toLowerCase();
+      const q = foldName(search.value.trim());
       const key = state.chooseSort;
-      const list = cands.filter(({ p }) => !q || p.name.toLowerCase().includes(q) || p.team.toLowerCase().includes(q) || (p.fullName || '').toLowerCase().includes(q))
+      const list = cands.filter(({ p }) => !q || foldName(p.name).includes(q) || foldName(p.team).includes(q) || foldName((p.fullName || '')).includes(q))
         .sort((x, y) => (key === 'price' ? y.p.price - x.p.price : y[key] - x[key])).slice(0, 50);
       body.replaceChildren(...list.map(({ p, now, week, total }) => {
         const tr = el('tr', { tabIndex: 0, title: `Bring ${p.name} in for ${o.name}` },

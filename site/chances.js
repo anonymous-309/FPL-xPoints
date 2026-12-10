@@ -1,3 +1,5 @@
+// search without accents: Guéhi = guehi, Groß = gross
+function foldName(x) { return String(x || '').replace(/ß/g, 'ss').replace(/[øØ]/g, 'o').replace(/[æÆ]/g, 'ae').replace(/[łŁ]/g, 'l').replace(/[đĐ]/g, 'd').replace(/ı/g, 'i').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(); }
 (function () {
   'use strict';
   const $ = (id) => document.getElementById(id);
@@ -239,12 +241,12 @@
     if (!state.data) return;
     header();
     $('order').setAttribute('aria-pressed', String(state.sort === 'order'));
-    const gw = $('gw').value, q = $('search').value.trim().toLowerCase(), team = $('team').value, max = parseFloat($('price').value.replace(',', '.'));
+    const gw = $('gw').value, q = foldName($('search').value.trim()), team = $('team').value, max = parseFloat($('price').value.replace(',', '.'));
     const rank = state.sort === 'order' ? XMin.order(state.data, state.overrides) : null;
     const value = (p, d) => (rank ? rank(p) : state.sort === 'name' ? p.name.toLowerCase() : state.sort === 'price' ? p.price : state.sort === 'opp' ? d.opp.join() : d[state.sort]);
     const list = state.data.players
       .filter((p) => p.byGw[gw] && !(state.hideOut && Math.round(p.byGw[gw].pApp1 * 100) === 0 && Math.round(p.byGw[gw].pApp60 * 100) === 0) && (!state.pos || p.position === state.pos) && (!team || p.team === team) && (!(max > 0) || p.price <= max)
-        && (!q || p.name.toLowerCase().includes(q) || p.fullName.toLowerCase().includes(q)))
+        && (!q || foldName(p.name).includes(q) || foldName(p.fullName).includes(q)))
       .flatMap((p) => rowsOf(p, gw).map((d) => [p, d]))
       .sort(([a, da], [b, db]) => { const x = value(a, da), y = value(b, db); return (x < y ? -1 : x > y ? 1 : 0) * state.dir || (da.match || 0) - (db.match || 0); });
     $('table').tBodies[0].replaceChildren(...(list.length ? list.map(([p, d]) => row(p, d))

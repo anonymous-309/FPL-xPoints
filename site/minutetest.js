@@ -1,3 +1,5 @@
+// search without accents: Guéhi = guehi, Groß = gross
+function foldName(x) { return String(x || '').replace(/ß/g, 'ss').replace(/[øØ]/g, 'o').replace(/[æÆ]/g, 'ae').replace(/[łŁ]/g, 'l').replace(/[đĐ]/g, 'd').replace(/ı/g, 'i').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(); }
 // Minutes test: last season laid out as on the Minutes page, one column per weekend (Friday to Monday) and midweek
 // (Tuesday to Thursday), the league match with the minutes he played and, smaller, the xMin given before it, then his
 // cup, European and international matches as chips (minutes_test.json, from the backtest: players [{n name,
@@ -137,13 +139,13 @@
 
   function render() {
     header();
-    const q = $('search').value.trim().toLowerCase(), team = $('team').value, minx = +$('minx').value;
+    const q = foldName($('search').value.trim()), team = $('team').value, minx = +$('minx').value;
     const val = (p) => {
       if (state.sort === 'name') return p.n;
       if (state.sort[0] === 's') { const v = p.bySlot.get(Number(state.sort.slice(1))); return v ? v.lg.reduce((a, m) => a + m.mi, 0) : -1; }
       return p[state.sort];
     };
-    const list = state.data.filter((p) => (!state.pos || p.p === state.pos) && (!team || p.t === team) && (!q || p.n.toLowerCase().includes(q)) && p.xm >= minx);
+    const list = state.data.filter((p) => (!state.pos || p.p === state.pos) && (!team || p.t === team) && (!q || foldName(p.n).includes(q)) && p.xm >= minx);
     list.sort((a, b) => { const x = val(a), y = val(b); return (x < y ? -1 : x > y ? 1 : 0) * state.dir; });
     const all = list.flatMap((p) => p.m);
     $('sum').textContent = all.length

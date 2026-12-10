@@ -1,3 +1,5 @@
+// search without accents: Guéhi = guehi, Groß = gross
+function foldName(x) { return String(x || '').replace(/ß/g, 'ss').replace(/[øØ]/g, 'o').replace(/[æÆ]/g, 'ae').replace(/[łŁ]/g, 'l').replace(/[đĐ]/g, 'd').replace(/ı/g, 'i').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(); }
 (function () {
   'use strict';
   const $ = (id) => document.getElementById(id);
@@ -51,9 +53,9 @@
   }
 
   function render() {
-    const q = $('search').value.trim().toLowerCase();
-    const match = (t) => !q || t.name.toLowerCase().includes(q) || t.team.toLowerCase().includes(q)
-      || [...t.pens, ...t.fk, ...t.corners].some((p) => p.name.toLowerCase().includes(q));
+    const q = foldName($('search').value.trim());
+    const match = (t) => !q || foldName(t.name).includes(q) || foldName(t.team).includes(q)
+      || [...t.pens, ...t.fk, ...t.corners].some((p) => foldName(p.name).includes(q));
     const teams = data.teams.filter(match).sort((a, b) => ($('sort').value === 'pens' ? b.penRate - a.penRate : a.name.localeCompare(b.name)));
     $('grid').replaceChildren(...(teams.length ? teams.map(card) : [el('p', { className: 'sp-none', textContent: 'No team or player matches this search.' })]));
   }

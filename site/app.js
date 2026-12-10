@@ -1,3 +1,5 @@
+// search without accents: Guéhi = guehi, Groß = gross
+function foldName(x) { return String(x || '').replace(/ß/g, 'ss').replace(/[øØ]/g, 'o').replace(/[æÆ]/g, 'ae').replace(/[łŁ]/g, 'l').replace(/[đĐ]/g, 'd').replace(/ı/g, 'i').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(); }
 (function () {
   'use strict';
   const $ = (id) => document.getElementById(id);
@@ -89,7 +91,7 @@
   const decayTotal = (p, gws) => gws.reduce((s, g, k) => s + (p.byGw[g] ? Math.pow(0.85, k) * view(p, g).xpts : 0), 0);
 
   function filtered(gws) {
-    const q = $('search').value.trim().toLowerCase();
+    const q = foldName($('search').value.trim());
     const team = $('team').value;
     const max = parseFloat($('price').value.replace(',', '.'));
     const value = {
@@ -100,7 +102,7 @@
     try { localStorage.setItem('xpoints-order', JSON.stringify({ updatedAt: state.data.updatedAt, ids: sorted.map((p) => p.id) })); } catch (e) { /* the Minutes page falls back to total xPts */ }
     return sorted
       .filter((p) => (!state.pos || p.position === state.pos) && (!team || p.team === team) && (!(max > 0) || p.price <= max)
-        && (!q || p.name.toLowerCase().includes(q) || p.fullName.toLowerCase().includes(q)));
+        && (!q || foldName(p.name).includes(q) || foldName(p.fullName).includes(q)));
   }
 
   function header(gws) {

@@ -1,3 +1,5 @@
+// search without accents: Guéhi = guehi, Groß = gross
+function foldName(x) { return String(x || '').replace(/ß/g, 'ss').replace(/[øØ]/g, 'o').replace(/[æÆ]/g, 'ae').replace(/[łŁ]/g, 'l').replace(/[đĐ]/g, 'd').replace(/ı/g, 'i').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(); }
 // Team news: FPL's flags and news for every club, with a likely XI from our expected minutes.
 (function () {
   'use strict';
@@ -18,7 +20,7 @@
   }
   const kind = (n) => (n.status === 's' ? 'banned' : n.status === 'd' ? 'doubt' : n.status === 'i' || n.status === 'n' ? 'out' : 'other');
   const chanceClass = (c) => (c == null ? '' : c >= 75 ? 'c75' : c >= 50 ? 'c50' : c > 0 ? 'c25' : 'c0');
-  const match = (n) => !state.q || n.name.toLowerCase().includes(state.q);
+  const match = (n) => !state.q || foldName(n.name).includes(state.q);
 
   function newsRow(n) {
     return el('li', { className: `tn-item ${kind(n)}` },
@@ -98,7 +100,7 @@
     $('#team').append(...data.teams.map((t) => el('option', { value: t.short, textContent: t.name })));
     $('#team').value = state.team;
     $('#team').addEventListener('change', (e) => { state.team = e.target.value; render(); });
-    $('#search').addEventListener('input', (e) => { state.q = e.target.value.trim().toLowerCase(); render(); });
+    $('#search').addEventListener('input', (e) => { state.q = foldName(e.target.value.trim()); render(); });
     document.querySelectorAll('[data-sort]').forEach((b) => b.addEventListener('click', () => { state.sort = b.dataset.sort; render(); }));
     $('#status').textContent = `GW${data.gw}${data.deadline ? ' · deadline ' + gmt(data.deadline) + ' GMT' : ''} · FPL news checked ${ago(new Date(data.updatedAt).toISOString())}`;
     render();

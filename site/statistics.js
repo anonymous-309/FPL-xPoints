@@ -1,3 +1,5 @@
+// search without accents: Guéhi = guehi, Groß = gross
+function foldName(x) { return String(x || '').replace(/ß/g, 'ss').replace(/[øØ]/g, 'o').replace(/[æÆ]/g, 'ae').replace(/[łŁ]/g, 'l').replace(/[đĐ]/g, 'd').replace(/ı/g, 'i').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(); }
 (function () {
   'use strict';
   const $ = (id) => document.getElementById(id);
@@ -149,9 +151,9 @@
   function render() {
     if (!state.data) return;
     header();
-    const q = $('search').value.trim().toLowerCase(), team = $('team').value, max = parseFloat($('price').value.replace(',', '.')), mm = parseFloat($('minmins').value) || 0;
+    const q = foldName($('search').value.trim()), team = $('team').value, max = parseFloat($('price').value.replace(',', '.')), mm = parseFloat($('minmins').value) || 0;
     const list = state.data.players.filter((p) => (!state.pos || p.position === state.pos) && (!team || p.team === team)
-      && (!(max > 0) || p.price <= max) && (!q || p.name.toLowerCase().includes(q) || p.fullName.toLowerCase().includes(q)));
+      && (!(max > 0) || p.price <= max) && (!q || foldName(p.name).includes(q) || foldName(p.fullName).includes(q)));
     list.forEach((p) => { p.st = stats(p); });
     const shown = list.filter((p) => p.st.mins >= mm)
       .sort((a, b) => { const x = val(a, state.sort) ?? -1, y = val(b, state.sort) ?? -1; return (x < y ? -1 : x > y ? 1 : 0) * state.dir; });

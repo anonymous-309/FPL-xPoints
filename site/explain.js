@@ -1,3 +1,5 @@
+// search without accents: Guéhi = guehi, Groß = gross
+function foldName(x) { return String(x || '').replace(/ß/g, 'ss').replace(/[øØ]/g, 'o').replace(/[æÆ]/g, 'ae').replace(/[łŁ]/g, 'l').replace(/[đĐ]/g, 'd').replace(/ı/g, 'i').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(); }
 // Worked example on the How it works page: every player's xPoints for the next gameweek, part by part.
 (function () {
   'use strict';
@@ -42,10 +44,10 @@
   function render() {
     if (!data) return;
     header();
-    const q = $('player').value.trim().toLowerCase(), hide = $('hideOut').checked;
+    const q = foldName($('player').value.trim()), hide = $('hideOut').checked;
     const list = data.players.filter((p) => p.byGw[gw] && (!state.pos || p.position === state.pos)
       && (!hide || p.byGw[gw].pApp1 >= 0.005)
-      && (!q || p.name.toLowerCase().includes(q) || p.fullName.toLowerCase().includes(q) || p.team.toLowerCase() === q))
+      && (!q || foldName(p.name).includes(q) || foldName(p.fullName).includes(q) || foldName(p.team) === q))
       .sort((a, b) => { const x = value(a, a.byGw[gw], state.sort), y = value(b, b.byGw[gw], state.sort); return (x < y ? -1 : x > y ? 1 : 0) * state.dir; });
     const rows = list.map((p) => {
       const d = p.byGw[gw];

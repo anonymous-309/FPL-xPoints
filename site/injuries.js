@@ -1,3 +1,5 @@
+// search without accents: Guéhi = guehi, Groß = gross
+function foldName(x) { return String(x || '').replace(/ß/g, 'ss').replace(/[øØ]/g, 'o').replace(/[æÆ]/g, 'ae').replace(/[łŁ]/g, 'l').replace(/[đĐ]/g, 'd').replace(/ı/g, 'i').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(); }
 (function () {
   'use strict';
   const $ = (id) => document.getElementById(id);
@@ -25,9 +27,9 @@
   }
 
   function render() {
-    const q = $('search').value.trim().toLowerCase(), team = $('team').value, type = $('type').value;
+    const q = foldName($('search').value.trim()), team = $('team').value, type = $('type').value;
     const list = state.log.filter((r) => (!state.show || (state.show === 'out' ? r.status === 'out' : r.status !== 'out'))
-      && (!team || r.team === team) && (!type || (type === 'Added by admin' ? r.manual : r.type === type)) && (!q || r.name.toLowerCase().includes(q)));
+      && (!team || r.team === team) && (!type || (type === 'Added by admin' ? r.manual : r.type === type)) && (!q || foldName(r.name).includes(q)));
     $('table').tBodies[0].replaceChildren(...(list.length ? list.flatMap(rows)
       : [el('tr', {}, el('td', { colSpan: 6, className: 'none', textContent: 'No absences match these filters.' }))]));
     const out = state.log.filter((r) => r.status === 'out').length;
