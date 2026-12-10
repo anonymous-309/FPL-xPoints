@@ -30,8 +30,13 @@
     const word = att ? 'ghi' : 'để thủng';
     const lvl = T.promoted ? (att ? T.beliefAtt : T.beliefDef) : 1;
     const lines = [];
+    const xgOnly = T.promoted && (data.settings || {}).promotedXgOnly;
     [['xg', 'bàn thắng kỳ vọng', att ? T.sumXg : T.sumXga, T.fakeX, T.leagueXg, att ? T.att : T.def],
-      ['g', 'bàn thắng thật', att ? T.sumGf : T.sumGa, T.fakeG, T.leagueGoals, att ? T.attG : T.defG]].forEach(([, name, sum, k, lg, out]) => {
+      ['g', 'bàn thắng thật', att ? T.sumGf : T.sumGa, T.fakeG, T.leagueGoals, att ? T.attG : T.defG]].forEach(([kind, name, sum, k, lg, out]) => {
+      if (kind === 'g' && xgOnly) {
+        lines.push(p(`${T.name} là đội mới lên hạng nên chỉ dùng bàn thắng kỳ vọng: với ít trận, số bàn thật dao động quá mạnh. Con số theo bàn thật lấy bằng con số theo bàn thắng kỳ vọng, ${n2(out)}.`));
+        return;
+      }
       const real = T.realWeight > 0 ? sum / T.realWeight : null;
       lines.push(p(`Tính theo ${name}: riêng phần thật, ${T.name} ${word} ${n2(sum)} ÷ ${n2(T.realWeight)} = ${n2(real)} mỗi trận, bằng ${n2(real !== null ? real / lg : null)} lần trung bình giải.`));
       lines.push(f(`(${n2(sum)} + ${n2(k)} trận ảo × mức ${n2(lvl)} × trung bình giải ${n2(lg)}) ÷ (${n2(T.realWeight)} trận thật + ${n2(k)} trận ảo) ÷ ${n2(lg)} = ${n2(out)}`));
@@ -85,6 +90,7 @@
           ...ratingLines(O, 'att')),
         sec(h('Bước 3. Trộn bàn thật và bàn thắng kỳ vọng'),
           p(`Mỗi sức mạnh có hai con số (theo bàn thật và theo bàn thắng kỳ vọng). Hai số được gộp lại với ${Math.round(w * 100)}% dựa vào bàn thật và ${Math.round((1 - w) * 100)}% dựa vào bàn thắng kỳ vọng. Vì mô hình làm việc với tỉ số, phép trộn là nhân lũy thừa:`),
+          (T.promoted || O.promoted) && (S.promotedXgOnly) ? p(`Với đội mới lên hạng (${[T, O].filter((x) => x.promoted).map((x) => x.name).join(', ')}), hai con số bằng nhau nên kết quả chính là con số theo bàn thắng kỳ vọng.`) : null,
           f(`Phòng ngự ${m.team} = (${n2(m.defG)} mũ ${n2(w)}) × (${n2(m.defX)} mũ ${n2(1 - w)}) = ${n3(defMix)}`),
           f(`Tấn công ${m.opp} = (${n2(m.oppAttG)} mũ ${n2(w)}) × (${n2(m.oppAttX)} mũ ${n2(1 - w)}) = ${n3(attMix)}`)),
         sec(h(`Bước 4. Số bàn ${m.team} dự kiến để thủng`),

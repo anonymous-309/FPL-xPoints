@@ -97,7 +97,7 @@ PEN_SAVE_PTS = 5
 PEN_MISS_PTS = -2
 OWN_GOAL_PTS = -2
 
-HL_LONG, HL_SHORT, HL_MIN_SHORT, HL_MIN_LONG, HL_TEAM = float(os.environ.get("FPL_HL_LONG", "12")), 4, 2, 8, float(os.environ.get("FPL_HL_TEAM", "12"))  # team ratings: half-life 12 over the latest 38 matches (back from 24 over 76 on 10 Dec 2026, to compare with the bookmakers; 76/24 tested a little better on 2025-26, level on 2024-25)
+HL_LONG, HL_SHORT, HL_MIN_SHORT, HL_MIN_LONG, HL_TEAM = float(os.environ.get("FPL_HL_LONG", "12")), 4, 2, 8, float(os.environ.get("FPL_HL_TEAM", "24"))  # team ratings: half-life 24 over the latest 76 matches (Dec 2026; tested against 38/12, 38/19, 38/24: best on 2025-26, level on 2024-25)
 K_PLAYER, K_SHORT, K_FINISH, K_TEAM, K_TEAM_GOALS, K_RED, K_PEN = 5.0, 2.0, 15.0, 4.0, 8.0, 40.0, 60.0
 # Midfielders are split in two by their recent touches in the opposition box per 90 for the average his goals and
 # assists record is padded with: attacking (wingers, No. 10s, a midfielder playing up front) at MID_ATTACK_BOX or more,
@@ -147,6 +147,8 @@ PROMOTED_CHAIN = os.environ.get("FPL_PROMOTED_CHAIN", "1") != "0"  # on since De
 # "0": no made-up league-average matches for the other teams (their own record only)
 ESTABLISHED_K = os.environ.get("FPL_ESTABLISHED_K", "1") != "0"
 # "1": a promoted side also gets the other teams' league-average made-up matches (4 for xG, 8 for goals), on top of its own
+PROMOTED_XG_ONLY = os.environ.get("FPL_PROMOTED_XG_ONLY", "1") != "0"  # a newly promoted side's ratings on xG alone (real goals too noisy on a few matches), its whole first season
+PROMOTED_NOW: set = set()  # (team, season period) of newly promoted sides, from team_features
 PROMOTED_PLUS_K = os.environ.get("FPL_PROMOTED_PLUS_K", "0") != "0"  # real matches per made-up match taken away
 # The starting belief: "fixed" (PROMOTED_ATT / PROMOTED_DEF for every promoted side) or "champ": half that, half the
 # side's own Championship xG and xGA per match (archive/championship_xg.csv) scaled to the Premier League by the average
@@ -185,8 +187,8 @@ TEAM_ADJ_ALL = os.environ.get("FPL_TEAM_ADJ_ALL", "1") != "0"  # the same for ev
 CONC_COEF: dict = {}
 TEAM_STEPS: dict = {}  # team -> its rating's working at the latest row (see team_features)
 FDR_STEPS: dict = {}  # the same working on the FDR page's shorter window (FDR_HISTORY matches, half-life FDR_HL)
-FDR_HISTORY = int(os.environ.get("FPL_FDR_HISTORY", "38"))
-FDR_HL = float(os.environ.get("FPL_FDR_HL", "12"))
+FDR_HISTORY = int(os.environ.get("FPL_FDR_HISTORY", "76"))
+FDR_HL = float(os.environ.get("FPL_FDR_HL", "24"))
 TEAM_RESET: set = set()  # (team, season index) whose earlier record is dropped, set by team_features
 LEAGUE_XG_FALLBACK = 1.35
 EPS = 1e-3
@@ -202,7 +204,7 @@ PEN_CONVERSION, PEN_XG = 0.79, 0.79  # a penalty is worth 0.79 xG (FotMob / Opta
 PEN_SAVE_SHARE = 0.12  # share of penalties saved, used until penalties are counted
 SET_PIECE_COLS = {"penalties_order": "pen_order", "direct_freekicks_order": "fk_order", "corners_and_indirect_freekicks_order": "corner_order"}
 HL_FINISH, K_XGOT, K_FINISH_XG = float(os.environ.get("FPL_HL_FINISH", "12")), 8.0, 15.0  # finishing: same half-life as the rest, shrunk by xG volume
-TEAM_HISTORY = int(os.environ.get("FPL_TEAM_HISTORY", "38"))  # the team ratings' latest matches
+TEAM_HISTORY = int(os.environ.get("FPL_TEAM_HISTORY", "76"))  # the team ratings' latest matches
 HISTORY_MATCHES = int(os.environ.get("FPL_HISTORY", "38"))  # every decayed record uses only each player's or team's latest 38 matches
 PEN_XGOT_SCORED, PEN_XGOT_MISSED = 0.95, 0.3   # rough xGOT of a scored and a missed penalty (FotMob rates each one by where it went)
 HL_ROLE, ROLE_MIN_90S = 6, 3.0  # playing role from recent matches, needs about 270 recent minutes
@@ -797,6 +799,11 @@ def team_features(df: pd.DataFrame) -> pd.DataFrame:
     snd = team_pre(keys, t["nd"].to_numpy(float), periods)
     t["dc_made"] = ((team_pre(keys, t["dcm"].to_numpy(float), periods) + K_TEAM * t["league_dc"]) / (snd + K_TEAM)) / t["league_dc"]
     t["dc_allowed"] = ((team_pre(keys, t["dca"].to_numpy(float), periods) + K_TEAM * t["league_dc"]) / (snd + K_TEAM)) / t["league_dc"]
+    PROMOTED_NOW.clear()
+    PROMOTED_NOW.update((a, int(b // 100)) for a, b, p in zip(t["team"], t["tf"], prom) if p)
+    if PROMOTED_XG_ONLY:  # goals ratios set to the xG ones: every real goals / xG mix of this side is then xG alone
+        t["att_g_ratio"] = np.where(prom, t["att_ratio"], t["att_g_ratio"])
+        t["def_g_ratio"] = np.where(prom, t["def_ratio"], t["def_g_ratio"])
     out = t[["team", "tf", "att_ratio", "def_ratio", "att_g_ratio", "def_g_ratio", "league_g", "sot_att", "sot_def", "dc_made", "dc_allowed"]]
     # each team's working at its latest row (the rating its next match uses), for the Team odds page's Steps tab
     TEAM_STEPS.clear()
@@ -4350,7 +4357,10 @@ def report(pred: pd.DataFrame, out_csv: Path) -> pd.DataFrame:
     gw.to_csv(out_csv, index=False)
     if {"p_cs", "conc90", "ga", "fixture"} <= set(pred.columns):  # team odds per match, for checking the team ratings
         (pred.dropna(subset=["ga"]).groupby(["season", "fixture", "team"], as_index=False)
-         .agg(GW=("GW", "first"), p_cs=("p_cs", "first"), conc90=("conc90", "first"), ga=("ga", "first"), gf=("gf", "first"))
+         .agg(GW=("GW", "first"), p_cs=("p_cs", "first"), conc90=("conc90", "first"), ga=("ga", "first"), gf=("gf", "first"),
+              opp=("opp", "first"), tf=("tf", "first") if "tf" in pred else ("GW", "first"))
+         .assign(prom=lambda d: [(a, int(b // 100)) in PROMOTED_NOW for a, b in zip(d["team"], d["tf"])],
+                 opp_prom=lambda d: [(a, int(b // 100)) in PROMOTED_NOW for a, b in zip(d["opp"], d["tf"])])
          .to_csv(out_csv.with_name(out_csv.stem.replace("backtest_", "teams_") + ".csv"), index=False))
 
     regular = gw[gw["min_long"] >= 45]
@@ -5936,7 +5946,7 @@ def export_site(data_dir: Path, seasons: list[str], horizon: int, out_dir: Path,
                  "oppAttX": round(float(r["opp_att"]), 4), "oppAttG": round(float(r["opp_att_g"]), 4),
                  "conc": round(float(r["conc90"]), 3), "cs": round(float(r["p_cs"]), 4)} for _, r in fxr.iterrows()]
         steps = {"mixGoals": w, "conc": CONC_COEF, "teams": TEAM_STEPS, "matches": rows,
-                 "settings": {"halfLife": HL_TEAM, "history": TEAM_HISTORY, "kTeam": K_TEAM, "kTeamGoals": K_TEAM_GOALS,
+                 "settings": {"halfLife": HL_TEAM, "history": TEAM_HISTORY, "promotedXgOnly": PROMOTED_XG_ONLY, "kTeam": K_TEAM, "kTeamGoals": K_TEAM_GOALS,
                               "promotedK": PROMOTED_K, "promotedKMin": PROMOTED_K_MIN, "promotedKStep": PROMOTED_K_STEP,
                               "adjustUntil": TEAM_ADJ_UNTIL, "leagueMode": LEAGUE_MODE}}
         (out_dir / "team_steps.json").write_text(json.dumps(steps, separators=(",", ":")), encoding="utf-8")
@@ -6137,7 +6147,7 @@ def tune(data_dir: Path, seasons: list[str], step: int, offline: bool) -> None:
             row["ManUtd_cs"] = lookup.get("Man Utd", np.nan)
             row["ManCity_cs"] = lookup.get("Man City", np.nan)
         rows.append(row)
-    HL_TEAM, TEAM_CARRY, TEAM_WINDOW = float(os.environ.get("FPL_HL_TEAM", "12")), 1.0, 0
+    HL_TEAM, TEAM_CARRY, TEAM_WINDOW = float(os.environ.get("FPL_HL_TEAM", "24")), 1.0, 0
     print("\n=== Team rating comparison, lower logloss and market_MAE are better ===")
     print(pd.DataFrame(rows).round(4).to_string(index=False))
 
