@@ -2101,6 +2101,8 @@ def likely_xi(squad: list[dict], lineup: dict | None, gw: int) -> tuple[list[dic
             f = 0.6 if any(role_base(role) in ROLE_NEAR.get(role_base(r), ()) for r in rs) else 0
         if role == "GK" or q["position"] == "GK":
             f = f if role == "GK" and q["position"] == "GK" else 0
+        elif f <= 0:  # never a place left empty: when no one has played it, a player of its FPL position, else anyone
+            f = 0.25 if slot_pos_role(role) == q["position"] else 0.1
         return f * (1.08 if last_slot.get(q["id"]) == role else 1)
 
     # The XI: every place of the last line-up filled so that expected minutes times fit add up to the most (an
