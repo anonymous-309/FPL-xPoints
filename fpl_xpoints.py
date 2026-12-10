@@ -1653,11 +1653,13 @@ ESPN_INTL_NAMES = {"fifa.friendly": "Friendly", "uefa.nations": "Nations League"
                    "fifa.worldq.uefa": "WC qualifier", "uefa.euroq": "Euro qualifier"}
 
 
-def espn_summary(cache: Path, slug: str, eid: str) -> dict:
+def espn_summary(cache: Path, slug: str, eid: str, want_pos: bool = False) -> dict:
     """An ESPN match: {"t": kick-off, "done": finished, "teams": {team: {athlete id: [name, minutes]}}}, kept in the cache once finished."""
     f = cache / "espn" / f"ev_{eid}.json"
     if f.exists():
-        return json.loads(f.read_text())
+        old = json.loads(f.read_text())
+        if "pos" in old or not want_pos:
+            return old
     d = _espn(f"{ESPN_SITE}/{slug}/summary?event={eid}")
     comp = ((d.get("header") or {}).get("competitions") or [{}])[0]
     st = (comp.get("status") or {}).get("type") or {}
@@ -1667,10 +1669,42 @@ def espn_summary(cache: Path, slug: str, eid: str) -> dict:
     for r in d.get("rosters") or []:
         team = (r.get("team") or {}).get("displayName") or ""
         out["teams"][team] = {str((p.get("athlete") or {}).get("id")): [(p.get("athlete") or {}).get("displayName"), _espn_mins(p, end)] for p in r.get("roster") or [] if p.get("athlete")}
+        # starters' places (ESPN's slot names, read with the formation), for the likely XI
+        out.setdefault("pos", {})[str((r.get("team") or {}).get("id"))] = {
+            (p.get("athlete") or {}).get("displayName"): [(p.get("position") or {}).get("abbreviation"), r.get("formation")]
+            for p in r.get("roster") or [] if p.get("starter") and p.get("athlete")}
     if out["done"]:
         f.parent.mkdir(parents=True, exist_ok=True)
         f.write_text(json.dumps(out, ensure_ascii=False))
     return out
+
+
+def espn_place(abbr: str | None, formation: str | None) -> int | None:
+    """An ESPN starter's slot (G, RB, CD-L, LM, AM-R, CF-L, F...) as a FotMob position id. ESPN names midfield slots by
+    the formation: in a 4-2-3-1 its LM and RM are the two holding midfielders, in a 4-3-3 the side central ones, in a
+    back three the wing-backs."""
+    a, fm = str(abbr or ""), str(formation or "")
+    base = {"G": 11, "RB": 32, "CD-R": 34, "CD": 35, "CD-L": 36, "LB": 38, "RWB": 51, "LWB": 59, "DM": 65, "DM-R": 64, "DM-L": 66,
+            "RM": 71, "CM-R": 73, "CM": 75, "CM-L": 77, "LM": 79, "RW": 83, "AM-R": 84, "AM": 85, "AM-L": 86, "LW": 87,
+            "RF": 83, "LF": 87, "CF-R": 104, "CF": 115, "F": 115, "CF-L": 106}
+    if a not in base:
+        return None
+    parts = [int(x) for x in fm.split("-") if x.isdigit()]
+    if parts and parts[0] == 5 and a in ("RB", "LB"):
+        return 51 if a == "RB" else 59
+    if parts and parts[0] == 3 and a in ("RM", "LM"):
+        return 51 if a == "RM" else 59
+    if len(parts) >= 3 and parts[0] == 3 and parts[1] == 4 and a in ("CM-R", "CM-L"):  # 3-4-x: the central pair
+        return 64 if a == "CM-R" else 66
+    if fm.startswith("3-4-2") and a in ("CF-R", "CF-L"):  # the two behind the striker
+        return 84 if a == "CF-R" else 86
+    if fm.startswith("4-2-3") and a in ("RM", "LM"):
+        return 64 if a == "RM" else 66
+    if fm.startswith("4-2-3") and a in ("AM-R", "AM-L"):  # the wide men of the three behind the striker
+        return 83 if a == "AM-R" else 87
+    if fm in ("4-3-3", "4-1-2-3", "4-2-1-3") and a in ("RM", "LM", "CM"):
+        return {"RM": 73, "LM": 77, "CM": 65}[a]
+    return base[a]
 
 
 def _espn_mins(p: dict, end: int) -> int:
@@ -1848,6 +1882,36 @@ def club_fixtures(cache: Path, offline: bool) -> dict:
                 t = by_key.get(_club(club))
                 if t and lu.get("starters"):
                     lineups[t["short_name"]] = dict(lu, roles=lu.get("roles") or {})
+        # their places in this season's cup and European matches (ESPN), after the league ones
+        for tid, rec in clubs.items():
+            short = teams[tid]["short_name"]
+            if short not in lineups:
+                continue
+            cup = {}
+            for e in rec.get("fixtures") or []:
+                lg = e.get("league") if isinstance(e.get("league"), dict) else {}
+                slug = lg.get("slug") or ""
+                c = (e.get("competitions") or [{}])[0]
+                done = bool((((c.get("status") or e.get("status") or {}).get("type")) or {}).get("completed"))
+                if slug not in ESPN_COMPS or not done or str(e.get("date") or "") < f"{CURRENT_SEASON[:4]}-07-01":
+                    continue
+                try:
+                    sm = espn_summary(cache, slug, str(e["id"]), want_pos=not offline)
+                except Exception as ex:
+                    print(f"ESPN line-up {e.get('id')} not read ({ex})")
+                    continue
+                for nm, (abbr, fm) in ((sm.get("pos") or {}).get(str(rec["espn"])) or {}).items():
+                    pid = espn_place(abbr, fm)
+                    if nm and pid:
+                        cc = cup.setdefault(nm, {})
+                        cc[pid] = cc.get(pid, 0) + 1
+            rl = lineups[short].setdefault("roles", {})
+            for nm, cc in cup.items():
+                have = [x for x in str(rl.get(nm) or "").split(",") if x]
+                more = [str(k) for k, _ in sorted(cc.items(), key=lambda kv: -kv[1]) if str(k) not in have]
+                rl[nm] = ",".join(have + more)
+            if cup:
+                print(f"Likely XI {short}: places from {len(cup)} players' cup starts")
     if missed:
         print(f"Club fixtures: no cup matches for {', '.join(missed)}")
     for ms in out.values():
