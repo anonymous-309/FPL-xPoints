@@ -77,6 +77,7 @@
         sec(h('Bước 0. Những con số dùng chung'),
           p(`Trung bình giải: một đội ghi ${n2(T.leagueGoals)} bàn thật và ${n2(T.leagueXg)} bàn thắng kỳ vọng mỗi trận. Ở cấp cả giải, trung bình tấn công và phòng ngự bằng nhau.`),
           p(`Mỗi đội dùng tối đa ${S.history} trận gần nhất. Trận càng cũ càng được tính nhẹ: mỗi trận lùi về quá khứ nhân thêm ${n3(decay)}, nên trận cách ${S.halfLife} trận chỉ còn tính một nửa.`),
+          S.npXg ? p(`Bàn thắng kỳ vọng ở đây là trung bình của xG đầy đủ và xG không tính penalty (npxG): mỗi quả penalty chỉ được tính ${n2(0.79 * (1 - S.npXg))} thay vì 0,79, để may rủi được hay không được hưởng penalty ảnh hưởng ít hơn. Penalty trung bình của cả giải vẫn được cộng lại qua mức gốc ở bước 4.`) : null,
           p(`${T.name} đã đá ${Math.round(T.played)} trận mùa này; tính cả trọng số, số trận thật của ${T.name} bằng ${n2(T.realWeight)} trận.`),
           T.adjusted ? p(`Vì ${T.name} chưa đá đủ ${S.adjustUntil} trận mùa này, mỗi trận mùa này được chuẩn hoá trước: số bàn trong trận được chia cho sức mạnh của đối thủ trước trận đó và hệ số sân nhà hoặc sân khách, để một chuỗi trận gặp đối thủ mạnh không làm đội bị đánh giá thấp.`) : null),
         sec(h(`Bước 1. Sức phòng ngự của ${m.team}`),

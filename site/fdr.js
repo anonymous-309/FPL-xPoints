@@ -18,7 +18,7 @@
   // coming matches at that venue); as in FPL's own table, the 2 strongest are 5, the next 10 are 4, the next 17 are 3 and the last 11 are 2
   // (the spread of FPL's own ratings).
   // A club's strength: the model's expected goals for and against a match over its coming matches at that venue.
-  // The model mixes real goals (70%) and xG (30%), recent matches weighing more.
+  // The model mixes real goals (30%), xG (35%) and non-penalty xG (35%), recent matches weighing more.
   const STRENGTH = {
     overall: { f: (s) => s.xgf - s.xga, show: (v) => (v >= 0 ? '+' : '') + v.toFixed(2), head: 'For − against' }, // scores more, concedes less
     attack: { f: (s) => -s.xga, show: (v) => (-v).toFixed(2), head: 'Concedes' }, // our goals depend on their defence
@@ -43,14 +43,14 @@
       const lg = data.ratingLeague || 1.4, e = data.ratingHome || 1.1;
       const xgf = lg * r.att * (home ? e : 1 / e), xga = lg * r.def * (home ? 1 / e : e);
       const mix = Math.round((data.ratingMix ?? 0.3) * 100), [wn, hl] = data.ratingWindow || [38, 12];
-      return { xgf, xga, text: `expected goals a match against an average side ${home ? 'at home' : 'away'}: ${xgf.toFixed(2)} scored, ${xga.toFixed(2)} conceded (team ratings: latest ${wn} matches, half-life ${hl}, real goals ${mix}%, xG ${100 - mix}%, opponents and venue put level)` };
+      return { xgf, xga, text: `expected goals a match against an average side ${home ? 'at home' : 'away'}: ${xgf.toFixed(2)} scored, ${xga.toFixed(2)} conceded (team ratings: latest ${wn} matches, half-life ${hl}, real goals ${mix}%, xG ${(100 - mix) / 2}%, non-penalty xG ${(100 - mix) / 2}%, opponents and venue put level)` };
     }
     const t = data.teams[short];
     const base = avgOf(data.gws.flatMap((g) => t[g] || []));
     const e = homeEdge();
     const k = (home ? 1 : -1) * VENUE_WEIGHT;
     const xgf = base.xgf + k * e.xgf, xga = base.xga + k * e.xga;
-    return { xgf, xga, text: `expected goals a match ${home ? 'at home' : 'away'}: ${xgf.toFixed(2)} scored, ${xga.toFixed(2)} conceded (all its coming matches, half the league's home edge ${home ? 'added' : 'taken off'}; model: real goals 30%, xG 70%, recent matches weigh more)` };
+    return { xgf, xga, text: `expected goals a match ${home ? 'at home' : 'away'}: ${xgf.toFixed(2)} scored, ${xga.toFixed(2)} conceded (all its coming matches, half the league's home edge ${home ? 'added' : 'taken off'}; model: real goals 30%, xG 35%, non-penalty xG 35%, recent matches weigh more)` };
   }
   function strength(kind) {
     const list = [];
@@ -73,7 +73,7 @@
       return el('div', { className: 'fdr-rank' }, el('table', { className: 'minutes' },
         el('caption', { textContent: name }),
         el('thead', {}, el('tr', {}, el('th', { scope: 'col', className: 'num', textContent: '#' }), el('th', { scope: 'col', textContent: 'Opponent' }),
-          el('th', { scope: 'col', className: 'num', textContent: STRENGTH[kind].head, title: 'Expected goals a match (model: real goals 30%, xG 70%)' }))),
+          el('th', { scope: 'col', className: 'num', textContent: STRENGTH[kind].head, title: 'Expected goals a match (model: real goals 30%, xG 35%, non-penalty xG 35%)' }))),
         el('tbody', {}, ...list.map((x, i) => el('tr', { title: `${data.names[x.short] || x.short} ${x.home ? 'at home' : 'away'}, FDR ${x.tier}. ${x.s.text}` },
           el('td', { className: 'num', textContent: String(i + 1) }),
           el('td', {}, el('span', { className: `fdr-m r${x.tier}` }, el('b', { textContent: `${x.short} (${x.home ? 'A' : 'H'})` }), el('small', { textContent: String(x.tier) }))),

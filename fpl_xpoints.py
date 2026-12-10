@@ -148,7 +148,9 @@ PROMOTED_CHAIN = os.environ.get("FPL_PROMOTED_CHAIN", "1") != "0"  # on since De
 ESTABLISHED_K = os.environ.get("FPL_ESTABLISHED_K", "1") != "0"
 # "1": a promoted side also gets the other teams' league-average made-up matches (4 for xG, 8 for goals), on top of its own
 PROMOTED_XG_ONLY = os.environ.get("FPL_PROMOTED_XG_ONLY", "1") != "0"  # a newly promoted side's ratings on xG alone (real goals too noisy on a few matches), its whole first season
-PROMOTED_NOW: set = set()  # (team, season period) of newly promoted sides, from team_features
+PROMOTED_NOW: set = set()
+TEAM_NP_XG = float(os.environ.get("FPL_TEAM_NP_XG", "0.5"))  # share of penalty xG taken out of the team ratings' xG (0 = xG, 1 = npxG, 0.5 = half xG, half npxG). Dec 2026: 0.5, with real goals 30% that is goals 30%, xG 35%, npxG 35%: a little better on 2025-26 and 2024-25
+TEAM_NP_G = float(os.environ.get("FPL_TEAM_NP_G", "0"))  # the same for real goals (penalties back in through the league average); 1 was worse on 2024-25
 PROMOTED_PLUS_K = os.environ.get("FPL_PROMOTED_PLUS_K", "0") != "0"  # real matches per made-up match taken away
 # The starting belief: "fixed" (PROMOTED_ATT / PROMOTED_DEF for every promoted side) or "champ": half that, half the
 # side's own Championship xG and xGA per match (archive/championship_xg.csv) scaled to the Premier League by the average
@@ -644,9 +646,17 @@ def team_features(df: pd.DataFrame) -> pd.DataFrame:
                        xo_x=hist["core_xgot"].fillna(0.0) if "core_xgot" in hist else 0.0)
     hist = hist.assign(sot_np=(hist["core_sot"].fillna(0) - hist["core_pen_scored"].fillna(0) - hist["core_pen_missed"].fillna(0)).clip(lower=0)
                        if "core_sot" in hist else 0.0, has_c=hist["has_core"].astype(float) if "has_core" in hist else 0.0)
+    hist = hist.assign(pk_x=(hist["core_pen_scored"].fillna(0) + hist["core_pen_missed"].fillna(0)) if "core_pen_scored" in hist else 0.0,
+                       pg_x=hist["core_pen_scored"].fillna(0) if "core_pen_scored" in hist else 0.0)
     fx = (hist.groupby(["season", "fixture", "team", "opp", "tf"], as_index=False)
           .agg(xg=("expected_goals", "sum"), gf=("gf", "first"), sot=("sot_np", "sum"), ns=("has_c", "max"), xo=("xo_x", "sum"),
-               dcm=("dc_x", lambda x: x.sum(min_count=1))))
+               dcm=("dc_x", lambda x: x.sum(min_count=1)), pk=("pk_x", "sum"), pg=("pg_x", "sum")))
+    if TEAM_NP_XG or TEAM_NP_G:  # penalties out: counted where Core Insights has them (from 2024-25), else the league's average per match
+        kn = fx["ns"] > 0
+        rate = float(fx.loc[kn, "pk"].mean()) if kn.sum() > 100 else 0.12
+        conv = float(fx.loc[kn, "pg"].sum() / max(fx.loc[kn, "pk"].sum(), 1)) if kn.sum() > 100 else PEN_CONVERSION
+        fx["xg"] = (fx["xg"] - TEAM_NP_XG * np.where(kn, fx["pk"], rate) * PEN_XG).clip(lower=0)
+        fx["gf"] = (fx["gf"].fillna(0.0) - TEAM_NP_G * np.where(kn, fx["pg"], rate * conv)).clip(lower=0)
     fx["nd"] = fx["dcm"].notna().astype(float)
     fx["dcm"] = fx["dcm"].fillna(0.0)
     fx["gf"] = fx["gf"].fillna(0.0)
@@ -5946,7 +5956,7 @@ def export_site(data_dir: Path, seasons: list[str], horizon: int, out_dir: Path,
                  "oppAttX": round(float(r["opp_att"]), 4), "oppAttG": round(float(r["opp_att_g"]), 4),
                  "conc": round(float(r["conc90"]), 3), "cs": round(float(r["p_cs"]), 4)} for _, r in fxr.iterrows()]
         steps = {"mixGoals": w, "conc": CONC_COEF, "teams": TEAM_STEPS, "matches": rows,
-                 "settings": {"halfLife": HL_TEAM, "history": TEAM_HISTORY, "promotedXgOnly": PROMOTED_XG_ONLY, "kTeam": K_TEAM, "kTeamGoals": K_TEAM_GOALS,
+                 "settings": {"halfLife": HL_TEAM, "history": TEAM_HISTORY, "promotedXgOnly": PROMOTED_XG_ONLY, "npXg": TEAM_NP_XG, "npGoals": TEAM_NP_G, "kTeam": K_TEAM, "kTeamGoals": K_TEAM_GOALS,
                               "promotedK": PROMOTED_K, "promotedKMin": PROMOTED_K_MIN, "promotedKStep": PROMOTED_K_STEP,
                               "adjustUntil": TEAM_ADJ_UNTIL, "leagueMode": LEAGUE_MODE}}
         (out_dir / "team_steps.json").write_text(json.dumps(steps, separators=(",", ":")), encoding="utf-8")
