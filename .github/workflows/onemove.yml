@@ -1,0 +1,27 @@
+name: Goal gap test
+on: workflow_dispatch
+jobs:
+  bt:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        v: ["current|l_shots,l_kp,form_xg,gap_team_att,gap_opp_def", "oppgap|l_shots,l_kp,form_xg,gap_team_att"]
+        seasons: ["2023-24 2024-25 2025-26", "2023-24 2024-25"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - uses: actions/cache/restore@v4
+        with:
+          path: fpl_data/20*
+          key: fpl-history-v1
+      - run: python fpl_xpoints.py download
+      - run: |
+          IFS='|' read -r TAG GD <<< "${{ matrix.v }}"
+          FPL_GOAL_DROP=$GD PYTHONWARNINGS=ignore python fpl_xpoints.py backtest --seasons ${{ matrix.seasons }} > bt.txt 2>&1 || tail -40 bt.txt
+          S=$(echo "${{ matrix.seasons }}" | awk '{print $NF}')
+          python tools/_geval.py goals_dump.csv "$TAG" "$S"
