@@ -2804,7 +2804,9 @@ GLMS["assists"] = (GLMS["assists"][0], [f for f in GLMS["assists"][1] if f not i
 # Goals leave out recent form too (Dec 2026): his baseline already counts his latest matches most, and the form input
 # came out with a negative weight; without it, a little better on 2024-25 and 2025-26 (score log loss 0.23812 -> 0.23800,
 # 0.23002 -> 0.23001). The baseline's weight learnt apart by position (FPL_GOAL_POS_SLOPE) was better on 2024-25, worse on 2025-26.
-_gd = [x for x in os.environ.get("FPL_GOAL_DROP", "l_shots,l_kp,form_xg").split(",") if x]  # goal inputs left out (experiments)
+# The two "goals against xG" inputs (his team's, the opponent's) out too (Dec 2026, 76/24 records): level on 2024-25,
+# a little better on 2025-26 without them.
+_gd = [x for x in os.environ.get("FPL_GOAL_DROP", "l_shots,l_kp,form_xg,gap_team_att,gap_opp_def").split(",") if x]  # goal inputs left out (experiments)
 _gb = os.environ.get("FPL_GOAL_BLEND", "")  # goal blend (GOAL_MODES), experiments
 GLMS["goals"] = (GLMS["goals"][0], [(f"blend_{_gb}" if (f == "blend_g50" and _gb) else f) for f in GLMS["goals"][1] if f not in _gd])
 if os.environ.get("FPL_GOAL_POS_SLOPE", "0") != "0":  # experiments: the baseline's weight learnt apart for FWD and DEF
