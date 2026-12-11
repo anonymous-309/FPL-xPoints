@@ -25,7 +25,7 @@ function foldName(x) { return String(x || '').replace(/ß/g, 'ss').replace(/[ø�
     ['a', 'FPL A', null, 'FPL assists: every assist FPL scores, Real assists + Fantasy assists', 'ast', 1], ['ra', 'Real A', null, 'Real assists (Opta): the last pass before a goal, the ones FPL scored too (FPL A = Real A + Fantasy A)', 'ast', 1],
     ['fa', 'Fantasy A', null, 'Fantasy assists: FPL assists that are not Real assists (a deflected pass or cross, a penalty or free kick won, a saved or blocked shot scored from the rebound, and so on)', 'ast', 1], ['xa', 'xA', 2, 'Expected assists', 'ast', 1],
     ['ramxa', 'Real A−xA', 2, 'Real assists less xA: above 0 = more Real assists than his chances created were worth (over the matches whose Real assists are known)', 'ast', 1],
-    ['gi', 'GI', null, 'Goal involvements: goals + FPL assists', 'gia', 1], ['xgi', 'xGI', 2, 'xG + xA', 'gia', 1], ['npxgxa', 'npxG+xA', 2, 'Non-penalty xG + xA', 'gia', 1],
+    ['gi', 'G+FPL A', null, 'Goal involvements as FPL scores them: goals + FPL assists', 'gia', 1], ['gra', 'G+Real A', null, 'Goals + Real assists', 'gia', 1], ['npgra', 'npG+Real A', null, 'Non-penalty goals + Real assists', 'gia', 1], ['xgi', 'xGI', 2, 'xG + xA', 'gia', 1], ['npxgxa', 'npxG+xA', 2, 'Non-penalty xG + xA', 'gia', 1],
     ['cs', 'CS', null, 'Clean sheets', 'def', 1], ['dc', 'DefCon', null, 'Defensive contributions (FPL)', 'def', 1],
     ['saves', 'Saves', null, '', 'def', 1], ['pensave', 'Pen saves', null, '', 'def', 1],
     ['bonus', 'Bonus', null, '', 'oth', 1], ['bps', 'BPS', null, 'Bonus Points System score', 'oth', 1], ['yc', 'YC', null, 'Yellow cards', 'oth', 1], ['rc', 'RC', null, 'Red cards', 'oth', 1]];
@@ -87,6 +87,8 @@ function foldName(x) { return String(x || '').replace(/ß/g, 'ss').replace(/[ø�
     s.ra = known.length ? known.reduce((t, r) => t + realA(r), 0) : null;
     s.fa = known.length ? known.reduce((t, r) => t + fantasyA(r), 0) : null;
     s.ramxa = known.length ? s.ra - known.reduce((t, r) => t + (r[I.xa] || 0), 0) : null;
+    s.gra = s.ra === null ? null : s.g + s.ra;
+    s.npgra = s.ra === null || s.npg === null || s.npg === undefined ? null : s.npg + s.ra;
     s.rows = rows;
     return s;
   }
@@ -107,7 +109,7 @@ function foldName(x) { return String(x || '').replace(/ß/g, 'ss').replace(/[ø�
   // the player's matches, one row per gameweek, in a popup; columns in the same groups as the table
   const GWCOLS = [['gw', 'GW'], ['opp', 'Opp'], ['mins', 'Min'], ['starts', 'Start'], ['pts', 'Pts'],
     ['shots', 'Shots', null, 'gls'], ['sot', 'SoT', null, 'gls'], ['g', 'G', null, 'gls'], ['npg', 'npG', null, 'gls'], ['peng', 'penG', null, 'gls'], ['penm', 'penMiss', null, 'gls'], ['xg', 'xG', 2, 'gls'], ['npxg', 'npxG', 2, 'gls'], ['xgot', 'xGoT', 2, 'gls'], ['gmxg', 'G−xG', 2, 'gls'],
-    ['kp', 'CC', null, 'ast'], ['a', 'FPL A', null, 'ast'], ['ra', 'Real A', null, 'ast'], ['fa', 'Fantasy A', null, 'ast'], ['xa', 'xA', 2, 'ast'], ['ramxa', 'Real A−xA', 2, 'ast'], ['gi', 'GI', null, 'gia'], ['xgi', 'xGI', 2, 'gia'], ['npxgxa', 'npxG+xA', 2, 'gia'],
+    ['kp', 'CC', null, 'ast'], ['a', 'FPL A', null, 'ast'], ['ra', 'Real A', null, 'ast'], ['fa', 'Fantasy A', null, 'ast'], ['xa', 'xA', 2, 'ast'], ['ramxa', 'Real A−xA', 2, 'ast'], ['gi', 'G+FPL A', null, 'gia'], ['gra', 'G+Real A', null, 'gia'], ['npgra', 'npG+Real A', null, 'gia'], ['xgi', 'xGI', 2, 'gia'], ['npxgxa', 'npxG+xA', 2, 'gia'],
     ['cs', 'CS', null, 'def'], ['dc', 'DefCon', null, 'def'], ['saves', 'Saves', null, 'def'], ['pensave', 'Pen saves', null, 'def'],
     ['bonus', 'Bonus', null, 'oth'], ['bps', 'BPS', null, 'oth'], ['yc', 'YC', null, 'oth'], ['rc', 'RC', null, 'oth']];
   // Real assists that FPL scored too (an Opta assist FPL did not count, as Justin's for Leeds v Newcastle in 2026-27 GW4,
@@ -122,6 +124,8 @@ function foldName(x) { return String(x || '').replace(/ß/g, 'ss').replace(/[ø�
     if (k === 'npxg') return r[I.xgot] === null ? null : Math.max(0, r[I.xg] - NPXG_PEN * (r[I.pens] || 0));
     if (k === 'gmxg') return r[I.g] - r[I.xg];
     if (k === 'gi') return r[I.g] + r[I.a];
+    if (k === 'gra') return realA(r) === null ? null : r[I.g] + realA(r);
+    if (k === 'npgra') return realA(r) === null || r[I.peng] === null || r[I.peng] === undefined ? null : r[I.g] - r[I.peng] + realA(r);
     if (k === 'fa') return fantasyA(r);
     if (k === 'ra') return realA(r);
     if (k === 'ramxa') return r[I.ra] === null || r[I.ra] === undefined ? null : realA(r) - r[I.xa];
