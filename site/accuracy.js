@@ -152,7 +152,7 @@
       out.push(card('Chance to score and to assist',
         p('Players who played, grouped by their predicted chance; the real share who scored (or assisted) in each group. Goals leave penalties out, both predicted and real: past seasons have no penalty order to share penalties by, so the test judges open-play goals only.'),
         el('h3', { textContent: 'Goals (no penalties)' }), table(['Predicted band', 'Predicted', 'Scored', 'Matches'], fix(gl)),
-        as.length ? el('h3', { textContent: 'Assists' }) : null, as.length ? table(['Predicted band', 'Predicted', 'Assisted', 'Matches'], fix(as)) : null));
+        as.length ? el('h3', { textContent: 'FPL assists' }) : null, as.length ? table(['Predicted band', 'Predicted', 'Assisted', 'Matches'], fix(as)) : null));
     }
 
     // 7. the rest as text

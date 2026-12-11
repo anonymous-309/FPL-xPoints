@@ -4,7 +4,7 @@
   const el = (tag, props, ...kids) => { const n = Object.assign(document.createElement(tag), props); n.append(...kids); return n; };
   const state = { rows: [], sort: 'xgi90', dir: -1 };
   const COLS = [['name', 'Player'], ['position', 'FPL position'], ['role', 'Plays as'], ['places', 'Last starts (Premier League)'], ['price', 'Price'], ['box90', 'Box touches /90'], ['xgi90', 'npxGI /90'],
-    ['score', 'Score 1+'], ['assist', 'Assist 1+'], ['xpts', 'xPoints next 5']];
+    ['score', 'Score 1+'], ['assist', 'FPL assist 1+'], ['xpts', 'xPoints next 5']];
 
   function render() {
     $('table').tHead.replaceChildren(el('tr', {}, ...COLS.map(([key, label]) => {
@@ -36,7 +36,7 @@
       const m = d.roleMedians || {};
       $('medians').textContent = Object.entries(m).map(([pos, v]) => `Median ${pos}: ${v.box90.toFixed(1)} box touches and ${v.xgi90.toFixed(2)} npxGI per 90.`).join(' ');
       const when = new Date(d.updatedAt).toLocaleString('en-GB', { dateStyle: 'short', timeStyle: 'short' });
-      $('status').textContent = `${state.rows.length} players, Score 1+ and Assist 1+ for GW${first} at 90 minutes, updated ${when}`;
+      $('status').textContent = `${state.rows.length} players, Score 1+ and FPL assist 1+ for GW${first} at 90 minutes, updated ${when}`;
       $('wrap').hidden = false;
       render();
     })
