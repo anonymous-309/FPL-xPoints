@@ -99,6 +99,9 @@ OWN_GOAL_PTS = -2
 
 HL_LONG, HL_SHORT, HL_MIN_SHORT, HL_MIN_LONG, HL_TEAM = float(os.environ.get("FPL_HL_LONG", "12")), 4, 2, 8, float(os.environ.get("FPL_HL_TEAM", "24"))  # team ratings: half-life 24 over the latest 76 matches (Dec 2026; tested against 38/12, 38/19, 38/24: best on 2025-26, level on 2024-25)
 K_PLAYER, K_SHORT, K_FINISH, K_TEAM, K_TEAM_GOALS, K_RED, K_PEN = 5.0, 2.0, 15.0, 4.0, 8.0, 40.0, 60.0
+# team ratings' made-up matches at the league average (xG 4, real goals 8): 2/4, 4/4 and 8/16 tried (Dec 2026), each better on one of 2024-25 / 2025-26 and worse on the other
+K_TEAM = float(os.environ.get("FPL_K_TEAM", K_TEAM))
+K_TEAM_GOALS = float(os.environ.get("FPL_K_TEAM_GOALS", K_TEAM_GOALS))  # the same for real goals
 # Midfielders are split in two by their recent touches in the opposition box per 90 for the average his goals and
 # assists record is padded with: attacking (wingers, No. 10s, a midfielder playing up front) at MID_ATTACK_BOX or more,
 # and the rest (holding, central, box-to-box). Each group has its own average. FPL_MID_SPLIT=0 turns it off (testing).

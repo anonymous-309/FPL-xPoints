@@ -38,7 +38,7 @@
         return;
       }
       const real = T.realWeight > 0 ? sum / T.realWeight : null;
-      lines.push(p(`Tính theo ${name}: riêng phần thật, ${T.name} ${word} ${n2(sum)} ÷ ${n2(T.realWeight)} = ${n2(real)} mỗi trận, bằng ${n2(real !== null ? real / lg : null)} lần trung bình giải.`));
+      lines.push(p(`Tính theo ${name}: riêng phần thật, ${T.name} ${word} ${n2(sum)} ÷ ${n2(T.realWeight)} = ${n2(real)} mỗi trận, bằng ${n2(real !== null ? real / lg : null)} lần trung bình giải (chưa tính trận ảo). Cộng thêm trận ảo:`));
       lines.push(f(`(${n2(sum)} + ${n2(k)} trận ảo × mức ${n2(lvl)} × trung bình giải ${n2(lg)}) ÷ (${n2(T.realWeight)} trận thật + ${n2(k)} trận ảo) ÷ ${n2(lg)} = ${n2(out)}`));
     });
     return lines;
