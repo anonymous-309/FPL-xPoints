@@ -2744,6 +2744,11 @@ def build_features(df: pd.DataFrame, fm_oop: dict | None = None) -> pd.DataFrame
             fg = np.log((df["F_g"] + k) / (df["F_xg"] + k))
             fo = np.log((df["F_xgot"] + k) / (df["F_xgk"] + k))
             df[f"blend_{mode}"] = df["l_xg"] + w_goals * fg + w_xgot * fo
+    # his baseline's weight by position (experiments): the baseline again for forwards and for defenders only
+    _pc = "role" if "role" in df else "position"
+    if _pc in df:
+        for pos_ in ("FWD", "DEF"):
+            df[f"blend_g50_x_{pos_.lower()}"] = df["blend_g50"] * (df[_pc] == pos_).astype(float)
     df["l_bon"], df["l_bps"], df["form_bps"] = ln(df["r_bon"]), ln(df["r_bps"]), ln(df["f_bps"]) - ln(df["r_bps"])
     df["l_sv"], df["l_yc"] = ln(df["r_sv"]), ln(df["r_yc"])
     for c in ("opp_sot_att", "team_sot_def", "opp_dc_allowed", "team_dc_made"):
@@ -2782,9 +2787,14 @@ GLMS = {
 # lowered goals). On 2025-26 leaving them out was as good or a little better (assists skill 0.035 -> 0.036).
 _ad = [x for x in os.environ.get("FPL_AST_DROP", "l_shots,l_kp").split(",") if x]
 GLMS["assists"] = (GLMS["assists"][0], [f for f in GLMS["assists"][1] if f not in _ad])
-_gd = [x for x in os.environ.get("FPL_GOAL_DROP", "l_shots,l_kp").split(",") if x]  # goal inputs left out (experiments)
+# Goals leave out recent form too (Dec 2026): his baseline already counts his latest matches most, and the form input
+# came out with a negative weight; without it, a little better on 2024-25 and 2025-26 (score log loss 0.23812 -> 0.23800,
+# 0.23002 -> 0.23001). The baseline's weight learnt apart by position (FPL_GOAL_POS_SLOPE) was better on 2024-25, worse on 2025-26.
+_gd = [x for x in os.environ.get("FPL_GOAL_DROP", "l_shots,l_kp,form_xg").split(",") if x]  # goal inputs left out (experiments)
 _gb = os.environ.get("FPL_GOAL_BLEND", "")  # goal blend (GOAL_MODES), experiments
 GLMS["goals"] = (GLMS["goals"][0], [(f"blend_{_gb}" if (f == "blend_g50" and _gb) else f) for f in GLMS["goals"][1] if f not in _gd])
+if os.environ.get("FPL_GOAL_POS_SLOPE", "0") != "0":  # experiments: the baseline's weight learnt apart for FWD and DEF
+    GLMS["goals"] = (GLMS["goals"][0], GLMS["goals"][1] + ["blend_g50_x_fwd", "blend_g50_x_def"])
 TEAM_FEATS_LEARNED = ["l_team_def", "gap_team_def", "l_opp_att", "gap_opp_att", "was_home"]
 # Clean sheets and goals conceded: real goals weighted 70%, xG 30%, with one home/away factor for all teams.
 _csm = os.environ.get("FPL_CS_MODE", "mix30")  # 30% real goals, 70% xG (Dec 2026; was mix70): better on 2024-25 and 2025-26
