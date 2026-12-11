@@ -5907,6 +5907,12 @@ def export_site(data_dir: Path, seasons: list[str], horizon: int, out_dir: Path,
     cur["dch"] = ((cur["mins"] > 0) & (cur["dc"] >= thr_c)).astype(float)
     last_gw = int(cur["GW"].max()) if len(cur) else 0
     season_stats = {}
+    def _season_assists(g):  # Real assists (Opta, the ones FPL scored too) and Fantasy assists, over the matches with known goals
+        k = g["ra"].notna()
+        if not k.any():
+            return {"ra": None, "fa": None}
+        real = np.minimum(g.loc[k, "ra"].to_numpy(float), g.loc[k, "assists"].to_numpy(float))
+        return {"ra": int(real.sum()), "fa": int(g.loc[k, "assists"].sum() - real.sum())}
     for pid, g in cur.groupby("pid"):
         t = g.sum(numeric_only=True)
         n90 = t["mins"] / 90
@@ -5922,7 +5928,8 @@ def export_site(data_dir: Path, seasons: list[str], horizon: int, out_dir: Path,
                              "xgot": round(float(t["xgot"]), 2) if core else None,
                              "dc": int(t["dc"]), "xg90": per(t["xg"]), "xa90": per(t["xa"]), "xgi90": per(t["xg"] + t["xa"]),
                              "npxgxa90": per(npxg + t["xa"]) if core else None, "dc90": per(t["dc"]), "matches": int(len(g)), "lastGw": last_gw,
-                             "yc": int(t["yc"]), "rc": int(t["rc"]), "dch": int(t["dch"])}
+                             "yc": int(t["yc"]), "rc": int(t["rc"]), "dch": int(t["dch"]),
+                             "peng": int(t["peng"]) if core else None, **_season_assists(g)}
     # each match of this season, for the Statistics page (gameweek range, the player's matches): SEASON_KEYS order
     opp_lab = pd.Series([lab(o, h) for o, h in zip(played["opp"], played["was_home"])], index=played.index) if "opp" in played else pd.Series("", index=played.index)
     cur["opp"] = opp_lab

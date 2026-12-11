@@ -294,30 +294,37 @@ window.XMin = (function () {
   function seasonText(p) {
     const s = p.season;
     if (!s || !s.matches) return 'This season\nNo league matches yet';
-    const per = (v) => (v === null || v === undefined ? '–' : v.toFixed(2));
-    return ['This season', `Starts: ${s.starts} of ${s.matches} matches (${s.apps} played)`, `Minutes: ${s.mins}`,
-      `Goals: ${s.goals} (${per(s.mins ? s.goals / (s.mins / 90) : null)} per 90)`, `FPL assists: ${s.assists} (${per(s.mins ? s.assists / (s.mins / 90) : null)} per 90)`,
-      ...(s.npxg === null || s.npxg === undefined ? [`xG: ${s.xg.toFixed(2)} (${per(s.xg90)} per 90)`]
-        : [`npxG: ${s.npxg.toFixed(2)} (${per(s.mins ? s.npxg / (s.mins / 90) : null)} per 90)`, ...(s.xg - s.npxg >= 0.005 ? [`Pen xG: ${(s.xg - s.npxg).toFixed(2)} (${per(s.mins ? (s.xg - s.npxg) / (s.mins / 90) : null)} per 90)`] : [])]),
-      `xA: ${s.xa.toFixed(2)} (${per(s.xa90)} per 90)`,
-      `xGI: ${s.xgi.toFixed(2)} (${per(s.xgi90)} per 90)`, `DefCon: ${s.dc} (${per(s.dc90)} per 90)`,
-      ...(s.dch != null && s.apps && p.position !== 'GK' ? [`DefCon hit: ${Math.round((100 * s.dch) / s.apps)}% (${s.dch} in ${s.apps} matches)`] : [])].join('\n');
+    const n90 = s.mins ? s.mins / 90 : 0;
+    const per = (v) => (v === null || v === undefined || !n90 ? '–' : (v / n90).toFixed(2));
+    const line = (label, v, k = 0) => (v === null || v === undefined ? null : `${label}: ${k ? v.toFixed(k) : v} (${per(v)} per 90)`);
+    const penXg = s.npxg === null || s.npxg === undefined ? null : Math.max(0, s.xg - s.npxg);
+    return ['This season', `Played: ${s.apps} of ${s.matches} (${s.starts} starts)`, `Minutes: ${s.mins}`,
+      line('Goals', s.goals), line('NP goals', s.peng === null || s.peng === undefined ? null : s.goals - s.peng), line('Pen goals', s.peng),
+      line('FPL assists', s.assists), line('Real assists', s.ra), line('Fantasy assists', s.fa),
+      s.npxg === null || s.npxg === undefined ? line('xG', s.xg, 2) : line('npxG', s.npxg, 2), line('Pen xG', penXg, 2),
+      line('xA', s.xa, 2), line('xGI', s.xgi, 2), line('DefCon', s.dc),
+      s.dch != null && s.apps && p.position !== 'GK' ? `DefCon hit: ${Math.round((100 * s.dch) / s.apps)}% (${s.dch} in ${s.apps} matches)` : null]
+      .filter((x) => x !== null).join('\n');
   }
   // His record as the model weighs it: the latest 76 matches, each counting half as much 24 matches later.
   function decayText(p) {
     const d = p.dec;
     if (!d || !d.n90) return '';
-    const per = (x, n) => (x === null || x === undefined || !n ? '–' : (x / n).toFixed(2));
     const t = (x, k = 2) => (x === null || x === undefined ? '–' : x.toFixed(k));
-    const lines = ['As the model weighs it (latest 76 matches, a match 24 back counts half)', `90s: ${t(d.n90, 1)}`,
-      `NP goals: ${t(d.g)} (${per(d.g, d.n90)} per 90)`, `npxG: ${t(d.xg)} (${per(d.xg, d.n90)} per 90)`];
-    if (d.xgot !== null && d.xgk) lines.push(`npxGOT: ${t(d.xgot)} on ${t(d.xgk)} npxG (× ${(d.xgot / d.xgk).toFixed(2)}; matches with shot data only)`);
-    if (d.fg !== null && d.fxg) lines.push(`Finishing: ${t(d.fg)} NP goals on ${t(d.fxg)} npxG (× ${(d.fg / d.fxg).toFixed(2)})`);
-    lines.push(`FPL assists: ${t(d.a)} (${per(d.a, d.n90)} per 90)`);
-    if (d.ra !== null) lines.push(`Real assists: ${t(d.ra)} (${per(d.ra, d.n90)} per 90)`);
-    lines.push(`xA: ${t(d.xa)} (${per(d.xa, d.n90)} per 90)`);
-    if (p.position !== 'GK' && d.dcn) lines.push(`DefCon: ${t(d.dcs, 1)} in ${t(d.dcn, 1)} 90s (${per(d.dcs, d.dcn)} per 90)`);
-    if (d.boxn90) lines.push(`Box touches: ${t(d.box, 1)} in ${t(d.boxn90, 1)} 90s (${per(d.box, d.boxn90)} per 90)`);
+    // every figure over his weighted 90s; one over a different stretch says which
+    const over = (x, n, own) => (x === null || x === undefined || !n ? '–'
+      : `${t(x, own ? 1 : 2)} (${(x / n).toFixed(2)} per 90${own && Math.abs(n - d.n90) > 0.05 ? `; over ${t(n, 1)} × 90s` : ''})`);
+    const lines = [`As the model weighs it (latest 76 matches, a match 24 back counts half): ${t(d.n90, 1)} × 90s`,
+      `NP goals: ${over(d.g, d.n90)}`, `npxG: ${over(d.xg, d.n90)}`];
+    if (d.xgot !== null && d.xgk) lines.push(`npxGOT: ${t(d.xgot)} (× ${(d.xgot / d.xgk).toFixed(2)} his npxG${Math.abs(d.xgk - d.xg) > 0.05 ? `; over the matches with shot data, ${t(d.xgk)} npxG` : ''})`);
+    lines.push(`FPL assists: ${over(d.a, d.n90)}`);
+    if (d.ra !== null && d.ra !== undefined) {
+      lines.push(`Real assists: ${over(d.ra, d.n90)}`);
+      if (d.a !== null && d.a !== undefined) lines.push(`Fantasy assists: ${over(Math.max(0, d.a - d.ra), d.n90)}`);
+    }
+    lines.push(`xA: ${over(d.xa, d.n90)}`);
+    if (p.position !== 'GK' && d.dcn) lines.push(`DefCon: ${over(d.dcs, d.dcn, true)}`);
+    if (d.boxn90) lines.push(`Box touches: ${over(d.box, d.boxn90, true)}`);
     return '\n\n' + lines.join('\n');
   }
   function detailText(overrides, p, g) {

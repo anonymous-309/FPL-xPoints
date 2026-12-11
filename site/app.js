@@ -64,14 +64,17 @@ function foldName(x) { return String(x || '').replace(/ß/g, 'ss').replace(/[ø�
   function seasonText(p) {
     const s = p.season;
     if (!s || !s.matches) return 'This season\nNo league matches yet';
-    const per = (v) => (v === null || v === undefined ? '–' : v.toFixed(2));
-    return ['This season', `Starts: ${s.starts} of ${s.matches} matches (${s.apps} played)`, `Minutes: ${s.mins}`,
-      `Goals: ${s.goals} (${per(s.mins ? s.goals / (s.mins / 90) : null)} per 90)`, `FPL assists: ${s.assists} (${per(s.mins ? s.assists / (s.mins / 90) : null)} per 90)`,
-      ...(s.npxg === null || s.npxg === undefined ? [`xG: ${s.xg.toFixed(2)} (${per(s.xg90)} per 90)`]
-        : [`npxG: ${s.npxg.toFixed(2)} (${per(s.mins ? s.npxg / (s.mins / 90) : null)} per 90)`, ...(s.xg - s.npxg >= 0.005 ? [`Pen xG: ${(s.xg - s.npxg).toFixed(2)} (${per(s.mins ? (s.xg - s.npxg) / (s.mins / 90) : null)} per 90)`] : [])]),
-      `xA: ${s.xa.toFixed(2)} (${per(s.xa90)} per 90)`,
-      `xGI: ${s.xgi.toFixed(2)} (${per(s.xgi90)} per 90)`, `DefCon: ${s.dc} (${per(s.dc90)} per 90)`,
-      ...(s.dch != null && s.apps && p.position !== 'GK' ? [`DefCon hit: ${Math.round((100 * s.dch) / s.apps)}% (${s.dch} in ${s.apps} matches)`] : [])].join('\n');
+    const n90 = s.mins ? s.mins / 90 : 0;
+    const per = (v) => (v === null || v === undefined || !n90 ? '–' : (v / n90).toFixed(2));
+    const line = (label, v, k = 0) => (v === null || v === undefined ? null : `${label}: ${k ? v.toFixed(k) : v} (${per(v)} per 90)`);
+    const penXg = s.npxg === null || s.npxg === undefined ? null : Math.max(0, s.xg - s.npxg);
+    return ['This season', `Played: ${s.apps} of ${s.matches} (${s.starts} starts)`, `Minutes: ${s.mins}`,
+      line('Goals', s.goals), line('NP goals', s.peng === null || s.peng === undefined ? null : s.goals - s.peng), line('Pen goals', s.peng),
+      line('FPL assists', s.assists), line('Real assists', s.ra), line('Fantasy assists', s.fa),
+      s.npxg === null || s.npxg === undefined ? line('xG', s.xg, 2) : line('npxG', s.npxg, 2), line('Pen xG', penXg, 2),
+      line('xA', s.xa, 2), line('xGI', s.xgi, 2), line('DefCon', s.dc),
+      s.dch != null && s.apps && p.position !== 'GK' ? `DefCon hit: ${Math.round((100 * s.dch) / s.apps)}% (${s.dch} in ${s.apps} matches)` : null]
+      .filter((x) => x !== null).join('\n');
   }
   function openGw(p, g) {
     const d = view(p, g);
