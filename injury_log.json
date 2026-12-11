@@ -27,7 +27,7 @@
   "chance": 0,
   "expectedReturnGw": null,
   "expectedReturnDate": null,
-  "lastSeen": "2026-12-11T14:00Z"
+  "lastSeen": "2026-12-11T15:35Z"
  },
  {
   "id": "c592984-2026-27-GW14",
@@ -57,7 +57,7 @@
   "chance": 0,
   "expectedReturnGw": 16,
   "expectedReturnDate": "2026-12-20",
-  "lastSeen": "2026-12-11T14:00Z"
+  "lastSeen": "2026-12-11T15:35Z"
  },
  {
   "id": "c482616-2026-27-GW14",
@@ -87,7 +87,7 @@
   "chance": 0,
   "expectedReturnGw": 16,
   "expectedReturnDate": "2026-12-19",
-  "lastSeen": "2026-12-11T14:00Z"
+  "lastSeen": "2026-12-11T15:35Z"
  },
  {
   "id": "c232892-2026-27-GW14",
@@ -117,7 +117,7 @@
   "chance": 0,
   "expectedReturnGw": 16,
   "expectedReturnDate": "2026-12-19",
-  "lastSeen": "2026-12-11T14:00Z"
+  "lastSeen": "2026-12-11T15:35Z"
  },
  {
   "id": "c172850-2026-27-GW14",
@@ -147,7 +147,7 @@
   "chance": 75,
   "expectedReturnGw": null,
   "expectedReturnDate": null,
-  "lastSeen": "2026-12-11T14:00Z"
+  "lastSeen": "2026-12-11T15:35Z"
  },
  {
   "id": "c463726-2026-27-GW14",
@@ -177,7 +177,37 @@
   "chance": 0,
   "expectedReturnGw": 16,
   "expectedReturnDate": "2026-12-19",
-  "lastSeen": "2026-12-11T14:00Z"
+  "lastSeen": "2026-12-11T15:35Z"
+ },
+ {
+  "id": "c482973-2026-27-GW14",
+  "season": "2026-27",
+  "pid": "c482973",
+  "name": "Igor Jesus",
+  "team": "NFO",
+  "position": "FWD",
+  "startGw": 14,
+  "startFrom": "news",
+  "firstSeen": "2026-12-11T15:35Z",
+  "status": "out",
+  "returnedGw": null,
+  "updates": [
+   {
+    "gw": 15,
+    "at": "2026-12-11T15:35Z",
+    "type": "Doubtful",
+    "news": "Illness - 75% chance of playing",
+    "chance": 75,
+    "expectedReturnGw": null,
+    "expectedReturnDate": null
+   }
+  ],
+  "type": "Doubtful",
+  "news": "Illness - 75% chance of playing",
+  "chance": 75,
+  "expectedReturnGw": null,
+  "expectedReturnDate": null,
+  "lastSeen": "2026-12-11T15:35Z"
  },
  {
   "id": "c577725-2026-27-GW14",
@@ -216,7 +246,7 @@
   "chance": 0,
   "expectedReturnGw": 21,
   "expectedReturnDate": "2027-01-16",
-  "lastSeen": "2026-12-11T14:00Z"
+  "lastSeen": "2026-12-11T15:35Z"
  },
  {
   "id": "c91651-2026-27-GW14",
@@ -246,7 +276,7 @@
   "chance": 75,
   "expectedReturnGw": null,
   "expectedReturnDate": null,
-  "lastSeen": "2026-12-11T14:00Z"
+  "lastSeen": "2026-12-11T15:35Z"
  },
  {
   "id": "c551050-2026-27-GW14",
@@ -285,7 +315,7 @@
   "chance": 0,
   "expectedReturnGw": 17,
   "expectedReturnDate": "2026-12-26",
-  "lastSeen": "2026-12-11T14:00Z"
+  "lastSeen": "2026-12-11T15:35Z"
  },
  {
   "id": "c441191-2026-27-GW14",
@@ -324,7 +354,7 @@
   "chance": 0,
   "expectedReturnGw": null,
   "expectedReturnDate": null,
-  "lastSeen": "2026-12-11T14:00Z"
+  "lastSeen": "2026-12-11T15:35Z"
  },
  {
   "id": "c243016-2026-27-GW14",
@@ -354,7 +384,7 @@
   "chance": 0,
   "expectedReturnGw": 16,
   "expectedReturnDate": "2026-12-19",
-  "lastSeen": "2026-12-11T14:00Z"
+  "lastSeen": "2026-12-11T15:35Z"
  },
  {
   "id": "c516895-2026-27-GW14",
@@ -384,7 +414,7 @@
   "chance": 75,
   "expectedReturnGw": null,
   "expectedReturnDate": null,
-  "lastSeen": "2026-12-11T14:00Z"
+  "lastSeen": "2026-12-11T15:35Z"
  },
  {
   "id": "c221820-2026-27-GW14",
@@ -407,14 +437,23 @@
     "chance": 75,
     "expectedReturnGw": null,
     "expectedReturnDate": null
+   },
+   {
+    "gw": 15,
+    "at": "2026-12-11T15:35Z",
+    "type": "Doubtful",
+    "news": "Unspecified injury - 25% chance of playing",
+    "chance": 25,
+    "expectedReturnGw": null,
+    "expectedReturnDate": null
    }
   ],
   "type": "Doubtful",
-  "news": "Unspecified injury - 75% chance of playing",
-  "chance": 75,
+  "news": "Unspecified injury - 25% chance of playing",
+  "chance": 25,
   "expectedReturnGw": null,
   "expectedReturnDate": null,
-  "lastSeen": "2026-12-11T14:00Z"
+  "lastSeen": "2026-12-11T15:35Z"
  },
  {
   "id": "c174594-2026-27-GW14",
@@ -444,7 +483,7 @@
   "chance": 75,
   "expectedReturnGw": null,
   "expectedReturnDate": null,
-  "lastSeen": "2026-12-11T14:00Z"
+  "lastSeen": "2026-12-11T15:35Z"
  },
  {
   "id": "c435997-2026-27-GW14",
@@ -483,7 +522,7 @@
   "chance": 0,
   "expectedReturnGw": 19,
   "expectedReturnDate": "2027-01-01",
-  "lastSeen": "2026-12-11T14:00Z"
+  "lastSeen": "2026-12-11T15:35Z"
  },
  {
   "id": "c434399-2026-27-GW14",
@@ -513,7 +552,7 @@
   "chance": 75,
   "expectedReturnGw": null,
   "expectedReturnDate": null,
-  "lastSeen": "2026-12-11T14:00Z"
+  "lastSeen": "2026-12-11T15:35Z"
  },
  {
   "id": "c577669-2026-27-GW14",
@@ -552,7 +591,7 @@
   "chance": 75,
   "expectedReturnGw": null,
   "expectedReturnDate": null,
-  "lastSeen": "2026-12-11T14:00Z"
+  "lastSeen": "2026-12-11T15:35Z"
  },
  {
   "id": "c184349-2026-27-GW14",
@@ -591,7 +630,7 @@
   "chance": 0,
   "expectedReturnGw": null,
   "expectedReturnDate": null,
-  "lastSeen": "2026-12-11T14:00Z"
+  "lastSeen": "2026-12-11T15:35Z"
  },
  {
   "id": "c466525-2026-27-GW14",
@@ -621,7 +660,7 @@
   "chance": 75,
   "expectedReturnGw": null,
   "expectedReturnDate": null,
-  "lastSeen": "2026-12-11T14:00Z"
+  "lastSeen": "2026-12-11T15:35Z"
  },
  {
   "id": "c97032-2026-27-GW14",
@@ -660,7 +699,7 @@
   "chance": 50,
   "expectedReturnGw": null,
   "expectedReturnDate": null,
-  "lastSeen": "2026-12-11T14:00Z"
+  "lastSeen": "2026-12-11T15:35Z"
  },
  {
   "id": "c550864-2026-27-GW14",
@@ -699,7 +738,7 @@
   "chance": 0,
   "expectedReturnGw": null,
   "expectedReturnDate": null,
-  "lastSeen": "2026-12-11T14:00Z"
+  "lastSeen": "2026-12-11T15:35Z"
  },
  {
   "id": "c200617-2026-27-GW13",
@@ -738,7 +777,7 @@
   "chance": 50,
   "expectedReturnGw": null,
   "expectedReturnDate": null,
-  "lastSeen": "2026-12-11T14:00Z"
+  "lastSeen": "2026-12-11T15:35Z"
  },
  {
   "id": "c432714-2026-27-GW13",
@@ -777,7 +816,7 @@
   "chance": 0,
   "expectedReturnGw": 19,
   "expectedReturnDate": "2027-01-02",
-  "lastSeen": "2026-12-11T14:00Z"
+  "lastSeen": "2026-12-11T15:35Z"
  },
  {
   "id": "c244723-2026-27-GW13",
@@ -816,7 +855,7 @@
   "chance": 75,
   "expectedReturnGw": null,
   "expectedReturnDate": null,
-  "lastSeen": "2026-12-11T14:00Z"
+  "lastSeen": "2026-12-11T15:35Z"
  },
  {
   "id": "c218543-2026-27-GW13",
@@ -846,7 +885,7 @@
   "chance": 0,
   "expectedReturnGw": null,
   "expectedReturnDate": null,
-  "lastSeen": "2026-12-11T14:00Z"
+  "lastSeen": "2026-12-11T15:35Z"
  },
  {
   "id": "c608227-2026-27-GW13",
@@ -885,7 +924,7 @@
   "chance": 0,
   "expectedReturnGw": null,
   "expectedReturnDate": null,
-  "lastSeen": "2026-12-11T14:00Z"
+  "lastSeen": "2026-12-11T15:35Z"
  },
  {
   "id": "c477555-2026-27-GW12",
@@ -933,7 +972,7 @@
   "chance": 0,
   "expectedReturnGw": 21,
   "expectedReturnDate": "2027-01-16",
-  "lastSeen": "2026-12-11T14:00Z"
+  "lastSeen": "2026-12-11T15:35Z"
  },
  {
   "id": "c83299-2026-27-GW12",
@@ -972,7 +1011,7 @@
   "chance": 0,
   "expectedReturnGw": null,
   "expectedReturnDate": null,
-  "lastSeen": "2026-12-11T14:00Z"
+  "lastSeen": "2026-12-11T15:35Z"
  },
  {
   "id": "c484420-2026-27-GW12",
@@ -1011,7 +1050,7 @@
   "chance": 0,
   "expectedReturnGw": 15,
   "expectedReturnDate": "2026-12-13",
-  "lastSeen": "2026-12-11T14:00Z"
+  "lastSeen": "2026-12-11T15:35Z"
  },
  {
   "id": "c176420-2026-27-GW12",
@@ -1034,14 +1073,23 @@
     "chance": 50,
     "expectedReturnGw": null,
     "expectedReturnDate": null
+   },
+   {
+    "gw": 15,
+    "at": "2026-12-11T15:35Z",
+    "type": "Injury",
+    "news": "Knee injury - Unknown return date",
+    "chance": 0,
+    "expectedReturnGw": null,
+    "expectedReturnDate": null
    }
   ],
-  "type": "Doubtful",
-  "news": "Knee injury - 50% chance of playing",
-  "chance": 50,
+  "type": "Injury",
+  "news": "Knee injury - Unknown return date",
+  "chance": 0,
   "expectedReturnGw": null,
   "expectedReturnDate": null,
-  "lastSeen": "2026-12-11T14:00Z"
+  "lastSeen": "2026-12-11T15:35Z"
  },
  {
   "id": "c93605-2026-27-GW12",
@@ -1071,7 +1119,7 @@
   "chance": 0,
   "expectedReturnGw": 16,
   "expectedReturnDate": "2026-12-20",
-  "lastSeen": "2026-12-11T14:00Z"
+  "lastSeen": "2026-12-11T15:35Z"
  },
  {
   "id": "c128295-2026-27-GW12",
@@ -1101,7 +1149,7 @@
   "chance": 0,
   "expectedReturnGw": null,
   "expectedReturnDate": null,
-  "lastSeen": "2026-12-11T14:00Z"
+  "lastSeen": "2026-12-11T15:35Z"
  },
  {
   "id": "c636852-2026-27-GW12",
@@ -1131,7 +1179,7 @@
   "chance": 75,
   "expectedReturnGw": null,
   "expectedReturnDate": null,
-  "lastSeen": "2026-12-11T14:00Z"
+  "lastSeen": "2026-12-11T15:35Z"
  },
  {
   "id": "c75115-2026-27-GW12",
@@ -1188,7 +1236,7 @@
   "chance": 0,
   "expectedReturnGw": 15,
   "expectedReturnDate": "2026-12-12",
-  "lastSeen": "2026-12-11T14:00Z"
+  "lastSeen": "2026-12-11T15:35Z"
  },
  {
   "id": "c210156-2026-27-GW11",
@@ -1236,7 +1284,7 @@
   "chance": 0,
   "expectedReturnGw": null,
   "expectedReturnDate": null,
-  "lastSeen": "2026-12-11T14:00Z"
+  "lastSeen": "2026-12-11T15:35Z"
  },
  {
   "id": "c462635-2026-27-GW11",
@@ -1284,7 +1332,7 @@
   "chance": 50,
   "expectedReturnGw": null,
   "expectedReturnDate": null,
-  "lastSeen": "2026-12-11T14:00Z"
+  "lastSeen": "2026-12-11T15:35Z"
  },
  {
   "id": "c490094-2026-27-GW11",
@@ -1323,7 +1371,7 @@
   "chance": 0,
   "expectedReturnGw": null,
   "expectedReturnDate": null,
-  "lastSeen": "2026-12-11T14:00Z"
+  "lastSeen": "2026-12-11T15:35Z"
  },
  {
   "id": "c510281-2026-27-GW11",
@@ -1371,7 +1419,7 @@
   "chance": 0,
   "expectedReturnGw": null,
   "expectedReturnDate": null,
-  "lastSeen": "2026-12-11T14:00Z"
+  "lastSeen": "2026-12-11T15:35Z"
  },
  {
   "id": "c611695-2026-27-GW11",
@@ -1401,7 +1449,7 @@
   "chance": 0,
   "expectedReturnGw": null,
   "expectedReturnDate": null,
-  "lastSeen": "2026-12-11T14:00Z"
+  "lastSeen": "2026-12-11T15:35Z"
  },
  {
   "id": "c201895-2026-27-GW10",
@@ -1431,7 +1479,7 @@
   "chance": 75,
   "expectedReturnGw": null,
   "expectedReturnDate": null,
-  "lastSeen": "2026-12-11T14:00Z"
+  "lastSeen": "2026-12-11T15:35Z"
  },
  {
   "id": "c535301-2026-27-GW10",
@@ -1470,7 +1518,7 @@
   "chance": 0,
   "expectedReturnGw": 23,
   "expectedReturnDate": "2027-02-01",
-  "lastSeen": "2026-12-11T14:00Z"
+  "lastSeen": "2026-12-11T15:35Z"
  },
  {
   "id": "c441264-2026-27-GW10",
@@ -1511,14 +1559,23 @@
     "chance": 50,
     "expectedReturnGw": null,
     "expectedReturnDate": null
+   },
+   {
+    "gw": 15,
+    "at": "2026-12-11T15:35Z",
+    "type": "Doubtful",
+    "news": "Muscular injury - 75% chance of playing",
+    "chance": 75,
+    "expectedReturnGw": null,
+    "expectedReturnDate": null
    }
   ],
   "type": "Doubtful",
-  "news": "Muscular injury - 50% chance of playing",
-  "chance": 50,
+  "news": "Muscular injury - 75% chance of playing",
+  "chance": 75,
   "expectedReturnGw": null,
   "expectedReturnDate": null,
-  "lastSeen": "2026-12-11T14:00Z"
+  "lastSeen": "2026-12-11T15:35Z"
  },
  {
   "id": "c432830-2026-27-GW10",
@@ -1593,7 +1650,7 @@
   "chance": 0,
   "expectedReturnGw": 15,
   "expectedReturnDate": "2026-12-12",
-  "lastSeen": "2026-12-11T14:00Z"
+  "lastSeen": "2026-12-11T15:35Z"
  },
  {
   "id": "c472713-2026-27-GW10",
@@ -1668,7 +1725,7 @@
   "chance": 0,
   "expectedReturnGw": 15,
   "expectedReturnDate": "2026-12-12",
-  "lastSeen": "2026-12-11T14:00Z"
+  "lastSeen": "2026-12-11T15:35Z"
  },
  {
   "id": "c445028-2026-27-GW10",
@@ -1698,7 +1755,7 @@
   "chance": 0,
   "expectedReturnGw": null,
   "expectedReturnDate": null,
-  "lastSeen": "2026-12-11T14:00Z"
+  "lastSeen": "2026-12-11T15:35Z"
  },
  {
   "id": "c84450-2026-27-GW10",
@@ -1737,7 +1794,7 @@
   "chance": 0,
   "expectedReturnGw": null,
   "expectedReturnDate": null,
-  "lastSeen": "2026-12-11T14:00Z"
+  "lastSeen": "2026-12-11T15:35Z"
  },
  {
   "id": "c661888-2026-27-GW10",
@@ -1767,7 +1824,7 @@
   "chance": 75,
   "expectedReturnGw": null,
   "expectedReturnDate": null,
-  "lastSeen": "2026-12-11T14:00Z"
+  "lastSeen": "2026-12-11T15:35Z"
  },
  {
   "id": "c481655-2026-27-GW10",
@@ -1808,14 +1865,23 @@
     "chance": 0,
     "expectedReturnGw": 15,
     "expectedReturnDate": "2026-12-13"
+   },
+   {
+    "gw": 15,
+    "at": "2026-12-11T15:35Z",
+    "type": "Doubtful",
+    "news": "Hamstring injury - 75% chance of playing",
+    "chance": 75,
+    "expectedReturnGw": null,
+    "expectedReturnDate": null
    }
   ],
-  "type": "Injury",
-  "news": "Hamstring injury - Expected back 13 Dec",
-  "chance": 0,
-  "expectedReturnGw": 15,
-  "expectedReturnDate": "2026-12-13",
-  "lastSeen": "2026-12-11T14:00Z"
+  "type": "Doubtful",
+  "news": "Hamstring injury - 75% chance of playing",
+  "chance": 75,
+  "expectedReturnGw": null,
+  "expectedReturnDate": null,
+  "lastSeen": "2026-12-11T15:35Z"
  },
  {
   "id": "c547027-2026-27-GW9",
@@ -1847,14 +1913,23 @@
     "chance": 50,
     "expectedReturnGw": null,
     "expectedReturnDate": null
+   },
+   {
+    "gw": 15,
+    "at": "2026-12-11T15:35Z",
+    "type": "Doubtful",
+    "news": "Muscular injury - 75% chance of playing",
+    "chance": 75,
+    "expectedReturnGw": null,
+    "expectedReturnDate": null
    }
   ],
   "type": "Doubtful",
-  "news": "Muscular injury - 50% chance of playing",
-  "chance": 50,
+  "news": "Muscular injury - 75% chance of playing",
+  "chance": 75,
   "expectedReturnGw": null,
   "expectedReturnDate": null,
-  "lastSeen": "2026-12-11T14:00Z"
+  "lastSeen": "2026-12-11T15:35Z"
  },
  {
   "id": "c441266-2026-27-GW9",
@@ -1911,7 +1986,7 @@
   "chance": 0,
   "expectedReturnGw": null,
   "expectedReturnDate": null,
-  "lastSeen": "2026-12-11T14:00Z"
+  "lastSeen": "2026-12-11T15:35Z"
  },
  {
   "id": "c551210-2026-27-GW9",
@@ -1950,37 +2025,7 @@
   "chance": 0,
   "expectedReturnGw": null,
   "expectedReturnDate": null,
-  "lastSeen": "2026-12-11T14:00Z"
- },
- {
-  "id": "c437499-2026-27-GW9",
-  "season": "2026-27",
-  "pid": "c437499",
-  "name": "Lacroix",
-  "team": "CHE",
-  "position": "DEF",
-  "startGw": 9,
-  "startFrom": "matches",
-  "firstSeen": "2026-11-11T03:52Z",
-  "status": "out",
-  "returnedGw": null,
-  "updates": [
-   {
-    "gw": 11,
-    "at": "2026-11-11T03:52Z",
-    "type": "Injury",
-    "news": "Hamstring injury - Unknown return date",
-    "chance": 0,
-    "expectedReturnGw": null,
-    "expectedReturnDate": null
-   }
-  ],
-  "type": "Injury",
-  "news": "Hamstring injury - Unknown return date",
-  "chance": 0,
-  "expectedReturnGw": null,
-  "expectedReturnDate": null,
-  "lastSeen": "2026-12-11T14:00Z"
+  "lastSeen": "2026-12-11T15:35Z"
  },
  {
   "id": "c250199-2026-27-GW8",
@@ -2010,7 +2055,7 @@
   "chance": 0,
   "expectedReturnGw": 18,
   "expectedReturnDate": "2026-12-30",
-  "lastSeen": "2026-12-11T14:00Z"
+  "lastSeen": "2026-12-11T15:35Z"
  },
  {
   "id": "c475168-2026-27-GW8",
@@ -2040,7 +2085,7 @@
   "chance": 0,
   "expectedReturnGw": null,
   "expectedReturnDate": null,
-  "lastSeen": "2026-12-11T14:00Z"
+  "lastSeen": "2026-12-11T15:35Z"
  },
  {
   "id": "c223340-2026-27-GW8",
@@ -2072,14 +2117,23 @@
     "chance": 0,
     "expectedReturnGw": 16,
     "expectedReturnDate": "2026-12-20"
+   },
+   {
+    "gw": 15,
+    "at": "2026-12-11T15:35Z",
+    "type": "Injury",
+    "news": "Thigh injury - Expected back 27 Dec",
+    "chance": 0,
+    "expectedReturnGw": 17,
+    "expectedReturnDate": "2026-12-27"
    }
   ],
   "type": "Injury",
-  "news": "Thigh injury - Expected back 20 Dec",
+  "news": "Thigh injury - Expected back 27 Dec",
   "chance": 0,
-  "expectedReturnGw": 16,
-  "expectedReturnDate": "2026-12-20",
-  "lastSeen": "2026-12-11T14:00Z"
+  "expectedReturnGw": 17,
+  "expectedReturnDate": "2026-12-27",
+  "lastSeen": "2026-12-11T15:35Z"
  },
  {
   "id": "c176297-2026-27-GW7",
@@ -2118,55 +2172,7 @@
   "chance": 75,
   "expectedReturnGw": null,
   "expectedReturnDate": null,
-  "lastSeen": "2026-12-11T14:00Z"
- },
- {
-  "id": "c487992-2026-27-GW7",
-  "season": "2026-27",
-  "pid": "c487992",
-  "name": "Ruggeri",
-  "team": "AVL",
-  "position": "DEF",
-  "startGw": 7,
-  "startFrom": "matches",
-  "firstSeen": "2026-11-11T03:52Z",
-  "status": "out",
-  "returnedGw": null,
-  "updates": [
-   {
-    "gw": 11,
-    "at": "2026-11-11T03:52Z",
-    "type": "Injury",
-    "news": "Hamstring injury - Expected back 2 Jan",
-    "chance": 0,
-    "expectedReturnGw": null,
-    "expectedReturnDate": "2027-01-02"
-   },
-   {
-    "gw": 11,
-    "at": "2026-11-14T16:32Z",
-    "type": "Injury",
-    "news": "Hamstring injury - Expected back 2 Jan",
-    "chance": 0,
-    "expectedReturnGw": 19,
-    "expectedReturnDate": "2027-01-02"
-   },
-   {
-    "gw": 14,
-    "at": "2026-12-04T15:32Z",
-    "type": "Injury",
-    "news": "Hamstring injury - Expected back 13 Dec",
-    "chance": 0,
-    "expectedReturnGw": 15,
-    "expectedReturnDate": "2026-12-13"
-   }
-  ],
-  "type": "Injury",
-  "news": "Hamstring injury - Expected back 13 Dec",
-  "chance": 0,
-  "expectedReturnGw": 15,
-  "expectedReturnDate": "2026-12-13",
-  "lastSeen": "2026-12-11T14:00Z"
+  "lastSeen": "2026-12-11T15:35Z"
  },
  {
   "id": "c494928-2026-27-GW7",
@@ -2196,7 +2202,7 @@
   "chance": 0,
   "expectedReturnGw": null,
   "expectedReturnDate": null,
-  "lastSeen": "2026-12-11T14:00Z"
+  "lastSeen": "2026-12-11T15:35Z"
  },
  {
   "id": "c232185-2026-27-GW7",
@@ -2289,7 +2295,37 @@
   "chance": 0,
   "expectedReturnGw": 15,
   "expectedReturnDate": "2026-12-13",
-  "lastSeen": "2026-12-11T14:00Z"
+  "lastSeen": "2026-12-11T15:35Z"
+ },
+ {
+  "id": "c513086-2026-27-GW7",
+  "season": "2026-27",
+  "pid": "c513086",
+  "name": "Schuster",
+  "team": "BRE",
+  "position": "DEF",
+  "startGw": 7,
+  "startFrom": "matches",
+  "firstSeen": "2026-12-11T15:35Z",
+  "status": "out",
+  "returnedGw": null,
+  "updates": [
+   {
+    "gw": 15,
+    "at": "2026-12-11T15:35Z",
+    "type": "Injury",
+    "news": "Knock - Unknown return date",
+    "chance": 0,
+    "expectedReturnGw": null,
+    "expectedReturnDate": null
+   }
+  ],
+  "type": "Injury",
+  "news": "Knock - Unknown return date",
+  "chance": 0,
+  "expectedReturnGw": null,
+  "expectedReturnDate": null,
+  "lastSeen": "2026-12-11T15:35Z"
  },
  {
   "id": "c209289-2026-27-GW7",
@@ -2337,7 +2373,7 @@
   "chance": 0,
   "expectedReturnGw": 15,
   "expectedReturnDate": "2026-12-12",
-  "lastSeen": "2026-12-11T14:00Z"
+  "lastSeen": "2026-12-11T15:35Z"
  },
  {
   "id": "c223827-2026-27-GW6",
@@ -2367,7 +2403,7 @@
   "chance": 0,
   "expectedReturnGw": null,
   "expectedReturnDate": null,
-  "lastSeen": "2026-12-11T14:00Z"
+  "lastSeen": "2026-12-11T15:35Z"
  },
  {
   "id": "c219249-2026-27-GW6",
@@ -2424,7 +2460,7 @@
   "chance": 75,
   "expectedReturnGw": null,
   "expectedReturnDate": null,
-  "lastSeen": "2026-12-11T14:00Z"
+  "lastSeen": "2026-12-11T15:35Z"
  },
  {
   "id": "c614574-2026-27-GW6",
@@ -2454,7 +2490,7 @@
   "chance": 0,
   "expectedReturnGw": null,
   "expectedReturnDate": null,
-  "lastSeen": "2026-12-11T14:00Z"
+  "lastSeen": "2026-12-11T15:35Z"
  },
  {
   "id": "c539142-2026-27-GW5",
@@ -2484,7 +2520,7 @@
   "chance": 0,
   "expectedReturnGw": null,
   "expectedReturnDate": null,
-  "lastSeen": "2026-12-11T14:00Z"
+  "lastSeen": "2026-12-11T15:35Z"
  },
  {
   "id": "c225796-2026-27-GW5",
@@ -2514,7 +2550,7 @@
   "chance": 0,
   "expectedReturnGw": null,
   "expectedReturnDate": null,
-  "lastSeen": "2026-12-11T14:00Z"
+  "lastSeen": "2026-12-11T15:35Z"
  },
  {
   "id": "c485711-2026-27-GW5",
@@ -2544,7 +2580,7 @@
   "chance": 0,
   "expectedReturnGw": null,
   "expectedReturnDate": null,
-  "lastSeen": "2026-12-11T14:00Z"
+  "lastSeen": "2026-12-11T15:35Z"
  },
  {
   "id": "c465920-2026-27-GW4",
@@ -2574,7 +2610,7 @@
   "chance": 0,
   "expectedReturnGw": null,
   "expectedReturnDate": null,
-  "lastSeen": "2026-12-11T14:00Z"
+  "lastSeen": "2026-12-11T15:35Z"
  },
  {
   "id": "c194010-2026-27-GW3",
@@ -2604,7 +2640,7 @@
   "chance": 0,
   "expectedReturnGw": null,
   "expectedReturnDate": null,
-  "lastSeen": "2026-12-11T14:00Z"
+  "lastSeen": "2026-12-11T15:35Z"
  },
  {
   "id": "c461199-2026-27-GW3",
@@ -2634,7 +2670,7 @@
   "chance": 0,
   "expectedReturnGw": null,
   "expectedReturnDate": null,
-  "lastSeen": "2026-12-11T14:00Z"
+  "lastSeen": "2026-12-11T15:35Z"
  },
  {
   "id": "c515621-2026-27-GW2",
@@ -2664,7 +2700,7 @@
   "chance": 0,
   "expectedReturnGw": null,
   "expectedReturnDate": null,
-  "lastSeen": "2026-12-11T14:00Z"
+  "lastSeen": "2026-12-11T15:35Z"
  },
  {
   "id": "c169359-2026-27-GW2",
@@ -2694,7 +2730,7 @@
   "chance": 0,
   "expectedReturnGw": null,
   "expectedReturnDate": null,
-  "lastSeen": "2026-12-11T14:00Z"
+  "lastSeen": "2026-12-11T15:35Z"
  },
  {
   "id": "c700308-2026-27-GW2",
@@ -2733,7 +2769,7 @@
   "chance": 0,
   "expectedReturnGw": null,
   "expectedReturnDate": null,
-  "lastSeen": "2026-12-11T14:00Z"
+  "lastSeen": "2026-12-11T15:35Z"
  },
  {
   "id": "c622758-2026-27-GW1",
@@ -2772,7 +2808,7 @@
   "chance": 0,
   "expectedReturnGw": null,
   "expectedReturnDate": null,
-  "lastSeen": "2026-12-11T14:00Z"
+  "lastSeen": "2026-12-11T15:35Z"
  },
  {
   "id": "c492777-2026-27-GW1",
@@ -2820,7 +2856,7 @@
   "chance": 0,
   "expectedReturnGw": null,
   "expectedReturnDate": null,
-  "lastSeen": "2026-12-11T14:00Z"
+  "lastSeen": "2026-12-11T15:35Z"
  },
  {
   "id": "c439668-2026-27-GW1",
@@ -2850,7 +2886,7 @@
   "chance": 0,
   "expectedReturnGw": null,
   "expectedReturnDate": null,
-  "lastSeen": "2026-12-11T14:00Z"
+  "lastSeen": "2026-12-11T15:35Z"
  },
  {
   "id": "c510663-2026-27-GW1",
@@ -2880,7 +2916,7 @@
   "chance": 0,
   "expectedReturnGw": null,
   "expectedReturnDate": null,
-  "lastSeen": "2026-12-11T14:00Z"
+  "lastSeen": "2026-12-11T15:35Z"
  },
  {
   "id": "c487117-2026-27-GW1",
@@ -2910,7 +2946,7 @@
   "chance": 0,
   "expectedReturnGw": null,
   "expectedReturnDate": null,
-  "lastSeen": "2026-12-11T14:00Z"
+  "lastSeen": "2026-12-11T15:35Z"
  },
  {
   "id": "c593174-2026-27-GW1",
@@ -2933,14 +2969,23 @@
     "chance": 0,
     "expectedReturnGw": null,
     "expectedReturnDate": null
+   },
+   {
+    "gw": 15,
+    "at": "2026-12-11T15:35Z",
+    "type": "Doubtful",
+    "news": "Unspecified injury - 25% chance of playing",
+    "chance": 25,
+    "expectedReturnGw": null,
+    "expectedReturnDate": null
    }
   ],
-  "type": "Injury",
-  "news": "Unspecified injury - Unknown return date",
-  "chance": 0,
+  "type": "Doubtful",
+  "news": "Unspecified injury - 25% chance of playing",
+  "chance": 25,
   "expectedReturnGw": null,
   "expectedReturnDate": null,
-  "lastSeen": "2026-12-11T14:00Z"
+  "lastSeen": "2026-12-11T15:35Z"
  },
  {
   "id": "c470294-2026-27-GW1",
@@ -2970,7 +3015,7 @@
   "chance": 75,
   "expectedReturnGw": null,
   "expectedReturnDate": null,
-  "lastSeen": "2026-12-11T14:00Z"
+  "lastSeen": "2026-12-11T15:35Z"
  },
  {
   "id": "c436893-2026-27-GW1",
@@ -3000,7 +3045,7 @@
   "chance": 0,
   "expectedReturnGw": null,
   "expectedReturnDate": null,
-  "lastSeen": "2026-12-11T14:00Z"
+  "lastSeen": "2026-12-11T15:35Z"
  },
  {
   "id": "c432987-2026-27-GW1",
@@ -3030,7 +3075,7 @@
   "chance": 0,
   "expectedReturnGw": null,
   "expectedReturnDate": null,
-  "lastSeen": "2026-12-11T14:00Z"
+  "lastSeen": "2026-12-11T15:35Z"
  },
  {
   "id": "c86873-2026-27-GW1",
@@ -3060,7 +3105,7 @@
   "chance": 0,
   "expectedReturnGw": null,
   "expectedReturnDate": null,
-  "lastSeen": "2026-12-11T14:00Z"
+  "lastSeen": "2026-12-11T15:35Z"
  },
  {
   "id": "c647681-2026-27-GW1",
@@ -3108,7 +3153,7 @@
   "chance": 0,
   "expectedReturnGw": null,
   "expectedReturnDate": null,
-  "lastSeen": "2026-12-11T14:00Z"
+  "lastSeen": "2026-12-11T15:35Z"
  },
  {
   "id": "c465525-2026-27-GW1",
@@ -3138,7 +3183,7 @@
   "chance": 0,
   "expectedReturnGw": null,
   "expectedReturnDate": null,
-  "lastSeen": "2026-12-11T14:00Z"
+  "lastSeen": "2026-12-11T15:35Z"
  },
  {
   "id": "c565297-2026-27-GW1",
@@ -3168,7 +3213,7 @@
   "chance": 0,
   "expectedReturnGw": null,
   "expectedReturnDate": null,
-  "lastSeen": "2026-12-11T14:00Z"
+  "lastSeen": "2026-12-11T15:35Z"
  },
  {
   "id": "c543295-2026-27-GW1",
@@ -3225,7 +3270,7 @@
   "chance": 0,
   "expectedReturnGw": 15,
   "expectedReturnDate": "2026-12-12",
-  "lastSeen": "2026-12-11T14:00Z"
+  "lastSeen": "2026-12-11T15:35Z"
  },
  {
   "id": "c451340-2026-27-GW1",
@@ -3291,7 +3336,7 @@
   "chance": 0,
   "expectedReturnGw": null,
   "expectedReturnDate": null,
-  "lastSeen": "2026-12-11T14:00Z"
+  "lastSeen": "2026-12-11T15:35Z"
  },
  {
   "id": "c550839-2026-27-GW1",
@@ -3321,7 +3366,7 @@
   "chance": 0,
   "expectedReturnGw": null,
   "expectedReturnDate": null,
-  "lastSeen": "2026-12-11T14:00Z"
+  "lastSeen": "2026-12-11T15:35Z"
  },
  {
   "id": "c449871-2026-27-GW1",
@@ -3351,7 +3396,7 @@
   "chance": 0,
   "expectedReturnGw": null,
   "expectedReturnDate": null,
-  "lastSeen": "2026-12-11T14:00Z"
+  "lastSeen": "2026-12-11T15:35Z"
  },
  {
   "id": "c500151-2026-27-GW1",
@@ -3381,7 +3426,7 @@
   "chance": 0,
   "expectedReturnGw": null,
   "expectedReturnDate": null,
-  "lastSeen": "2026-12-11T14:00Z"
+  "lastSeen": "2026-12-11T15:35Z"
  },
  {
   "id": "c608181-2026-27-GW1",
@@ -3429,7 +3474,7 @@
   "chance": 50,
   "expectedReturnGw": null,
   "expectedReturnDate": null,
-  "lastSeen": "2026-12-11T14:00Z"
+  "lastSeen": "2026-12-11T15:35Z"
  },
  {
   "id": "c232112-2026-27-GW1",
@@ -3459,7 +3504,7 @@
   "chance": 0,
   "expectedReturnGw": null,
   "expectedReturnDate": null,
-  "lastSeen": "2026-12-11T14:00Z"
+  "lastSeen": "2026-12-11T15:35Z"
  },
  {
   "id": "c220583-2026-27-GW1",
@@ -3489,7 +3534,7 @@
   "chance": 0,
   "expectedReturnGw": null,
   "expectedReturnDate": null,
-  "lastSeen": "2026-12-11T14:00Z"
+  "lastSeen": "2026-12-11T15:35Z"
  },
  {
   "id": "c176412-2026-27-GW1",
@@ -3528,7 +3573,7 @@
   "chance": 0,
   "expectedReturnGw": null,
   "expectedReturnDate": null,
-  "lastSeen": "2026-12-11T14:00Z"
+  "lastSeen": "2026-12-11T15:35Z"
  },
  {
   "id": "c493362-2026-27-GW1",
@@ -3558,7 +3603,7 @@
   "chance": 0,
   "expectedReturnGw": null,
   "expectedReturnDate": null,
-  "lastSeen": "2026-12-11T14:00Z"
+  "lastSeen": "2026-12-11T15:35Z"
  },
  {
   "id": "c216094-2026-27-GW14",
@@ -6122,6 +6167,37 @@
   "lastSeen": null
  },
  {
+  "id": "c437499-2026-27-GW9",
+  "season": "2026-27",
+  "pid": "c437499",
+  "name": "Lacroix",
+  "team": "CHE",
+  "position": "DEF",
+  "startGw": 9,
+  "startFrom": "matches",
+  "firstSeen": "2026-11-11T03:52Z",
+  "status": "back",
+  "returnedGw": 15,
+  "updates": [
+   {
+    "gw": 11,
+    "at": "2026-11-11T03:52Z",
+    "type": "Injury",
+    "news": "Hamstring injury - Unknown return date",
+    "chance": 0,
+    "expectedReturnGw": null,
+    "expectedReturnDate": null
+   }
+  ],
+  "type": "Injury",
+  "news": "Hamstring injury - Unknown return date",
+  "chance": 0,
+  "expectedReturnGw": null,
+  "expectedReturnDate": null,
+  "lastSeen": "2026-12-11T14:00Z",
+  "closedAt": "2026-12-11T15:35Z"
+ },
+ {
   "id": "c241293-2026-27-GW9",
   "season": "2026-27",
   "pid": "c241293",
@@ -7106,6 +7182,55 @@
   "expectedReturnGw": null,
   "expectedReturnDate": null,
   "lastSeen": null
+ },
+ {
+  "id": "c487992-2026-27-GW7",
+  "season": "2026-27",
+  "pid": "c487992",
+  "name": "Ruggeri",
+  "team": "AVL",
+  "position": "DEF",
+  "startGw": 7,
+  "startFrom": "matches",
+  "firstSeen": "2026-11-11T03:52Z",
+  "status": "back",
+  "returnedGw": 15,
+  "updates": [
+   {
+    "gw": 11,
+    "at": "2026-11-11T03:52Z",
+    "type": "Injury",
+    "news": "Hamstring injury - Expected back 2 Jan",
+    "chance": 0,
+    "expectedReturnGw": null,
+    "expectedReturnDate": "2027-01-02"
+   },
+   {
+    "gw": 11,
+    "at": "2026-11-14T16:32Z",
+    "type": "Injury",
+    "news": "Hamstring injury - Expected back 2 Jan",
+    "chance": 0,
+    "expectedReturnGw": 19,
+    "expectedReturnDate": "2027-01-02"
+   },
+   {
+    "gw": 14,
+    "at": "2026-12-04T15:32Z",
+    "type": "Injury",
+    "news": "Hamstring injury - Expected back 13 Dec",
+    "chance": 0,
+    "expectedReturnGw": 15,
+    "expectedReturnDate": "2026-12-13"
+   }
+  ],
+  "type": "Injury",
+  "news": "Hamstring injury - Expected back 13 Dec",
+  "chance": 0,
+  "expectedReturnGw": 15,
+  "expectedReturnDate": "2026-12-13",
+  "lastSeen": "2026-12-11T14:00Z",
+  "closedAt": "2026-12-11T15:35Z"
  },
  {
   "id": "c106760-2026-27-GW7",
