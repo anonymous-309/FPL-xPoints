@@ -105,7 +105,7 @@
           el('li', { textContent: `The average xA per 90 of players in his role: ${f(a.prior)}.` }),
           el('li', {}, `Baseline: his xA padded with ${ka} 90s at that average: (${f(a.ownXa)} × ${f(a.n90, 1)} + ${f(a.prior)} × ${ka}) ÷ (${f(a.n90, 1)} + ${ka}) = `, el('b', { textContent: f(a.shrunk) }), '.'),
           model(r, steps.rf, steps.rm || {}, 'Real assists', p.position),
-          (Math.abs((a.ts ?? 1) - 1) < 1e-6 ? null : (Math.abs((a.ts ?? 1) - 1) < 1e-6 ? null : el('li', {}, `His team's expected goals in this match against the sum of its players' figures: × ${f(a.ts, 2)} = `, el('b', { textContent: f(r.final) }), ' Real assists over 90.'))),
+          (Math.abs((a.ts ?? 1) - 1) < 1e-6 ? null : el('li', {}, `His team's expected goals in this match against the sum of its players' figures: × ${f(a.ts, 2)} = `, el('b', { textContent: f(r.final) }), ' Real assists over 90.'))),
         el('h4', { textContent: 'Part 2: Fantasy assists' }), el('ol', {},
           (() => {
             const b = (steps.faPos || {})[pos];
@@ -124,7 +124,7 @@
         el('li', { textContent: `The average xA per 90 of players in his role: ${f(a.prior)}.` }),
         el('li', {}, `Baseline: his xA padded with ${ka} 90s at that average: (${f(a.ownXa)} × ${f(a.n90, 1)} + ${f(a.prior)} × ${ka}) ÷ (${f(a.n90, 1)} + ${ka}) = `, el('b', { textContent: f(a.shrunk) }), '.'),
         model(a, steps.af, steps.am || {}, 'FPL assists', p.position),
-        el('li', {}, `His team's expected goals in this match against the sum of its players' figures: × ${f(a.ts, 2)} = `, el('b', { textContent: f(a.final) }), ' FPL assists over 90.'))));
+        (Math.abs((a.ts ?? 1) - 1) < 1e-6 ? null : el('li', {}, `His team's expected goals in this match against the sum of its players' figures: × ${f(a.ts, 2)} = `, el('b', { textContent: f(a.final) }), ' FPL assists over 90.'))));
 
     }
 
