@@ -882,3 +882,5 @@ table.stats thead tr:nth-child(2) th:first-child { z-index: 5; }
 .steps p { line-height: 1.5; }
 .steps-pick { display: block; margin: 8px 0 12px; font-weight: 650; }
 .filters #price { width: 92px; }
+.step-prose h4 { font-size: 1.1em; border-top: 1px solid var(--line); padding-top: 12px; }
+.step-prose h5 { margin: 10px 0 4px; font-size: 0.95em; color: var(--accent, #1b5e45); text-transform: none; }

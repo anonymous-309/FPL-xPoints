@@ -3994,19 +3994,23 @@ def step_report(played: pd.DataFrame) -> None:
     g = d["np_goals"].fillna(0).to_numpy(float)
     pos_g = pd.Series(g / np.maximum(f, 1e-9) * f).groupby(pos).transform("mean").to_numpy() / np.maximum(pd.Series(f).groupby(pos).transform("mean").to_numpy(), 1e-9)
     check("NP goals", "1. Position average", pos_g, g)
-    check("NP goals", "2. His own npxG per 90 (recent matches count more)", raw("L_xg", "L_n90", "p_xg"), g)
-    check("NP goals", "3. Baseline: padded with one 90 at his roles' average (six roles, mixed by his latest 5 starts)", num("r_xg"), g)
-    check("NP goals", "4. Model: finishing (goals and xGOT against xG), form, team, opponent, home", num("g90_glm"), g)
+    check("NP goals", f"2. His own npxG per 90 (latest {HISTORY_MATCHES} matches, a match {HL_LONG:g} back counts half)", raw("L_xg", "L_n90", "p_xg"), g)
+    check("NP goals", f"3. Baseline: padded with {K_XG:g} 90 at his roles' average (new to the league: up to {K_NEW_FILL:g} 90s)", num("r_xg"), g)
+    if "blend_g50" in d:
+        check("NP goals", "4. With his finishing (goals and xG on target against xG)", np.exp(num("blend_g50")), g)
     np_final = (num("g90") - (np.nan_to_num(num("pen90")) - np.nan_to_num(num("pm90")))).clip(0)
-    check("NP goals", "5. Scaled to his team's expected goals (final)", np_final, g)
-    # Fantasy assists
+    check("NP goals", "5. Model: + his team's attack, the opponent's defence, home or away, position (final)", np_final, g)
+    # FPL assists = Real assists + Fantasy assists
     a = d["assists"].fillna(0).to_numpy(float)
     pos_a = pd.Series(a).groupby(pos).transform("mean").to_numpy() / np.maximum(pd.Series(f).groupby(pos).transform("mean").to_numpy(), 1e-9)
-    check("Fantasy assists", "1. Position average", pos_a, a)
-    check("Fantasy assists", "2. His own xA per 90 (recent matches count more)", raw("L_xa", "L_n90", "p_xa"), a)
-    check("Fantasy assists", "3. Baseline: padded with 10 90s at his role's average", num("r_xa"), a)
-    check("Fantasy assists", "4. Model: fantasy assists against xA, form, team, opponent, home", num("a90_glm"), a)
-    check("Fantasy assists", "5. Scaled to his team's expected goals (final)", num("a90"), a)
+    check("FPL assists", "1. Position average", pos_a, a)
+    check("FPL assists", f"2. His own xA per 90 (latest {HISTORY_MATCHES} matches, a match {HL_LONG:g} back counts half)", raw("L_xa", "L_n90", "p_xa"), a)
+    check("FPL assists", f"3. Baseline: padded with {K_XGA:g} 90s at his role's average (new to the league: up to {K_NEW_FILL:g})", num("r_xa"), a)
+    if "real90" in d and np.isfinite(num("real90")).any():
+        check("FPL assists", "4. Real assists model: + his Real assists against xA, team's attack, opponent, home or away, position", num("real90"), a)
+        check("FPL assists", "5. + Fantasy assists by kind: deflected pass, earned penalty, rebound (final)", num("a90"), a)
+    else:
+        check("FPL assists", "4. Model (final)", num("a90"), a)
     # DefCon actions (outfield players with the count)
     ok = (d["position"] != "GK").to_numpy() & d["defensive_contribution"].notna().to_numpy()
     if ok.any() and "dc_mu90" in d:
@@ -4059,10 +4063,10 @@ def full90_report(played: pd.DataFrame, real_minutes: bool = False) -> None:
             for iv, x in pd.DataFrame({"p": prob, "h": hit, "b": b}).groupby("b", observed=True):
                 if len(x) >= 10:
                     bands_out.append(f"{title} | {max(iv.left, 0):.0%}-{iv.right:.0%} | {x['p'].mean():.1%} | {x['h'].mean():.1%} | {len(x)}")
-    # Expected numbers, as the page shows them: non-penalty goals (NPxGoals) and fantasy assists (xAssists) against
+    # Expected numbers, as the page shows them: non-penalty goals (NPxGoals) and FPL assists (xAssists) against
     # the real numbers; skill against the position average (squared error), correlation
     for title, pred_n, real_n in (("Predicted NP goals", full["np_g90"].to_numpy(float) * f, full["np_goals"].fillna(0).to_numpy(float)),
-                                  ("Predicted fantasy assists", full["a90"].to_numpy(float) * f, full["assists"].fillna(0).to_numpy(float))):
+                                  ("Predicted FPL assists", full["a90"].to_numpy(float) * f, full["assists"].fillna(0).to_numpy(float))):
         base = pd.Series(real_n).groupby(full["position"].to_numpy()).transform("mean").to_numpy()
         skill = 1 - np.mean((pred_n - real_n) ** 2) / np.mean((base - real_n) ** 2)
         corr = float(np.corrcoef(pred_n, real_n)[0, 1]) if np.std(pred_n) > 0 else float("nan")
