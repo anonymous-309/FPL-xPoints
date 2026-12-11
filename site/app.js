@@ -69,10 +69,12 @@ function foldName(x) { return String(x || '').replace(/ß/g, 'ss').replace(/[ø�
     const line = (label, v, k = 0) => (v === null || v === undefined ? null : `${label}: ${k ? v.toFixed(k) : v} (${per(v)} per 90)`);
     const penXg = s.npxg === null || s.npxg === undefined ? null : Math.max(0, s.xg - s.npxg);
     return ['This season', `Played: ${s.apps} of ${s.matches} (${s.starts} starts)`, `Minutes: ${s.mins}`,
-      line('Goals', s.goals), line('NP goals', s.peng === null || s.peng === undefined ? null : s.goals - s.peng), line('Pen goals', s.peng),
-      line('FPL assists', s.assists), line('Real assists', s.ra), line('Fantasy assists', s.fa),
-      s.npxg === null || s.npxg === undefined ? line('xG', s.xg, 2) : line('npxG', s.npxg, 2), line('Pen xG', penXg, 2),
-      line('xA', s.xa, 2), line('xGI', s.xgi, 2), line('DefCon', s.dc),
+      // each expected figure right under the real one it goes with
+      line('Goals', s.goals), ...(s.npxg === null || s.npxg === undefined ? [line('xG', s.xg, 2)] : []),
+      line('NP goals', s.peng === null || s.peng === undefined ? null : s.goals - s.peng), s.npxg === null || s.npxg === undefined ? null : line('npxG', s.npxg, 2),
+      line('Pen goals', s.peng), line('Pen xG', penXg, 2),
+      line('FPL assists', s.assists), line('Real assists', s.ra), line('xA', s.xa, 2), line('Fantasy assists', s.fa),
+      line('G+FPL A', s.gi), line('xGI', s.xgi, 2), line('DefCon', s.dc),
       s.dch != null && s.apps && p.position !== 'GK' ? `DefCon hit: ${Math.round((100 * s.dch) / s.apps)}% (${s.dch} in ${s.apps} matches)` : null]
       .filter((x) => x !== null).join('\n');
   }
