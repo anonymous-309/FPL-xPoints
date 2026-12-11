@@ -97,7 +97,7 @@ PEN_SAVE_PTS = 5
 PEN_MISS_PTS = -2
 OWN_GOAL_PTS = -2
 
-HL_LONG, HL_SHORT, HL_MIN_SHORT, HL_MIN_LONG, HL_TEAM = float(os.environ.get("FPL_HL_LONG", "12")), 4, 2, 8, float(os.environ.get("FPL_HL_TEAM", "24"))  # team ratings: half-life 24 over the latest 76 matches (Dec 2026; tested against 38/12, 38/19, 38/24: best on 2025-26, level on 2024-25)
+HL_LONG, HL_SHORT, HL_MIN_SHORT, HL_MIN_LONG, HL_TEAM = float(os.environ.get("FPL_HL_LONG", "24")), 4, 2, 8, float(os.environ.get("FPL_HL_TEAM", "24"))  # team ratings: half-life 24 over the latest 76 matches (Dec 2026; tested against 38/12, 38/19, 38/24: best on 2025-26, level on 2024-25)
 K_PLAYER, K_SHORT, K_FINISH, K_TEAM, K_TEAM_GOALS, K_RED, K_PEN = 5.0, 2.0, 15.0, 4.0, 8.0, 40.0, 60.0
 # team ratings' made-up matches at the league average (xG 4, real goals 8): 2/4, 4/4 and 8/16 tried (Dec 2026), each better on one of 2024-25 / 2025-26 and worse on the other
 K_TEAM = float(os.environ.get("FPL_K_TEAM", K_TEAM))
@@ -120,7 +120,11 @@ K_SK = 3.0
 # x (his shots per 90 / role's), and xA by key passes the same way (goals and assists scaled alike, so finishing is
 # unchanged). Shots and key passes settle faster than xG, and one big chance does not move them.
 USE_SK_PRIOR = os.environ.get("FPL_SK_PRIOR", "0") != "0"  # off: baselines from xG / xA and the position average only (2025-26: no worse)
-K_XGA = float(os.environ.get("FPL_K_XGA", "10"))  # average 90s his xA is padded with (5, 10, 20 tried: 10 best with the inputs below)
+K_XGA = float(os.environ.get("FPL_K_XGA", "5"))  # average 90s his xA is padded with (5, 10, 20 tried: 10 best with the inputs below)
+# Players' records over their latest 76 matches, half-life 24 (Dec 2026; was 38 and 12): better goals and assists on
+# 2024-25 and 2025-26, most for players with little data. A player new to the league (few 90s) has his xG and xA padded
+# up to 6 90s at his role's average (K_NEW_FILL); xA 5 90s for everyone (was 10).
+K_NEW_FILL = float(os.environ.get("FPL_K_NEW_FILL", "6"))
 K_XG = float(os.environ.get("FPL_K_XG", "1"))  # and his xG: 1 with the six roles' averages (2025-26: best, 10 and 1 tried)
 # Rare events need long memory and strong pull to the role average (rare-tune, log loss on 2025-26):
 # (half-life in matches, latest matches used, k). Red cards: a player's own record did not beat the role average.
@@ -210,7 +214,7 @@ PEN_SAVE_SHARE = 0.12  # share of penalties saved, used until penalties are coun
 SET_PIECE_COLS = {"penalties_order": "pen_order", "direct_freekicks_order": "fk_order", "corners_and_indirect_freekicks_order": "corner_order"}
 HL_FINISH, K_XGOT, K_FINISH_XG = float(os.environ.get("FPL_HL_FINISH", "12")), 8.0, 15.0  # finishing: same half-life as the rest, shrunk by xG volume
 TEAM_HISTORY = int(os.environ.get("FPL_TEAM_HISTORY", "76"))  # the team ratings' latest matches
-HISTORY_MATCHES = int(os.environ.get("FPL_HISTORY", "38"))  # every decayed record uses only each player's or team's latest 38 matches
+HISTORY_MATCHES = int(os.environ.get("FPL_HISTORY", "76"))  # every decayed record uses only each player's or team's latest 38 matches
 PEN_XGOT_SCORED, PEN_XGOT_MISSED = 0.95, 0.3   # rough xGOT of a scored and a missed penalty (FotMob rates each one by where it went)
 HL_ROLE, ROLE_MIN_90S = 6, 3.0  # playing role from recent matches, needs about 270 recent minutes
 K_VENUE = 6.0  # home or away record of a team, shrunk toward its overall record
@@ -2644,6 +2648,8 @@ def build_features(df: pd.DataFrame, fm_oop: dict | None = None) -> pd.DataFrame
             k = RARE_MEMORY[c][2]
             df[f"r_{c}"] = (df[f"Q_{c}"] + k * df[f"p_{c}"]) / (df[f"Q_n90_{c}"] + k)
         else:
+            if c in ("xg", "xa") and K_NEW_FILL > 0:  # experiments: a player new to the league padded up to K_NEW_FILL 90s
+                k = np.maximum(k, K_NEW_FILL - df["L_n90"].fillna(0.0))
             df[f"r_{c}"] = (df[f"L_{c}"] + k * df[f"p_{c}"]) / (df["L_n90"] + k)
         df[f"f_{c}"] = (df[f"S_{c}"] + K_SHORT * df[f"r_{c}"]) / (df["S_n90"] + K_SHORT)
     df["defcon_rate"] = (df["X_dh"] + K_PLAYER * df["p_dh"]) / (df["X_do"] + K_PLAYER)
@@ -5750,7 +5756,7 @@ def player_steps(res: pd.DataFrame) -> dict:
         })
     return {"gf": gfe, "af": afe, "rf": REAL_FEATS + PDUM, "rm": GLM_PARAMS.get("r", {}), "faShares": [FA_PASS, FA_PEN, FA_SHOT], "faMix": FA_MIX,
             "faPos": {p: {"all": a, "real": r, **dict(zip(("pass", "pen", "shot"), FA_RATES.get(p, (0.0, 0.0, 0.0))))} for p, (a, r) in FA_POS_ALL.items()},
-            "gm": GLM_PARAMS.get("g", {}), "am": GLM_PARAMS.get("a", {}), "kg": K_XG, "ka": K_XGA, "kdc": K_DC,
+            "gm": GLM_PARAMS.get("g", {}), "am": GLM_PARAMS.get("a", {}), "kg": K_XG, "ka": K_XGA, "fill": K_NEW_FILL, "hist": HISTORY_MATCHES, "hl": HL_LONG, "kdc": K_DC,
             "dcPow": DC_SIMPLE, "kFin": K_FINISH_XG, "players": out}
 
 

@@ -303,13 +303,13 @@ window.XMin = (function () {
       `xGI: ${s.xgi.toFixed(2)} (${per(s.xgi90)} per 90)`, `DefCon: ${s.dc} (${per(s.dc90)} per 90)`,
       ...(s.dch != null && s.apps && p.position !== 'GK' ? [`DefCon hit: ${Math.round((100 * s.dch) / s.apps)}% (${s.dch} in ${s.apps} matches)`] : [])].join('\n');
   }
-  // His record as the model weighs it: the latest 38 matches, each counting half as much 12 matches later.
+  // His record as the model weighs it: the latest 76 matches, each counting half as much 24 matches later.
   function decayText(p) {
     const d = p.dec;
     if (!d || !d.n90) return '';
     const per = (x, n) => (x === null || x === undefined || !n ? '–' : (x / n).toFixed(2));
     const t = (x, k = 2) => (x === null || x === undefined ? '–' : x.toFixed(k));
-    const lines = ['As the model weighs it (latest 38 matches, a match 12 back counts half)', `90s: ${t(d.n90, 1)}`,
+    const lines = ['As the model weighs it (latest 76 matches, a match 24 back counts half)', `90s: ${t(d.n90, 1)}`,
       `NP goals: ${t(d.g)} (${per(d.g, d.n90)} per 90)`, `npxG: ${t(d.xg)} (${per(d.xg, d.n90)} per 90)`];
     if (d.xgot !== null && d.xgk) lines.push(`npxGOT: ${t(d.xgot)} on ${t(d.xgk)} npxG (× ${(d.xgot / d.xgk).toFixed(2)})`);
     if (d.fg !== null && d.fxg) lines.push(`Finishing: ${t(d.fg)} NP goals on ${t(d.fxg)} npxG (× ${(d.fg / d.fxg).toFixed(2)})`);

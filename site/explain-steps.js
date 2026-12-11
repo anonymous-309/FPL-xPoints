@@ -82,11 +82,14 @@
     const p = steps && steps.players[cur];
     const m = p && p.m[Number($('stepMatch').value) || 0];
     if (!m) { $('stepOut').replaceChildren(); return; }
-    const g = m.g, a = m.a, dc = m.dc, kg = steps.kg, ka = steps.ka;
+    const g = m.g, a = m.a, dc = m.dc, fill = steps.fill || 0;
+    // made-up 90s: the usual number, or more for a player new to the league (padded up to `fill` 90s)
+    const kOf = (k, n) => Math.round(Math.max(k, fill - (n || 0)) * 10) / 10;
+    const kg = kOf(steps.kg, g && g.n90), ka = kOf(steps.ka, a && a.n90);
     const out = [el('h3', { textContent: `${p.name} (${p.team} ${p.position}), GW${m.gw} v ${m.opp}` })];
 
     out.push(el('h4', { textContent: 'Predicted NP goals' }), el('ol', {},
-      el('li', { textContent: `His own non-penalty xG per 90: ${f(g.ownXg)}, over ${f(g.n90, 1)} weighted 90s (a match counts half as much 12 gameweeks later). His real non-penalty goals per 90 over the same matches: ${f(g.ownG)}.` }),
+      el('li', { textContent: `His own non-penalty xG per 90: ${f(g.ownXg)}, over ${f(g.n90, 1)} weighted 90s (a match counts half as much ${steps.hl || 24} gameweeks later). His real non-penalty goals per 90 over the same matches: ${f(g.ownG)}.` }),
       el('li', { textContent: `The average non-penalty xG per 90 of his roles${m.role6 ? ` (${mixText(m.role6)}, from his latest 5 starts)` : ''}: ${f(g.prior)}.` }),
       el('li', {}, `Baseline: his xG padded with ${kg === 1 ? 'one 90' : `${kg} 90s`} at that average: (${f(g.ownXg)} × ${f(g.n90, 1)} + ${f(g.prior)} × ${kg}) ÷ (${f(g.n90, 1)} + ${kg}) = `, el('b', { textContent: f(g.shrunk) }), '.'),
       model(g, steps.gf, steps.gm || {}, 'non-penalty goals', p.position),

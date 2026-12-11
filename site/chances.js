@@ -36,7 +36,7 @@ function foldName(x) { return String(x || '').replace(/ß/g, 'ss').replace(/[ø�
    "npxGoals": [
     "NPxGoals",
     "Expected open-play goals (no penalties) over 90 minutes",
-    "Non-penalty goals per 90, built in steps. (1) Baseline: his own non-penalty xG per 90 over up to 38 matches (weight halving every 12 gameweeks), padded with one 90 at the average of his roles: six roles from where he starts in FotMob line-ups (goalkeeper, centre-back, full-back or wing-back, holding or central midfielder, attacking midfielder or winger, forward), mixed by his latest 5 starts (3 as attacking midfielder and 2 as holding midfielder: 60% and 40%). (2) Finishing: his non-penalty goals (50%) and xG on target (25%) against his xG, trusted only after about 15 xG. (3) A Poisson model adds his team's attack, the opponent's defence and home or away (recent form is left out: his baseline already counts his latest matches most). (4) Scaled to his team's expected goals in the match. Shots and chances created are not used: xG already counts them. NPxG = FPL's xG minus 0.79 per penalty taken.",
+    "Non-penalty goals per 90, built in steps. (1) Baseline: his own non-penalty xG per 90 over up to 76 matches (weight halving every 24 gameweeks), padded with one 90 at the average of his roles (a player new to the league: up to 6 90s in all): six roles from where he starts in FotMob line-ups (goalkeeper, centre-back, full-back or wing-back, holding or central midfielder, attacking midfielder or winger, forward), mixed by his latest 5 starts (3 as attacking midfielder and 2 as holding midfielder: 60% and 40%). (2) Finishing: his non-penalty goals (50%) and xG on target (25%) against his xG, trusted only after about 15 xG. (3) A Poisson model adds his team's attack, the opponent's defence and home or away (recent form is left out: his baseline already counts his latest matches most). (4) Scaled to his team's expected goals in the match. Shots and chances created are not used: xG already counts them. NPxG = FPL's xG minus 0.79 per penalty taken.",
     "(Predicted NP goals + Predicted pen goals) × xMin/90 × goal points (FWD 4, MID 5, DEF 6, GK 10)"
    ],
    "xPenGoals": [
@@ -48,7 +48,7 @@ function foldName(x) { return String(x || '').replace(/ß/g, 'ss').replace(/[ø�
    "xAssists": [
     "xAssists",
     "Expected assists over 90 minutes",
-    "FPL assists = Real assists + Fantasy assists. Real assists the same way as Predicted NP goals: baseline his own xA per 90 padded with 10 90s at his role's average, then how his Real assists compare with his xA, his team's attack, the opponent's defence and home or away. Fantasy assists by kind (a deflected pass or cross, an earned penalty, a shot scored on the rebound), from his position's rate and his own figures.  Shots and chances created are not used: xA already counts the chances.",
+    "FPL assists = Real assists + Fantasy assists. Real assists the same way as Predicted NP goals: baseline his own xA per 90 padded with 5 90s at his role's average (a player new to the league: up to 6 90s in all), then how his Real assists compare with his xA, his team's attack, the opponent's defence and home or away. Fantasy assists by kind (a deflected pass or cross, an earned penalty, a shot scored on the rebound), from his position's rate and his own figures.  Shots and chances created are not used: xA already counts the chances.",
     "xAssists × xMin/90 × 3"
    ],
    "pAssist": [
@@ -72,7 +72,7 @@ function foldName(x) { return String(x || '').replace(/ß/g, 'ss').replace(/[ø�
    "xDefcon": [
     "DefCon actions",
     "Defensive actions FPL counts (clearances, blocks, interceptions, tackles; recoveries too for MID and FWD)",
-    "His own DefCon actions per 90 (recent matches count more: half as much 12 matches later; padded with 1 match at his position's average: centre-backs and full-backs apart, central and other midfielders apart, from the FotMob line-ups) × the opponent ratio to the power 0.5 (how many DefCon actions sides make against that opponent, over the league average: Arsenal above 1, Sunderland below; data from 2025-26)",
+    "His own DefCon actions per 90 (recent matches count more: half as much 24 matches later; padded with 1 match at his position's average: centre-backs and full-backs apart, central and other midfielders apart, from the FotMob line-ups) × the opponent ratio to the power 0.5 (how many DefCon actions sides make against that opponent, over the league average: Arsenal above 1, Sunderland below; data from 2025-26)",
     "Used for DefCon"
    ],
    "pDefcon": [
