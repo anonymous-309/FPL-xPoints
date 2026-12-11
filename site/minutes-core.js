@@ -311,7 +311,7 @@ window.XMin = (function () {
     const t = (x, k = 2) => (x === null || x === undefined ? '–' : x.toFixed(k));
     const lines = ['As the model weighs it (latest 76 matches, a match 24 back counts half)', `90s: ${t(d.n90, 1)}`,
       `NP goals: ${t(d.g)} (${per(d.g, d.n90)} per 90)`, `npxG: ${t(d.xg)} (${per(d.xg, d.n90)} per 90)`];
-    if (d.xgot !== null && d.xgk) lines.push(`npxGOT: ${t(d.xgot)} on ${t(d.xgk)} npxG (× ${(d.xgot / d.xgk).toFixed(2)})`);
+    if (d.xgot !== null && d.xgk) lines.push(`npxGOT: ${t(d.xgot)} on ${t(d.xgk)} npxG (× ${(d.xgot / d.xgk).toFixed(2)}; matches with shot data only)`);
     if (d.fg !== null && d.fxg) lines.push(`Finishing: ${t(d.fg)} NP goals on ${t(d.fxg)} npxG (× ${(d.fg / d.fxg).toFixed(2)})`);
     lines.push(`FPL assists: ${t(d.a)} (${per(d.a, d.n90)} per 90)`);
     if (d.ra !== null) lines.push(`Real assists: ${t(d.ra)} (${per(d.ra, d.n90)} per 90)`);
