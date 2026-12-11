@@ -90,7 +90,7 @@
       el('li', { textContent: `The average non-penalty xG per 90 of his roles${m.role6 ? ` (${mixText(m.role6)}, from his latest 5 starts)` : ''}: ${f(g.prior)}.` }),
       el('li', {}, `Baseline: his xG padded with ${kg === 1 ? 'one 90' : `${kg} 90s`} at that average: (${f(g.ownXg)} × ${f(g.n90, 1)} + ${f(g.prior)} × ${kg}) ÷ (${f(g.n90, 1)} + ${kg}) = `, el('b', { textContent: f(g.shrunk) }), '.'),
       model(g, steps.gf, steps.gm || {}, 'non-penalty goals', p.position),
-      el('li', {}, `His team's expected goals in this match against the sum of its players' figures: × ${f(g.ts, 2)} = `, el('b', { textContent: f(g.final) }), ' non-penalty goals over 90.')));
+      (Math.abs((g.ts ?? 1) - 1) < 1e-6 ? null : el('li', {}, `His team's expected goals in this match against the sum of its players' figures: × ${f(g.ts, 2)} = `, el('b', { textContent: f(g.final) }), ' non-penalty goals over 90.'))));
 
     if (m.r) {
       // two parts: Real (Opta) assists from their own model, and Fantasy assists (deflected passes, earned penalties, shots)
@@ -105,7 +105,7 @@
           el('li', { textContent: `The average xA per 90 of players in his role: ${f(a.prior)}.` }),
           el('li', {}, `Baseline: his xA padded with ${ka} 90s at that average: (${f(a.ownXa)} × ${f(a.n90, 1)} + ${f(a.prior)} × ${ka}) ÷ (${f(a.n90, 1)} + ${ka}) = `, el('b', { textContent: f(a.shrunk) }), '.'),
           model(r, steps.rf, steps.rm || {}, 'Real assists', p.position),
-          el('li', {}, `His team's expected goals in this match against the sum of its players' figures: × ${f(a.ts, 2)} = `, el('b', { textContent: f(r.final) }), ' Real assists over 90.')),
+          (Math.abs((a.ts ?? 1) - 1) < 1e-6 ? null : (Math.abs((a.ts ?? 1) - 1) < 1e-6 ? null : el('li', {}, `His team's expected goals in this match against the sum of its players' figures: × ${f(a.ts, 2)} = `, el('b', { textContent: f(r.final) }), ' Real assists over 90.'))),
         el('h4', { textContent: 'Part 2: Fantasy assists' }), el('ol', {},
           (() => {
             const b = (steps.faPos || {})[pos];
@@ -116,7 +116,7 @@
           part(fa.fa_pass, fa.fa_xa, fa.fa_xalg, fa.fa_rpass, 'Deflected pass or cross', 'his xA per 90'),
           part(fa.fa_pen, fa.fa_box, fa.fa_boxlg, fa.fa_rpen, 'Earned penalty', 'his touches in the opposition box per 90'),
           part(fa.fa_shot, fa.fa_unc, fa.fa_unclg, fa.fa_rshot, 'Shot saved, blocked or turned into an own goal, then scored', 'his xG per 90 (baseline)'),
-          el('li', {}, `Together ${f(faSum, 4)}; × ${f(fa.fa_ctx, 2)} for the match (his team's attack, the opponent's defence, home or away) × ${f(a.ts, 2)} for his team's expected goals = `, el('b', { textContent: f(r.faFinal) }), ' Fantasy assists over 90.')),
+          el('li', {}, `Together ${f(faSum, 4)}; × ${f(fa.fa_ctx, 2)} for the match (his team's attack, the opponent's defence, home or away)${Math.abs((a.ts ?? 1) - 1) < 1e-6 ? '' : ` × ${f(a.ts, 2)} for his team's expected goals`} = `, el('b', { textContent: f(r.faFinal) }), ' Fantasy assists over 90.')),
         el('p', {}, `FPL assists over 90: Real ${f(r.final)} + Fantasy ${f(r.faFinal)} = `, el('b', { textContent: f(a.final) }), '.'));
     } else {
   out.push(el('h4', { textContent: 'Predicted FPL assists' }), el('ol', {},
@@ -124,7 +124,7 @@
         el('li', { textContent: `The average xA per 90 of players in his role: ${f(a.prior)}.` }),
         el('li', {}, `Baseline: his xA padded with ${ka} 90s at that average: (${f(a.ownXa)} × ${f(a.n90, 1)} + ${f(a.prior)} × ${ka}) ÷ (${f(a.n90, 1)} + ${ka}) = `, el('b', { textContent: f(a.shrunk) }), '.'),
         model(a, steps.af, steps.am || {}, 'FPL assists', p.position),
-        el('li', {}, `His team's expected goals in this match against the sum of its players' figures: × ${f(a.ts, 2)} = `, el('b', { textContent: f(a.final) }), ' FPL assists over 90.')));
+        el('li', {}, `His team's expected goals in this match against the sum of its players' figures: × ${f(a.ts, 2)} = `, el('b', { textContent: f(a.final) }), ' FPL assists over 90.'))));
 
     }
 

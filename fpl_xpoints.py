@@ -2980,7 +2980,10 @@ def own_bps(df: pd.DataFrame, model_bps: np.ndarray) -> np.ndarray:
 # goals conceded, from the clean sheet model) over the sum of its players' expected goals (at their expected minutes),
 # against the same ratio's average over all teams; open-play goals and assists are scaled by that ratio to the power
 # TEAM_SCALE (0 = off), so the split between team-mates stays as it is.
-TEAM_SCALE = float(os.environ.get("FPL_TEAM_SCALE", "0.5"))  # 0, 0.5 and 1 tried on 2025-26: 0.5 best for points
+# Dec 2026: 0, 0.25, 0.5, 0.75, 1 tried on 2024-25 and 2025-26 with today's models: 0 best for goals and assists on both
+# (goal log loss 0.23800 -> 0.23779, 0.23001 -> 0.22990; 1 worst). The players' own models already weigh their team and the
+# opponent; scaling to the team's expected goals on top counted the match twice. Off.
+TEAM_SCALE = float(os.environ.get("FPL_TEAM_SCALE", "0"))
 
 
 def pen_match_factor(df: pd.DataFrame, conc: np.ndarray, fallback: np.ndarray) -> np.ndarray:

@@ -48,7 +48,7 @@ function foldName(x) { return String(x || '').replace(/ß/g, 'ss').replace(/[ø�
    "xAssists": [
     "xAssists",
     "Expected assists over 90 minutes",
-    "FPL assists = Real assists + Fantasy assists. Real assists the same way as Predicted NP goals: baseline his own xA per 90 padded with 10 90s at his role's average, then how his Real assists compare with his xA, his team's attack, the opponent's defence and home or away. Fantasy assists by kind (a deflected pass or cross, an earned penalty, a shot scored on the rebound), from his position's rate and his own figures. Both × his team's expected goals in the match. Shots and chances created are not used: xA already counts the chances.",
+    "FPL assists = Real assists + Fantasy assists. Real assists the same way as Predicted NP goals: baseline his own xA per 90 padded with 10 90s at his role's average, then how his Real assists compare with his xA, his team's attack, the opponent's defence and home or away. Fantasy assists by kind (a deflected pass or cross, an earned penalty, a shot scored on the rebound), from his position's rate and his own figures.  Shots and chances created are not used: xA already counts the chances.",
     "xAssists × xMin/90 × 3"
    ],
    "pAssist": [
