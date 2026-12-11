@@ -27163,7 +27163,7 @@
 "Mito Hollyhock"
 ]
 },
-"nat": "Japan"
+"nat": "Belgium"
 },
 "e360062": {
 "name": "Chemsdine Talbi",
@@ -28059,5 +28059,55 @@
 "fetched": 1796954766.0839252,
 "matches": {},
 "nat": "England"
+},
+"e5336099": {
+"name": "Harold Ikenna William",
+"club": "BOU",
+"fetched": 1796977609.7010887,
+"matches": {},
+"nat": ""
+},
+"e415281": {
+"name": "Malcom Dacosta",
+"club": "BOU",
+"fetched": 1796977609.7010887,
+"matches": {},
+"nat": "Ecuador"
+},
+"e417995": {
+"name": "Charlie Stevens",
+"club": "BOU",
+"fetched": 1796977609.7010887,
+"matches": {
+"e401869754": [
+"2026-07-01T19:00Z",
+"Germany U19",
+71,
+"uefa.euro.u19",
+"Wales U19"
+],
+"e401869755": [
+"2026-07-04T13:00Z",
+"Denmark U19",
+71,
+"uefa.euro.u19",
+"Wales U19"
+],
+"e732352": [
+"2026-10-06T16:30Z",
+"Austria U21",
+0,
+"uefa.euro_u21_qual",
+"Wales U21"
+]
+},
+"nat": "Wales"
+},
+"e3111011": {
+"name": "Archie Lightfoot",
+"club": "SUN",
+"fetched": 1796977609.7010887,
+"matches": {},
+"nat": ""
 }
 }
