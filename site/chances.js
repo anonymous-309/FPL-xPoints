@@ -8,7 +8,7 @@ function foldName(x) { return String(x || '').replace(/ß/g, 'ss').replace(/[ø�
   // key, header, value at full colour, format ('pct', 'pct1' or number of decimals)
   const METRICS = [
     ['pStart', 'Start', 1, 'pct'], ['pApp1', 'Appearance 1+', 1, 'pct'], ['pApp60', 'Appearance 60+', 1, 'pct'], ['pUnder60', 'Under 60', 1, 'pct'], ['pNotPlay', 'Not playing', 1, 'pct'],
-    ['pScore', 'Score 1+', 0.6, 'pct'], ['npxGoals', 'Predicted NP goals', 0.8, 2], ['xPenGoals', 'Predicted pen goals', 0.15, 2], ['pAssist', 'Fantasy assist 1+', 0.35, 'pct'], ['xAssists', 'Predicted fantasy assists', 0.45, 2],
+    ['pScore', 'Score 1+', 0.6, 'pct'], ['npxGoals', 'Predicted NP goals', 0.8, 2], ['xPenGoals', 'Predicted pen goals', 0.15, 2], ['pAssist', 'FPL assist 1+', 0.35, 'pct'], ['xAssists', 'Predicted FPL assists', 0.45, 2],
     ['pCs', 'Clean sheet', 0.6, 'pct'], ['xConceded', 'Conceded', 2.4, 2], ['pDefcon', 'DefCon', 0.7, 'pct'], ['xDefcon', 'DefCon actions', 14, 1], ['xSaves', 'Saves', 4.5, 1],
     ['pPenSave', 'Pen save', 0.03, 'pct1'], ['pPenMiss', 'Pen miss', 0.03, 'pct1'], ['pOwnGoal', 'Own goal', 0.03, 'pct1'],
     ['pRed', 'Red card', 0.02, 'pct1'], ['pYellow', 'Yellow card', 0.4, 'pct'], ['xBps', 'BPS', 32, 0], ['bonus', 'Bonus', 1.5, 2],
@@ -36,7 +36,7 @@ function foldName(x) { return String(x || '').replace(/ß/g, 'ss').replace(/[ø�
    "npxGoals": [
     "NPxGoals",
     "Expected open-play goals (no penalties) over 90 minutes",
-    "Non-penalty goals per 90, built in steps. (1) Baseline: his own non-penalty xG per 90 over up to 38 matches (weight halving every 12 gameweeks), padded with one 90 at the average of his roles: six roles from where he starts in FotMob line-ups (goalkeeper, centre-back, full-back or wing-back, holding or central midfielder, attacking midfielder or winger, forward), mixed by his latest 5 starts (3 as attacking midfielder and 2 as holding midfielder: 60% and 40%). (2) Finishing: his non-penalty goals (50%) and xG on target (25%) against his xG, trusted only after about 15 xG. (3) A Poisson model adds recent form, his team's attack, the opponent's defence and home or away. (4) Scaled to his team's expected goals in the match. Shots and chances created are not used: xG already counts them. NPxG = FPL's xG minus 0.79 per penalty taken.",
+    "Non-penalty goals per 90, built in steps. (1) Baseline: his own non-penalty xG per 90 over up to 38 matches (weight halving every 12 gameweeks), padded with one 90 at the average of his roles: six roles from where he starts in FotMob line-ups (goalkeeper, centre-back, full-back or wing-back, holding or central midfielder, attacking midfielder or winger, forward), mixed by his latest 5 starts (3 as attacking midfielder and 2 as holding midfielder: 60% and 40%). (2) Finishing: his non-penalty goals (50%) and xG on target (25%) against his xG, trusted only after about 15 xG. (3) A Poisson model adds his team's attack, the opponent's defence and home or away (recent form is left out: his baseline already counts his latest matches most). (4) Scaled to his team's expected goals in the match. Shots and chances created are not used: xG already counts them. NPxG = FPL's xG minus 0.79 per penalty taken.",
     "(Predicted NP goals + Predicted pen goals) × xMin/90 × goal points (FWD 4, MID 5, DEF 6, GK 10)"
    ],
    "xPenGoals": [
@@ -48,13 +48,13 @@ function foldName(x) { return String(x || '').replace(/ß/g, 'ss').replace(/[ø�
    "xAssists": [
     "xAssists",
     "Expected assists over 90 minutes",
-    "The same way as Predicted NP goals: baseline his own xA per 90 padded with 10 90s at his role's average, then how his fantasy assists compare with his xA, recent form, his team's attack, the opponent's defence and home or away, and his team's expected goals in the match. Shots and chances created are not used: xA already counts the chances.",
+    "FPL assists = Real assists + Fantasy assists. Real assists the same way as Predicted NP goals: baseline his own xA per 90 padded with 10 90s at his role's average, then how his Real assists compare with his xA, his team's attack, the opponent's defence and home or away. Fantasy assists by kind (a deflected pass or cross, an earned penalty, a shot scored on the rebound), from his position's rate and his own figures. Both × his team's expected goals in the match. Shots and chances created are not used: xA already counts the chances.",
     "xAssists × xMin/90 × 3"
    ],
    "pAssist": [
-    "Fantasy assist 1+",
+    "FPL assist 1+",
     "Chance of at least one FPL assist",
-    "1 − e<sup>−Predicted fantasy assists</sup>",
+    "1 − e<sup>−Predicted FPL assists</sup>",
     "For reference only"
    ],
    "pCs": [
@@ -126,7 +126,7 @@ function foldName(x) { return String(x || '').replace(/ß/g, 'ss').replace(/[ø�
    "bonus": [
     "Bonus",
     "Expected bonus points over 90 minutes",
-    "The average of two methods. (1) A per-player model from his past bonus and BPS. (2) Each match simulated 2,000 times: goals go to scorers by Predicted NP goals + Predicted pen goals and to assisters by Predicted fantasy assists, clean sheets are added, plus each player's base BPS. The top 3 BPS from both teams get 3, 2 and 1.",
+    "The average of two methods. (1) A per-player model from his past bonus and BPS. (2) Each match simulated 2,000 times: goals go to scorers by Predicted NP goals + Predicted pen goals and to assisters by Predicted FPL assists, clean sheets are added, plus each player's base BPS. The top 3 BPS from both teams get 3, 2 and 1.",
     "Bonus × xMin/90"
    ],
    "pStart": [
@@ -314,14 +314,14 @@ function foldName(x) { return String(x || '').replace(/ß/g, 'ss').replace(/[ø�
       el('thead', {}, el('tr', {}, ...head.map((h, k) => el('th', { scope: 'col', className: k ? 'num' : '', textContent: h })))),
       el('tbody', {}, ...rows.map((r) => el('tr', {}, ...r.map((c, k) => el('td', { className: k ? 'num' : '', textContent: c })))))));
     const block = (name, title, intro) => {
-      // the expected numbers (as the page's Predicted NP goals and Predicted fantasy assists columns) first
-      const first = (f) => (/^Predicted (NP goals|fantasy assists|DefCon actions)/.test(f) ? 0 : 1);
+      // the expected numbers (as the page's Predicted NP goals and Predicted FPL assists columns) first
+      const first = (f) => (/^Predicted (NP goals|FPL assists|DefCon actions)/.test(f) ? 0 : 1);
       const main = (sec[name] || []).slice(1).sort((x, y) => first(x[0]) - first(y[0]));
       const bands = (sec[`${name}, by predicted chance`] || []).slice(1);
       if (!main.length) return null;
       // predicted numbers (goals, assists, saves) in their own table, with the correlation; then the chances
       const isNum = (r) => /^corr /.test(r[5] || '') || ['', '|', '–'].includes((r[5] || '').trim()) || /^Save points/.test(r[0]);
-      const short = { 'Predicted NP goals': 'NP goals', 'Predicted fantasy assists': 'Fantasy assists', 'Predicted DefCon actions': 'DefCon actions', 'Predicted saves': 'Saves', 'Save points (1 per 3 saves)': 'Save points (1 per 3 saves)' };
+      const short = { 'Predicted NP goals': 'NP goals', 'Predicted FPL assists': 'FPL assists', 'Predicted DefCon actions': 'DefCon actions', 'Predicted saves': 'Saves', 'Save points (1 per 3 saves)': 'Save points (1 per 3 saves)' };
       const nums = main.filter(isNum).map((r) => [short[r[0]] || r[0], r[1], r[2], r[3], r[4], (r[5] || '').replace(/^corr /, '')].map((c) => (['|', ''].includes(String(c).trim()) ? '–' : c)));
       const chances = main.filter((r) => !isNum(r));
       const out = [el('h2', { textContent: title }), ...intro.map((t) => el('p', { textContent: t }))];
@@ -330,7 +330,7 @@ function foldName(x) { return String(x || '').replace(/ß/g, 'ss').replace(/[ø�
       const byFig = {};
       bands.forEach((r) => { (byFig[r[0]] = byFig[r[0]] || []).push(r.slice(1)); });
       Object.entries(byFig).sort((x, y) => first(x[0]) - first(y[0])).forEach(([fig, rows]) => {
-        const num = { Saves: 'saves', 'Predicted NP goals': 'NP goals', 'Predicted fantasy assists': 'fantasy assists', 'Predicted DefCon actions': 'DefCon actions' }[fig];
+        const num = { Saves: 'saves', 'Predicted NP goals': 'NP goals', 'Predicted FPL assists': 'FPL assists', 'Predicted DefCon actions': 'DefCon actions' }[fig];
         out.push(el('h3', { textContent: num ? `${fig}: by predicted number` : `${fig}: by predicted chance` }),
           table(num ? [`Predicted ${num}`, 'Predicted', 'Real', 'Matches'] : ['Predicted chance', 'Predicted', 'Real', 'Matches'], rows));
       });
@@ -338,7 +338,7 @@ function foldName(x) { return String(x || '').replace(/ß/g, 'ss').replace(/[ø�
       if (ym.length) out.push(el('h3', { textContent: 'Yellow card: by minutes he played' }), table(['Minutes', 'Predicted', 'Real', 'Matches'], ym));
       return el('section', { className: 'acc-card' }, ...out);
     };
-    const explain = 'Predicted = the average chance the model gave (for the predicted numbers of NP goals, fantasy assists, DefCon actions and saves: the average number); Real = how often it happened (for those: the real average number). Skill: how much better than giving every player his position\'s average (0 = no better, 1 = perfect). AUC: how well it puts the matches where it happened above those where it did not (0.5 = a coin flip, 1 = perfect). Corr.: how closely the predicted numbers follow the real ones, match by match (0 = not at all, 1 = exactly).';
+    const explain = 'Predicted = the average chance the model gave (for the predicted numbers of NP goals, FPL assists, DefCon actions and saves: the average number); Real = how often it happened (for those: the real average number). Skill: how much better than giving every player his position\'s average (0 = no better, 1 = perfect). AUC: how well it puts the matches where it happened above those where it did not (0.5 = a coin flip, 1 = perfect). Corr.: how closely the predicted numbers follow the real ones, match by match (0 = not at all, 1 = exactly).';
     const cards = [
       block('Chance 90min at real minutes', 'How accurate the Chance 90min figures are: at the minutes he really played, every match', [
         'Tested on last season (2025-26): every figure was worked out before each match, the same way as now, and checked against what happened. Every match he played (1 minute or more) is used. Each per-90 figure is scaled to the minutes he really played in that match (a 30-minute cameo gets a third of the 90-minute rate; DefCon uses his expected actions for those minutes). This tests the per-90 rates on all matches, still without any minutes guess.', explain]),
