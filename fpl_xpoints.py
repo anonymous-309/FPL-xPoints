@@ -4640,10 +4640,6 @@ def report(pred: pd.DataFrame, out_csv: Path) -> pd.DataFrame:
     print("\n=== Chance to score / assist: predicted vs actual (players who played; goals without penalties) ===")
     played = pred[pred["minutes"] > 0]
     played = played.assign(np_g90=(played["g90"] - (played["pen90"].fillna(0) - played["pm90"].fillna(0))).clip(lower=0))
-    try:
-        played[[c for c in ["season", "GW", "pid", "position", "minutes", "np_g90", "np_goals"] if c in played]].to_csv("goals_dump.csv", index=False)
-    except Exception as e:
-        print("dump failed", e)
     for title, rate, actual in [("Goals (no pens)", "np_g90", "np_goals"), ("Assists", "a90", "assists")]:
         prob = 1 - np.exp(-played[rate] * played["minutes"] / 90)
         hit = (played[actual] >= 1).astype(float)
