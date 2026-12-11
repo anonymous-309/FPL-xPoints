@@ -628,9 +628,12 @@ def team_pre(keys: np.ndarray, x: np.ndarray, periods: np.ndarray) -> np.ndarray
 
 ASSIST_BLEND = os.environ.get("FPL_ASSIST_BLEND", "0") != "0"  # assists baseline from xA and xG (see build_features)
 REAL_SPLIT = os.environ.get("FPL_REAL_SPLIT", "1") != "0"  # fantasy assists = real assists (own model) + FAssist (by kind); 2025-26: about level, a little closer on average
-REAL_FEATS = ["l_xa", "form_xa", "creat_r", "l_team_att", "gap_team_att", "l_opp_def", "gap_opp_def", "was_home"]  # + PDUM below
+# Real assists leave out recent form (Dec 2026): a little better on 2024-25 and 2025-26 without it, as for goals.
+# Real assists against xA (creat_r) stays: without it, worse on both (assist log loss 0.24995 -> 0.25053, 0.25247 -> 0.25261).
+REAL_FEATS = ["l_xa", "creat_r", "l_team_att", "gap_team_att", "l_opp_def", "gap_opp_def", "was_home"]  # + PDUM below
+REAL_FEATS = [f for f in REAL_FEATS if f not in os.environ.get("FPL_REAL_DROP", "").split(",")]  # experiments
 FASSIST = os.environ.get("FPL_FASSIST", "0") != "0"  # fantasy assists that are not real assists, by kind (predict); 2025-26: a little worse (0.036 -> 0.035), off
-FA_MIX = float(os.environ.get("FPL_FA_MIX", "0.5"))
+FA_MIX = float(os.environ.get("FPL_FA_MIX", "0.25"))  # FAssist: share handed out by minutes alone, the rest by his figure; 0.25 better than 0.5 and 0.75 on 2024-25 and 2025-26 (Dec 2026)
 FA_SHOT_BY = os.environ.get("FPL_FA_SHOT_BY", "xg")  # what the shot kind of FAssist follows: "xg" (2025-26: a little better) or "unconv"  # the part handed out by minutes alone
 # FAssist per 90 by FPL position, 2025-26 (deflected pass or cross, earned penalty, shot): tools/fa_by_pos.py
 FA_RATES = {"DEF": (0.0101, 0.0066, 0.0044), "MID": (0.0175, 0.0093, 0.0130), "FWD": (0.0071, 0.0142, 0.0142)}
@@ -3143,7 +3146,7 @@ class XPointsModel:
         if FASSIST or (REAL_SPLIT and getattr(self, "rate_real", None) is not None):
             # Fantasy assists that are not real assists (2025-26: 27%), handed out by what goes with each kind:
             # a deflected pass or cross by xA, an earned penalty by touches in the box, a shot turned into an own goal
-            # or scored on the rebound by xG not turned into goals; each half by minutes, half by his figure.
+            # or scored on the rebound by xG; a quarter by minutes alone (FA_MIX), the rest by his figure.
             outf = (df["position"] != "GK").to_numpy()
             pos_a = df["position"].astype(str).to_numpy()
             nL = df["L_n90"].to_numpy(float)
