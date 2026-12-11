@@ -648,6 +648,7 @@ FA_SHOT_BY = os.environ.get("FPL_FA_SHOT_BY", "xg")  # what the shot kind of FAs
 FA_RATES = {"DEF": (0.0101, 0.0066, 0.0044), "MID": (0.0175, 0.0093, 0.0130), "FWD": (0.0071, 0.0142, 0.0142)}
 FA_POS_ALL = {"GK": (0.0066, 0.0053), "DEF": (0.0748, 0.0515), "MID": (0.1671, 0.1223), "FWD": (0.1269, 0.0878)}  # fantasy, real assists per 90
 FA_PASS, FA_PEN, FA_SHOT = 104 / 942, 67 / 942, 74 / 942  # shares of all fantasy assists, 2025-26 (tools/assist_types.py)
+GLM_POS_MEAN: dict = {}  # "g" / "r": {position: average baseline (log) in the training rows}
 GLM_PARAMS: dict = {}  # "g" / "a": {input: [training mean, spread, weight]}, set by predict for steps.json
 TEAM_XGOT = float(os.environ.get("FPL_TEAM_XGOT", "0"))  # xGOT share of the team ratings (0.25, 0.5, 1 tried on 2025-26: clean sheets worse)
 
@@ -3050,6 +3051,15 @@ class XPointsModel:
             if len(rt) > 5000:
                 self.rate_real = _fit_rate(rt, "real_a", REAL_FEATS + PDUM)
                 print(f"Real assists model: {len(rt)} rows")
+        # each position's average baseline in the training rows (log scale), so that Step by step can damp a player
+        # towards his own position's average (the same figure as the model's, written another way)
+        try:
+            gb = GLMS["goals"][1][0]
+            GLM_POS_MEAN["g"] = {k_: float(v_) for k_, v_ in train.groupby("position")[gb].mean().items()}
+            if self.rate_real is not None:
+                GLM_POS_MEAN["r"] = {k_: float(v_) for k_, v_ in rt.groupby("position")["l_xa"].mean().items()}
+        except Exception as e:
+            print(f"Position baselines not worked out ({e})")
         for k in ("goals", "assists"):
             pipe = self.rates[k]
             try:
@@ -5764,7 +5774,7 @@ def player_steps(res: pd.DataFrame) -> dict:
         })
     return {"gf": gfe, "af": afe, "rf": REAL_FEATS + PDUM, "rm": GLM_PARAMS.get("r", {}), "faShares": [FA_PASS, FA_PEN, FA_SHOT], "faMix": FA_MIX,
             "faPos": {p: {"all": a, "real": r, **dict(zip(("pass", "pen", "shot"), FA_RATES.get(p, (0.0, 0.0, 0.0))))} for p, (a, r) in FA_POS_ALL.items()},
-            "gm": GLM_PARAMS.get("g", {}), "am": GLM_PARAMS.get("a", {}), "kg": K_XG, "ka": K_XGA, "fill": K_NEW_FILL, "hist": HISTORY_MATCHES, "hl": HL_LONG, "kdc": K_DC,
+            "gm": GLM_PARAMS.get("g", {}), "am": GLM_PARAMS.get("a", {}), "gpm": GLM_POS_MEAN.get("g", {}), "rpm": GLM_POS_MEAN.get("r", {}), "kg": K_XG, "ka": K_XGA, "fill": K_NEW_FILL, "hist": HISTORY_MATCHES, "hl": HL_LONG, "kdc": K_DC,
             "dcPow": DC_SIMPLE, "kFin": K_FINISH_XG, "players": out}
 
 
