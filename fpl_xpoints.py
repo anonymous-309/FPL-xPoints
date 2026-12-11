@@ -637,7 +637,9 @@ ASSIST_BLEND = os.environ.get("FPL_ASSIST_BLEND", "0") != "0"  # assists baselin
 REAL_SPLIT = os.environ.get("FPL_REAL_SPLIT", "1") != "0"  # fantasy assists = real assists (own model) + FAssist (by kind); 2025-26: about level, a little closer on average
 # Real assists leave out recent form (Dec 2026): a little better on 2024-25 and 2025-26 without it, as for goals.
 # Real assists against xA (creat_r) stays: without it, worse on both (assist log loss 0.24995 -> 0.25053, 0.25247 -> 0.25261).
-REAL_FEATS = ["l_xa", "creat_r", "l_team_att", "gap_team_att", "l_opp_def", "gap_opp_def", "was_home"]  # + PDUM below
+# Team goals against xG (gap_team_att) out too (Dec 2026, with the 76/24 records): a little better on both seasons without it;
+# the team's attack stays (without both team inputs: better on 2025-26, worse on 2024-25).
+REAL_FEATS = ["l_xa", "creat_r", "l_team_att", "l_opp_def", "gap_opp_def", "was_home"]  # + PDUM below
 REAL_FEATS = [f for f in REAL_FEATS if f not in os.environ.get("FPL_REAL_DROP", "").split(",")]  # experiments
 FASSIST = os.environ.get("FPL_FASSIST", "0") != "0"  # fantasy assists that are not real assists, by kind (predict); 2025-26: a little worse (0.036 -> 0.035), off
 FA_MIX = float(os.environ.get("FPL_FA_MIX", "0.25"))  # FAssist: share handed out by minutes alone, the rest by his figure; 0.25 better than 0.5 and 0.75 on 2024-25 and 2025-26 (Dec 2026)
