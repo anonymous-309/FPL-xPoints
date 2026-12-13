@@ -3879,11 +3879,11 @@ def owned_rmse_report(pred: pd.DataFrame) -> None:
     rows = [("xPoints (xMin) against real points", g, "xpts", "real"), ("At real minutes against real points without pens, players who played", pl, "am", "rnp")]
     rows += [(f"{c} at real minutes", pl, f"a_{c}", f"r_{c}") for c in parts]
     for lab, x, a, b in rows:
-        print(f"{lab} | {len(x)} | {x[a].mean():.3f} | {x[b].mean():.3f} | {by_gw(x, a, b).mean():.3f} | {rmse(x[a] - x[b]):.3f}")
+        print(f"{lab} | {len(x)} | {x[a].mean():.3f} | {x[b].mean():.3f} | {by_gw(x, a, b).mean():.4f} | {rmse(x[a] - x[b]):.4f}")
     print("GW | players | played | xPoints RMSE | bias | at real minutes RMSE | at real minutes bias")
     for k, x in g.groupby("GW"):
         y = x[x["minutes"] > 0]
-        print(f"{int(k)} | {len(x)} | {len(y)} | {rmse(x['xpts'] - x['real']):.2f} | {(x['xpts'] - x['real']).mean():+.2f} | {rmse(y['am'] - y['rnp']):.2f} | {(y['am'] - y['rnp']).mean():+.2f}")
+        print(f"{int(k)} | {len(x)} | {len(y)} | {rmse(x['xpts'] - x['real']):.4f} | {(x['xpts'] - x['real']).mean():+.2f} | {rmse(y['am'] - y['rnp']):.4f} | {(y['am'] - y['rnp']).mean():+.2f}")
 
 
 def minutes_chance_report(pred: pd.DataFrame) -> None:
@@ -3979,7 +3979,7 @@ def xpoints_core_report(pred: pd.DataFrame) -> None:
     print("group | matches | xPoints per match | real per match | average miss | RMSE | bias | correlation")
     for lab, k in [("All", np.ones(len(d), bool))] + [(ps, (d["position"] == ps).to_numpy()) for ps in ("GK", "DEF", "MID", "FWD")]:
         e = x[k] - r[k]
-        print(f"{lab} | {int(k.sum())} | {x[k].mean():.2f} | {r[k].mean():.2f} | {np.abs(e).mean():.2f} | {np.sqrt((e ** 2).mean()):.2f} | {e.mean():+.2f} | {np.corrcoef(x[k], r[k])[0, 1]:.3f}")
+        print(f"{lab} | {int(k.sum())} | {x[k].mean():.2f} | {r[k].mean():.2f} | {np.abs(e).mean():.2f} | {np.sqrt((e ** 2).mean()):.4f} | {e.mean():+.2f} | {np.corrcoef(x[k], r[k])[0, 1]:.3f}")
     # by part: his expected points per part against his real points from the same part
     g = lambda c: pd.to_numeric(d[c], errors="coerce").fillna(0).to_numpy(float) if c in d else np.zeros(len(d))
     m = g("minutes")
