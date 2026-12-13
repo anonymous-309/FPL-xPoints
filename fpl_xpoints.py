@@ -236,7 +236,7 @@ NEEDED = ["name", "position", "team", "element", "fixture", "opponent_team", "wa
           "team_h_score", "team_a_score", "value"]
 NUMERIC = ["element", "fixture", "minutes", "total_points", "goals_scored", "assists", "bonus",
            "bps", "saves", "yellow_cards", "red_cards", "expected_goals", "expected_assists",
-           "team_h_score", "team_a_score", "value", "starts", "defensive_contribution", "xP", "penalties_saved", "penalties_missed", "own_goals", "pen_order", "fk_order", "corner_order", "core_xgot", "core_pen_scored", "core_pen_missed", "core_shots", "core_box", "core_kp", "core_sot", "goals_conceded", "clean_sheets"]
+           "team_h_score", "team_a_score", "value", "starts", "defensive_contribution", "xP", "penalties_saved", "penalties_missed", "own_goals", "pen_order", "fk_order", "corner_order", "core_xgot", "core_pen_scored", "core_pen_missed", "core_shots", "core_box", "core_kp", "core_sot", "goals_conceded", "clean_sheets", "selected", "managers", "sel_pct"]
 
 
 # ---------------------------------------------------------------- data access
@@ -398,6 +398,11 @@ def load_season(data_dir: Path, season: str) -> pd.DataFrame:
         raise ValueError(f"{season}: missing columns {missing}")
     df["season"] = season
     df["element"] = pd.to_numeric(df["element"], errors="coerce")
+    if "selected" in df:  # ownership: his teams that gameweek over all teams (every team has 15 players: the sum / 15)
+        df["selected"] = pd.to_numeric(df["selected"], errors="coerce")
+        teams = df.drop_duplicates(["GW", "element"]).groupby("GW")["selected"].sum() / 15
+        df["managers"] = df["GW"].map(teams)
+        df["sel_pct"] = df["selected"] / df["managers"]
     raw = data_dir / season / "players_raw.csv"
     if raw.exists():
         raw_df = _read_csv(raw)
@@ -3821,7 +3826,64 @@ def minutes_test_export(pred: pd.DataFrame, path: str = os.environ.get("FPL_MINT
           f"{sum(1 for p in players if p['x'])} players with some")
 
 
-CORE_GROUP = {"GK": 15, "DEF": 35, "MID": 35, "FWD": 15}  # the core group: best players by FPL points per position
+CORE_GROUP = {"GK": 15, "DEF": 35, "MID": 35, "FWD": 15}  # the numbers of top players looked for in each 4-gameweek stretch
+# The owned group the accuracy pages judge: every player in 1% or more of all FPL teams in that gameweek (FPL's own
+# count of his owners, over the teams that gameweek), the players managers really look at. It replaced the "core group"
+# (the season's top scorers, picked after the season, so their good luck was in it) in Dec 2026.
+OWNED_MIN = float(os.environ.get("FPL_OWNED_MIN", "0.01"))
+
+
+def owned_rows(pred: pd.DataFrame) -> np.ndarray:
+    """True for his matches in a gameweek he was in OWNED_MIN or more of all FPL teams."""
+    if "sel_pct" not in pred:
+        return np.zeros(len(pred), bool)
+    return pd.to_numeric(pred["sel_pct"], errors="coerce").fillna(0).to_numpy(float) >= OWNED_MIN
+
+
+def owned_intro(d: pd.DataFrame) -> str:
+    """One line on the owned group: players, matches, a gameweek on average, and FPL's teams that season."""
+    per = d.groupby("GW")["pid"].nunique()
+    m = d.groupby("GW")["managers"].first() if "managers" in d else pd.Series(dtype=float)
+    teams = f", FPL teams {m.iloc[0] / 1e6:.2f}m in GW{int(m.index[0])} to {m.iloc[-1] / 1e6:.2f}m in GW{int(m.index[-1])}" if len(m.dropna()) else ""
+    return (f"The owned group: every player in {OWNED_MIN:.0%} or more of all FPL teams in that gameweek, GW{ACC_GWS[0]} to GW{ACC_GWS[1]}: "
+            f"{d['pid'].nunique()} players, {len(d)} matches, {per.mean():.0f} players a gameweek on average{teams}")
+
+
+def owned_rmse_report(pred: pd.DataFrame) -> None:
+    """RMSE each gameweek for the owned group, then its average over the gameweeks: xPoints (with xMin) against his
+    real points, and xPoints at his real minutes against his real points without penalties (players who played), in
+    all and by part. The real-minutes figures take the minutes guess out, to judge the goal, assist, ... models alone."""
+    need = {"pid", "GW", "xpts", "total_points", "minutes", "position"}
+    if not need <= set(pred.columns):
+        return
+    d = pred[pred["minutes"].notna() & pred["total_points"].notna() & pred["GW"].between(*ACC_GWS)]
+    d = d[owned_rows(d)].copy()
+    if d.empty:
+        return
+    am, rp = parts_at_real_minutes(d), real_parts(d)
+    parts = ["Goals", "Assists", "Bonus", "Clean sheet", "Goals conceded", "Saves", "DefCon and other", "Appearance"]
+    xpts = d["xpts"].astype(float)
+    if str(d["season"].iloc[0]) < "2025-26":  # no DefCon points before 2025-26: the model's DefCon left out there
+        am["DefCon and other"] = 0.0
+        xpts = xpts - (d["pts_defcon"].fillna(0) if "pts_defcon" in d else 0.0)
+    cols = {"xpts": xpts, "real": d["total_points"], "am": am.sum(axis=1), "rnp": real_no_pens(d), "minutes": d["minutes"]}
+    cols |= {f"a_{c}": am[c] for c in parts} | {f"r_{c}": rp[c] for c in parts}
+    g = pd.DataFrame(cols).assign(GW=d["GW"].to_numpy(), pid=d["pid"].to_numpy()).groupby(["GW", "pid"], as_index=False).sum()  # a double gameweek is one row
+    pl = g[g["minutes"] > 0]
+    rmse = lambda e: float(np.sqrt(np.mean(np.square(e)))) if len(e) else float("nan")
+    by_gw = lambda x, a, b: x.groupby("GW").apply(lambda y: rmse(y[a] - y[b]), include_groups=False)
+    print("\n=== Owned group, RMSE each gameweek ===")
+    print(owned_intro(d))
+    print("RMSE: the miss in points, big misses counting more (lower is better), worked out in each gameweek and then averaged over the gameweeks.")
+    print("measure | players | predicted per match | real per match | RMSE, average of the gameweeks | RMSE, all matches together")
+    rows = [("xPoints (xMin) against real points", g, "xpts", "real"), ("At real minutes against real points without pens, players who played", pl, "am", "rnp")]
+    rows += [(f"{c} at real minutes", pl, f"a_{c}", f"r_{c}") for c in parts]
+    for lab, x, a, b in rows:
+        print(f"{lab} | {len(x)} | {x[a].mean():.3f} | {x[b].mean():.3f} | {by_gw(x, a, b).mean():.3f} | {rmse(x[a] - x[b]):.3f}")
+    print("GW | players | played | xPoints RMSE | bias | at real minutes RMSE | at real minutes bias")
+    for k, x in g.groupby("GW"):
+        y = x[x["minutes"] > 0]
+        print(f"{int(k)} | {len(x)} | {len(y)} | {rmse(x['xpts'] - x['real']):.2f} | {(x['xpts'] - x['real']).mean():+.2f} | {rmse(y['am'] - y['rnp']):.2f} | {(y['am'] - y['rnp']).mean():+.2f}")
 
 
 def minutes_chance_report(pred: pd.DataFrame) -> None:
@@ -3863,15 +3925,11 @@ def minutes_chance_report(pred: pd.DataFrame) -> None:
     print("\n=== Minutes chances, by predicted chance ===")
     print("figure | band | predicted | real | matches")
     print("\n".join(bands))
-    # the same for the core group: the season's best 15 GK, 35 DEF, 35 MID and 15 FWD by FPL points
-    if "total_points" in pred and "pid" in pred:
-        tot = pred.groupby("pid").agg(pts=("total_points", "sum"), pos=("position", "last"))
-        core = set()
-        for ps, k in CORE_GROUP.items():
-            core |= set(tot[tot["pos"] == ps].sort_values("pts", ascending=False).head(k).index)
-        c = d["pid"].isin(core).to_numpy()
-        print("\n=== Minutes chances, core group ===")
-        print(f"The core group: the season's best {CORE_GROUP['GK']} GK, {CORE_GROUP['DEF']} DEF, {CORE_GROUP['MID']} MID and {CORE_GROUP['FWD']} FWD by FPL points ({len(core)} players), {int(c.sum())} matches")
+    # the same for the owned group: his matches in a gameweek he was in 1% or more of all FPL teams
+    if "sel_pct" in d and owned_rows(d).any():
+        c = owned_rows(d)
+        print("\n=== Minutes chances, owned group ===")
+        print(owned_intro(d[c]))
         print("figure | matches | predicted | real | skill | AUC")
         for title, prob, hit in figs:
             prob, hit = np.clip(prob, 1e-6, 1 - 1e-6)[c], hit[c]
@@ -3896,8 +3954,8 @@ def minutes_chance_report(pred: pd.DataFrame) -> None:
             e = pr[ok] - re_[ok]
             out.append(f"{title} | {int(ok.sum())} | {pr[ok].mean():.1f} | {re_[ok].mean():.1f} | {np.abs(e).mean():.1f} | {e.mean():+.1f} | {(np.abs(e) <= 10).mean():.1%}")
         return out
-    for name, rows in (("Minutes, all players", None), ("Minutes, core group", c)):
-        if rows is None and name.endswith("core group"):
+    for name, rows in (("Minutes, all players", None), ("Minutes, owned group", c)):
+        if rows is None and name.endswith("owned group"):
             continue
         print(f"\n=== {name} ===")
         print("figure | matches | predicted | real | average miss | bias | within 10 min")
@@ -3905,22 +3963,19 @@ def minutes_chance_report(pred: pd.DataFrame) -> None:
 
 
 def xpoints_core_report(pred: pd.DataFrame) -> None:
-    """The xPoints page's Accuracy tab: the core group (the season's best 15 GK, 35 DEF, 35 MID and 15 FWD by FPL
-    points), GW6 to GW33 of the test season: xPoints before each match against his real FPL points, overall, by
-    position, by part, his total over those gameweeks, and the captain pick each gameweek."""
+    """The xPoints page's Accuracy tab: the owned group (his matches in a gameweek he was in 1% or more of all FPL
+    teams), GW6 to GW33 of the test season: xPoints before each match against his real FPL points, overall, by
+    position, by part, his total over those gameweeks, the captain pick each gameweek, and the RMSE each gameweek."""
     if not {"pid", "total_points", "xpts", "GW"} <= set(pred.columns):
         return
     d = pred[pred["minutes"].notna() & pred["total_points"].notna()].copy()
-    tot = d.groupby("pid").agg(pts=("total_points", "sum"), pos=("position", "last"))
-    core = set()
-    for ps, k in CORE_GROUP.items():
-        core |= set(tot[tot["pos"] == ps].sort_values("pts", ascending=False).head(k).index)
-    d = d[d["pid"].isin(core) & d["GW"].between(*ACC_GWS)]
+    d = d[d["GW"].between(*ACC_GWS)]
+    d = d[owned_rows(d)]
     if d.empty:
         return
     x, r = d["xpts"].to_numpy(float), d["total_points"].to_numpy(float)
-    print("\n=== xPoints accuracy, core group ===")
-    print(f"The core group: the season's best {CORE_GROUP['GK']} GK, {CORE_GROUP['DEF']} DEF, {CORE_GROUP['MID']} MID and {CORE_GROUP['FWD']} FWD by FPL points ({len(core)} players), GW{ACC_GWS[0]} to GW{ACC_GWS[1]}: {len(d)} matches")
+    print("\n=== xPoints accuracy, owned group ===")
+    print(owned_intro(d))
     print("group | matches | xPoints per match | real per match | average miss | RMSE | bias | correlation")
     for lab, k in [("All", np.ones(len(d), bool))] + [(ps, (d["position"] == ps).to_numpy()) for ps in ("GK", "DEF", "MID", "FWD")]:
         e = x[k] - r[k]
@@ -3938,7 +3993,7 @@ def xpoints_core_report(pred: pd.DataFrame) -> None:
             "Own goals": g("own_goals") * OWN_GOAL_PTS, "Cards": -g("yellow_cards") - 3 * g("red_cards")}
     cols = {"Appearance": "pts_app", "Goals": "pts_goal", "Assists": "pts_ast", "Clean sheet": "pts_cs", "Goals conceded": "pts_conc", "Saves": "pts_save",
             "DefCon": "pts_defcon", "Bonus": "pts_bonus", "Penalty saves": "pts_pensave", "Penalty misses": "pts_penmiss", "Own goals": "pts_own", "Cards": "pts_card"}
-    print("\n=== xPoints accuracy, core group, by part ===")
+    print("\n=== xPoints accuracy, owned group, by part ===")
     print("part | xPoints per match | real per match | difference")
     for part, col in cols.items():
         if col in d:
@@ -3948,13 +4003,13 @@ def xpoints_core_report(pred: pd.DataFrame) -> None:
     t = d.groupby("pid").agg(name=("name", "last") if "name" in d else ("pid", "last"), pos=("position", "last"), team=("team", "last") if "team" in d else ("pid", "last"),
                              n=("xpts", "size"), x=("xpts", "sum"), r=("total_points", "sum"))
     e = t["x"] - t["r"]
-    print("\n=== xPoints accuracy, core group, season totals ===")
+    print("\n=== xPoints accuracy, owned group, season totals ===")
     print(f"Totals over GW{ACC_GWS[0]} to GW{ACC_GWS[1]}: correlation {np.corrcoef(t['x'], t['r'])[0, 1]:.3f}, average miss {e.abs().mean():.1f} points, bias {e.mean():+.1f}, within 10% of his real total {((e.abs() <= 0.1 * t['r'].abs())).mean():.0%}")
     print("player | position | team | matches | xPoints | real | difference")
     for _, w in t.assign(e=e).sort_values("r", ascending=False).iterrows():
         print(f"{w['name']} | {w['pos']} | {w['team']} | {int(w['n'])} | {w['x']:.1f} | {w['r']:.0f} | {w['e']:+.1f}")
     # calibration: matches grouped by xPoints in steps of 0.5, average xPoints against average real points
-    print("\n=== xPoints accuracy, core group, by xPoints ===")
+    print("\n=== xPoints accuracy, owned group, by xPoints ===")
     print("xPoints | matches | xPoints (avg) | real (avg) | difference")
     edges = np.round(np.arange(2.5, 5.01, 0.5), 1)  # under 2.5, steps of 0.5, then 5.0+
     for lo, hi in zip(np.r_[-np.inf, edges], np.r_[edges, np.inf]):
@@ -3962,20 +4017,21 @@ def xpoints_core_report(pred: pd.DataFrame) -> None:
         if k.sum():
             lab = f"under {hi:.1f}" if lo == -np.inf else f"{lo:.1f}+" if hi == np.inf else f"{lo:.1f}-{hi:.1f}"
             print(f"{lab} | {int(k.sum())} | {x[k].mean():.2f} | {r[k].mean():.2f} | {x[k].mean() - r[k].mean():+.2f}")
-    # the captain pick: each gameweek, the core player with the most xPoints against the best and the average
+    # the captain pick: each gameweek, the owned player with the most xPoints against the best and the average
     gw = d.groupby(["GW", "pid"], as_index=False).agg(x=("xpts", "sum"), r=("total_points", "sum"))
     pick = gw.loc[gw.groupby("GW")["x"].idxmax()]
     best = gw.groupby("GW")["r"].max()
     top3 = gw.sort_values("x", ascending=False).groupby("GW").head(3).groupby("GW")["r"].mean()
-    print("\n=== xPoints accuracy, core group, captain pick ===")
-    print(f"Each gameweek, the core player with the most xPoints, against the core group's best score and its average ({len(pick)} gameweeks)")
+    print("\n=== xPoints accuracy, owned group, captain pick ===")
+    print(f"Each gameweek, the owned player with the most xPoints, against the owned group's best score and its average ({len(pick)} gameweeks)")
     print("figure | points per gameweek")
     print(f"The model's pick (most xPoints) | {pick['r'].mean():.2f}")
     print(f"Its top 3, average | {top3.mean():.2f}")
-    print(f"Core group average | {gw['r'].mean():.2f}")
+    print(f"Owned group average | {gw['r'].mean():.2f}")
     print(f"Best possible (known after) | {best.mean():.2f}")
     print(f"The pick was the gameweek's top scorer | {(pick.set_index('GW')['r'] >= best).mean():.0%}")
     print(f"The pick scored 6+ (a return) | {(pick['r'] >= 6).mean():.0%}")
+    owned_rmse_report(pred)
 
 
 def step_report(played: pd.DataFrame) -> None:
@@ -4460,26 +4516,29 @@ def team_report(pred: pd.DataFrame) -> None:
 
 
 def core_report(pred: pd.DataFrame, gw: pd.DataFrame) -> None:
-    """The core group (CORE_GROUP by real season points): how right xMin is for them, how right the Chance 90min figures
-    are once their real minutes are put in, and whether the season ranking is right."""
-    tot = gw.groupby(["pid", "position"], as_index=False).agg(real=("total_points", "sum"), pred=("xpts", "sum"), name=("name", "last"), team=("team", "last"),
-                                                             mins=("minutes", "sum"), xmin=("xmin", "sum"), am=("xpts_real_min", "sum"), real_np=("real_no_pens", "sum"))
-    core = pd.concat([tot[tot["position"] == p].nlargest(n, "real") for p, n in CORE_GROUP.items()])
-    d = pred[pred["pid"].isin(core["pid"]) & pred["minutes"].notna()].copy()
-    print(f"\n=== Core group: the top {sum(CORE_GROUP.values())} by real points ({', '.join(f'{n} {p}' for p, n in CORE_GROUP.items())}) ===")
+    """The owned group (his matches in a gameweek he was in 1% or more of all FPL teams, GW6 to GW33): how right xMin
+    is for them, how right the Chance 90min figures are once their real minutes are put in, whether each gameweek's
+    order is right, and the RMSE each gameweek."""
+    d = pred[pred["minutes"].notna() & pred["GW"].between(*ACC_GWS)]
+    d = d[owned_rows(d)].copy()
+    if d.empty:
+        print("\nOwned group not tested (no ownership figures)")
+        return
+    print(f"\n=== Owned group: players in {OWNED_MIN:.0%} or more of all FPL teams that gameweek ===")
+    print(owned_intro(d))
     # 1. xMin, per match
     print("\nxMin, per match (all their league matches; 'known out' = listed injured or banned before the match)")
     print("group | matches | xMin | real | bias | average miss | within 10 min | chance of 60+ | real 60+")
     out = d.get("hist_out", pd.Series(False, index=d.index)).astype(bool)
-    for pos in list(CORE_GROUP) + ["All"]:
+    for pos in ["GK", "DEF", "MID", "FWD", "All"]:
         x = d if pos == "All" else d[d["position"] == pos]
         for lab, y in (("", x), (" (not known out)", x[~out.loc[x.index]])):
             e = y["xmin"] - y["minutes"]
             print(f"{pos}{lab} | {len(y)} | {y['xmin'].mean():.1f} | {y['minutes'].mean():.1f} | {e.mean():+.1f} | {e.abs().mean():.1f} | {(e.abs() <= 10).mean():.0%} | {y['p_60'].mean():.0%} | {(y['minutes'] >= 60).mean():.0%}")
     # 2. Chance 90min at real minutes, season totals per part
-    print("\nChance 90min at their real minutes, season totals by part (penalty goals and misses left out): real | at real minutes | real / predicted")
+    print("\nChance 90min at their real minutes, totals by part (penalty goals and misses left out): real | at real minutes | real / predicted")
     print("group | part | real | at real minutes | ratio")
-    for pos in list(CORE_GROUP) + ["All"]:
+    for pos in ["GK", "DEF", "MID", "FWD", "All"]:
         x = d if pos == "All" else d[d["position"] == pos]
         for c in POINT_PARTS:
             r, a = x[f"rp_{c}"].sum(), x[f"am_{c}"].sum()
@@ -4502,57 +4561,15 @@ def core_report(pred: pd.DataFrame, gw: pd.DataFrame) -> None:
     for name, prob, hit in checks:
         prob, hit = np.asarray(prob, float), np.asarray(hit, float)
         print(f"{name} | {len(hit)} | {prob.mean():.1%} | {hit.mean():.1%} | {_auc(prob, hit):.3f}")
-    # 2b. season totals: real against predicted
-    print("\nCore season totals by position: real points | xPoints (with xMin) | real without pens | xPoints at real minutes (no pens)")
-    print("group | players | real | xPoints | real / xPoints | real no pens | at real minutes | real / at real minutes")
-    for pos in list(CORE_GROUP) + ["All"]:
-        x = core if pos == "All" else core[core["position"] == pos]
-        print(f"{pos} | {len(x)} | {x['real'].sum():.0f} | {x['pred'].sum():.0f} | {x['real'].sum() / x['pred'].sum():.2f} | {x['real_np'].sum():.0f} | {x['am'].sum():.0f} | {x['real_np'].sum() / x['am'].sum():.2f}")
-    # 3. ranking
-    print("\nRanking inside the core, season totals: rank correlation (1 = same order) of the prediction and of the prediction at real minutes")
-    print("group | predicted (xMin) | at real minutes | xMin total vs real minutes")
-    for pos in list(CORE_GROUP) + ["All"]:
-        x = core if pos == "All" else core[core["position"] == pos]
-        print(f"{pos} | {x['real'].corr(x['pred'], method='spearman'):.2f} | {x['real_np'].corr(x['am'], method='spearman'):.2f} | {x['mins'].corr(x['xmin'], method='spearman'):.2f}")
-    # finding them: the model's own top by position (same sizes) against the core
-    print("\nFinding the core: the model's top by predicted season points, same numbers by position, and how many are in the core")
-    print("group | found | of | real points of its picks | real points of the core")
-    fnd = rp_ = rc_ = 0
-    for pos, n in CORE_GROUP.items():
-        x = tot[tot["position"] == pos]
-        picks = set(x.nlargest(n, "pred")["pid"])
-        real_top = set(core.loc[core["position"] == pos, "pid"])
-        a, b = x[x["pid"].isin(picks)]["real"].sum(), x[x["pid"].isin(real_top)]["real"].sum()
-        fnd, rp_, rc_ = fnd + len(picks & real_top), rp_ + a, rc_ + b
-        print(f"{pos} | {len(picks & real_top)} | {n} | {a:.0f} | {b:.0f}")
-    print(f"All | {fnd} | {sum(CORE_GROUP.values())} | {rp_:.0f} | {rc_:.0f}")
-    # why a position ranks worse: how far apart the players are, and each part's own ranking
-    print("\nSpread inside the core (standard deviation of season totals; a small spread of real points is hard to rank) and the rank correlation of each part at real minutes")
-    print("group | sd real | sd xPoints | sd real / mean | Goals | Assists | Bonus | Clean sheet | DefCon and other | Appearance")
-    sums = d.groupby("pid")[[f"rp_{c}" for c in POINT_PARTS] + [f"am_{c}" for c in POINT_PARTS]].sum()
-    for pos in CORE_GROUP:
-        x = core[core["position"] == pos]
-        y = sums.loc[sums.index.isin(x["pid"])]
-        rc = [y[f"rp_{c}"].corr(y[f"am_{c}"], method="spearman") for c in ("Goals", "Assists", "Bonus", "Clean sheet", "DefCon and other", "Appearance")]
-        print(f"{pos} | {x['real'].std():.1f} | {x['pred'].std():.1f} | {x['real'].std() / x['real'].mean():.2f} | " + " | ".join(f"{v:.2f}" for v in rc))
-    print("\nCore midfielders by part, season (real / at real minutes): goals, assists, bonus, DefCon, clean sheet")
-    print("name | team | real rank | model rank | goals | assists | bonus | defcon | cs | xG (FPL) | xA (FPL)")
-    xm = tot[tot["position"] == "MID"].copy()
-    xm["rr"], xm["mr"] = xm["real"].rank(ascending=False, method="min"), xm["pred"].rank(ascending=False, method="min")
-    agg = d.groupby("pid").agg(xg=("expected_goals", "sum"), xa=("expected_assists", "sum"))
-    for r in xm.nsmallest(CORE_GROUP["MID"], "rr").itertuples():
-        y = sums.loc[r.pid]
-        cell = lambda c: f"{y[f'rp_{c}']:.0f}/{y[f'am_{c}']:.0f}"
-        print(f"{r.name} | {r.team} | {int(r.rr)} | {int(r.mr)} | {cell('Goals')} | {cell('Assists')} | {cell('Bonus')} | {cell('DefCon and other')} | {cell('Clean sheet')} | "
-              f"{agg.loc[r.pid, 'xg']:.1f} | {agg.loc[r.pid, 'xa']:.1f}")
-    print("\nCore players: real rank, model rank (predicted total), predicted, real, at real minutes (no pens), real without pens, minutes, xMin")
-    print("position | real rank | model rank | name | team | predicted | real | at real minutes | real no pens | minutes | xMin")
-    for pos, n in CORE_GROUP.items():
-        x = tot[tot["position"] == pos].copy()
-        x["rr"] = x["real"].rank(ascending=False, method="min").astype(int)
-        x["mr"] = x["pred"].rank(ascending=False, method="min").astype(int)
-        for r in x.nsmallest(n, "rr").itertuples():
-            print(f"{pos} | {r.rr} | {r.mr} | {r.name} | {r.team} | {r.pred:.1f} | {r.real:.0f} | {r.am:.1f} | {r.real_np:.0f} | {r.mins:.0f} | {r.xmin:.0f}")
+    # the order inside each gameweek: rank correlation of predicted and real points among the owned players
+    g = d.assign(rnp=real_no_pens(d), am=parts_at_real_minutes(d).sum(axis=1)).groupby(["GW", "pid", "position"], as_index=False)[["xpts", "total_points", "am", "rnp", "minutes"]].sum()
+    print("\nOrder inside each gameweek: rank correlation (1 = the same order) of xPoints and real points, then at real minutes (players who played), averaged over the gameweeks")
+    print("group | predicted (xMin) | at real minutes")
+    sp = lambda x, a, b: x.groupby("GW").apply(lambda y: y[a].corr(y[b], method="spearman") if len(y) > 3 else np.nan, include_groups=False).mean()
+    for pos in ["GK", "DEF", "MID", "FWD", "All"]:
+        x = g if pos == "All" else g[g["position"] == pos]
+        y = x[x["minutes"] > 0]
+        print(f"{pos} | {sp(x, 'xpts', 'total_points'):.2f} | {sp(y, 'am', 'rnp'):.2f}")
 
 
 def report(pred: pd.DataFrame, out_csv: Path) -> pd.DataFrame:

@@ -1,4 +1,4 @@
-// Minutes page, Accuracy tab: the minutes chances and minutes against what happened, all players and the core group (backtest.txt).
+// Minutes page, Accuracy tab: the minutes chances and minutes against what happened, all players and the owned group (players in 1%+ of FPL teams that gameweek; backtest.txt).
 (function () {
   'use strict';
   const $ = (id) => document.getElementById(id);
@@ -22,7 +22,7 @@
     return sec;
   }
   const rowsOf = (lines) => (lines || []).filter((l) => l.includes(' | ')).slice(1).map((l) => l.split(' | ').map((x) => x.trim()));
-  // Part 1 (all players) and Part 2 (core group): the chances and the minutes, from backtest.txt
+  // Part 1 (all players) and Part 2 (owned group): the chances and the minutes, from backtest.txt
   const CH_HEAD = ['Figure', 'Matches', 'Predicted', 'Real', 'Skill', 'AUC'];
   const MIN_HEAD = ['Figure', 'Matches', 'Predicted (avg)', 'Real (avg)', 'Average miss', 'Bias', 'Within 10 min'];
   const legend = () => p(b('Chances'), ': ', b('Predicted'), ' = the average chance, ', b('Real'), ' = how often it happened, ', b('Skill'),
@@ -39,11 +39,11 @@
   function drawParts(text) {
     const S = sections(text);
     const intro = ((S['Minutes chances'] || []).find((l) => l.startsWith('Every')) || '').replace(/^Every test-season match/, 'Every match');
-    const ci = (S['Minutes chances, core group'] || []).find((l) => l.startsWith('The core group')) || '';
+    const ci = (S['Minutes chances, owned group'] || []).find((l) => l.startsWith('The owned group')) || '';
     const lead = 'Last season (2025-26), GW6 to GW33 only: the first 5 gameweeks (form not known yet) and the last 5 (end-of-season rotation) are left out. Each figure was worked out before the match, the same way as now, and checked against what happened.';
     const out = [p(lead), legend(),
       part('Part 1. All players', `${intro}.`, rowsOf(S['Minutes chances']), rowsOf(S['Minutes, all players'])),
-      part('Part 2. Core group', `${ci}.`, rowsOf(S['Minutes chances, core group']), rowsOf(S['Minutes, core group']))].filter(Boolean);
+      part('Part 2. Owned group (players in 1%+ of FPL teams that gameweek)', `${ci}.`, rowsOf(S['Minutes chances, owned group']), rowsOf(S['Minutes, owned group']))].filter(Boolean);
     return { parts: out };
   }
   function draw([text]) {

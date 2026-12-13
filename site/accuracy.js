@@ -51,43 +51,37 @@
     };
     const POSN = { GK: 'Goalkeepers', DEF: 'Defenders', MID: 'Midfielders', FWD: 'Forwards', All: 'All' };
 
-    // 1c. the core group
-    const coreKey = Object.keys(S).find((k) => k.startsWith('Core group'));
+    // 1c. the owned group: players in 1% or more of all FPL teams that gameweek
+    const coreKey = Object.keys(S).find((k) => k.startsWith('Owned group:'));
     if (coreKey) {
       const L = S[coreKey];
       const xm = pipe(L, /^group \| matches \| xMin/);
       const parts = pipe(L, /^group \| part \| real/);
       const ch = pipe(L, /^figure \| matches \| predicted/);
       const rk = pipe(L, /^group \| predicted \(xMin\)/);
-      const pl = pipe(L, /^position \| real rank/);
-      const tot = pipe(L, /^group \| players \| real \| xPoints/);
-      const fc = pipe(L, /^group \| found \| of/);
-      const size = (coreKey.match(/\((.+?)\)/) || [])[1] || '';
+      const intro = (L.find((l) => l.startsWith('The owned group')) || '').replace(/^The owned group: /, '');
       const PARTS = ['Goals', 'Assists', 'Bonus', 'Clean sheet', 'Saves', 'DefCon and other', 'Total'];
       const ratio = (g, part) => { const r = parts.find((x) => x[0] === g && x[1] === part); return r ? f(num(r[4]), 2) : '–'; };
-      out.push(card('The core group',
-        p(`The ${sum100(size)} players who mattered most in ${season}: the top scorers by position (${size}). Three questions: is their xMin right, are the Chance 90min figures right once their real minutes are put in, and are they ranked in the right order?`),
+      const rm = S['Owned group, RMSE each gameweek'] || [];
+      const rms = pipe(rm, /^measure \| players/);
+      out.push(card('The owned group',
+        p(`The players managers really pick: ${intro}. A player counts only in the gameweeks he was that widely owned. Four questions: is their xMin right, are the Chance 90min figures right once their real minutes are put in, is each gameweek's order right, and how big is the miss?`),
+        rms.length ? el('h3', { textContent: 'The miss each gameweek (RMSE)' }) : null,
+        rms.length ? table(['Measure', 'Player-gameweeks', 'Predicted per match', 'Real per match', 'RMSE, average of the gameweeks', 'RMSE, all together'],
+          rms.map((r) => [r[0], r[1], r[2], r[3], r[4], r[5]]), { mark: (r) => r[0].startsWith('xPoints') || r[0].startsWith('At real minutes') }) : null,
+        rms.length ? p('RMSE = the miss in points, big misses counting more; lower is better. Worked out in each gameweek, then averaged. "At real minutes" puts in the minutes he really played (players who played, penalties left out), so it judges the goal, assist, bonus, clean sheet and DefCon figures alone; this is the figure used to test changes to those models.') : null,
         el('h3', { textContent: 'xMin, per match' }),
         table(['Group', 'Matches', 'xMin', 'Real minutes', 'Bias', 'Average miss', 'Within 10 min', 'Chance of 60+', 'Real 60+'],
           xm.filter((r) => !r[0].includes('(')).map((r) => [POSN[r[0]] || r[0], r[1], r[2], r[3], r[4], r[5], r[6], r[7], r[8]]), { mark: (r) => r[0] === 'All' }),
-        p('Bias below 0: xMin a little too low. For the players who matter, xMin is about right on average; the miss in a single match is mostly a substitution or a rest.'),
+        p('Bias below 0: xMin a little too low. The miss in a single match is mostly a substitution or a rest.'),
         el('h3', { textContent: 'Chance 90min at their real minutes: real points / predicted' }),
         p('Each figure for a full 90, times the minutes he really played; penalty goals and misses left out. 1.00 = right, 1.20 = they really got 20% more.'),
         table(['Part', 'GK', 'DEF', 'MID', 'FWD', 'All'], PARTS.map((pt) => [pt === 'DefCon and other' ? 'DefCon' : pt, ...['GK', 'DEF', 'MID', 'FWD', 'All'].map((g) => ratio(g, pt))]), { mark: (r) => r[0] === 'Total' }),
         table(['Per match he played', 'Predicted', 'Happened', 'Sorting (0.5 coin flip, 1 perfect)'], ch.map((r) => [r[0], r[2], r[3], r[4]])),
-        p('Saves, clean sheets and DefCon come out close. Goals, assists and bonus come out short, partly because this group was picked after the season for scoring the most (their good luck is in it), and most for midfielders and defenders.'),
-        el('h3', { textContent: 'Season points: real against xPoints' }),
-        table(['Group', 'Players', 'Real points', 'xPoints', 'Real / xPoints', 'Real, no pens', 'xPoints at real minutes, no pens', 'Real / at real minutes'],
-          tot.map((r) => [POSN[r[0]] || r[0], r[1], r[2], r[3], r[4], r[5], r[6], r[7]]), { mark: (r) => r[0] === 'All' }),
-        p('xPoints added up over the season, each gameweek predicted before it. These players were picked after the season for scoring the most, so their good luck is in the real points and they come out above their xPoints.'),
-        el('h3', { textContent: 'Is the order right?' }),
-        fc.length ? table(['Group', 'Model\'s top found in the core', 'Real points of its picks', 'Real points of the core'],
-          fc.map((r) => [POSN[r[0]] || r[0], `${r[1]} of ${r[2]}`, r[3], r[4]]), { mark: (r) => r[0] === 'All' }) : null,
-        fc.length ? p('The model\'s own top by position (its season total of predictions, the same numbers as the core), and how many of them are in the core.') : null,
-        table(['Group', 'Predicted points', 'At real minutes', 'xMin total vs real minutes'], rk.map((r) => [POSN[r[0]] || r[0], r[1], r[2], r[3]]), { mark: (r) => r[0] === 'All' }),
-        p('Rank correlation inside the group: 1 = the same order as their real season points, 0 = no relation. The last column shows the minutes alone are ordered almost perfectly, so a wrong place comes from the per-90 figures.'),
-        pl.length ? el('details', {}, el('summary', { textContent: 'Each player of the core: real rank and the model\'s rank' }),
-          table(['Pos', 'Real rank', 'Model rank', 'Player', 'Team', 'Predicted', 'Real', 'At real minutes (no pens)', 'Real (no pens)', 'Minutes', 'xMin'], pl.map((r) => r.slice(0, 11)))) : null));
+        p('Unlike a group picked after the season by its points, this group is picked before each gameweek (by who owned them), so its good and bad luck even out and real / predicted near 1.00 is the target.'),
+        rk.length ? el('h3', { textContent: 'Is each gameweek\'s order right?' }) : null,
+        rk.length ? table(['Group', 'xPoints (with xMin)', 'At real minutes'], rk.map((r) => [POSN[r[0]] || r[0], r[1], r[2]]), { mark: (r) => r[0] === 'All' }) : null,
+        rk.length ? p('Rank correlation of predicted and real points among the owned players of each gameweek, averaged over the gameweeks: 1 = the same order, 0 = no relation. One gameweek is mostly luck, so even a good forecast sits well below 1.') : null));
     }
 
     // 1d. picking players ahead, every 4 gameweeks
@@ -95,7 +89,7 @@
     if (f4Key) {
       const f4 = pipe(S[f4Key], /^position \| way \| share/);
       out.push(card('Picking players before each 4 gameweeks',
-        p('Each way names its top players before 4 gameweeks start, the same numbers as the core group (GK 15, DEF 35, MID 35, FWD 15), using only what it knew then, against the real top of those 4 gameweeks, averaged over the season. Over just 4 gameweeks luck decides most of it, so no way finds even half; what matters is which finds more.'),
+        p('Each way names its top players before 4 gameweeks start, GK 15, DEF 35, MID 35 and FWD 15, using only what it knew then, against the real top of those 4 gameweeks, averaged over the season. Over just 4 gameweeks luck decides most of it, so no way finds even half; what matters is which finds more.'),
         table(['Position', 'Way of guessing', 'Real top found', 'Points of its picks / points of the real top'],
           f4.map((r) => [POSN[r[0]] || r[0], NAMES[r[1]] || r[1], r[2], r[3]]), { mark: (r) => r[1] === 'This site' })));
     }
