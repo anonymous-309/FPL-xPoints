@@ -55,7 +55,7 @@
         b('At real minutes'), ' puts in the minutes he really played (players who played, penalties left out): it takes the minutes guess out and judges the goal, assist, bonus, clean sheet and DefCon figures alone. This is the figure used to test changes to those models.'),
       table(['Measure', 'Player-gameweeks', 'Predicted per match', 'Real per match', 'RMSE, average of the gameweeks', 'RMSE, all together'], tabs[0].rows.slice(1), { text: [0], mark: (r) => r[0].startsWith('xPoints') || r[0].startsWith('At real minutes') }),
       el('details', {}, el('summary', { textContent: 'Each gameweek' }),
-        table(['GW', 'Owned players', 'Played', 'xPoints RMSE', 'Bias', 'At real minutes RMSE', 'At real minutes bias'], tabs[1].rows.slice(1)))));
+        table(['GW', 'Owned players', 'Played', 'RMSE with xMin', 'RMSE at real minutes'], tabs[1].rows.slice(1), { mark: (r) => r[0] === 'Average' }))));
     $('accBox').replaceChildren(...out);
   }
   let loaded = false;

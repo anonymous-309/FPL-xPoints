@@ -3880,10 +3880,12 @@ def owned_rmse_report(pred: pd.DataFrame) -> None:
     rows += [(f"{c} at real minutes", pl, f"a_{c}", f"r_{c}") for c in parts]
     for lab, x, a, b in rows:
         print(f"{lab} | {len(x)} | {x[a].mean():.3f} | {x[b].mean():.3f} | {by_gw(x, a, b).mean():.4f} | {rmse(x[a] - x[b]):.4f}")
-    print("GW | players | played | xPoints RMSE | bias | at real minutes RMSE | at real minutes bias")
+    print("GW | players | played | RMSE with xMin | RMSE at real minutes")
     for k, x in g.groupby("GW"):
         y = x[x["minutes"] > 0]
-        print(f"{int(k)} | {len(x)} | {len(y)} | {rmse(x['xpts'] - x['real']):.4f} | {(x['xpts'] - x['real']).mean():+.2f} | {rmse(y['am'] - y['rnp']):.4f} | {(y['am'] - y['rnp']).mean():+.2f}")
+        print(f"{int(k)} | {len(x)} | {len(y)} | {rmse(x['xpts'] - x['real']):.4f} | {rmse(y['am'] - y['rnp']):.4f}")
+    per = g.groupby("GW").size()
+    print(f"Average | {per.mean():.0f} | {pl.groupby('GW').size().mean():.0f} | {by_gw(g, 'xpts', 'real').mean():.4f} | {by_gw(pl, 'am', 'rnp').mean():.4f}")
 
 
 def minutes_chance_report(pred: pd.DataFrame) -> None:
