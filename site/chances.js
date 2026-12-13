@@ -8,7 +8,7 @@ function foldName(x) { return String(x || '').replace(/ß/g, 'ss').replace(/[ø�
   // key, header, value at full colour, format ('pct', 'pct1' or number of decimals)
   const METRICS = [
     ['pStart', 'Start', 1, 'pct'], ['pApp1', 'Appearance 1+', 1, 'pct'], ['pApp60', 'Appearance 60+', 1, 'pct'], ['pUnder60', 'Under 60', 1, 'pct'], ['pNotPlay', 'Not playing', 1, 'pct'],
-    ['pScore', 'Score 1+', 0.6, 'pct'], ['npxGoals', 'Predicted NP goals', 0.8, 2], ['xPenGoals', 'Predicted pen goals', 0.15, 2], ['pAssist', 'FPL assist 1+', 0.35, 'pct'], ['xAssists', 'Predicted FPL assists', 0.45, 2],
+    ['pScore', 'Score 1+', 0.6, 'pct'], ['npxGoals', 'Predicted NP goals', 0.8, 2], ['xPenGoals', 'Predicted pen goals', 0.15, 2], ['pAssist', 'FPL assist 1+', 0.35, 'pct'], ['xRealA', 'Predicted Real assists', 0.4, 2], ['xFantasyA', 'Predicted Fantasy assists', 0.1, 2],
     ['pCs', 'Clean sheet', 0.6, 'pct'], ['xConceded', 'Conceded', 2.4, 2], ['pDefcon', 'DefCon', 0.7, 'pct'], ['xDefcon', 'DefCon actions', 14, 1], ['xSaves', 'Saves', 4.5, 1],
     ['pPenSave', 'Pen save', 0.03, 'pct1'], ['pPenMiss', 'Pen miss', 0.03, 'pct1'], ['pOwnGoal', 'Own goal', 0.03, 'pct1'],
     ['pRed', 'Red card', 0.02, 'pct1'], ['pYellow', 'Yellow card', 0.4, 'pct'], ['xBps', 'BPS', 32, 0], ['bonus', 'Bonus', 1.5, 2],
@@ -50,6 +50,18 @@ function foldName(x) { return String(x || '').replace(/ß/g, 'ss').replace(/[ø�
     "Expected assists over 90 minutes",
     "FPL assists = Real assists + Fantasy assists. Real assists the same way as Predicted NP goals: baseline his own xA per 90 padded with 5 90s at his role's average (a player new to the league: up to 6 90s in all), then how his Real assists compare with his xA, his team's attack, the opponent's defence and home or away. Fantasy assists by kind (a deflected pass or cross, an earned penalty, a shot scored on the rebound), from his position's rate and his own figures.  Shots and chances created are not used: xA already counts the chances.",
     "xAssists × xMin/90 × 3"
+   ],
+   "xRealA": [
+    "Real assists",
+    "Expected Real assists (Opta's: the last pass before a goal) over 90 minutes",
+    "The same way as Predicted NP goals: baseline his own xA per 90 padded with 5 90s at his role's average (a player new to the league: up to 6 90s in all), then how his Real assists compare with his xA, his team's attack, the opponent's defence and home or away. Shots and chances created are not used: xA already counts the chances.",
+    "(Predicted Real assists + Predicted Fantasy assists) × xMin/90 × 3"
+   ],
+   "xFantasyA": [
+    "Fantasy assists",
+    "Expected Fantasy assists over 90 minutes: the other assists FPL gives",
+    "By kind: a deflected pass or cross, an earned penalty, a shot scored on the rebound; each from his position's rate (25%) and his own figures (75%), times how much this match suits him.",
+    "Added to Predicted Real assists: Predicted FPL assists = Real + Fantasy"
    ],
    "pAssist": [
     "FPL assist 1+",

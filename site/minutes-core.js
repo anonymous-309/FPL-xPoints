@@ -272,7 +272,7 @@ window.XMin = (function () {
   // play and penalties, with the Minutes page edits), then this season so far.
   const CHANCES = [
     ['pStart', 'Start', 'pct'], ['pApp1', 'Appearance 1+', 'pct'], ['pApp60', 'Appearance 60+', 'pct'], ['pUnder60', 'Under 60', 'pct'], ['pNotPlay', 'Not playing', 'pct'],
-    ['npxGoals', 'Predicted NP goals', 2], ['xPenGoals', 'Predicted pen goals', 2], ['xAssists', 'Predicted FPL assists', 2],
+    ['npxGoals', 'Predicted NP goals', 2], ['xPenGoals', 'Predicted pen goals', 2], ['xRealA', 'Predicted Real assists', 2], ['xFantasyA', 'Predicted Fantasy assists', 2],
     ['pCs', 'Clean sheet', 'pct'], ['xConceded', 'Conceded', 2], ['pDefcon', 'DefCon', 'pct'], ['xDefcon', 'DefCon actions', 1], ['xSaves', 'Saves', 1],
     ['pPenSave', 'Pen save', 'pct1'], ['pPenMiss', 'Pen miss', 'pct1'], ['pOwnGoal', 'Own goal', 'pct1'],
     ['pRed', 'Red card', 'pct1'], ['pYellow', 'Yellow card', 'pct'], ['xBps', 'BPS', 0], ['bonus', 'Bonus', 2],

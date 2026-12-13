@@ -6043,6 +6043,7 @@ def export_site(data_dir: Path, seasons: list[str], horizon: int, out_dir: Path,
         g["full"]["xa"] = round(g["full"].get("xa", 0.0) + float(r["a90"]), 3)
         g["lg"] += float(r["g90"])
         g["la"] += float(r["a90"])
+        g["lfa"] = g.get("lfa", 0.0) + float(r.get("fa90", 0.0) or 0.0)  # the Fantasy assists inside it (the rest are Real assists)
         g["ly"] += float(r["y90"])
         g["lr"] += float(r["r90"])
         g["lps"] += float(r["ps90"])
@@ -6066,6 +6067,7 @@ def export_site(data_dir: Path, seasons: list[str], horizon: int, out_dir: Path,
         g.setdefault("byMatch", []).append({
             "opp": g["opp"][-1], "pApp1": round(float(r["p_play"]), 4), "pApp60": round(float(r["p_60"]), 4),
             "xGoals": round(float(r["g90"]), 3), "xAssists": round(float(r["a90"]), 3), "pAssist": e1(r["a90"]),
+            "xFantasyA": round(float(r.get("fa90", 0.0) or 0.0), 3), "xRealA": round(float(r["a90"]) - float(r.get("fa90", 0.0) or 0.0), 3),
             "pCs": round(float(r["p_cs"]), 4), "xConceded": round(float(r["conc90"]), 3), "pDefcon": round(float(r["p_defcon"]), 4),
             "xDefcon": round(float(r["dc90"]), 2), "xSaves": round(float(r["saves90"]), 3), "pPenSave": e1(r["ps90"]),
             "pOwnGoal": e1(r["og90"]), "pRed": e1(r["r90"]), "pYellow": e1(r["y90"]), "xBps": round(float(r["bps90"]), 1),
@@ -6076,6 +6078,8 @@ def export_site(data_dir: Path, seasons: list[str], horizon: int, out_dir: Path,
     for p in players.values():
         for g in p["byGw"].values():
             g["xGoals"], g["xAssists"] = round(g["lg"], 3), round(g["la"], 3)
+            fa = g.pop("lfa", 0.0)
+            g["xFantasyA"], g["xRealA"] = round(fa, 3), round(g["la"] - fa, 3)
             g["pScore"] = round(1 - np.exp(-g.pop("lg")), 4)
             g["pAssist"] = round(1 - np.exp(-g.pop("la")), 4)
             g["pCs"] = round(1 - g.pop("noCs"), 4)
