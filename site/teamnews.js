@@ -53,8 +53,8 @@ function foldName(x) { return String(x || '').replace(/ß/g, 'ss').replace(/[ø�
             el('i', { className: `tn-shirt ${x.pos}` }, c != null ? el('em', { textContent: `${c}%` }) : null),
             el('b', { textContent: x.name }), el('small', { textContent: `${x.cupMin ? '~' : ''}${x.xmin}'` }),
             (x.bench || []).length ? el('span', { className: 'tn-bench', title: x.bench.map((b) => `${b.name}${b.doubt ? ' (doubt)' : ''}: ${b.xmin}' of the minutes ${x.name} leaves here (his own expected minutes ${b.own})`).join('\n') },
-              ...x.bench.slice(0, x.bench.length > 3 ? 2 : 3).map((b) => el('span', { textContent: `${b.name}${b.doubt ? ' (d)' : ''} ${b.xmin}'` })),
-              x.bench.length > 3 ? el('span', { textContent: `+${x.bench.length - 2} more` }) : null) : null);
+              ...x.bench.slice(0, x.bench.length > 4 ? 3 : 4).map((b) => el('span', { textContent: `${b.name}${b.doubt ? ' (d)' : ''} ${b.xmin}'` })),
+              x.bench.length > 4 ? el('span', { textContent: `+${x.bench.length - 3} more` }) : null) : null);
           // keeper at the bottom, team attacking upwards: FotMob's x runs from the team's right (0) to its left (1), so
           // the right back is drawn on the right and the left winger on the left
           node.style.left = `${((1 - x.x) * 100).toFixed(1)}%`;
