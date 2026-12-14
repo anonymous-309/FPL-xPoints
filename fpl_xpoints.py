@@ -5978,7 +5978,7 @@ def export_site(data_dir: Path, seasons: list[str], horizon: int, out_dir: Path,
     season_rows = match_rows(played, cur)
     # the past seasons too (same columns), for the Statistics page: the last STAT_PAST_SEASONS before this one
     past_seasons = sorted((s_ for s_ in df["season"].unique() if s_ < CURRENT_SEASON), reverse=True)[:STAT_PAST_SEASONS] if "season" in df else []
-    past_rows = {}
+    past_rows, past_kick = {}, {}
     for ps in past_seasons:
         pv = df[(df["season"] == ps) & ~df["future"] & df["minutes"].notna()].sort_values(["kickoff_time", "fixture"])
         nm = lambda c, pv=pv: pd.to_numeric(pv[c], errors="coerce").fillna(0) if c in pv else pd.Series(0.0, index=pv.index)
@@ -5994,6 +5994,9 @@ def export_site(data_dir: Path, seasons: list[str], horizon: int, out_dir: Path,
                            "sot": (nm("core_sot") - nm("core_pen_scored") - nm("core_pen_missed")).clip(lower=0)})
         pc["opp"] = [lab(o, h) for o, h in zip(pv["opp"], pv["was_home"])] if "opp" in pv else ""
         past_rows[ps] = match_rows(pv, pc)
+        if ps == past_seasons[0] and "kickoff_time" in pv and "opp" in pv:  # kick-offs of last season, for its weekend and midweek columns on the Minutes page
+            kt = pd.to_datetime(pv["kickoff_time"], utc=True, errors="coerce")
+            past_kick = {f"{int(g_)}|{l_}": t_.strftime("%Y-%m-%dT%H:%MZ") for g_, l_, t_ in zip(pv["GW"], pc["opp"], kt) if pd.notna(t_)}
     players: dict[str, dict] = {}
     for r in res.sort_values(["GW", "fixture"]).to_dict("records"):
         p = players.setdefault(r["pid"], {
@@ -6099,7 +6102,7 @@ def export_site(data_dir: Path, seasons: list[str], horizon: int, out_dir: Path,
             if len(g.get("byMatch", [])) < 2:
                 g.pop("byMatch", None)
     payload = {"gws": sorted(int(g) for g in res["GW"].unique()), "pastGws": past_gws,
-               "season": CURRENT_SEASON, "pastSeasons": past_seasons,
+               "season": CURRENT_SEASON, "pastSeasons": past_seasons, "pastKick": past_kick,
                "dcSize": DC_SIZE, "players": list(players.values()),
                "updatedAt": int(time.time() * 1000), "warnings": []}
     payload["setPieces"] = set_piece_table(res, payload["gws"][0])
