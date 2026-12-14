@@ -51,7 +51,7 @@ function foldName(x) { return String(x || '').replace(/ß/g, 'ss').replace(/[ø�
           const c = chance.get(x.name);
           const node = el('span', { className: `tn-p${x.new ? ' new' : ''}${c != null ? ' doubt' : ''}`, title: `${x.name}${x.role ? ' · ' + x.role : ''} · ${x.cupMin ? `${x.xmin} minutes a start in his ${x.cupStarts} cup start${x.cupStarts > 1 ? 's' : ''} (stand-in; our expected minutes are for the league)` : `${x.xmin} expected minutes`}${x.new ? ' · not in the last league XI' : ''}${c != null ? ' · ' + c + '% chance of playing' : ''}` },
             el('i', { className: `tn-shirt ${x.pos}` }, c != null ? el('em', { textContent: `${c}%` }) : null),
-            el('b', { textContent: x.name }), el('small', { textContent: `${x.cupMin ? '~' : ''}${x.xmin}'` }),
+            el('b', {}, x.name, el('small', { textContent: ` ${x.cupMin ? '~' : ''}${x.xmin}'` })),
             (x.bench || []).length ? el('span', { className: 'tn-bench', title: x.bench.map((b) => `${b.name}${b.doubt ? ' (doubt)' : ''}: ${b.xmin}' of the minutes ${x.name} leaves here (his own expected minutes ${b.own})`).join('\n') },
               ...x.bench.slice(0, x.bench.length > 4 ? 3 : 4).map((b) => el('span', { textContent: `${b.name}${b.doubt ? ' (d)' : ''} ${b.xmin}'` })),
               x.bench.length > 4 ? el('span', { textContent: `+${x.bench.length - 3} more` }) : null) : null);
