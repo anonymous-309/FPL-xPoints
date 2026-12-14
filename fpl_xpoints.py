@@ -225,7 +225,7 @@ GOAL_MODES = {"learned": (None, None, None, None), "equal": (1 / 3, 1 / 3, 1 / 3
               "g50_xg50": (0.5, 0.5, 0.0, 15.0)}
 CS_MODES = {"learned": None, "goals": (1.0, False), "mix90": (0.9, False), "mix70": (0.7, False), "mix60": (0.6, False), "mix50": (0.5, False), "mix40": (0.4, False), "mix30": (0.3, False), "venue70": (0.7, True)}
 PAST_GWS = 38  # played gameweeks shown on the Minutes page (the whole season so far)
-MINUTE_WEIGHTS = np.array([float(x) for x in os.environ.get("FPL_MINUTE_WEIGHTS", "5,4,3,2,1").split(",")])  # newest to oldest of the last 5 matches (5-4-3-2-1 tried in Dec 2026; 5-4-3-2-1 tested slightly more accurate on GW6-33)
+MINUTE_WEIGHTS = np.array([float(x) for x in os.environ.get("FPL_MINUTE_WEIGHTS", "6,5,4,3,2,1").split(",")])  # newest to oldest of the last 6 matches (14 Dec 2026: 6-5-4-3-2-1 beat 4-3-2-1 and 5-4-3-2-1 on xPoints RMSE in 2024-25 and 2025-26; 7 and 8 matches mixed)
 # The Minutes accuracy figures leave out the first and last 5 gameweeks of the season (form not yet known; end-of-season rotation)
 ACC_GWS = tuple(int(x) for x in os.environ.get("FPL_ACC_GWS", "6-33").split("-"))
 BURN_IN_GWS = 6
@@ -470,12 +470,12 @@ def decayed_pre(keys: np.ndarray, x: np.ndarray, half_life: float, cap: int | No
 def ai_minute_detail(history: list[float]) -> tuple[float, float, float]:
     """Expected minutes and the chance of 1+ and 60+ minutes, from per-match minutes, oldest first (0 = did not play).
 
-    The last 5 matches weighted 5, 4, 3, 2, 1 from newest to oldest; fewer matches use the first weights.
+    The last 6 matches weighted 6, 5, 4, 3, 2, 1 from newest to oldest (MINUTE_WEIGHTS); fewer matches use the first weights.
     The chances are the weighted share of the same matches with 1+ and 60+ minutes.
     """
     if not history:
         return np.nan, np.nan, np.nan
-    window = np.array(history[::-1][:5], dtype=float)
+    window = np.array(history[::-1][:len(MINUTE_WEIGHTS)], dtype=float)
     weights = MINUTE_WEIGHTS[:len(window)]
     total = weights.sum()
     return (float(np.dot(window, weights) / total), float(np.dot(window > 0, weights) / total),
@@ -483,15 +483,15 @@ def ai_minute_detail(history: list[float]) -> tuple[float, float, float]:
 
 
 def ai_minutes_60(history: list[float]) -> float:
-    """His minutes in the matches of the same 5 where he played 60+, weighted the same way (nan if none)."""
-    window = np.array(history[::-1][:5], dtype=float)
+    """His minutes in the same matches where he played 60+, weighted the same way (nan if none)."""
+    window = np.array(history[::-1][:len(MINUTE_WEIGHTS)], dtype=float)
     w = MINUTE_WEIGHTS[:len(window)] * (window >= 60)
     return float(np.dot(window, w) / w.sum()) if len(window) and w.sum() > 0 else np.nan
 
 
 def ai_minutes_short(history: list[float]) -> float:
-    """His minutes in the matches of the same 5 where he played 1-59, weighted the same way (nan if none)."""
-    window = np.array(history[::-1][:5], dtype=float)
+    """His minutes in the same matches where he played 1-59, weighted the same way (nan if none)."""
+    window = np.array(history[::-1][:len(MINUTE_WEIGHTS)], dtype=float)
     w = MINUTE_WEIGHTS[:len(window)] * ((window > 0) & (window < 60))
     return float(np.dot(window, w) / w.sum()) if len(window) and w.sum() > 0 else np.nan
 
@@ -509,7 +509,7 @@ def ai_minute(history: list[float]) -> float:
 
 def ai_minute_on_return(history: list[float]) -> tuple[float, float, float]:
     """AI Minute for a player coming back from an injury or ban: the matches he is missing right now are left out,
-    so the 5-4-3-2-1 formula runs on the matches before the absence."""
+    so the 6-5-4-3-2-1 formula runs on the matches before the absence."""
     end = len(history)
     while end > 0 and history[end - 1] == 0:
         end -= 1
@@ -556,11 +556,11 @@ def ai_minutes(keys: np.ndarray, mins: np.ndarray, matches: np.ndarray, reds: np
 
 
 def _start_detail(history: list[tuple[float, float]]) -> tuple[float, float, float]:
-    """Chance he starts (the last 5 matches weighted 5-4-3-2-1, newest first), and his average minutes in the starts
-    and in the other matches of the same 5, from (minutes, started) per match, oldest first."""
+    """Chance he starts (the last 6 matches weighted 6-5-4-3-2-1, newest first), and his average minutes in the starts
+    and in the other matches of the same 6, from (minutes, started) per match, oldest first."""
     if not history:
         return np.nan, np.nan, np.nan
-    win = history[::-1][:5]
+    win = history[::-1][:len(MINUTE_WEIGHTS)]
     w = MINUTE_WEIGHTS[:len(win)]
     st = np.array([x[1] for x in win], float)
     mins = np.array([x[0] for x in win], float)
@@ -571,7 +571,7 @@ def _start_detail(history: list[tuple[float, float]]) -> tuple[float, float, flo
 
 
 def ai_starts(keys: np.ndarray, mins: np.ndarray, starts: np.ndarray, matches: np.ndarray, reds: np.ndarray, banned: np.ndarray) -> tuple[np.ndarray, ...]:
-    """The Start figure (the chance he starts, 5-4-3-2-1 over the last 5 matches) before each row of each key, with the
+    """The Start figure (the chance he starts, 6-5-4-3-2-1 over the last 6 matches) before each row of each key, with the
     same matches left out as in ai_minutes, and his minutes when starting and when not; then the same three for a
     player coming back from an absence (the zero-minute matches at the end left out)."""
     out = np.full((len(mins), 8), np.nan)
@@ -936,7 +936,7 @@ def beach_skip(df: pd.DataFrame) -> pd.DataFrame:
     """"On the beach": in the last gameweeks of a finished season (BEACH_FROM_GW-38) a match he played fewer minutes
     than the xMin he was given before it (the backtest's, archive/xmin) is left out of the minutes formula, so
     end-of-season rotation does not carry into the next season. Seasons without kept xMin: his usual minutes instead
-    (the weighted average of his last 5 matches before that run-in)."""
+    (the weighted average of his last 6 matches before that run-in)."""
     df["beach_skip"] = False
     if not BEACH_FROM_GW:
         return df
@@ -959,7 +959,7 @@ def beach_skip(df: pd.DataFrame) -> pd.DataFrame:
                 xm = xm.where(xm >= BEACH_MIN_USUAL)
             flag += list(late.index[xm.notna() & (late["minutes"].astype(float) < xm)])
             continue
-        before = g[g["GW"] < BEACH_FROM_GW]["minutes"].astype(float).to_numpy()[::-1][:5]
+        before = g[g["GW"] < BEACH_FROM_GW]["minutes"].astype(float).to_numpy()[::-1][:len(MINUTE_WEIGHTS)]
         if not len(before):
             continue
         w = MINUTE_WEIGHTS[:len(before)]
@@ -2298,7 +2298,7 @@ def mark_injuries(df: pd.DataFrame, log: list[dict], admin: dict | None = None, 
                 k0 = pd.to_datetime(post["kickoff_time"].iloc[0], utc=True)
                 out_days = (k0 - pd.to_datetime(missed, utc=True).min()).days if len(missed) else 7
                 pre = df.loc[mine & (pd.to_datetime(df["kickoff_time"], utc=True) < (pd.to_datetime(missed, utc=True).min() if len(missed) else k0))
-                             & ~df["inj_skip"] & ~df["yellow_ban"].fillna(False).astype(bool)].sort_values("kickoff_time")["minutes"].tail(5).to_numpy(float)[::-1]
+                             & ~df["inj_skip"] & ~df["yellow_ban"].fillna(False).astype(bool)].sort_values("kickoff_time")["minutes"].tail(len(MINUTE_WEIGHTS)).to_numpy(float)[::-1]
                 w = np.array(MINUTE_WEIGHTS[:len(pre)], float)
                 usual_pre = float(np.dot(pre, w) / w.sum()) if len(pre) else 0.0
                 window = return_window(out_days)
@@ -2340,7 +2340,7 @@ def mark_injuries(df: pd.DataFrame, log: list[dict], admin: dict | None = None, 
         df.loc[cover, "gk_cover"] = True
         df.loc[cover, "inj_note"] = "Came on for the injured starting goalkeeper and played " + df.loc[cover, "minutes"].fillna(0).astype(int).astype(str) + " minutes"
     # A match he got hurt in or a recovery match is left out only if it would pull his usual minutes down. Where he
-    # played at least the usual minutes the formula gives without it (5-4-3-2-1 of his 5 counted matches before it),
+    # played at least the usual minutes the formula gives without it (6-5-4-3-2-1 of his 6 counted matches before it),
     # keeping it can only raise them, so it counts as normal and is not flagged.
     cand = df.index[season & (df["inj_hurt"] | df["inj_rest"] | df["inj_tac"]) & ~df["gk_cover"] & (df["minutes"] > 0) & ~df.index.isin(list(manual_rows))]
     kept = 0
@@ -3131,7 +3131,7 @@ class XPointsModel:
         # Minutes in a match where he plays 60+. Clean sheets, goals conceded and DefCon count only the minutes he is
         # on the pitch.
         p_sub = np.clip(p_play - p_60, 0, 1)
-        # his real minutes in the recent matches where he played 60+ (same 5 matches and weights as xMin); if he
+        # his real minutes in the recent matches where he played 60+ (same 6 matches and weights as xMin); if he
         # has none, worked back from xMin
         est = np.where(p_60 > 0.01, np.clip((xmin - p_sub * SUB_MINUTES) / np.maximum(p_60, 0.01), 60, 90), 90.0)
         m60 = np.where(np.isnan(base["m60"]), est, np.clip(np.nan_to_num(base["m60"], nan=90.0), 60, 90))
@@ -3651,7 +3651,7 @@ def historic_absences(df: pd.DataFrame, folder: Path = INJURY_ARCHIVE) -> pd.Dat
             f -= 1
         first_out = f + 1
         days_out = (kick[i] - kick[first_out]) / np.timedelta64(1, "D")
-        prev = [mv[k] for k in range(first_out - 1, -1, -1) if pv[k] == pv[i] and not outv[k] and not skipv[k]][:5]
+        prev = [mv[k] for k in range(first_out - 1, -1, -1) if pv[k] == pv[i] and not outv[k] and not skipv[k]][:len(MINUTE_WEIGHTS)]
         w = MINUTE_WEIGHTS[:len(prev)]
         usual = float(np.dot(prev, w) / w.sum()) if prev else 0.0
         window = return_window(days_out)
@@ -4827,7 +4827,7 @@ def minute_plan(status: str | None, news: str, news_added: str | None, chance: f
 
     Returns the share per fixture, whether his minutes should come from the matches before his current absence,
     a short note, and the gameweek he is back.
-    - A return date in the news (injury or ban): 0 before it, then his usual minutes from the 5-4-3-2-1 formula on
+    - A return date in the news (injury or ban): 0 before it, then his usual minutes from the 6-5-4-3-2-1 formula on
       the matches before the absence.
     - Injured with no return date: out for the typical days for that injury (see INJURY_DAYS), counted from the date
       of the news, at least the next gameweek.
@@ -5028,7 +5028,7 @@ def live_frames(cache: Path, offline: bool, horizon: int) -> tuple[pd.DataFrame,
             if since and zeros and j < len(seq):
                 t0 = pd.Timestamp(seq[j]["kickoff_time"]).tz_convert("Europe/London").tz_localize(None)
                 gap = (t0 - pd.Timestamp(seq[j - zeros]["kickoff_time"]).tz_convert("Europe/London").tz_localize(None)).days
-                before = [float(r.get("minutes") or 0) for r in seq[max(0, j - zeros - 5):j - zeros]]
+                before = [float(r.get("minutes") or 0) for r in seq[max(0, j - zeros - len(MINUTE_WEIGHTS)):j - zeros]]
                 window = return_window(gap)
                 w = MINUTE_WEIGHTS[:len(before)]
                 usual_before = float(np.dot(before[::-1], w) / w.sum()) if before else 0.0
@@ -5868,7 +5868,7 @@ def export_site(data_dir: Path, seasons: list[str], horizon: int, out_dir: Path,
         for i, mins, red, gw in zip(g.index, g["minutes"].fillna(0), g["red_cards"].fillna(0), g["GW"]):
             if red > 0:
                 left, red_gw, k = MAX_BAN_MATCHES, int(gw), 0
-                last5 = np.array(counted[-5:][::-1], float)
+                last5 = np.array(counted[-len(MINUTE_WEIGHTS):][::-1], float)
                 usual_now = float(np.dot(last5, MINUTE_WEIGHTS[:len(last5)]) / MINUTE_WEIGHTS[:len(last5)].sum()) if len(last5) else 0.0
                 if why[i] == "" and len(last5) and mins >= usual_now:
                     counted.append(float(mins))  # sent off after his usual minutes: counted, not flagged
@@ -6007,7 +6007,7 @@ def export_site(data_dir: Path, seasons: list[str], horizon: int, out_dir: Path,
             "ycWarn": YC_WARN.get(r["pid"]),
             # his record as the model weighs it (latest 38 matches, half-life 12): sums, for the xPoints pop-up
             "dec": decayed_record(r),
-            # his minutes in his recent 60+ matches and in his recent 1-59 matches (null if none in his last 5)
+            # his minutes in his recent 60+ matches and in his recent 1-59 matches (null if none in his last 6)
             "min60": None if pd.isna(r.get("m60_raw", np.nan)) else round(float(r["m60_raw"]), 1),
             "min1": None if pd.isna(r.get("m1_raw", np.nan)) else round(float(r["m1_raw"]), 1),
             "p60Usual": None if pd.isna(r.get("p60_usual", np.nan)) else round(float(r["p60_usual"]), 3),
@@ -6020,7 +6020,7 @@ def export_site(data_dir: Path, seasons: list[str], horizon: int, out_dir: Path,
             "fkOrder": None if pd.isna(pd.to_numeric(r.get("fk_order"), errors="coerce")) else int(pd.to_numeric(r["fk_order"], errors="coerce")),
             "cornerOrder": None if pd.isna(pd.to_numeric(r.get("corner_order"), errors="coerce")) else int(pd.to_numeric(r["corner_order"], errors="coerce")),
             "penMiss": round(float(r["pen_miss_rate"]), 4) if pd.notna(r.get("pen_miss_rate")) else None,
-            # Start (5-4-3-2-1 over his last 5 matches) and his minutes when starting and not, for penalty shares
+            # Start (6-5-4-3-2-1 over his last 6 matches) and his minutes when starting and not, for penalty shares
             "pitch": {"start": round(float(r["pit_start"]), 3), "last": int(r["pit_last"]), "ms": round(float(r["pit_ms"]), 1), "mb": round(float(r["pit_mb"]), 1)},
             "season": season_stats.get(r["pid"]), "seasonGw": season_rows.get(r["pid"], []), "pastGw": {ps: rows_.get(r["pid"], []) for ps, rows_ in past_rows.items() if rows_.get(r["pid"])}})
         g = p["byGw"].setdefault(str(int(r["GW"])), {"xpts": 0.0, "xmin": 0.0, "mins": [], "xg": 0.0, "xa": 0.0, "opp": [], "parts": {}, "full": {}, "lg": 0.0, "la": 0.0, "ly": 0.0, "lr": 0.0, "lps": 0.0, "lpm": 0.0, "log": 0.0, "xSaves": 0.0, "xConceded": 0.0, "bonus": 0.0, "xDefcon": 0.0, "xBps": 0.0, "noCs": 1.0, "noDef": 1.0, "noApp": 1.0, "no60": 1.0})

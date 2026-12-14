@@ -2,7 +2,7 @@
 function foldName(x) { return String(x || '').replace(/ß/g, 'ss').replace(/[øØ]/g, 'o').replace(/[æÆ]/g, 'ae').replace(/[łŁ]/g, 'l').replace(/[đĐ]/g, 'd').replace(/ı/g, 'i').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(); }
 (function () {
   'use strict';
-  // Min60 and Min1: his minutes in his recent matches of 60+ and of 1-59 (same last 5 and weights as the usual minutes)
+  // Min60 and Min1: his minutes in his recent matches of 60+ and of 1-59 (same last 6 and weights as the usual minutes)
   const minSplit = (p) => {
     const pc = (x) => (x == null ? '–' : `${Math.round(x * 100)}%`);
     // Appearance 1+ and 60+ of the next gameweek, as on the Chance page (his recent matches and FPL flags)
@@ -114,7 +114,7 @@ function foldName(x) { return String(x || '').replace(/ß/g, 'ss').replace(/[ø�
     return [
       ['name', 'Player'],
       ...past.map((s) => [slotSortKey(s), s]),
-      ['usual', 'Usual EPL min', 'last 5'], ['adjust', 'Adjust min', 'all GWs'],
+      ['usual', 'Usual EPL min', 'last 6'], ['adjust', 'Adjust min', 'all GWs'],
       ...fut.map((s) => [slotSortKey(s), s]),
       ['note', 'Injury / ban'],
     ];
