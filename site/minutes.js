@@ -41,7 +41,7 @@ function foldName(x) { return String(x || '').replace(/ß/g, 'ss').replace(/[ø�
   // ---- weekends and midweeks, as on the Fixtures page --------------------------------------------------
   // Every weekend (Friday to Monday) and midweek (Tuesday to Thursday) by the date in England, international
   // breaks and empty ones included; a column holds the league gameweek played in it and the club's cup matches.
-  const BREAKS = [['2026-03-23', '2026-03-31'], ['2026-09-21', '2026-10-06'], ['2026-11-09', '2026-11-17'], ['2027-03-22', '2027-03-30']];
+  const BREAKS = [['2026-09-21', '2026-10-06'], ['2026-11-09', '2026-11-17'], ['2027-03-22', '2027-03-30']];
   const UK = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/London', year: 'numeric', month: 'numeric', day: 'numeric' });
   const ukDay = (d) => { const q = Object.fromEntries(UK.formatToParts(d).map((x) => [x.type, x.value])); return Date.UTC(+q.year, +q.month - 1, +q.day); };
   const slotKey = (t) => { const ms = ukDay(new Date(t)); const wd = new Date(ms).getUTCDay(); return ms - { 5: 0, 6: 1, 0: 2, 1: 3, 2: 0, 3: 1, 4: 2 }[wd] * 864e5; };
@@ -122,58 +122,13 @@ function foldName(x) { return String(x || '').replace(/ß/g, 'ss').replace(/[ø�
     return el('td', { className: 'past last-season', title: `${lastSeasonName()} GW${g}: ${r.map((x) => `v ${x[1]} ${x[2]} min`).join(', ')}` },
       el('span', { textContent: r.map((x) => String(Math.round(x[2] || 0))).join('+') }), el('small', { textContent: r.map((x) => x[1]).join(', ') }));
   }
-  // with last season's kick-offs: one column per weekend and midweek, as for this season (league matches only:
-  // last season's cup matches are not kept)
-  const kickOf = (g, opp) => (state.data.pastKick || {})[`${g}|${opp}`];
-  let lastMemo = { key: null, val: null };
-  function lastSlots() {
-    const memoKey = `${state.data.updatedAt}|${eplOnly}`;
-    if (lastMemo.key === memoKey) return lastMemo.val;
-    const per = {}, days = new Map();
-    Object.entries(state.data.pastKick || {}).forEach(([k, t]) => {
-      const g = Number(k.split('|')[0]);
-      if (!LAST_GWS.includes(g)) return;
-      const s = slotKey(t);
-      if (!days.has(s)) days.set(s, new Set());
-      days.get(s).add(ukDay(new Date(t)));
-      per[g] = per[g] || {}; per[g][s] = (per[g][s] || 0) + 1;
-    });
-    let val = null;
-    if (days.size) {
-      const gwSlot = {};
-      Object.entries(per).forEach(([g, by]) => { gwSlot[g] = Number(Object.entries(by).sort((x, y) => y[1] - x[1])[0][0]); });
-      const keys = [...days.keys()].sort((x, y) => x - y);
-      const brk = BREAKS.map(([x, y]) => [Date.parse(x + 'T00:00:00Z'), Date.parse(y + 'T00:00:00Z')]);
-      val = [];
-      for (let k = keys[0]; k <= keys[keys.length - 1]; k = nextKey(k)) {
-        const kind = new Date(k).getUTCDay() === 2 ? 'mid' : 'wkd';
-        const last = k + (kind === 'mid' ? 2 : 3) * 864e5;
-        const g = LAST_GWS.filter((x) => gwSlot[x] === k);
-        const d = [...(days.get(k) || [])].sort((x, y) => x - y);
-        if (eplOnly && !d.length) continue;
-        val.push({ key: k, kind, past: true, gws: g, first: d[0], last: d[d.length - 1], empty: !d.length, season: lastSeasonName(),
-          intl: !g.length && brk.some(([x, y]) => k <= y && last >= x) });
-      }
-    }
-    lastMemo = { key: memoKey, val };
-    return val;
-  }
-  // his league matches of last season in one weekend or midweek
-  const lastInSlot = (p, s) => ((p.pastGw && p.pastGw[lastSeasonName()]) || []).filter((r) => { const t = kickOf(r[0], r[1]); return t && slotKey(t) === s.key; });
-  function lastSlotCell(p, s) {
-    const r = lastInSlot(p, s);
-    const cls = `fx-cell mslot ${s.kind}${s.intl ? ' intl' : ''} last-season`;
-    if (!r.length) return el('td', { className: cls, textContent: s.gws.length ? '–' : '' });
-    return el('td', { className: cls, title: r.map((x) => `${lastSeasonName()} GW${x[0]} v ${x[1]}: ${x[2]} min`).join('\n') },
-      el('div', { className: 'mrow' }, ...r.map((x) => el('span', { className: 'fx-m lg' }, x[1], el('b', { textContent: String(Math.round(x[2] || 0)) })))));
-  }
 
   function columns() {
     const { past, fut } = slotCols();
     const ls = lastSeasonName().replace(/^20(\d\d)-(\d\d)$/, '$1-$2');
     return [
       ['name', 'Player'],
-      ...(lastSeason ? (lastSlots() ? lastSlots().map((s) => [`s${s.key}`, s]) : LAST_GWS.map((g) => [`l${g}`, `${ls} GW${g}`, 'last season'])) : []),
+      ...(lastSeason ? LAST_GWS.map((g) => [`l${g}`, `${ls} GW${g}`, 'last season']) : []),
       ...past.map((s) => [slotSortKey(s), s]),
       ['usual', 'Usual EPL min', 'last 6'], ['adjust', 'Adjust min', 'all GWs'],
       ...fut.map((s) => [slotSortKey(s), s]),
@@ -190,7 +145,6 @@ function foldName(x) { return String(x || '').replace(/ß/g, 'ss').replace(/[ø�
     if (key === 'note') return (p) => p.minNote || '';
     if (key[0] === 'p') { const g = key.slice(1); return (p) => { const m = pastMins(p, g); return m ? sum(m) : -1; }; }
     if (key[0] === 'l') { const g = Number(key.slice(1)); return (p) => lastMins(p, g); }
-    if (key[0] === 's') { const s = (lastSlots() || []).find((x) => `s${x.key}` === key); return (p) => { const r = s ? lastInSlot(p, s) : []; return r.length ? r.reduce((a, x) => a + (x[2] || 0), 0) : -1; }; }
     const g = key.slice(1);
     return (p) => nextMins(p, g);
   }
@@ -199,12 +153,12 @@ function foldName(x) { return String(x || '').replace(/ß/g, 'ss').replace(/[ø�
     if (s.plain) return [el('span', { className: 'gwn', textContent: `GW${s.gws[0]}` }), el('small', { textContent: s.past ? 'played' : 'xMin' })];
     // the dates are on hover, as the column title
     const kids = [el('span', { className: 'gwn', textContent: s.kind === 'mid' ? 'Midweek' : 'Weekend' })];
-    if (s.gws.length) kids.push(el('span', { className: 'gwt', textContent: (s.season ? s.season.replace(/^20(\d\d)-(\d\d)$/, '$1-$2') + ' ' : '') + s.gws.map((g) => 'GW' + g).join(', ') }));
+    if (s.gws.length) kids.push(el('span', { className: 'gwt', textContent: s.gws.map((g) => 'GW' + g).join(', ') }));
     else if (s.intl) kids.push(el('span', { className: 'gwb', textContent: 'International break' }));
     return kids;
   }
   const slotClass = (s) => (s.plain ? (s.past ? 'past' : '') : `fx-gw ${s.kind}${s.past ? ' done' : ''}${s.intl ? ' intl' : ''}`);
-  const slotDates = (s) => (s.plain ? '' : `${s.season ? s.season + ' ' : ''}${s.kind === 'mid' ? 'Midweek' : 'Weekend'} ${s.first != null ? (s.first === s.last ? dShort(s.first) : `${dShort(s.first)} – ${dShort(s.last)}`) : `${dShort(s.key)} – ${dShort(s.key + (s.kind === 'mid' ? 2 : 3) * 864e5)}`}${s.gws.length ? `: GW${s.gws.join(', GW')} ${s.past ? '(minutes played)' : '(xMin, editable)'}` : s.intl ? ': international break' : ''}`);
+  const slotDates = (s) => (s.plain ? '' : `${s.kind === 'mid' ? 'Midweek' : 'Weekend'} ${s.first != null ? (s.first === s.last ? dShort(s.first) : `${dShort(s.first)} – ${dShort(s.last)}`) : `${dShort(s.key)} – ${dShort(s.key + (s.kind === 'mid' ? 2 : 3) * 864e5)}`}${s.gws.length ? `: GW${s.gws.join(', GW')} ${s.past ? '(minutes played)' : '(xMin, editable)'}` : s.intl ? ': international break' : ''}`);
 
   function header() {
     const head = el('tr', {}, ...columns().map(([key, label, sub]) => {
@@ -337,7 +291,7 @@ function foldName(x) { return String(x || '').replace(/ß/g, 'ss').replace(/[ø�
       return td;
     }
     const note = el('td', { className: 'note', textContent: p.minNote || '', title: p.news || '' });
-    const last = !lastSeason ? [] : lastSlots() ? lastSlots().map((s) => lastSlotCell(p, s)) : LAST_GWS.map((g) => lastCell(p, g));
+    const last = lastSeason ? LAST_GWS.map((g) => lastCell(p, g)) : [];
     const tr = el('tr', {}, name, ...last, ...past, usual, adjust, ...future, note);
     tr.dataset.pid = p.id;
     return tr;
