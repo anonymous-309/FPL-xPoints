@@ -2200,12 +2200,18 @@ def likely_xi(squad: list[dict], lineup: dict | None, gw: int) -> tuple[list[dic
             ks = [best] + ks[:2]
         for k in ks:
             behind.setdefault(k, []).append((q, fits[k]))
+    def last_season(q):  # his league minutes a match last season (any club), half weight: who a club turns to when the
+        ps = q.get("pastGw") or {}  # regular is out is often who played when he was out last season
+        rows_ = ps.get(max(ps)) if ps else None
+        return sum(float(r[2] or 0) for r in rows_) / 38 if rows_ else 0.0
     for k, lst in behind.items():
         left = max(0.0, 90.0 - float(out[k]["xmin"]))
-        w = [(max(xmin(q), 1.0) + XI_CUP_WEIGHT * 90 * cup_share(q)) * f for q, f in lst]
+        w = [(max(xmin(q), 1.0) + XI_CUP_WEIGHT * 90 * cup_share(q) + 0.5 * last_season(q)) * f for q, f in lst]
         tot = sum(w) or 1.0
-        out[k]["bench"] = sorted(({"name": q["name"], "pos": q["position"], "xmin": round(left * wi / tot), "own": round(xmin(q)),
-                                   "doubt": (q.get("status") or "a") == "d"} for (q, f), wi in zip(lst, w)), key=lambda b: (-b["xmin"], b["name"]))
+        out[k]["bench"] = sorted(({"name": q["name"], "pos": q["position"], "xmin": round(left * wi / tot), "own": round(xmin(q)), "last": round(last_season(q)),
+                                   "doubt": (q.get("status") or "a") == "d", "w": wi} for (q, f), wi in zip(lst, w)), key=lambda b: -b["w"])
+        for b in out[k]["bench"]:
+            del b["w"]
     gone = [q["name"] if q else st["name"] for st, q in starters if (q["name"] if q else st["name"]) not in chosen]
     m = lineup.get("match") or {}
     return out, lineup.get("formation"), {"home": m.get("home"), "away": m.get("away"), "t": m.get("t"), "out": gone}

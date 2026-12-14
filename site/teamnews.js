@@ -52,7 +52,7 @@ function foldName(x) { return String(x || '').replace(/ß/g, 'ss').replace(/[ø�
           const node = el('span', { className: `tn-p${x.new ? ' new' : ''}${c != null ? ' doubt' : ''}`, title: `${x.name}${x.role ? ' · ' + x.role : ''} · ${x.cupMin ? `${x.xmin} minutes a start in his ${x.cupStarts} cup start${x.cupStarts > 1 ? 's' : ''} (stand-in; our expected minutes are for the league)` : `${x.xmin} expected minutes`}${x.new ? ' · not in the last league XI' : ''}${c != null ? ' · ' + c + '% chance of playing' : ''}` },
             el('i', { className: `tn-shirt ${x.pos}` }, c != null ? el('em', { textContent: `${c}%` }) : null),
             el('b', {}, x.name, el('small', { textContent: ` ${x.cupMin ? '~' : ''}${x.xmin}'` })),
-            (x.bench || []).length ? el('span', { className: 'tn-bench', title: x.bench.map((b) => `${b.name}${b.doubt ? ' (doubt)' : ''}: ${b.xmin}' of the minutes ${x.name} leaves here (his own expected minutes ${b.own})`).join('\n') },
+            (x.bench || []).length ? el('span', { className: 'tn-bench', title: x.bench.map((b) => `${b.name}${b.doubt ? ' (doubt)' : ''}: ${b.xmin}' of the minutes ${x.name} leaves here (his own expected minutes ${b.own}${b.last != null ? `, ${b.last} a match last season` : ''})`).join('\n') },
               ...x.bench.slice(0, x.bench.length > 4 ? 3 : 4).map((b) => el('span', { textContent: `${b.name}${b.doubt ? ' (d)' : ''} ${b.xmin}'` })),
               x.bench.length > 4 ? el('span', { textContent: `+${x.bench.length - 3} more` }) : null) : null);
           // keeper at the bottom, team attacking upwards: FotMob's x runs from the team's right (0) to its left (1), so
@@ -63,7 +63,7 @@ function foldName(x) { return String(x || '').replace(/ß/g, 'ss').replace(/[ø�
         })),
       el('p', { className: 'tn-changes' }, changes.length || gone.length ? `Changes from the last league XI${vs ? ' (' + vs + ')' : ''}: in ${changes.map((x) => x.name).join(', ') || '–'}; out ${gone.join(', ') || '–'}` : t.formation ? `Same XI as the last league match${vs ? ' (' + vs + ')' : ''}` : 'No recent line-up: the players with the most expected minutes'),
         t.xi.some((x) => x.cupMin) ? el('p', { className: 'tn-changes' }, '~ minutes: a stand-in for an absent regular, shown with his average minutes in his cup starts this season') : null,
-        t.xi.some((x) => x.bench && x.bench.length) ? el('p', { className: 'tn-changes', textContent: 'Under each player: the rest of the fit squad, each behind every place he can play (up to 3), sharing the minutes the starter leaves there (90 minus his) by their own expected minutes and how well they suit it. For this page only: xMin and xPoints do not change.' }) : null) : null;
+        t.xi.some((x) => x.bench && x.bench.length) ? el('p', { className: 'tn-changes', textContent: 'Under each player: the rest of the fit squad, each behind every place he can play (up to 3), sharing the minutes the starter leaves there (90 minus his) by their own expected minutes, half their minutes a match last season, and how well they suit it. For this page only: xMin and xPoints do not change.' }) : null) : null;
     return el('article', { className: 'sp-card tn-card' },
       el('div', { className: 'sp-head' },
         el('h2', { textContent: t.name }),
