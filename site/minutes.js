@@ -109,10 +109,26 @@ function foldName(x) { return String(x || '').replace(/ß/g, 'ss').replace(/[ø�
   }
   const slotSortKey = (s) => (s.gws.length ? `${s.past ? 'p' : 'f'}${s.gws[0]}` : null);
 
+  // Last season's last 10 gameweeks (hidden unless "Show last season" is on): minutes he played in each, for reference
+  let lastSeason = false;
+  try { lastSeason = localStorage.getItem('minutes-last-season') === '1'; } catch (e) { /* private mode */ }
+  const lastSeasonName = () => (state.data.pastSeasons || [])[0] || '';
+  const LAST_GWS = [29, 30, 31, 32, 33, 34, 35, 36, 37, 38];
+  const lastRows = (p, g) => ((p.pastGw && p.pastGw[lastSeasonName()]) || []).filter((r) => r[0] === g);
+  const lastMins = (p, g) => { const r = lastRows(p, g); return r.length ? r.reduce((s, x) => s + (x[2] || 0), 0) : -1; };
+  function lastCell(p, g) {
+    const r = lastRows(p, g);
+    if (!r.length) return el('td', { className: 'past last-season none', textContent: '–', title: `${lastSeasonName()} GW${g}: not in the league or no match` });
+    return el('td', { className: 'past last-season', title: `${lastSeasonName()} GW${g}: ${r.map((x) => `v ${x[1]} ${x[2]} min`).join(', ')}` },
+      el('span', { textContent: r.map((x) => String(Math.round(x[2] || 0))).join('+') }), el('small', { textContent: r.map((x) => x[1]).join(', ') }));
+  }
+
   function columns() {
     const { past, fut } = slotCols();
+    const ls = lastSeasonName().replace(/^20(\d\d)-(\d\d)$/, '$1-$2');
     return [
       ['name', 'Player'],
+      ...(lastSeason ? LAST_GWS.map((g) => [`l${g}`, `${ls} GW${g}`, 'last season']) : []),
       ...past.map((s) => [slotSortKey(s), s]),
       ['usual', 'Usual EPL min', 'last 6'], ['adjust', 'Adjust min', 'all GWs'],
       ...fut.map((s) => [slotSortKey(s), s]),
@@ -128,6 +144,7 @@ function foldName(x) { return String(x || '').replace(/ß/g, 'ss').replace(/[ø�
     if (key === 'adjust') return (p) => { const o = state.overrides[p.id]; return o && o.all !== undefined ? o.all : -1; };
     if (key === 'note') return (p) => p.minNote || '';
     if (key[0] === 'p') { const g = key.slice(1); return (p) => { const m = pastMins(p, g); return m ? sum(m) : -1; }; }
+    if (key[0] === 'l') { const g = Number(key.slice(1)); return (p) => lastMins(p, g); }
     const g = key.slice(1);
     return (p) => nextMins(p, g);
   }
@@ -147,7 +164,7 @@ function foldName(x) { return String(x || '').replace(/ß/g, 'ss').replace(/[ø�
     const head = el('tr', {}, ...columns().map(([key, label, sub]) => {
       const slot = typeof label === 'object' ? label : null;
       const kids = slot ? slotHead(slot) : [label, ...(sub ? [el('small', { textContent: sub })] : [])];
-      const th = el('th', { scope: 'col', className: slot ? slotClass(slot) : (key === 'usual' || key === 'adjust' ? 'keycol' : ''), title: slot ? slotDates(slot) : '' },
+      const th = el('th', { scope: 'col', className: slot ? slotClass(slot) : (key === 'usual' || key === 'adjust' ? 'keycol' : /^l\d/.test(key) ? 'past last-season' : ''), title: slot ? slotDates(slot) : '' },
         key ? el('button', { type: 'button', onclick: () => {
           if (state.sort === key) state.dir *= -1; else { state.sort = key; state.dir = key === 'name' || key === 'note' ? 1 : -1; }
           render();
@@ -274,7 +291,8 @@ function foldName(x) { return String(x || '').replace(/ß/g, 'ss').replace(/[ø�
       return td;
     }
     const note = el('td', { className: 'note', textContent: p.minNote || '', title: p.news || '' });
-    const tr = el('tr', {}, name, ...past, usual, adjust, ...future, note);
+    const last = lastSeason ? LAST_GWS.map((g) => lastCell(p, g)) : [];
+    const tr = el('tr', {}, name, ...last, ...past, usual, adjust, ...future, note);
     tr.dataset.pid = p.id;
     return tr;
   }
@@ -321,6 +339,17 @@ function foldName(x) { return String(x || '').replace(/ß/g, 'ss').replace(/[ø�
     b.setAttribute('aria-pressed', String(eplOnly));
     document.querySelector('.fx-comps').style.display = eplOnly ? 'none' : '';
   }
+  function lastButton() {
+    const b = $('lastSeason');
+    b.textContent = lastSeason ? 'Hide last season' : 'Show last season';
+    b.setAttribute('aria-pressed', String(lastSeason));
+  }
+  $('lastSeason').addEventListener('click', () => {
+    lastSeason = !lastSeason;
+    try { localStorage.setItem('minutes-last-season', lastSeason ? '1' : '0'); } catch (e) { /* private mode */ }
+    lastButton();
+    render();
+  });
   $('eplOnly').addEventListener('click', () => {
     eplOnly = !eplOnly;
     try { localStorage.setItem('minutes-epl-only', eplOnly ? '1' : '0'); } catch (e) { /* private mode */ }
@@ -391,6 +420,7 @@ function foldName(x) { return String(x || '').replace(/ß/g, 'ss').replace(/[ø�
     updateReset();
     compButtons();
     eplButton();
+    lastButton();
     render();
   }
 
