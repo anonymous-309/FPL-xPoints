@@ -2184,9 +2184,14 @@ def likely_xi(squad: list[dict], lineup: dict | None, gw: int) -> tuple[list[dic
                 o.update(xmin=min(90, round(u[3] / u[1])), cupMin=True, cupStarts=u[1])
             out.append(o)
     chosen = {o["name"] for o in out}
-    # Everyone else fit to play goes behind the places he can play (each place of his own, up to 3, and always the one
-    # that suits him best; a reserve keeper behind the keeper), sharing the minutes the starter there leaves (90 minus
-    # his) by their own expected minutes and fit. For the Team news page only; xMin and xPoints are not changed.
+    # Each place's next two in line (like a depth chart): the rest of the fit squad behind every place he can play
+    # (his own places, up to 3, and always the one that suits him best; a reserve keeper behind the keeper), ranked
+    # by his league minutes in his last 76 matches (plus half his cup minutes this season) times his fit there. The
+    # top three share the minutes the starter leaves (90 minus his) in that ratio; the top two of them with a minute
+    # or more are shown. For the Team news page only; xMin and xPoints are not changed.
+    def mins76(q):
+        rows_ = [r for ps in sorted(q.get("pastGw") or {}) for r in q["pastGw"][ps]] + list(q.get("seasonGw") or [])
+        return sum(float(r[2] or 0) for r in rows_[-76:]) + 0.5 * (cup.get(q["id"], [0, 0, 0, 0])[2])
     behind: dict[int, list] = {}
     for q in squad:
         if q["name"] in chosen or (q.get("status") or "a") not in ("a", "d") or not out:
@@ -2198,20 +2203,16 @@ def likely_xi(squad: list[dict], lineup: dict | None, gw: int) -> tuple[list[dic
         ks = sorted((k for k, f in enumerate(fits) if f >= 0.75 or k == best), key=lambda k: -fits[k])[:3]
         if best not in ks:
             ks = [best] + ks[:2]
+        m76 = mins76(q)
         for k in ks:
-            behind.setdefault(k, []).append((q, fits[k]))
-    def last_season(q):  # his league minutes a match last season (any club), half weight: who a club turns to when the
-        ps = q.get("pastGw") or {}  # regular is out is often who played when he was out last season
-        rows_ = ps.get(max(ps)) if ps else None
-        return sum(float(r[2] or 0) for r in rows_) / 38 if rows_ else 0.0
+            behind.setdefault(k, []).append((q, (m76 + 1.0) * fits[k], m76))
     for k, lst in behind.items():
+        top = sorted(lst, key=lambda x: -x[1])[:3]
         left = max(0.0, 90.0 - float(out[k]["xmin"]))
-        w = [(max(xmin(q), 1.0) + XI_CUP_WEIGHT * 90 * cup_share(q) + 0.5 * last_season(q)) * f for q, f in lst]
-        tot = sum(w) or 1.0
-        out[k]["bench"] = sorted(({"name": q["name"], "pos": q["position"], "xmin": round(left * wi / tot), "own": round(xmin(q)), "last": round(last_season(q)),
-                                   "doubt": (q.get("status") or "a") == "d", "w": wi} for (q, f), wi in zip(lst, w)), key=lambda b: -b["w"])
-        for b in out[k]["bench"]:
-            del b["w"]
+        tot = sum(w for _, w, _ in top) or 1.0
+        bench = [{"name": q["name"], "pos": q["position"], "xmin": round(left * w / tot), "own": round(xmin(q)), "m76": round(m76),
+                  "doubt": (q.get("status") or "a") == "d"} for q, w, m76 in top]
+        out[k]["bench"] = [x for x in bench if x["xmin"] >= 1][:2]
     gone = [q["name"] if q else st["name"] for st, q in starters if (q["name"] if q else st["name"]) not in chosen]
     m = lineup.get("match") or {}
     return out, lineup.get("formation"), {"home": m.get("home"), "away": m.get("away"), "t": m.get("t"), "out": gone}
