@@ -3,7 +3,7 @@ function foldName(x) { return String(x || '').replace(/ß/g, 'ss').replace(/[ø�
 (function () {
   'use strict';
   const $ = (id) => document.getElementById(id);
-  const state = { data: null, pos: '', sort: 'total', dir: -1, overrides: XMin.load() };
+  const state = { data: null, pos: '', sort: 'decay', dir: -1, overrides: XMin.load() };
   const PARTS = { app: 'Appearance', goal: 'Goals', assist: 'Assists', bonus: 'Bonus', cs: 'Clean sheet', conceded: 'Goals conceded', saves: 'Saves', pensave: 'Penalty saves', penmiss: 'Penalty misses', own: 'Own goals', defcon: 'DefCon', cards: 'Cards' };
   const el = (tag, props, ...kids) => { const n = Object.assign(document.createElement(tag), props); n.append(...kids); return n; };
   const f1 = (x) => x.toFixed(1);
@@ -148,7 +148,7 @@ function foldName(x) { return String(x || '').replace(/ß/g, 'ss').replace(/[ø�
   function render() {
     if (!state.data) return;
     const gws = visibleGws();
-    if (/^\d+$/.test(state.sort) && !gws.includes(Number(state.sort))) state.sort = 'total';
+    if (/^\d+$/.test(state.sort) && !gws.includes(Number(state.sort))) state.sort = 'decay';
     header(gws);
     const list = filtered(gws);
     const body = list.length ? list.map((p) => row(p, gws))
