@@ -2184,6 +2184,25 @@ def likely_xi(squad: list[dict], lineup: dict | None, gw: int) -> tuple[list[dic
                 o.update(xmin=min(90, round(u[3] / u[1])), cupMin=True, cupStarts=u[1])
             out.append(o)
     chosen = {o["name"] for o in out}
+    # Everyone else fit to play goes behind the place that suits him best (a reserve keeper behind the keeper), with
+    # the minutes the starter there leaves: 90 minus his, split among them by their own expected minutes and fit.
+    # For the Team news page only; xMin and xPoints are not changed.
+    slot_of = {o["name"]: k for k, o in enumerate(out)}
+    behind: dict[int, list] = {}
+    for q in squad:
+        if q["name"] in chosen or (q.get("status") or "a") not in ("a", "d") or not out:
+            continue
+        fits = [fit(q, o.get("role") or "") for o in out]
+        k = int(np.argmax(fits))
+        if fits[k] <= 0:
+            continue
+        behind.setdefault(k, []).append((q, fits[k]))
+    for k, lst in behind.items():
+        left = max(0.0, 90.0 - float(out[k]["xmin"]))
+        w = [(max(xmin(q), 1.0) + XI_CUP_WEIGHT * 90 * cup_share(q)) * f for q, f in lst]
+        tot = sum(w) or 1.0
+        out[k]["bench"] = sorted(({"name": q["name"], "pos": q["position"], "xmin": round(left * wi / tot), "own": round(xmin(q)),
+                                   "doubt": (q.get("status") or "a") == "d"} for (q, f), wi in zip(lst, w)), key=lambda b: -b["xmin"])
     gone = [q["name"] if q else st["name"] for st, q in starters if (q["name"] if q else st["name"]) not in chosen]
     m = lineup.get("match") or {}
     return out, lineup.get("formation"), {"home": m.get("home"), "away": m.get("away"), "t": m.get("t"), "out": gone}

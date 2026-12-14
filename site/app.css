@@ -884,3 +884,8 @@ table.stats thead tr:nth-child(2) th:first-child { z-index: 5; }
 .filters #price { width: 92px; }
 .step-prose h4 { font-size: 1.1em; border-top: 1px solid var(--line); padding-top: 12px; }
 .step-prose h5 { margin: 10px 0 4px; font-size: 0.95em; color: var(--accent, #1b5e45); text-transform: none; }
+.tn-depth { margin-top: 6px; font-size: 13px; }
+.tn-depth summary { cursor: pointer; font-weight: 600; }
+.tn-depth ul { list-style: none; margin: 4px 0 0; padding: 0; }
+.tn-depth li { padding: 2px 0; border-bottom: 1px solid var(--line, #e3e3e3); }
+.tn-depth .tn-pos { display: inline-block; min-width: 38px; color: var(--muted); font-size: 12px; }

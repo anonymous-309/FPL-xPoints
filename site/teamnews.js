@@ -59,7 +59,14 @@ function foldName(x) { return String(x || '').replace(/ß/g, 'ss').replace(/[ø�
           return node;
         })),
       el('p', { className: 'tn-changes' }, changes.length || gone.length ? `Changes from the last league XI${vs ? ' (' + vs + ')' : ''}: in ${changes.map((x) => x.name).join(', ') || '–'}; out ${gone.join(', ') || '–'}` : t.formation ? `Same XI as the last league match${vs ? ' (' + vs + ')' : ''}` : 'No recent line-up: the players with the most expected minutes'),
-        t.xi.some((x) => x.cupMin) ? el('p', { className: 'tn-changes' }, '~ minutes: a stand-in for an absent regular, shown with his average minutes in his cup starts this season') : null) : null;
+        t.xi.some((x) => x.cupMin) ? el('p', { className: 'tn-changes' }, '~ minutes: a stand-in for an absent regular, shown with his average minutes in his cup starts this season') : null,
+        t.xi.some((x) => x.bench && x.bench.length) ? el('details', { className: 'tn-depth', open: true },
+          el('summary', { textContent: 'Squad by place' }),
+          el('p', { className: 'tn-changes', textContent: 'Every other fit player behind the place that suits him best, with the minutes the starter leaves there (90 minus his) shared out by their own expected minutes. For this page only: xMin and xPoints do not change.' }),
+          el('ul', {}, ...t.xi.slice().sort((a, b) => a.y - b.y || b.x - a.x).map((x) => el('li', {},
+            el('span', { className: 'tn-pos', textContent: x.role || x.pos }),
+            el('b', { textContent: ` ${x.name} ${x.cupMin ? '~' : ''}${x.xmin}'` }),
+            (x.bench || []).length ? ` → ${x.bench.map((b) => `${b.name}${b.doubt ? ' (doubt)' : ''} ${b.xmin}'`).join(', ')}` : '')))) : null) : null;
     return el('article', { className: 'sp-card tn-card' },
       el('div', { className: 'sp-head' },
         el('h2', { textContent: t.name }),
