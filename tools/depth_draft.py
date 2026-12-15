@@ -1,0 +1,214 @@
+"""Draft depth chart for every club (chat test, not used by the site).
+
+Steps: (1) each player's share of starting minutes by place over the club's last 38 league matches, half-life 12
+(DM merged into CM); his best place is the biggest share. (2) Starting XI: the places of the likely XI's formation,
+each filled by the player whose best place it is with the highest xMin (x1.2 if he started the last league match).
+(3) Bench: the next 9 by that score, one of them a keeper. (4) The minutes each starter leaves (90 - xMin) go to the
+bench: first players whose best place it is, then any with xMin left, by their minutes in that place."""
+import difflib
+import json
+import re
+import sys
+from pathlib import Path
+
+import numpy as np
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT))
+import fpl_xpoints as F  # noqa: E402
+
+MG = {"LDM": "CM", "RDM": "CM", "DM": "CM", "LCM": "CM", "RCM": "CM", "CM": "CM", "RWB": "RB", "LWB": "LB",
+      "LAM": "AM", "RAM": "AM", "RST": "ST", "LST": "ST", "RM": "RW", "LM": "LW", "CB": "CB"}
+POS_OK = {"GK": {"GK"}, "RB": {"DEF"}, "LB": {"DEF"}, "RCB": {"DEF"}, "CB": {"DEF"}, "LCB": {"DEF"},
+          "CM": {"MID", "DEF"}, "AM": {"MID", "FWD"}, "RW": {"MID", "FWD"}, "LW": {"MID", "FWD"}, "ST": {"FWD", "MID"}}
+
+
+CBS = {"RCB", "CB", "LCB"}
+
+
+def same(a, b):
+    return a == b or (a in CBS and b in CBS)
+
+
+def history():
+    """Club -> matches oldest first: [{name key: (role, minutes, None)}] for starters, plus 1-for-1 substitutes as
+    {name key: (role of the man he replaced, minutes, name key of that man)} (checked for the same FPL position later).
+    2026-27: the substitution minute and the man he replaced. 2025-26 (no substitution minutes): the starters whose
+    minutes and his add up to 90 (+-1); the first of them with his FPL position is taken."""
+    import gzip
+    out = {}
+    for season in ("2025-26", "2026-27"):
+        f = ROOT / "archive" / "fotmob" / f"{season}.json.gz"
+        if not f.exists():
+            continue
+        ms = json.loads(gzip.decompress(f.read_bytes()))
+        for m in sorted(ms.values(), key=lambda m: int(m.get("round") or 0)):
+            mins = {str(p[0]): (p[2] or {}).get("minutes_played") for p in m.get("players") or [] if len(p) >= 3}
+            ev = m.get("ev") or {}
+            subs = [x for x in ev.get("subs") or [] if len(x) >= 5]
+            for side, home in (("home", 1), ("away", 0)):
+                lu = (m.get("lineup") or {}).get(side) or {}
+                sts = lu.get("starters") or []
+                if not sts or not m.get(side):
+                    continue
+                names = {int(x[0] or 0): x[1] for x in sts + (lu.get("subs") or []) if len(x) >= 2}
+                off = {}
+                for x in subs:
+                    if int(x[2]) == home:
+                        off[int(x[4])] = min(90, int(x[0]))
+                for x in ev.get("reds") or []:
+                    if len(x) >= 4 and int(x[2]) == home:
+                        off.setdefault(int(x[3]), min(90, int(x[0] or 0)))
+                one, role_of = {}, {}
+                for st in sts:
+                    if len(st) >= 3 and st[1]:
+                        mn = mins.get(str(st[1]))
+                        mn = int(mn if mn is not None else off.get(int(st[0] or 0), 90))
+                        k = F._name_key(st[1])
+                        one[k] = (F.ROLE_OF(st[2]), mn, None)
+                        role_of[k] = (F.ROLE_OF(st[2]), mn)
+                if subs:  # exact minutes
+                    mine = [x for x in subs if int(x[2]) == home]
+                    for x in mine:
+                        t = int(x[0])
+                        on, gone = names.get(int(x[3])), names.get(int(x[4]))
+                        if not on or not gone or F._name_key(gone) not in role_of:
+                            continue
+                        end = off.get(int(x[3]), 90)
+                        one.setdefault(F._name_key(on), [(role_of[F._name_key(gone)][0], max(0, end - t), F._name_key(gone))])
+                else:  # minutes only
+                    came = [(F._name_key(x[1]), mins.get(str(x[1]))) for x in lu.get("subs") or [] if len(x) >= 3 and x[2] and mins.get(str(x[1]))]
+                    for k, mn in came:
+                        goes = [g for g, (r, gm) in role_of.items() if gm < 90 and abs(gm + mn - 90) <= 1]
+                        if goes:  # any of them: the one of his FPL position is picked later
+                            one.setdefault(k, [(role_of[g][0], int(mn), g) for g in goes])
+                out.setdefault(F._club(m[side]), []).append(one)
+    return out
+
+
+def run(data, news, only=None):
+    gw = str(min(int(g) for p in data["players"] for g in p["byGw"]))
+    hist_all = history()
+    fpl_pos_all = {}
+    for p in data["players"]:
+        fpl_pos_all.setdefault(F._name_key(p.get("fullName") or p["name"]), p["position"])
+    for t in news["teams"]:
+        if only and t["short"] not in only:
+            continue
+        squad = [p for p in data["players"] if p["team"] == t["short"]]
+        hist = (hist_all.get(F._club(t["name"])) or [])[-38:]
+        full = lambda p: F._name_key(p.get("fullName") or p["name"])
+        memo = {}
+
+        def find(name):
+            if name in memo:
+                return memo[name]
+            nk, hit = F._name_key(name), None
+            for test in (lambda p: full(p) == nk, lambda p: F._name_key(p["name"]) == nk, lambda p: set(nk.split()) <= set(full(p).split()),
+                         lambda p: set(F._name_key(p["name"]).split()) <= set(nk.split()), lambda p: nk.split()[-1] == full(p).split()[-1]):
+                h = [p for p in squad if test(p)]
+                if len(h) == 1:
+                    hit = h[0]
+                    break
+            if hit is None:
+                best = max(((max(difflib.SequenceMatcher(None, F._name_key(p["name"]), x).ratio() for x in nk.split() + [nk]), p) for p in squad), key=lambda x: x[0], default=(0, None))
+                hit = best[1] if best[0] >= 0.8 else None
+            memo[name] = hit
+            return hit
+
+        n = len(hist)
+        w = 0.5 ** (np.arange(n - 1, -1, -1) / 12) if n else np.array([])
+        share = {}
+        for wi, one in zip(w, hist):
+            for name, val in one.items():
+                q = find(name)
+                if not q:
+                    continue
+                if isinstance(val, list):  # a substitute: only in the place of a man of his FPL position
+                    hit = None
+                    for r, m, gone in val:
+                        g = find(gone)
+                        if (g["position"] if g else fpl_pos_all.get(gone)) == q["position"]:
+                            hit = (r, m)
+                            break
+                    if hit is None:
+                        continue
+                    r, m = hit
+                else:
+                    r, m, _ = val
+                if q:
+                    r = MG.get(r, r)
+                    share.setdefault(q["id"], {})
+                    share[q["id"]][r] = share[q["id"]].get(r, 0) + wi * m / w.sum()
+        last = {find(k)["id"] for k, v in (hist[-1] if hist else {}).items() if not isinstance(v, list) and find(k)}
+        xm = {p["id"]: float((p["byGw"].get(gw) or {}).get("xmin") or 0) for p in squad}
+        fit = {p["id"]: (p.get("status") or "a") in ("a", "d") for p in squad}
+        score = {i: xm[i] * (1.2 if i in last else 1.0) for i in xm}
+        best = {i: max(s, key=s.get) for i, s in share.items()}
+        by = {p["id"]: p for p in squad}
+        slots = [MG.get(o.get("role") or "", o.get("role") or "") for o in t["xi"]]
+        order = ["GK", "RB", "RCB", "CB", "LCB", "LB", "CM", "AM", "RW", "LW", "ST"]
+        slots.sort(key=lambda r: order.index(r) if r in order else 99)
+        # places he is good at: 30% or more of his starting minutes (and always his best place)
+        good = {i: {r for r, v in sh.items() if v >= 0.3 * sum(sh.values())} | {best[i]} for i, sh in share.items()}
+        can = lambda i, r: any(same(g, r) for g in good.get(i, ()))
+        # starting XI: each place to the highest score among players good at it (his best place first on a tie)
+        xi = [None] * len(slots)
+        used = set()
+        pairs = sorted(((score[i], same(best.get(i), r), best.get(i) == r, i, k) for k, r in enumerate(slots) for i in xm if fit[i] and can(i, r)), reverse=True)
+        for _s, _b, _e, i, k in pairs:
+            if xi[k] is None and i not in used:
+                xi[k], used = i, used | {i}
+        for k, r in enumerate(slots):  # nobody good at it: most minutes there, else his FPL position
+            if xi[k] is None:
+                c = sorted(((share.get(i, {}).get(r, 0), score[i], i) for i in xm if fit[i] and i not in used and (share.get(i, {}).get(r, 0) > 0 or by[i]["position"] in POS_OK.get(r, set()))), reverse=True)
+                if c:
+                    xi[k] = c[0][2]
+                    used.add(xi[k])
+        # bench: 9, one a keeper
+        rest = sorted((i for i in xm if fit[i] and i not in used), key=lambda i: -score[i])
+        gk = next((i for i in rest if by[i]["position"] == "GK"), None)
+        bench = ([gk] if gk else []) + [i for i in rest if i != gk and xm[i] > 0][: 9 - (1 if gk else 0)]
+        left = {i: xm[i] for i in bench}
+        need = [max(0.0, 90 - xm[i]) if i else 90.0 for i in xi]
+        fills = [[] for _ in xi]
+        for second in (False, True):  # players good at the place first, then any who played there
+            for k, r in enumerate(slots):
+                if need[k] < 0.5:
+                    continue
+                cand = [i for i in bench if left[i] > 0.5 and can(i, r) != second and (not second or share.get(i, {}).get(r, 0) > 0)]
+                cand.sort(key=lambda i: (-share.get(i, {}).get(r, 0), -left[i]))
+                for i in cand:
+                    g = min(need[k], left[i])
+                    if g >= 0.5:
+                        fills[k].append((i, g))
+                        need[k] -= g
+                        left[i] -= g
+        for k, r in enumerate(slots):
+            if need[k] < 0.5 or xi[k] is None:
+                continue
+            for i in sorted((i for i in bench if left[i] > 0.5 and by[i]["position"] == by[xi[k]]["position"]), key=lambda i: -left[i]):
+                g = min(need[k], left[i])
+                if g >= 0.5:
+                    fills[k].append((i, g))
+                    need[k] -= g
+                    left[i] -= g
+        print(f"\n## {t['name']}")
+        for k, r in enumerate(slots):
+            i = xi[k]
+            s = f"{r}: " + (f"{by[i]['name']}{'*' if i in last else ''} {xm[i]:.0f}" if i else "(none)")
+            if fills[k]:
+                s += " <- " + ", ".join(f"{by[j]['name']} {g:.0f}" for j, g in fills[k])
+            if need[k] >= 0.5:
+                s += f" [short {need[k]:.0f}]"
+            print(s)
+        print("Bench: " + ", ".join(f"{by[i]['name']} {xm[i]:.0f} ({best.get(i, by[i]['position'])})" for i in bench))
+        out = [by[i]["name"] for i in xm if not fit[i]]
+        if out:
+            print("Out: " + ", ".join(out))
+
+
+if __name__ == "__main__":
+    d = json.load(open(sys.argv[1]))
+    nw = json.load(open(sys.argv[2]))
+    run(d, nw, set(sys.argv[3:]) or None)
