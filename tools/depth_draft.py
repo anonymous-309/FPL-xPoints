@@ -246,12 +246,12 @@ def run(data, news, only=None, positions=False):
             if good_b:
                 wts = {i: max(xm[i], 1.0) for i in good_b}
                 tot = sum(wts.values())
-                if xi[k] is not None and xm[xi[k]] + sum(xm[i] for i in good_b) < 90:  # under 90 between them: scaled up
-                    sc_ = scale_up([xi[k]] + good_b, {i: xm[i] for i in [xi[k]] + good_b})
-                    shown[k] = sc_[xi[k]]
-                    for i in sorted(good_b, key=lambda i: -sc_[i]):
-                        fills[k].append((i, sc_[i]))
-                        left[i] -= sc_[i]
+                if xi[k] is not None and xm[xi[k]] + sum(xm[i] for i in good_b) < 90:  # under 90 between them: each his xMin, the rest left short
+                    for i in sorted(good_b, key=lambda i: -xm[i]):
+                        fills[k].append((i, xm[i]))
+                        left[i] -= xm[i]
+                    need[k] = 90 - xm[xi[k]] - sum(xm[i] for i in good_b)
+                    continue
                 else:
                     for i in sorted(good_b, key=lambda i: -wts[i]):
                         fills[k].append((i, need[k] * wts[i] / tot))
@@ -296,17 +296,6 @@ def run(data, news, only=None, positions=False):
             c = sorted((i for i in added if share.get(i, {}).get(r, 0) > 0 or by[i]["position"] == by[xi[k]]["position"]), key=lambda i: (-share.get(i, {}).get(r, 0), -benched.get(i, 0)))
             if c:
                 fills[k].append((c[0], need[k]))
-                need[k] = 0.0
-        for k in range(len(slots)):  # still short: the starter and those filling in scaled up to 90 in their ratio
-            if need[k] < 0.5 or xi[k] is None:
-                continue
-            base = {xi[k]: shown.get(k, xm[xi[k]])}
-            for j, g in fills[k]:
-                base[j] = base.get(j, 0) + g
-            sc_ = scale_up(list(base), base)
-            if sc_:
-                shown[k] = sc_[xi[k]]
-                fills[k] = [(j, sc_[j]) for j in base if j != xi[k]]
                 need[k] = 0.0
         print(f"\n## {t['name']}")
         for k, r in enumerate(slots):
