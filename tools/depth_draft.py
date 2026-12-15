@@ -82,6 +82,7 @@ def history():
                         goes = [g for g, (r, gm) in role_of.items() if gm < 90 and abs(gm + mn - 90) <= 1]
                         if goes:  # any of them: the one of his FPL position is picked later
                             one.setdefault(k, [(role_of[g][0], int(mn), g) for g in goes])
+                one["_bench"] = [F._name_key(x[1]) for x in lu.get("subs") or [] if len(x) >= 2 and x[1]]  # named on the bench
                 out.setdefault(F._club(m[side]), []).append(one)
     return out
 
@@ -119,8 +120,15 @@ def run(data, news, only=None, positions=False):
         n = len(hist)
         w = 0.5 ** (np.arange(n - 1, -1, -1) / 12) if n else np.array([])
         share = {}
+        benched = {}  # times named on the bench, weighted like the minutes
         for wi, one in zip(w, hist):
+            for name in one.get("_bench", ()):
+                q = find(name)
+                if q:
+                    benched[q["id"]] = benched.get(q["id"], 0.0) + wi
             for name, val in one.items():
+                if name == "_bench":
+                    continue
                 q = find(name)
                 if not q:
                     continue
@@ -140,7 +148,7 @@ def run(data, news, only=None, positions=False):
                     r = MG.get(r, r)
                     share.setdefault(q["id"], {})
                     share[q["id"]][r] = share[q["id"]].get(r, 0) + wi * m / w.sum()
-        last = {find(k)["id"] for k, v in (hist[-1] if hist else {}).items() if not isinstance(v, list) and find(k)}
+        last = {find(k)["id"] for k, v in (hist[-1] if hist else {}).items() if k != "_bench" and not isinstance(v, list) and find(k)}
         xm = {p["id"]: float((p["byGw"].get(gw) or {}).get("xmin") or 0) for p in squad}
         fit = {p["id"]: (p.get("status") or "a") in ("a", "d") for p in squad}
         score = {i: xm[i] * (1.2 if i in last else 1.0) for i in xm}
@@ -156,7 +164,7 @@ def run(data, news, only=None, positions=False):
             print("|---|---|---|---|")
             lr = {}
             for k_, v in (hist[-1] if hist else {}).items():
-                q = find(k_)
+                q = find(k_) if k_ != "_bench" else None
                 if q and not isinstance(v, list):
                     lr[q["id"]] = MG.get(v[0], v[0])
             for p in sorted(squad, key=lambda p: -xm[p["id"]]):
@@ -171,7 +179,7 @@ def run(data, news, only=None, positions=False):
         # places he is good at: 30% or more of his starting minutes (and always his best place)
         good = {i: {r for r, v in sh.items() if round(v / (sum(sh.values()) or 1) * 100) >= 30} | {best[i]} for i, sh in share.items()}  # the % as shown, rounded
         for k, v in (hist[-1] if hist else {}).items():  # and the place he started in last match
-            q = find(k)
+            q = find(k) if k != "_bench" else None
             if q and not isinstance(v, list):
                 good.setdefault(q["id"], set()).add(MG.get(v[0], v[0]))
         can = lambda i, r: any(same(g, r) for g in good.get(i, ()))
@@ -181,7 +189,7 @@ def run(data, news, only=None, positions=False):
         from scipy.optimize import linear_sum_assignment
         last_role = {}
         for k_, v in (hist[-1] if hist else {}).items():
-            q = find(k_)
+            q = find(k_) if k_ != "_bench" else None
             if q and not isinstance(v, list):
                 last_role[q["id"]] = MG.get(v[0], v[0])
         cands = [i for i in xm if fit[i]]
@@ -251,8 +259,8 @@ def run(data, news, only=None, positions=False):
                 continue
             r = slots[k]
             extra = [i for i in xm if fit[i] and i not in used and i not in bench]
-            pick = sorted((i for i in extra if share.get(i, {}).get(r, 0) > 0), key=lambda i: -share[i][r]) or \
-                [i for i in extra if by[i]["position"] == by[xi[k]]["position"]]
+            pick = sorted((i for i in extra if share.get(i, {}).get(r, 0) > 0), key=lambda i: (-benched.get(i, 0), -share[i][r])) or \
+                sorted((i for i in extra if by[i]["position"] == by[xi[k]]["position"]), key=lambda i: -benched.get(i, 0))  # most often on the bench first
             if pick:
                 i = pick[0]
                 bench.append(i)
