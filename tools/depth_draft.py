@@ -173,12 +173,13 @@ def run(data, news, only=None):
             for k, r in enumerate(slots):
                 pct = sum(v for g, v in sh.items() if same(g, r)) / tot_ * 100
                 tie = sh.get(r, 0) / tot_ * 100 + (50 if last_role.get(i) == r else 0)  # the exact place (RCB, not LCB)
+                sc = xm[i] * (1.2 if same(last_role.get(i), r) else 1.0)  # x1.2 only in the place he started last match
                 if can(i, r):
-                    val[a_, k] = score[i] * 1000 + tie
+                    val[a_, k] = sc * 1000 + tie
                 elif pct > 0:
-                    val[a_, k] = score[i] * 1000 + tie - 1e9
+                    val[a_, k] = sc * 1000 + tie - 1e9
                 elif by[i]["position"] in POS_OK.get(r, set()):
-                    val[a_, k] = score[i] * 1000 - 2e9
+                    val[a_, k] = sc * 1000 - 2e9
         xi = [None] * len(slots)
         used = set()
         if cands:
@@ -188,7 +189,7 @@ def run(data, news, only=None):
                     xi[k] = cands[a_]
                     used.add(cands[a_])
         # bench: 9, one a keeper
-        rest = sorted((i for i in xm if fit[i] and i not in used), key=lambda i: -score[i])
+        rest = sorted((i for i in xm if fit[i] and i not in used), key=lambda i: -xm[i])
         gk = next((i for i in rest if by[i]["position"] == "GK"), None)
         bench = ([gk] if gk else []) + [i for i in rest if i != gk and xm[i] > 0][: 9 - (1 if gk else 0)]
         left = {i: xm[i] for i in bench}
