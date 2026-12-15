@@ -293,6 +293,15 @@ def run(data, news, only=None, positions=False):
                 shown[k] = shown.get(k, xm[xi[k]]) * f_
                 fills[k] = [(i, g * f_) for i, g in fills[k]]
                 need[k] = 0.0
+        for k in range(len(slots)):  # still short: the starter and those filling in scaled up to 90 in their ratio
+            if need[k] < 0.5 or xi[k] is None:
+                continue
+            have = shown.get(k, xm[xi[k]]) + sum(g for _, g in fills[k])
+            if have > 0:
+                f_ = 90 / have
+                shown[k] = shown.get(k, xm[xi[k]]) * f_
+                fills[k] = [(j, g * f_) for j, g in fills[k]]
+                need[k] = 0.0
         print(f"\n## {t['name']}")
         for k, r in enumerate(slots):
             i = xi[k]
