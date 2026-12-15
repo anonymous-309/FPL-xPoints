@@ -156,19 +156,37 @@ def run(data, news, only=None):
             if q and not isinstance(v, list):
                 good.setdefault(q["id"], set()).add(MG.get(v[0], v[0]))
         can = lambda i, r: any(same(g, r) for g in good.get(i, ()))
-        # starting XI: each place to the highest score among players good at it (his best place first on a tie)
+        # starting XI: the assignment of players to places with the most xMin in all (score: x1.2 if he started the
+        # last match), players good at a place first; on a tie, the larger share of his minutes in that place, and the
+        # place he started in last match
+        from scipy.optimize import linear_sum_assignment
+        last_role = {}
+        for k_, v in (hist[-1] if hist else {}).items():
+            q = find(k_)
+            if q and not isinstance(v, list):
+                last_role[q["id"]] = MG.get(v[0], v[0])
+        cands = [i for i in xm if fit[i]]
+        val = np.full((len(cands), len(slots)), -1e12)
+        for a_, i in enumerate(cands):
+            sh = share.get(i, {})
+            tot_ = sum(sh.values()) or 1.0
+            for k, r in enumerate(slots):
+                pct = sum(v for g, v in sh.items() if same(g, r)) / tot_ * 100
+                tie = sh.get(r, 0) / tot_ * 100 + (50 if last_role.get(i) == r else 0)  # the exact place (RCB, not LCB)
+                if can(i, r):
+                    val[a_, k] = score[i] * 1000 + tie
+                elif pct > 0:
+                    val[a_, k] = score[i] * 1000 + tie - 1e9
+                elif by[i]["position"] in POS_OK.get(r, set()):
+                    val[a_, k] = score[i] * 1000 - 2e9
         xi = [None] * len(slots)
         used = set()
-        pairs = sorted(((score[i], same(best.get(i), r), best.get(i) == r, i, k) for k, r in enumerate(slots) for i in xm if fit[i] and can(i, r)), reverse=True)
-        for _s, _b, _e, i, k in pairs:
-            if xi[k] is None and i not in used:
-                xi[k], used = i, used | {i}
-        for k, r in enumerate(slots):  # nobody good at it: most minutes there, else his FPL position
-            if xi[k] is None:
-                c = sorted(((share.get(i, {}).get(r, 0), score[i], i) for i in xm if fit[i] and i not in used and (share.get(i, {}).get(r, 0) > 0 or by[i]["position"] in POS_OK.get(r, set()))), reverse=True)
-                if c:
-                    xi[k] = c[0][2]
-                    used.add(xi[k])
+        if cands:
+            rows, cols = linear_sum_assignment(-val)
+            for a_, k in zip(rows, cols):
+                if val[a_, k] > -1e11:
+                    xi[k] = cands[a_]
+                    used.add(cands[a_])
         # bench: 9, one a keeper
         rest = sorted((i for i in xm if fit[i] and i not in used), key=lambda i: -score[i])
         gk = next((i for i in rest if by[i]["position"] == "GK"), None)
@@ -210,7 +228,7 @@ def run(data, news, only=None):
         for k, r in enumerate(slots):
             i = xi[k]
             s = f"{r}: " + (f"{by[i]['name']}{'*' if i in last else ''} {xm[i]:.0f}" if i else "(none)")
-            if fills[k]:
+            if any(g >= 0.5 for _, g in fills[k]):
                 s += " <- " + ", ".join(f"{by[j]['name']} {g:.0f}" for j, g in fills[k] if g >= 0.5)
             if need[k] >= 0.5:
                 s += f" [short {need[k]:.0f}]"
