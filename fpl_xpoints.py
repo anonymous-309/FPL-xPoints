@@ -2054,7 +2054,47 @@ def _prev_roles_of(p: dict) -> list[str]:
     return out
 
 
-def likely_xi(squad: list[dict], lineup: dict | None, gw: int) -> tuple[list[dict], str | None, dict | None]:
+_ROLE_HIST = None
+ROLE_GROUP = {"RB": "RB", "RWB": "RB", "LB": "LB", "LWB": "LB", "RCB": "CB", "CB": "CB", "LCB": "CB",
+              "RDM": "CM", "DM": "CM", "LDM": "CM", "RCM": "CM", "CM": "CM", "LCM": "CM", "RAM": "AM", "AM": "AM", "LAM": "AM",
+              "RW": "RW", "RM": "RW", "LW": "LW", "LM": "LW", "RST": "ST", "ST": "ST", "LST": "ST", "GK": "GK"}
+
+
+def role_history() -> dict:
+    """Club -> its league matches in the archive, oldest first: each {starter's name key: (role, minutes)} (FotMob
+    line-ups for 2025-26, the Premier League site's for this season; tools/role_minutes.py writes the same as a csv)."""
+    global _ROLE_HIST
+    if _ROLE_HIST is None:
+        _ROLE_HIST = {}
+        root = Path(__file__).resolve().parent / "archive" / "fotmob"
+        for season in sorted(set(HIST_SEASONS) | {CURRENT_SEASON}):
+            f = root / f"{season}.json.gz"
+            if not f.exists():
+                continue
+            try:
+                ms = json.loads(gzip.decompress(f.read_bytes()))
+            except Exception as e:
+                print(f"Line-ups {season} not read ({e})")
+                continue
+            for m in sorted(ms.values(), key=lambda m: int(m.get("round") or 0)):
+                mins = {str(p[0]): (p[2] or {}).get("minutes_played") for p in m.get("players") or [] if len(p) >= 3}
+                ev = m.get("ev") or {}
+                off = {(int(x[2]), int(x[4])): min(90, int(x[0])) for x in ev.get("subs") or [] if len(x) >= 5}
+                off |= {(int(x[2]), int(x[3])): min(90, int(x[0] or 0)) for x in ev.get("reds") or [] if len(x) >= 4}
+                for side, home in (("home", 1), ("away", 0)):
+                    sts = ((m.get("lineup") or {}).get(side) or {}).get("starters") or []
+                    if not sts or not m.get(side):
+                        continue
+                    one = {}
+                    for st in sts:
+                        if len(st) >= 3 and st[1]:
+                            mn = mins.get(str(st[1]))
+                            one[_name_key(st[1])] = (ROLE_OF(st[2]), int(mn if mn is not None else off.get((home, int(st[0] or 0)), 90)))
+                    _ROLE_HIST.setdefault(_club(m[side]), []).append(one)
+    return _ROLE_HIST
+
+
+def likely_xi(squad: list[dict], lineup: dict | None, gw: int, club: str | None = None) -> tuple[list[dict], str | None, dict | None]:
     """The club's last league line-up (FotMob: formation and each starter's place), every place filled with the
     players that make expected minutes times fit for the place add up to the most. Without a line-up: the keeper and
     ten outfield players with the most expected minutes, in rows by position."""
@@ -2184,35 +2224,59 @@ def likely_xi(squad: list[dict], lineup: dict | None, gw: int) -> tuple[list[dic
                 o.update(xmin=min(90, round(u[3] / u[1])), cupMin=True, cupStarts=u[1])
             out.append(o)
     chosen = {o["name"] for o in out}
-    # Each place's next two in line (like a depth chart): the rest of the fit squad behind every place he can play
-    # (his own places, up to 3, and always the one that suits him best; a reserve keeper behind the keeper), ranked
-    # by his league minutes in his last 76 matches (plus half his cup minutes this season) times his fit there. The
-    # top three share the minutes the starter leaves (90 minus his) in that ratio; the top two of them with a minute
-    # or more are shown. For the Team news page only; xMin and xPoints are not changed.
-    def mins76(q):
-        rows_ = [r for ps in sorted(q.get("pastGw") or {}) for r in q["pastGw"][ps]] + list(q.get("seasonGw") or [])
-        return sum(float(r[2] or 0) for r in rows_[-76:]) + 0.5 * (cup.get(q["id"], [0, 0, 0, 0])[2])
-    behind: dict[int, list] = {}
-    for q in squad:
-        if q["name"] in chosen or (q.get("status") or "a") not in ("a", "d") or not out:
-            continue
-        fits = [fit(q, o.get("role") or "") for o in out]
-        best = int(np.argmax(fits))
-        if fits[best] <= 0:
-            continue
-        ks = sorted((k for k, f in enumerate(fits) if f >= 0.75 or k == best), key=lambda k: -fits[k])[:3]
-        if best not in ks:
-            ks = [best] + ks[:2]
-        m76 = mins76(q)
-        for k in ks:
-            behind.setdefault(k, []).append((q, (m76 + 1.0) * fits[k], m76))
-    for k, lst in behind.items():
-        top = sorted(lst, key=lambda x: -x[1])[:3]
-        left = max(0.0, 90.0 - float(out[k]["xmin"]))
-        tot = sum(w for _, w, _ in top) or 1.0
-        bench = [{"name": q["name"], "pos": q["position"], "xmin": round(left * w / tot), "own": round(xmin(q)), "m76": round(m76),
-                  "doubt": (q.get("status") or "a") == "d"} for q, w, m76 in top]
-        out[k]["bench"] = [x for x in bench if x["xmin"] >= 1][:2]
+    # Each place's next two in line (a depth chart from the club's line-ups): his minutes started in that place over
+    # the club's last 10 league matches, weighted 10-9-...-1 newest first (a start in a place of the same kind, RCB for
+    # LCB, counts half), rank the rest of the fit squad (doubtful players too). The minutes the starter leaves (90 minus
+    # his xMin) go to the first in line up to his own figure for the place over the last 6 matches (6-5-4-3-2-1, times
+    # his chance of playing when doubtful), the rest to the second the same way; 0 minutes is not shown.
+    # For the Team news page only; xMin and xPoints are not changed.
+    hist = role_history().get(_club(club)) if club else None
+    if hist and out:
+        names = {q["id"]: {full(q), _name_key(q["name"])} for q in squad}
+        seen: dict = {}
+
+        def who(k):  # a line-up name -> the squad player (or None)
+            if k not in seen:
+                seen[k] = next((q for q in squad if k in names[q["id"]]), None) or find(k)
+            return seen[k]
+
+        recent = [{who(k)["id"]: v for k, v in one.items() if who(k)} for one in reversed(hist[-10:])]  # newest first
+
+        def role_x(q, role, n):
+            g = ROLE_GROUP.get(role, role)
+            w = np.arange(n, 0, -1, dtype=float)[:len(recent[:n])]
+            val = 0.0
+            for wi, one in zip(w, recent[:n]):
+                x = one.get(q["id"])
+                if x:
+                    val += wi * x[1] * (1.0 if x[0] == role else 0.5 if ROLE_GROUP.get(x[0], x[0]) == g else 0.0)
+            return val / w.sum() if len(w) else 0.0
+
+        def chance(q):
+            if (q.get("status") or "a") == "a":
+                return 1.0
+            mt = re.search(r"(\d+)% chance", q.get("news") or "")
+            return int(mt.group(1)) / 100 if mt else 0.5
+
+        pool = [q for q in squad if q["name"] not in chosen and (q.get("status") or "a") in ("a", "d")]
+        cap = {}  # one player in line for two places: no more in all than his starts in any place over the last 6
+        for q in pool:
+            w6 = np.arange(6, 0, -1, dtype=float)[:len(recent[:6])]
+            cap[q["id"]] = (sum(wi * (one.get(q["id"]) or (None, 0))[1] for wi, one in zip(w6, recent[:6])) / w6.sum() if len(w6) else 0.0) * chance(q)
+        for o in out:
+            role = o.get("role") or ""
+            ranked = [(v, q) for v, q in sorted(((role_x(q, role, 10), q) for q in pool), key=lambda x: -x[0]) if v > 0][:2]
+            left = max(0.0, 90.0 - float(o["xmin"]))
+            bench = []
+            for v10, q in ranked:
+                x6 = role_x(q, role, 6) * chance(q)
+                give = min(left, x6, cap[q["id"]])
+                left -= give
+                cap[q["id"]] -= give
+                if round(give) >= 1:
+                    bench.append({"name": q["name"], "pos": q["position"], "xmin": round(give), "own": round(xmin(q)), "x6": round(x6), "x10": round(v10),
+                                  "doubt": (q.get("status") or "a") == "d"})
+            o["bench"] = bench
     gone = [q["name"] if q else st["name"] for st, q in starters if (q["name"] if q else st["name"]) not in chosen]
     m = lineup.get("match") or {}
     return out, lineup.get("formation"), {"home": m.get("home"), "away": m.get("away"), "t": m.get("t"), "out": gone}
@@ -2237,7 +2301,7 @@ def team_news(cache: Path, offline: bool, players: dict, first_gw: int) -> dict:
                "opp": teams[f["team_a"] if f["team_h"] == tid else f["team_h"]]["short_name"]} for f in nxt if f["event"] == (nxt[0]["event"] if nxt else None)]
         squad = [p for p in players.values() if p["team"] == t["short_name"]]
         xmin = lambda p: float((p["byGw"].get(str(first_gw)) or {}).get("xmin") or 0)
-        xi, formation, last = likely_xi(squad, lineups.get(t["short_name"]), first_gw)
+        xi, formation, last = likely_xi(squad, lineups.get(t["short_name"]), first_gw, t["name"])
         news, watch = [], []
         for e in boot["elements"]:
             if e["team"] != tid or e.get("status") == "u":
