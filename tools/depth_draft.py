@@ -169,7 +169,7 @@ def run(data, news, only=None, positions=False):
                 print(f"| {p['name']}{st} | {xm[i]:.0f} | {parts} | {', '.join(gd) or '–'} |")
             continue
         # places he is good at: 30% or more of his starting minutes (and always his best place)
-        good = {i: {r for r, v in sh.items() if round(v / sum(sh.values()) * 100) >= 30} | {best[i]} for i, sh in share.items()}  # the % as shown, rounded
+        good = {i: {r for r, v in sh.items() if round(v / (sum(sh.values()) or 1) * 100) >= 30} | {best[i]} for i, sh in share.items()}  # the % as shown, rounded
         for k, v in (hist[-1] if hist else {}).items():  # and the place he started in last match
             q = find(k)
             if q and not isinstance(v, list):
