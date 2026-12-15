@@ -223,6 +223,19 @@ def run(data, news, only=None, positions=False):
         need = [max(0.0, 90 - xm[i]) if i else 90.0 for i in xi]
         fills = [[] for _ in xi]
         shown = {}  # a starter's minutes when his place was scaled up to 90
+
+        def scale_up(ids, base):
+            """Minutes for a place under 90 between them, scaled up to 90 in their ratio; a doubtful player (flagged)
+            keeps his own minutes, the others share the rest."""
+            flag = [i for i in ids if (by[i].get("status") or "a") == "d"]
+            free = [i for i in ids if i not in flag]
+            room = 90 - sum(base[i] for i in flag)
+            tot_ = sum(base[i] for i in free)
+            if not free or tot_ <= 0 or room <= 0:
+                return {}
+            out_ = {i: base[i] for i in flag}
+            out_.update({i: base[i] * room / tot_ for i in free})
+            return out_
         # the minutes each starter leaves go to the reserves good at that place, shared by their xMin; only with
         # nobody good at it on the bench do reserves who played there (then of the same FPL position) step in, up to
         # their xMin
@@ -233,12 +246,12 @@ def run(data, news, only=None, positions=False):
             if good_b:
                 wts = {i: max(xm[i], 1.0) for i in good_b}
                 tot = sum(wts.values())
-                if xi[k] is not None and xm[xi[k]] + tot < 90:  # not 90 minutes between them: all scaled up to 90
-                    f_ = 90 / (xm[xi[k]] + tot)
-                    shown[k] = xm[xi[k]] * f_
-                    for i in sorted(good_b, key=lambda i: -wts[i]):
-                        fills[k].append((i, wts[i] * f_))
-                        left[i] -= wts[i] * f_
+                if xi[k] is not None and xm[xi[k]] + sum(xm[i] for i in good_b) < 90:  # under 90 between them: scaled up
+                    sc_ = scale_up([xi[k]] + good_b, {i: xm[i] for i in [xi[k]] + good_b})
+                    shown[k] = sc_[xi[k]]
+                    for i in sorted(good_b, key=lambda i: -sc_[i]):
+                        fills[k].append((i, sc_[i]))
+                        left[i] -= sc_[i]
                 else:
                     for i in sorted(good_b, key=lambda i: -wts[i]):
                         fills[k].append((i, need[k] * wts[i] / tot))
@@ -296,11 +309,13 @@ def run(data, news, only=None, positions=False):
         for k in range(len(slots)):  # still short: the starter and those filling in scaled up to 90 in their ratio
             if need[k] < 0.5 or xi[k] is None:
                 continue
-            have = shown.get(k, xm[xi[k]]) + sum(g for _, g in fills[k])
-            if have > 0:
-                f_ = 90 / have
-                shown[k] = shown.get(k, xm[xi[k]]) * f_
-                fills[k] = [(j, g * f_) for j, g in fills[k]]
+            base = {xi[k]: shown.get(k, xm[xi[k]])}
+            for j, g in fills[k]:
+                base[j] = base.get(j, 0) + g
+            sc_ = scale_up(list(base), base)
+            if sc_:
+                shown[k] = sc_[xi[k]]
+                fills[k] = [(j, sc_[j]) for j in base if j != xi[k]]
                 need[k] = 0.0
         print(f"\n## {t['name']}")
         for k, r in enumerate(slots):
