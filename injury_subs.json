@@ -29565,5 +29565,206 @@
 "home": [],
 "away": []
 }
+},
+"pl2645340": {
+"round": 15,
+"home": "Hull City",
+"away": "Tottenham Hotspur",
+"src": "pl",
+"injured": [
+{
+"name": "Tosin Adarabioyo",
+"home": false,
+"time": 45
+},
+{
+"name": "Oliver McBurnie",
+"home": true,
+"time": 56
+}
+],
+"starters": {
+"home": [
+[
+"Konstantinos Tzolakis",
+11,
+0.5
+],
+[
+"Lewie Coyle",
+51,
+0.1
+],
+[
+"Semi Ajayi",
+33,
+0.3
+],
+[
+"John Egan",
+35,
+0.5
+],
+[
+"Nobel Mendy",
+37,
+0.7
+],
+[
+"Ryan Giles",
+59,
+0.9
+],
+[
+"Matt Crooks",
+73,
+0.167
+],
+[
+"Lucas Gourna-Douath",
+75,
+0.5
+],
+[
+"Regan Slater",
+77,
+0.833
+],
+[
+"Oliver McBurnie",
+104,
+0.25
+],
+[
+"Sorba Thomas",
+106,
+0.75
+]
+],
+"away": [
+[
+"Antonín Kinsky",
+11,
+0.5
+],
+[
+"Pedro Porro",
+32,
+0.125
+],
+[
+"Tosin Adarabioyo",
+34,
+0.375
+],
+[
+"Micky van de Ven",
+36,
+0.625
+],
+[
+"Andy Robertson",
+38,
+0.875
+],
+[
+"Archie Gray",
+64,
+0.25
+],
+[
+"Rodrigo Bentancur",
+66,
+0.75
+],
+[
+"Mohammed Kudus",
+83,
+0.167
+],
+[
+"James Maddison",
+85,
+0.5
+],
+[
+"Luca Williams-Barnett",
+87,
+0.833
+],
+[
+"Dominic Solanke",
+115,
+0.5
+]
+]
+},
+"reds": [],
+"subs": [
+{
+"in": "Ilyas Ansah",
+"out": "Oliver McBurnie",
+"home": true,
+"time": 56
+},
+{
+"in": "Mohamed Belloumi",
+"out": "Ryan Giles",
+"home": true,
+"time": 68
+},
+{
+"in": "Brooke Norton-Cuffy",
+"out": "Sorba Thomas",
+"home": true,
+"time": 69
+},
+{
+"in": "Lucas Herrington",
+"out": "Lewie Coyle",
+"home": true,
+"time": 78
+},
+{
+"in": "Jens Hjertø-Dahl",
+"out": "Matt Crooks",
+"home": true,
+"time": 78
+},
+{
+"in": "Marcos Senesi",
+"out": "Tosin Adarabioyo",
+"home": false,
+"time": 45
+},
+{
+"in": "Destiny Udogie",
+"out": "Andy Robertson",
+"home": false,
+"time": 71
+},
+{
+"in": "Mathys Tel",
+"out": "Luca Williams-Barnett",
+"home": false,
+"time": 72
+},
+{
+"in": "Dejan Kulusevski",
+"out": "Archie Gray",
+"home": false,
+"time": 80
+},
+{
+"in": "Omar Marmoush",
+"out": "James Maddison",
+"home": false,
+"time": 80
+}
+],
+"bcc": {
+"home": [],
+"away": []
+}
 }
 }
