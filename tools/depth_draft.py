@@ -253,7 +253,8 @@ def run(data, news, only=None, positions=False):
             if need[k] >= 0.5:
                 s += f" [short {need[k]:.0f}]"
             print(s)
-        print("Bench: " + ", ".join(f"{by[i]['name']} {xm[i]:.0f} ({best.get(i, by[i]['position'])})" for i in bench))
+        gl = lambda i: ", ".join(sorted(good.get(i, ()), key=lambda r: -share.get(i, {}).get(r, 0))) or by[i]["position"]
+        print("Bench: " + ", ".join(f"{by[i]['name']} {xm[i]:.0f} ({gl(i)})" for i in bench))
         out = [by[i]["name"] for i in xm if not fit[i]]
         if out:
             print("Out: " + ", ".join(out))
