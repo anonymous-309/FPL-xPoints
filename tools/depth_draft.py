@@ -235,6 +235,15 @@ def run(data, news, only=None, positions=False):
                     fills[k].append((i, g))
                     need[k] -= g
                     left[i] -= g
+        for k, r in enumerate(slots):  # nobody good at it on the bench: a reserve of the same FPL position
+            if need[k] < 0.5 or xi[k] is None:
+                continue
+            for i in sorted((i for i in bench if left[i] > 0.5 and by[i]["position"] == by[xi[k]]["position"]), key=lambda i: -left[i]):
+                g = min(need[k], left[i])
+                if g >= 0.5:
+                    fills[k].append((i, g))
+                    need[k] -= g
+                    left[i] -= g
         # fewer than 9 reserves with minutes: the 9th (and any free place) goes to a fit player for a place still short
         # (one who played there first, else one of the starter's FPL position); he takes what is missing there
         for k in sorted(range(len(slots)), key=lambda k: -need[k]):
@@ -250,15 +259,6 @@ def run(data, news, only=None, positions=False):
                 left[i] = 0.0
                 fills[k].append((i, need[k]))
                 need[k] = 0.0
-        for k, r in enumerate(slots):  # nobody good at it on the bench: a reserve of the same FPL position
-            if need[k] < 0.5 or xi[k] is None:
-                continue
-            for i in sorted((i for i in bench if left[i] > 0.5 and by[i]["position"] == by[xi[k]]["position"]), key=lambda i: -left[i]):
-                g = min(need[k], left[i])
-                if g >= 0.5:
-                    fills[k].append((i, g))
-                    need[k] -= g
-                    left[i] -= g
         print(f"\n## {t['name']}")
         for k, r in enumerate(slots):
             i = xi[k]
