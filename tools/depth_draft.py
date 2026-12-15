@@ -86,7 +86,7 @@ def history():
     return out
 
 
-def run(data, news, only=None):
+def run(data, news, only=None, positions=False):
     gw = str(min(int(g) for p in data["players"] for g in p["byGw"]))
     hist_all = history()
     fpl_pos_all = {}
@@ -149,6 +149,25 @@ def run(data, news, only=None):
         slots = [MG.get(o.get("role") or "", o.get("role") or "") for o in t["xi"]]
         order = ["GK", "RB", "RCB", "CB", "LCB", "LB", "CM", "AM", "RW", "LW", "ST"]
         slots.sort(key=lambda r: order.index(r) if r in order else 99)
+        if positions:  # the list of players and their minutes by place, instead of the XI
+            gw_ = gw
+            print(f"\n## {t['name']}\n")
+            print("| Player | xMin | Minutes by place (a match, 38/12) | Good at |")
+            print("|---|---|---|---|")
+            lr = {}
+            for k_, v in (hist[-1] if hist else {}).items():
+                q = find(k_)
+                if q and not isinstance(v, list):
+                    lr[q["id"]] = MG.get(v[0], v[0])
+            for p in sorted(squad, key=lambda p: -xm[p["id"]]):
+                i = p["id"]
+                sh = share.get(i, {})
+                tot_ = sum(sh.values())
+                parts = ", ".join(f"{r} {v:.0f} ({v / tot_ * 100:.0f}%)" for r, v in sorted(sh.items(), key=lambda x: -x[1]) if v >= 0.5) if tot_ else "–"
+                gd = sorted({r for r, v in sh.items() if v >= 0.3 * tot_} | ({max(sh, key=sh.get)} if sh else set()) | ({lr[i]} if i in lr else set())) if (sh or i in lr) else []
+                st = "" if fit[i] else " (out)"
+                print(f"| {p['name']}{st} | {xm[i]:.0f} | {parts} | {', '.join(gd) or '–'} |")
+            continue
         # places he is good at: 30% or more of his starting minutes (and always his best place)
         good = {i: {r for r, v in sh.items() if v >= 0.3 * sum(sh.values())} | {best[i]} for i, sh in share.items()}
         for k, v in (hist[-1] if hist else {}).items():  # and the place he started in last match
@@ -243,4 +262,5 @@ def run(data, news, only=None):
 if __name__ == "__main__":
     d = json.load(open(sys.argv[1]))
     nw = json.load(open(sys.argv[2]))
-    run(d, nw, set(sys.argv[3:]) or None)
+    args = [a for a in sys.argv[3:] if a != "--positions"]
+    run(d, nw, set(args) or None, positions="--positions" in sys.argv)
