@@ -2104,13 +2104,14 @@ def likely_xi(squad: list[dict], lineup: dict | None, gw: int, club: str | None 
     def find(name):
         n = _name_key(name)
         for test in (lambda p: full(p) == n, lambda p: _name_key(p["name"]) == n, lambda p: set(n.split()) <= set(full(p).split()),
-                     lambda p: set(_name_key(p["name"]).split()) <= set(n.split()), lambda p: n.split()[-1] == full(p).split()[-1]):
+                     lambda p: set(_name_key(p["name"]).split()) <= set(n.split()) and n.split()[-1] in full(p).split(),
+                     lambda p: n.split()[-1] == full(p).split()[-1], lambda p: n.split()[-1] in full(p).split()):  # "Yeremi Pino" is Yeremy Pino Santos
             hit = [p for p in squad if test(p)]
             if len(hit) == 1:
                 return hit[0]
-        # spelling differs (Yeremi / Yeremy): closest short name to any word of his name
+        # spelling differs: the closest whole name or surname (not any one word: "Gabriel Martinelli" is not Gabriel)
         import difflib
-        best = max(((max(difflib.SequenceMatcher(None, _name_key(p["name"]), w).ratio() for w in n.split() + [n]), p) for p in squad), key=lambda x: x[0], default=(0, None))
+        best = max(((max(difflib.SequenceMatcher(None, a, b).ratio() for a in (_name_key(p["name"]), full(p), full(p).split()[-1]) for b in (n, n.split()[-1])), p) for p in squad), key=lambda x: x[0], default=(0, None))
         return best[1] if best[0] >= 0.8 else None
 
     row = lambda p, x, y, new, was=None: {"name": p["name"], "pos": p["position"], "xmin": round(xmin(p)), "x": x, "y": y, "new": new, "for": was}
