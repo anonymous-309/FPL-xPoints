@@ -176,34 +176,27 @@ def run(data, news, only=None):
         left = {i: xm[i] for i in bench}
         need = [max(0.0, 90 - xm[i]) if i else 90.0 for i in xi]
         fills = [[] for _ in xi]
-        for second in (False, True):  # players good at the place first, then any who played there
-            for k, r in enumerate(slots):
-                if need[k] < 0.5:
-                    continue
-                if second and any(can(i, r) for i in bench):  # a reserve good at it plays the rest instead (below)
-                    continue
-                cand = [i for i in bench if left[i] > 0.5 and can(i, r) != second and (not second or share.get(i, {}).get(r, 0) > 0)]
-                cand.sort(key=lambda i: (-share.get(i, {}).get(r, 0), -left[i]))
-                for i in cand:
-                    g = min(need[k], left[i])
-                    if g >= 0.5:
-                        fills[k].append((i, g))
-                        need[k] -= g
-                        left[i] -= g
-        for k, r in enumerate(slots):  # still short: the first reserve good at the place plays more (beyond his xMin)
+        # the minutes each starter leaves go to the reserves good at that place, shared by their xMin; only with
+        # nobody good at it on the bench do reserves who played there (then of the same FPL position) step in, up to
+        # their xMin
+        for k, r in enumerate(slots):
             if need[k] < 0.5:
                 continue
-            first = next((j for j, _ in fills[k] if can(j, r)), None) or next((j for j in sorted(bench, key=lambda j: -share.get(j, {}).get(r, 0)) if can(j, r)), None)
-            if first is not None:
-                done = False
-                for n_, (j, g) in enumerate(fills[k]):
-                    if j == first:
-                        fills[k][n_] = (j, g + need[k])
-                        done = True
-                if not done:
-                    fills[k].insert(0, (first, need[k]))
-                left[first] -= need[k]
+            good_b = [i for i in bench if can(i, r)]
+            if good_b:
+                wts = {i: max(xm[i], 1.0) for i in good_b}
+                tot = sum(wts.values())
+                for i in sorted(good_b, key=lambda i: -wts[i]):
+                    fills[k].append((i, need[k] * wts[i] / tot))
+                    left[i] -= need[k] * wts[i] / tot
                 need[k] = 0.0
+                continue
+            for i in sorted((i for i in bench if share.get(i, {}).get(r, 0) > 0), key=lambda i: -share[i][r]):
+                g = min(need[k], max(left[i], 0.0))
+                if g >= 0.5:
+                    fills[k].append((i, g))
+                    need[k] -= g
+                    left[i] -= g
         for k, r in enumerate(slots):  # nobody good at it on the bench: a reserve of the same FPL position
             if need[k] < 0.5 or xi[k] is None:
                 continue
@@ -218,7 +211,7 @@ def run(data, news, only=None):
             i = xi[k]
             s = f"{r}: " + (f"{by[i]['name']}{'*' if i in last else ''} {xm[i]:.0f}" if i else "(none)")
             if fills[k]:
-                s += " <- " + ", ".join(f"{by[j]['name']} {g:.0f}" for j, g in fills[k])
+                s += " <- " + ", ".join(f"{by[j]['name']} {g:.0f}" for j, g in fills[k] if g >= 0.5)
             if need[k] >= 0.5:
                 s += f" [short {need[k]:.0f}]"
             print(s)
