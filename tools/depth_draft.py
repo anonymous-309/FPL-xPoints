@@ -180,6 +180,8 @@ def run(data, news, only=None):
             for k, r in enumerate(slots):
                 if need[k] < 0.5:
                     continue
+                if second and any(can(i, r) for i in bench):  # a reserve good at it plays the rest instead (below)
+                    continue
                 cand = [i for i in bench if left[i] > 0.5 and can(i, r) != second and (not second or share.get(i, {}).get(r, 0) > 0)]
                 cand.sort(key=lambda i: (-share.get(i, {}).get(r, 0), -left[i]))
                 for i in cand:
