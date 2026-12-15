@@ -151,6 +151,10 @@ def run(data, news, only=None):
         slots.sort(key=lambda r: order.index(r) if r in order else 99)
         # places he is good at: 30% or more of his starting minutes (and always his best place)
         good = {i: {r for r, v in sh.items() if v >= 0.3 * sum(sh.values())} | {best[i]} for i, sh in share.items()}
+        for k, v in (hist[-1] if hist else {}).items():  # and the place he started in last match
+            q = find(k)
+            if q and not isinstance(v, list):
+                good.setdefault(q["id"], set()).add(MG.get(v[0], v[0]))
         can = lambda i, r: any(same(g, r) for g in good.get(i, ()))
         # starting XI: each place to the highest score among players good at it (his best place first on a tie)
         xi = [None] * len(slots)
