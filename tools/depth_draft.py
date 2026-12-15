@@ -235,6 +235,21 @@ def run(data, news, only=None, positions=False):
                     fills[k].append((i, g))
                     need[k] -= g
                     left[i] -= g
+        # fewer than 9 reserves with minutes: the 9th (and any free place) goes to a fit player for a place still short
+        # (one who played there first, else one of the starter's FPL position); he takes what is missing there
+        for k in sorted(range(len(slots)), key=lambda k: -need[k]):
+            if need[k] < 0.5 or len(bench) >= 9 or xi[k] is None:
+                continue
+            r = slots[k]
+            extra = [i for i in xm if fit[i] and i not in used and i not in bench]
+            pick = sorted((i for i in extra if share.get(i, {}).get(r, 0) > 0), key=lambda i: -share[i][r]) or \
+                [i for i in extra if by[i]["position"] == by[xi[k]]["position"]]
+            if pick:
+                i = pick[0]
+                bench.append(i)
+                left[i] = 0.0
+                fills[k].append((i, need[k]))
+                need[k] = 0.0
         for k, r in enumerate(slots):  # nobody good at it on the bench: a reserve of the same FPL position
             if need[k] < 0.5 or xi[k] is None:
                 continue
