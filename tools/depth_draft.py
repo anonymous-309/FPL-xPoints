@@ -164,7 +164,7 @@ def run(data, news, only=None, positions=False):
                 sh = share.get(i, {})
                 tot_ = sum(sh.values())
                 parts = ", ".join(f"{r} {v:.0f} ({v / tot_ * 100:.0f}%)" for r, v in sorted(sh.items(), key=lambda x: -x[1]) if v >= 0.5) if tot_ else "–"
-                gd = sorted({r for r, v in sh.items() if round(v / tot_ * 100) >= 30} | ({max(sh, key=sh.get)} if sh else set()) | ({lr[i]} if i in lr else set())) if (sh or i in lr) else []
+                gd = sorted({r for r, v in sh.items() if tot_ and round(v / tot_ * 100) >= 30} | ({max(sh, key=sh.get)} if sh else set()) | ({lr[i]} if i in lr else set())) if (sh or i in lr) else []
                 st = "" if fit[i] else " (out)"
                 print(f"| {p['name']}{st} | {xm[i]:.0f} | {parts} | {', '.join(gd) or '–'} |")
             continue
