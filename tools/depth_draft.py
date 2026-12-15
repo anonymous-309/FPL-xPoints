@@ -222,6 +222,7 @@ def run(data, news, only=None, positions=False):
         left = {i: xm[i] for i in bench}
         need = [max(0.0, 90 - xm[i]) if i else 90.0 for i in xi]
         fills = [[] for _ in xi]
+        shown = {}  # a starter's minutes when his place was scaled up to 90
         # the minutes each starter leaves go to the reserves good at that place, shared by their xMin; only with
         # nobody good at it on the bench do reserves who played there (then of the same FPL position) step in, up to
         # their xMin
@@ -232,9 +233,16 @@ def run(data, news, only=None, positions=False):
             if good_b:
                 wts = {i: max(xm[i], 1.0) for i in good_b}
                 tot = sum(wts.values())
-                for i in sorted(good_b, key=lambda i: -wts[i]):
-                    fills[k].append((i, need[k] * wts[i] / tot))
-                    left[i] -= need[k] * wts[i] / tot
+                if xi[k] is not None and xm[xi[k]] + tot < 90:  # not 90 minutes between them: all scaled up to 90
+                    f_ = 90 / (xm[xi[k]] + tot)
+                    shown[k] = xm[xi[k]] * f_
+                    for i in sorted(good_b, key=lambda i: -wts[i]):
+                        fills[k].append((i, wts[i] * f_))
+                        left[i] -= wts[i] * f_
+                else:
+                    for i in sorted(good_b, key=lambda i: -wts[i]):
+                        fills[k].append((i, need[k] * wts[i] / tot))
+                        left[i] -= need[k] * wts[i] / tot
                 need[k] = 0.0
                 continue
             for i in sorted((i for i in bench if share.get(i, {}).get(r, 0) > 0), key=lambda i: -share[i][r]):
@@ -279,7 +287,7 @@ def run(data, news, only=None, positions=False):
         print(f"\n## {t['name']}")
         for k, r in enumerate(slots):
             i = xi[k]
-            s = f"{r}: " + (f"{by[i]['name']}{'*' if i in last else ''} {xm[i]:.0f}" if i else "(none)")
+            s = f"{r}: " + (f"{by[i]['name']}{'*' if i in last else ''} {shown.get(k, xm[i]):.0f}" + (f" (xMin {xm[i]:.0f})" if k in shown else "") if i else "(none)")
             if any(g >= 0.5 for _, g in fills[k]):
                 s += " <- " + ", ".join(f"{by[j]['name']} {g:.0f}" for j, g in fills[k] if g >= 0.5)
             if need[k] >= 0.5:
