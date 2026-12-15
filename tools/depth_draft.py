@@ -105,13 +105,13 @@ def run(data, news, only=None, positions=False):
                 return memo[name]
             nk, hit = F._name_key(name), None
             for test in (lambda p: full(p) == nk, lambda p: F._name_key(p["name"]) == nk, lambda p: set(nk.split()) <= set(full(p).split()),
-                         lambda p: set(F._name_key(p["name"]).split()) <= set(nk.split()), lambda p: nk.split()[-1] == full(p).split()[-1]):
+                         lambda p: set(F._name_key(p["name"]).split()) <= set(nk.split()) and nk.split()[-1] in full(p).split(), lambda p: nk.split()[-1] == full(p).split()[-1], lambda p: nk.split()[-1] in full(p).split()):
                 h = [p for p in squad if test(p)]
                 if len(h) == 1:
                     hit = h[0]
                     break
             if hit is None:
-                best = max(((max(difflib.SequenceMatcher(None, F._name_key(p["name"]), x).ratio() for x in nk.split() + [nk]), p) for p in squad), key=lambda x: x[0], default=(0, None))
+                best = max(((max(difflib.SequenceMatcher(None, a_, b_).ratio() for a_ in (F._name_key(p["name"]), full(p), full(p).split()[-1]) for b_ in (nk, nk.split()[-1])), p) for p in squad), key=lambda x: x[0], default=(0, None))  # whole names or surnames only: "gabriel martinelli" is not Gabriel
                 hit = best[1] if best[0] >= 0.8 else None
             memo[name] = hit
             return hit
