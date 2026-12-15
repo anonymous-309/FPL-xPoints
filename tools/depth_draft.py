@@ -284,10 +284,19 @@ def run(data, news, only=None, positions=False):
             if c:
                 fills[k].append((c[0], need[k]))
                 need[k] = 0.0
+        for k in range(len(slots)):  # still short: the starter and those filling in scaled up to 90 in their ratio
+            if need[k] < 0.5 or xi[k] is None:
+                continue
+            have = shown.get(k, xm[xi[k]]) + sum(g for _, g in fills[k])
+            if have > 0:
+                f_ = 90 / have
+                shown[k] = shown.get(k, xm[xi[k]]) * f_
+                fills[k] = [(i, g * f_) for i, g in fills[k]]
+                need[k] = 0.0
         print(f"\n## {t['name']}")
         for k, r in enumerate(slots):
             i = xi[k]
-            s = f"{r}: " + (f"{by[i]['name']}{'*' if i in last else ''} {shown.get(k, xm[i]):.0f}" + (f" (xMin {xm[i]:.0f})" if k in shown else "") if i else "(none)")
+            s = f"{r}: " + (f"{by[i]['name']}{'*' if i in last else ''} {shown.get(k, xm[i]):.0f}" + (f" (xMin {xm[i]:.0f})" if k in shown and round(shown[k]) != round(xm[i]) else "") if i else "(none)")
             if any(g >= 0.5 for _, g in fills[k]):
                 s += " <- " + ", ".join(f"{by[j]['name']} {g:.0f}" for j, g in fills[k] if g >= 0.5)
             if need[k] >= 0.5:
