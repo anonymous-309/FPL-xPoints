@@ -173,7 +173,7 @@ def run(data, news, only=None):
             for k, r in enumerate(slots):
                 pct = sum(v for g, v in sh.items() if same(g, r)) / tot_ * 100
                 tie = sh.get(r, 0) / tot_ * 100 + (50 if last_role.get(i) == r else 0)  # the exact place (RCB, not LCB)
-                sc = xm[i] * (1.2 if same(last_role.get(i), r) else 1.0)  # x1.2 only in the place he started last match
+                sc = xm[i] * (1.1 if same(last_role.get(i), r) else 1.0)  # x1.1 only in the place he started last match
                 if can(i, r):
                     val[a_, k] = sc * 1000 + tie
                 elif pct > 0:
