@@ -188,7 +188,21 @@ def run(data, news, only=None):
                         fills[k].append((i, g))
                         need[k] -= g
                         left[i] -= g
-        for k, r in enumerate(slots):
+        for k, r in enumerate(slots):  # still short: the first reserve good at the place plays more (beyond his xMin)
+            if need[k] < 0.5:
+                continue
+            first = next((j for j, _ in fills[k] if can(j, r)), None) or next((j for j in sorted(bench, key=lambda j: -share.get(j, {}).get(r, 0)) if can(j, r)), None)
+            if first is not None:
+                done = False
+                for n_, (j, g) in enumerate(fills[k]):
+                    if j == first:
+                        fills[k][n_] = (j, g + need[k])
+                        done = True
+                if not done:
+                    fills[k].insert(0, (first, need[k]))
+                left[first] -= need[k]
+                need[k] = 0.0
+        for k, r in enumerate(slots):  # nobody good at it on the bench: a reserve of the same FPL position
             if need[k] < 0.5 or xi[k] is None:
                 continue
             for i in sorted((i for i in bench if left[i] > 0.5 and by[i]["position"] == by[xi[k]]["position"]), key=lambda i: -left[i]):
