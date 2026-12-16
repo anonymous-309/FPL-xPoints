@@ -21,19 +21,29 @@ for p in live["players"]:
     for g, ms in by.items():
         if len(ms) == 1:
             real[(p["id"], g)] = ms[0]
-own = None  # (player id, gw) -> share of teams, when the gameweek files are given
+own = None  # (player id, gw) -> share of teams that gameweek, from the FPL site (every team has 15 players)
 if len(sys.argv) > 2:
-    import pandas as pd
-    own = {}
-    for g in range(6, 15):
-        f = Path(sys.argv[2]) / f"gw{g}.csv"
-        if not f.exists():
-            continue
-        df = pd.read_csv(f).drop_duplicates("element")
-        tot = df["selected"].sum() / 15
-        for e, sv in zip(df["element"], df["selected"]):
-            own[(int(e), g)] = sv / tot
-    print(f"R ownership rows {len(own)}")
+    import time
+    import urllib.request
+    get = lambda u: json.load(urllib.request.urlopen(urllib.request.Request(u, headers={"User-Agent": "Mozilla/5.0"}), timeout=30))
+    boot = get("https://fantasy.premierleague.com/api/bootstrap-static/")
+    sel = {}
+    for el in boot["elements"]:
+        for t in range(3):
+            try:
+                h = get(f"https://fantasy.premierleague.com/api/element-summary/{el['id']}/")["history"]
+                break
+            except Exception:
+                time.sleep(2)
+        else:
+            h = []
+        for r in h:
+            sel.setdefault((f"c{el['code']}", int(r["round"])), r["selected"])
+    tot = {}
+    for (c, g), v in sel.items():
+        tot[g] = tot.get(g, 0) + v / 15
+    own = {k: v / tot[k[1]] for k, v in sel.items()}
+    print("R managers " + " ".join(f"GW{g} {tot[g] / 1e6:.2f}m" for g in range(6, 15) if g in tot))
 names = json.load(gzip.open(ROOT / "archive/2026-27/gw14/team_news.json.gz"))
 A = ROOT / "archive" / "2026-27"
 rows = []
