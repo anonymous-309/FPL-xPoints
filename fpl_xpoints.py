@@ -533,6 +533,9 @@ def ai_minutes(keys: np.ndarray, mins: np.ndarray, matches: np.ndarray, reds: np
     prev = object()
     for i, (k, v, n, r, b) in enumerate(zip(keys, mins, matches, reds, banned)):
         if k != prev:
+            if os.environ.get("FPL_DEBUG_KEY") == prev:
+                print("DBG raw", ",".join("out" if m < 0 else str(int(round(m))) for m in raw))
+                print("DBG hist", ",".join(str(int(round(m))) for m in hist))
             hist, raw, ban_left, prev = [], [], 0, k
         out[i] = ai_minute_detail(hist) + ai_minute_on_return(hist)
         m60[i] = (ai_minutes_60(hist), ai_minutes_60_on_return(hist), ai_minutes_short(hist))

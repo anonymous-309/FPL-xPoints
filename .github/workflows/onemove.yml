@@ -42,14 +42,14 @@ jobs:
           key: fotmob-none
           restore-keys: fotmob-
       - run: python fpl_xpoints.py download
-      - run: PYTHONWARNINGS=ignore python fpl_xpoints.py site --out _site > site.txt 2>&1; tail -3 site.txt
       - run: |
           curl -s https://anonymous-309.github.io/FPL-xPoints/data.json > /tmp/old.json
+          K=$(python -c "import json;print([p['id'] for p in json.load(open('/tmp/old.json'))['players'] if p['name']=='Bruno G.'][0])")
+          echo "R key $K"
+          FPL_DEBUG_KEY=$K PYTHONWARNINGS=ignore python fpl_xpoints.py site --out _site > site.txt 2>&1; tail -3 site.txt; grep "^DBG" site.txt | sed 's/^/R /'
           python - <<'PY'
-          import json
-          new = json.load(open("_site/data.json")); old = {p["id"]: p for p in json.load(open("/tmp/old.json"))["players"]}
-          gw = str(min(int(g) for p in new["players"] for g in p["byGw"]))
-          for p in sorted([p for p in new["players"] if p["team"] == "ARS"], key=lambda p: -float(p.get("minUsual") or 0)):
-              o = old.get(p["id"], {})
-              print(f"R | {p['name']} | {float(o.get('minUsual') or 0):.0f} | {float(p.get('minUsual') or 0):.0f} | {float((o.get('byGw', {}).get(gw) or {}).get('xmin') or 0):.0f} | {float((p['byGw'].get(gw) or {}).get('xmin') or 0):.0f} | {p.get('status')} | {p.get('news','')}")
+          import json, numpy as np
+          for p in json.load(open("_site/data.json"))["players"]:
+              if p["name"] == "Bruno G.":
+                  print("R usual", p.get("minUsual"), "w5", p.get("w5Min"), {k: p.get(k) for k in ("pastMin", "pastWhy", "pastNote")})
           PY
