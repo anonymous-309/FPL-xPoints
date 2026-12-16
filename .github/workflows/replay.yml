@@ -71,12 +71,12 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add archive
           git commit -m "Replay: past gameweeks rebuilt with today's formulas" || true
-          git pull --rebase origin main
+          git pull --rebase --autostash origin main
           git push origin HEAD:main
           [ "$FHWC" = "no" ] && exit 0
           # on the newest fhwc_log.json (the site's own runs write it too); tried again if a run got in first
           for k in 1 2 3; do
-            git pull --rebase origin main
+            git pull --rebase --autostash origin main
             python tools/fhwc.py --replay "$GWS"
             git add fhwc_log.json
             git commit -m "FH & WC: past gameweeks picked again from the replays" || exit 0
