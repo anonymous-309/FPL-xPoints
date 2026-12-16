@@ -2966,19 +2966,6 @@ DC_TEAM_PRIOR = os.environ.get("FPL_DC_TEAM", "0") != "0"  # pad with his club's
 K_DC_TEAM = float(os.environ.get("FPL_K_DC_TEAM", "5"))
 
 
-class _NoDampGoals:
-    """Goal rate with the first input (his log baseline) as a fixed offset (weight 1), the others learnt."""
-    def __init__(self, train, target, feats):
-        self.feats, self.base, self.rest = feats, feats[0], feats[1:]
-        d = train[train["minutes"] > 0]
-        e = (d["minutes"] / 90).to_numpy() * np.exp(d[self.base].to_numpy(float))
-        self.m = _glm().fit(d[self.rest], d[target].fillna(0).to_numpy() / e, poissonregressor__sample_weight=e)
-        print(f"Goals without damping: baseline weight fixed at 1")
-
-    def predict(self, X):
-        return np.exp(X[self.base].to_numpy(float)) * self.m.predict(X[self.rest])
-
-
 def _fit_rate(train: pd.DataFrame, target: str, feats: list[str], cards: bool = False):
     d = train[train["minutes"] > 0]
     e = d["minutes"] / 90  # (cards too: fitted in proportion to minutes, the extra for short matches is added when predicting)
@@ -3157,8 +3144,6 @@ class XPointsModel:
         # the first GWs of the data have no position priors or player history yet
         train = train[train["t"] >= train["t"].min() + BURN_IN_GWS]
         self.rates = {k: _fit_rate(train, tgt, f, k == "yellow") for k, (tgt, f) in GLMS.items()}
-        if os.environ.get("FPL_GOAL_NODAMP"):  # experiment: his goal baseline with weight 1 (no damping toward average)
-            self.rates["goals"] = _NoDampGoals(train, GLMS["goals"][0], GLMS["goals"][1])
         self.rate_real = None
         if REAL_SPLIT and "real_a" in train:
             rt = train[train["real_a"].notna()]
@@ -6665,6 +6650,11 @@ def main() -> None:
         feat = build_features(load_history(a.data_dir, a.seasons))
         season = a.test_season or a.seasons[-1]
         pred = walk_forward(feat, season, a.step)
+        if os.environ.get("FPL_PRED_DUMP"):  # experiments: the predictions and, for calibrating, past seasons' events
+            pred.to_pickle(os.environ["FPL_PRED_DUMP"])
+            cal = feat[(feat["season"] != season) & (feat["minutes"] > 0)]
+            cal[[c for c in ("season", "position", "minutes", "goals_scored", "assists", "clean_sheets", "bonus", "total_points") if c in cal]].to_pickle(os.environ["FPL_PRED_DUMP"] + ".cal")
+            print("R dumped", len(pred), "rows; columns:", ",".join(c for c in ("goals_scored", "assists", "clean_sheets", "bonus", "total_points", "g90", "a90", "m60", "m1", "conc90", "bonus90", "saves90", "p_defcon_60", "sel_pct", "web_name", "name") if c in pred))
         try:
             save_xmin(pred, season)
         except Exception as e:
