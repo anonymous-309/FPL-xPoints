@@ -1,55 +1,10 @@
 name: Data check
 on: workflow_dispatch
+permissions:
+  actions: read
+  contents: read
 jobs:
-  build:
-    runs-on: ubuntu-latest
-    strategy:
-      fail-fast: false
-      matrix:
-        v: [base, beach]
-        g: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.13"
-          cache: pip
-      - run: pip install -r requirements.txt
-      - uses: actions/cache/restore@v4
-        with:
-          path: fpl_data/20*
-          key: fpl-history-v1
-      - uses: actions/cache/restore@v4
-        with:
-          path: |
-            fpl_data/api_cache/fotmob
-            fpl_data/api_cache/espn
-          key: fotmob-none
-          restore-keys: fotmob-
-      - run: python fpl_xpoints.py download
-      - run: |
-          if [ "${{ matrix.v }}" = beach ]; then export FPL_BEACH_FROM=34 FPL_BEACH_ALL=1; fi
-          asof=""; [ "${{ matrix.g }}" != 0 ] && asof="--as-of ${{ matrix.g }}"
-          PYTHONWARNINGS=ignore python fpl_xpoints.py site --out _o $asof > o.log 2>&1 || tail -30 o.log
-          grep "Beach rounds" o.log || true
-          mkdir -p dumps/${{ matrix.v }}
-          python - <<'PY'
-          import json
-          g = ${{ matrix.g }}; d = json.load(open("_o/data.json"))
-          if g:
-              out = [[p["id"], float(p["byGw"][str(g)].get("xpts") or 0), float(p["byGw"][str(g)].get("xmin") or 0)] for p in d["players"] if str(g) in (p.get("byGw") or {})]
-          else:
-              gw = str(min(int(k) for p in d["players"] for k in p["byGw"]))
-              out = [[p["id"], float(p.get("minUsual") or 0), float((p["byGw"].get(gw) or {}).get("xmin") or 0), p["name"], p["team"]] for p in d["players"]]
-          json.dump(out, open("dumps/${{ matrix.v }}/gw%d.json" % g, "w"))
-          PY
-      - uses: actions/upload-artifact@v4
-        with:
-          name: d-${{ matrix.v }}-${{ matrix.g }}
-          path: dumps
   score:
-    needs: build
-    if: always()
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -59,8 +14,11 @@ jobs:
       - run: pip install numpy
       - uses: actions/download-artifact@v4
         with:
+          pattern: d-base-*
           path: dumps
           merge-multiple: true
+          run-id: 49741093895
+          github-token: ${{ github.token }}
       - run: |
           curl -s https://anonymous-309.github.io/FPL-xPoints/data.json > /tmp/d.json
-          python tools/bench2.py /tmp/d.json
+          python tools/bench3.py /tmp/d.json
