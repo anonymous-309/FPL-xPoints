@@ -4,29 +4,12 @@ permissions:
   actions: read
   contents: read
 jobs:
-  season:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.13"
-      - run: pip install numpy pandas
-      - uses: actions/download-artifact@v4
-        with:
-          pattern: d-base-*
-          path: dumps
-          merge-multiple: true
-          run-id: 49741093895
-          github-token: ${{ github.token }}
-      - run: |
-          curl -s https://anonymous-309.github.io/FPL-xPoints/data.json > /tmp/d.json
-          python tools/gwreview.py season /tmp/d.json dumps/base
-  backtest:
+  build:
     runs-on: ubuntu-latest
     strategy:
+      fail-fast: false
       matrix:
-        seasons: ["2023-24 2024-25 2025-26", "2023-24 2024-25"]
+        g: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -38,6 +21,44 @@ jobs:
         with:
           path: fpl_data/20*
           key: fpl-history-v1
+      - uses: actions/cache/restore@v4
+        with:
+          path: |
+            fpl_data/api_cache/fotmob
+            fpl_data/api_cache/espn
+          key: fotmob-none
+          restore-keys: fotmob-
       - run: python fpl_xpoints.py download
-      - run: FPL_PRED_DUMP=/tmp/pred.pkl PYTHONWARNINGS=ignore python fpl_xpoints.py backtest --seasons ${{ matrix.seasons }} > bt.txt 2>&1; tail -2 bt.txt
-      - run: s="${{ matrix.seasons }}"; PYTHONWARNINGS=ignore python tools/gwreview.py bt /tmp/pred.pkl "${s##* }"
+      - run: |
+          PYTHONWARNINGS=ignore python fpl_xpoints.py site --out _o --as-of ${{ matrix.g }} > o.log 2>&1 || tail -30 o.log
+          mkdir -p dumps/new
+          python -c "import json;g=${{ matrix.g }};d=json.load(open('_o/data.json'));json.dump([[p['id'],float(p['byGw'][str(g)].get('xpts') or 0),float(p['byGw'][str(g)].get('xmin') or 0)] for p in d['players'] if str(g) in (p.get('byGw') or {})],open('dumps/new/gw%d.json'%g,'w'))"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: n-${{ matrix.g }}
+          path: dumps
+  score:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: pip install numpy
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: n-*
+          path: dumps
+          merge-multiple: true
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: d-base-*
+          path: old
+          merge-multiple: true
+          run-id: 49741093895
+          github-token: ${{ github.token }}
+      - run: |
+          mv old/base dumps/old
+          curl -s https://anonymous-309.github.io/FPL-xPoints/data.json > /tmp/d.json
+          python tools/bench5.py /tmp/d.json

@@ -5016,6 +5016,9 @@ def outside_matches(cache: Path, offline: bool) -> dict:
 FIT_AFTER_FLAG_MIN = 90  # a full match outside the league after FPL's injury flag: taken as fit
 
 
+LOG_STARTED_GW = 9  # the injury log saw FPL's news from GW10 on; earlier absences were filled in afterwards
+
+
 def replay_status(gw: int, deadline: str | None) -> dict:
     """Each player's FPL flag just before GW gw's deadline, from the injury log (every FPL news change it saw, with
     its time). An absence the log rebuilt from missed matches, with no news seen by then, counts as injured with no
@@ -5036,8 +5039,20 @@ def replay_status(gw: int, deadline: str | None) -> dict:
                 continue
             out[e["pid"]] = {"status": code.get(u.get("type"), "i"), "news": u.get("news") or "", "news_added": u["at"].replace("Z", ":00Z"),
                              "chance_of_playing_next_round": u.get("chance")}
-        elif open_then and (e.get("startGw") or 99) < gw:
-            out[e["pid"]] = {"status": code.get(e.get("type"), "i"), "news": "", "news_added": None, "chance_of_playing_next_round": 0}
+        elif open_then and ((e.get("startGw") or 99) < gw or (gw <= LOG_STARTED_GW and e.get("startFrom") in ("history", "matches"))):
+            # before the log started (GW1-9), absences rebuilt afterwards (Sofascore and FotMob match lists, or zero-minute
+            # runs) have no FPL news kept: counted as known before the deadline from their first match
+            st = code.get(e.get("type"), "i")
+            out[e["pid"]] = {"status": st, "news": "", "news_added": None, "chance_of_playing_next_round": 50 if st == "d" else 0}
+    # absences the admin set by hand (e.g. dropped for discipline), for the gameweeks they cover
+    if ADMIN_INJURIES.exists():
+        for e in json.loads(ADMIN_INJURIES.read_text(encoding="utf-8")).get("manual", []):
+            try:
+                start, end = int(e["startGw"]), (int(e["endGw"]) if e.get("endGw") is not None else 99)
+            except (KeyError, TypeError, ValueError):
+                continue
+            if start <= gw <= end and e.get("pid") not in out:
+                out[e["pid"]] = {"status": code.get(e.get("type"), "u"), "news": str(e.get("type") or ""), "news_added": None, "chance_of_playing_next_round": 0}
     return out
 
 
@@ -6650,11 +6665,6 @@ def main() -> None:
         feat = build_features(load_history(a.data_dir, a.seasons))
         season = a.test_season or a.seasons[-1]
         pred = walk_forward(feat, season, a.step)
-        if os.environ.get("FPL_PRED_DUMP"):  # experiments: the predictions and, for calibrating, past seasons' events
-            pred.to_pickle(os.environ["FPL_PRED_DUMP"])
-            cal = feat[(feat["season"] != season) & (feat["minutes"] > 0)]
-            cal[[c for c in ("season", "position", "minutes", "goals_scored", "assists", "clean_sheets", "bonus", "total_points") if c in cal]].to_pickle(os.environ["FPL_PRED_DUMP"] + ".cal")
-            print("R dumped", len(pred), "rows; columns:", ",".join(c for c in ("goals_scored", "assists", "clean_sheets", "bonus", "total_points", "g90", "a90", "m60", "m1", "conc90", "bonus90", "saves90", "p_defcon_60", "sel_pct", "web_name", "name") if c in pred))
         try:
             save_xmin(pred, season)
         except Exception as e:
