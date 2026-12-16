@@ -12,6 +12,4 @@ jobs:
       - run: pip install -r requirements.txt
       - run: |
           curl -s https://anonymous-309.github.io/FPL-xPoints/data.json > /tmp/d.json
-          curl -s https://anonymous-309.github.io/FPL-xPoints/team_news.json > /tmp/t.json
-          python3 -c "import json;d=json.load(open('/tmp/d.json'));print([(p['name'],p['status'],(p.get('news') or '')[:50]) for p in d['players'] if p['name'] in ('Virgil','Emegha','Isidor','Mingueza')])" | sed 's/^/S /'
-          python tools/depth_draft.py /tmp/d.json /tmp/t.json 2>&1 | grep -v Warning | sed "s/^/D /"; python tools/depth_draft.py /tmp/d.json /tmp/t.json --positions 2>&1 | grep -v Warning | sed "s/^/P /"
+          python tools/depth_backtest.py /tmp/d.json 2>&1 | grep -v Warning | grep "^R \|Error\|Trace\|line "

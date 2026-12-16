@@ -30,7 +30,10 @@ def same(a, b):
     return a == b or (a in CBS and b in CBS)
 
 
-def history():
+_HC = {}
+
+
+def history(cut=None):
     """Club -> matches oldest first: [{name key: (role, minutes, None)}] for starters, plus 1-for-1 substitutes as
     {name key: (role of the man he replaced, minutes, name key of that man)} (checked for the same FPL position later).
     2026-27: the substitution minute and the man he replaced. 2025-26 (no substitution minutes): the starters whose
@@ -43,6 +46,8 @@ def history():
             continue
         ms = json.loads(gzip.decompress(f.read_bytes()))
         for m in sorted(ms.values(), key=lambda m: int(m.get("round") or 0)):
+            if cut and season == "2026-27" and int(m.get("round") or 0) >= cut:  # a backtest: only matches before that gameweek
+                continue
             mins = {str(p[0]): (p[2] or {}).get("minutes_played") for p in m.get("players") or [] if len(p) >= 3}
             ev = m.get("ev") or {}
             subs = [x for x in ev.get("subs") or [] if len(x) >= 5]
@@ -87,9 +92,12 @@ def history():
     return out
 
 
-def run(data, news, only=None, positions=False):
-    gw = str(min(int(g) for p in data["players"] for g in p["byGw"]))
-    hist_all = history()
+def run(data, news, only=None, positions=False, cut=None, from_last=False, collect=None):
+    """collect: a dict filled with player id -> minutes (starter, plus what he fills in) instead of printing."""
+    gw = str(cut) if cut else str(min(int(g) for p in data["players"] for g in p["byGw"]))
+    if cut not in _HC:
+        _HC[cut] = history(cut)
+    hist_all = _HC[cut]
     fpl_pos_all = {}
     for p in data["players"]:
         fpl_pos_all.setdefault(F._name_key(p.get("fullName") or p["name"]), p["position"])
@@ -154,7 +162,10 @@ def run(data, news, only=None, positions=False):
         score = {i: xm[i] * (1.2 if i in last else 1.0) for i in xm}
         best = {i: max(s, key=s.get) for i, s in share.items()}
         by = {p["id"]: p for p in squad}
-        slots = [MG.get(o.get("role") or "", o.get("role") or "") for o in t["xi"]]
+        if from_last:  # the places of the club's last line-up (a backtest has no team news)
+            slots = [MG.get(v[0], v[0]) for k_, v in (hist[-1] if hist else {}).items() if k_ != "_bench" and not isinstance(v, list)]
+        else:
+            slots = [MG.get(o.get("role") or "", o.get("role") or "") for o in t["xi"]]
         order = ["GK", "RB", "RCB", "CB", "LCB", "LB", "CM", "AM", "RW", "LW", "ST"]
         slots.sort(key=lambda r: order.index(r) if r in order else 99)
         if positions:  # the list of players and their minutes by place, instead of the XI
@@ -297,6 +308,15 @@ def run(data, news, only=None, positions=False):
             if c:
                 fills[k].append((c[0], need[k]))
                 need[k] = 0.0
+        if collect is not None:
+            for k in range(len(slots)):
+                if xi[k] is not None:
+                    collect[xi[k]] = collect.get(xi[k], 0.0) + shown.get(k, xm[xi[k]])
+                for j, g in fills[k]:
+                    collect[j] = collect.get(j, 0.0) + g
+            for i in xm:
+                collect.setdefault(i, 0.0)
+            continue
         print(f"\n## {t['name']}")
         for k, r in enumerate(slots):
             i = xi[k]
