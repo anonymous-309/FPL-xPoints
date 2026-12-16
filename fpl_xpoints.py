@@ -5760,7 +5760,9 @@ def predict_frame(data_dir: Path, seasons: list[str], horizon: int, offline: boo
     if REPLAY_GW:  # what the admin recorded about matches before that deadline
         admin = {"manual": [dict(a, endGw=min(int(a.get("endGw") or a.get("startGw") or 0), first - 1)) for a in admin["manual"] if int(a.get("startGw") or 99) < first],
                  "startOverrides": admin["startOverrides"]}
-    df = beach_skip(mark_injuries(df, log, admin, hurt, covered))
+    # past seasons' injuries and absences (archive/injuries, FotMob squads), as the backtest reads them: before 16 Dec
+    # 2026 the site left them in, so a long injury last season still counted as 0-minute matches
+    df = beach_skip(mark_injuries(historic_absences(df), log, admin, hurt, covered))
     feat = build_features(df, fm_oop)
     model = XPointsModel().fit(feat)
     target = feat[feat["future"]].copy()
