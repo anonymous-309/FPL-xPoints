@@ -940,6 +940,11 @@ def beach_skip(df: pd.DataFrame) -> pd.DataFrame:
     df["beach_skip"] = False
     if not BEACH_FROM_GW:
         return df
+    if os.environ.get("FPL_BEACH_ALL"):  # every match of a finished season's run-in left out, whatever he played
+        past = (df["season"] < CURRENT_SEASON) & ~df["future"] & df["minutes"].notna()
+        df.loc[past & (df["GW"] >= BEACH_FROM_GW), "beach_skip"] = True
+        print(f"Beach rounds (GW{BEACH_FROM_GW}-38 of past seasons) left out: {int(df['beach_skip'].sum())} player-matches")
+        return df
     sk = skipped(df)
     past = (df["season"] < CURRENT_SEASON) & ~df["future"] & df["minutes"].notna()
     o = df[past & ~sk].sort_values(["pid", "season", "kickoff_time", "fixture"])
