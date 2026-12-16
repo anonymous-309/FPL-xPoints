@@ -171,21 +171,23 @@ def run(data, news, only=None, positions=False, cut=None, from_last=False, colle
         if positions:  # the list of players and their minutes by place, instead of the XI
             gw_ = gw
             print(f"\n## {t['name']}\n")
-            print("| Player | xMin | Minutes by place (a match, 38/12) | Good at |")
-            print("|---|---|---|---|")
+            print("| Player | xMin | Usual xMin (no injury) | Status | Minutes by place (a match, 38/12) | Good at |")
+            print("|---|---|---|---|---|---|")
             lr = {}
             for k_, v in (hist[-1] if hist else {}).items():
                 q = find(k_) if k_ != "_bench" else None
                 if q and not isinstance(v, list):
                     lr[q["id"]] = MG.get(v[0], v[0])
-            for p in sorted(squad, key=lambda p: -xm[p["id"]]):
+            for p in sorted(squad, key=lambda p: (-xm[p["id"]], -float(p.get("minUsual") or 0))):
                 i = p["id"]
                 sh = share.get(i, {})
                 tot_ = sum(sh.values())
                 parts = ", ".join(f"{r} {v:.0f} ({v / tot_ * 100:.0f}%)" for r, v in sorted(sh.items(), key=lambda x: -x[1]) if v >= 0.5) if tot_ else "–"
                 gd = sorted({r for r, v in sh.items() if tot_ and round(v / tot_ * 100) >= 30} | ({max(sh, key=sh.get)} if sh else set()) | ({lr[i]} if i in lr else set())) if (sh or i in lr) else []
                 st = "" if fit[i] else " (out)"
-                print(f"| {p['name']}{st} | {xm[i]:.0f} | {parts} | {', '.join(gd) or '–'} |")
+                stt = {"a": "fit", "d": "doubtful", "i": "injured", "s": "suspended", "u": "unavailable", "n": "not eligible"}.get(p.get("status") or "a", p.get("status"))
+                stt += f" ({p['news']})" if p.get("news") else ""
+                print(f"| {p['name']}{st} | {xm[i]:.0f} | {float(p.get('minUsual') or 0):.0f} | {stt} | {parts} | {', '.join(gd) or '–'} |")
             continue
         # places he is good at: 30% or more of his starting minutes (and always his best place)
         good = {i: {r for r, v in sh.items() if round(v / (sum(sh.values()) or 1) * 100) >= 30} | {best[i]} for i, sh in share.items()}  # the % as shown, rounded
