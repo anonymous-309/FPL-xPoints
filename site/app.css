@@ -890,3 +890,13 @@ table.stats thead tr:nth-child(2) th:first-child { z-index: 5; }
 .tn-p b small { color: rgba(255,255,255,.85); font-size: 10.5px; font-weight: 500; }
 .tn-p > b { max-width: 130%; }
 .tn-p .tn-bench span { max-width: 130%; }
+/* Admin, Benchmark tab */
+.bench td, .bench th { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.bench td:nth-child(2), .bench-grid th[scope=row] { text-align: left; }
+.bench small { display: block; color: var(--muted); font-size: 11px; font-weight: 400; }
+.bench tr.bench-ours td, .bench tr.bench-ours th { background: #fff6cc; font-weight: 650; }
+.bench td.bench-best { font-weight: 700; color: #0b6b3a; }
+.bench-grid th[scope=row] { position: sticky; left: 0; background: var(--paper); z-index: 1; }
+.bench-wrap { min-height: 0; max-height: none; }
+.bench:not(.bench-grid) { width: auto; min-width: 520px; }
+.bench td:nth-child(2) { text-align: left; }

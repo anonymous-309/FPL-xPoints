@@ -39,6 +39,7 @@
   <button type="button" role="tab" id="tab-min" aria-controls="panel" aria-selected="false">Minutes</button>
   <button type="button" role="tab" id="tab-pen" aria-controls="penPanel" aria-selected="false">Pen order</button>
   <button type="button" role="tab" id="tab-bak" aria-controls="bakPanel" aria-selected="false">Backups</button>
+  <button type="button" role="tab" id="tab-bench" aria-controls="benchPanel" aria-selected="false">Benchmark</button>
 </div>
 
 <section id="injPanel" class="inj-admin" role="tabpanel" aria-labelledby="tab-abs" hidden>
@@ -113,10 +114,27 @@
   <p class="meta admin-note">About 30 minutes before each deadline the site reloads all its data, then saves a copy of it. Open a gameweek's copy to see the xPoints, Minutes and Team news pages as they were then. Replays rebuild a past gameweek with today's formulas: only the matches played before that deadline and FPL's flags as the injury log saw them then (prices are today's, team news is not replayed).</p>
   <table class="admin-table"><thead><tr><th>Gameweek</th><th>Saved</th><th>Pages</th></tr></thead><tbody id="bakRows"><tr><td colspan="3">Loading…</td></tr></tbody></table>
 </section>
+<section id="benchPanel" class="inj-admin" role="tabpanel" aria-labelledby="tab-bench" hidden>
+  <p class="meta admin-note" id="benchNote"></p>
+  <form id="benchPick" class="filters" autocomplete="off">
+    <label>Measure <select id="benchMetric">
+      <option value="fh">Free Hit points</option><option value="rmse">RMSE</option><option value="mae">MAE</option><option value="ndcg">NDCG@15</option><option value="top">Top 15</option>
+    </select></label>
+    <label>Gameweek <select id="benchGw"></select></label>
+    <label>Total from <select id="benchFrom"></select></label>
+  </form>
+  <p class="meta" id="benchHelp"></p>
+  <div class="wrap bench-wrap"><table class="minutes admin bench" id="benchTable"><thead></thead><tbody></tbody></table></div>
+  <h3>Every gameweek</h3>
+  <p class="meta">The same measure for each gameweek. The best of each gameweek is in bold; the small number under this site's value is its place that week.</p>
+  <div class="wrap bench-wrap"><table class="minutes admin bench bench-grid" id="benchGrid"><thead></thead><tbody></tbody></table></div>
+</section>
+
 <footer>
   <p>Everything saved here applies for everyone, on any browser. After you save, the site rebuilds with the changes in about 10 minutes.</p>
 </footer>
 <script src="admin.js"></script>
+<script src="bench.js"></script>
 <script src="tips.js"></script>
 <script src="nav.js?v=20261202b"></script>
 </body>

@@ -233,10 +233,11 @@
 
   // ---- tabs, sign-in, loading ----
   function showTab(name) {
-    state.tab = ['min', 'pen', 'bak'].includes(name) ? name : 'abs';
+    state.tab = ['min', 'pen', 'bak', 'bench'].includes(name) ? name : 'abs';
     store.set('admin-tab', state.tab);
     if (state.tab === 'bak') loadBackups();
-    [['tab-abs', 'abs', 'injPanel'], ['tab-min', 'min', 'panel'], ['tab-pen', 'pen', 'penPanel'], ['tab-bak', 'bak', 'bakPanel']].forEach(([tab, key, panel]) => {
+    if (state.tab === 'bench' && window.loadBench) window.loadBench();
+    [['tab-abs', 'abs', 'injPanel'], ['tab-min', 'min', 'panel'], ['tab-pen', 'pen', 'penPanel'], ['tab-bak', 'bak', 'bakPanel'], ['tab-bench', 'bench', 'benchPanel']].forEach(([tab, key, panel]) => {
       $(tab).setAttribute('aria-selected', String(state.tab === key));
       $(tab).tabIndex = state.tab === key ? 0 : -1;
       $(panel).hidden = state.tab !== key;
@@ -285,7 +286,7 @@
     $(`${kind}Team`).addEventListener('change', () => pickList(kind));
     form.addEventListener('submit', (e) => e.preventDefault());
   });
-  [['tab-abs', 'abs'], ['tab-min', 'min'], ['tab-pen', 'pen'], ['tab-bak', 'bak']].forEach(([id, name]) => $(id).addEventListener('click', () => showTab(name)));
+  [['tab-abs', 'abs'], ['tab-min', 'min'], ['tab-pen', 'pen'], ['tab-bak', 'bak'], ['tab-bench', 'bench']].forEach(([id, name]) => $(id).addEventListener('click', () => showTab(name)));
   // the saved copies before each deadline (archive/index.json, written when the site is built)
   function loadBackups() {
     fetch('archive/index.json', { cache: 'no-cache' }).then((r) => (r.ok ? r.json() : [])).catch(() => []).then((list) => {
@@ -302,7 +303,7 @@
   }
   $('tabs').addEventListener('keydown', (e) => {
     if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
-    const keys = ['abs', 'min', 'pen', 'bak'];
+    const keys = ['abs', 'min', 'pen', 'bak', 'bench'];
     const i = (keys.indexOf(state.tab) + (e.key === 'ArrowRight' ? 1 : keys.length - 1)) % keys.length;
     showTab(keys[i]);
     $(`tab-${keys[i]}`).focus();
@@ -312,7 +313,7 @@
     if (await sha256($('pass').value) === PASS) { store.set('admin-open', '1', sessionStorage); openPanel(); } else { fail('Wrong password.'); $('pass').value = ''; }
   });
   $('tokenForm').addEventListener('submit', (e) => { e.preventDefault(); store.set(TOKEN_KEY, $('token').value.trim()); $('token').value = ''; openPanel(); });
-  $('forget').addEventListener('click', () => { store.del(TOKEN_KEY); ['panel', 'injPanel', 'penPanel', 'bakPanel', 'tabs', 'refreshBox'].forEach((id) => { $(id).hidden = true; }); $('tokenForm').hidden = false; });
+  $('forget').addEventListener('click', () => { store.del(TOKEN_KEY); ['panel', 'injPanel', 'penPanel', 'bakPanel', 'benchPanel', 'tabs', 'refreshBox'].forEach((id) => { $(id).hidden = true; }); $('tokenForm').hidden = false; });
   // Fresh FPL data (team news, prices, minutes, fixtures) now, without waiting for the schedule.
   $('refresh').addEventListener('click', async () => {
     const ok = await commit(REFRESH_API, {}, () => ({ requestedAt: new Date().toISOString() }), 'Admin: update the site now', 'refreshStatus');
