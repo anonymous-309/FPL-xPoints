@@ -533,9 +533,6 @@ def ai_minutes(keys: np.ndarray, mins: np.ndarray, matches: np.ndarray, reds: np
     prev = object()
     for i, (k, v, n, r, b) in enumerate(zip(keys, mins, matches, reds, banned)):
         if k != prev:
-            if os.environ.get("FPL_DEBUG_KEY") == prev:
-                print("DBG raw", ",".join("out" if m < 0 else str(int(round(m))) for m in raw))
-                print("DBG hist", ",".join(str(int(round(m))) for m in hist))
             hist, raw, ban_left, prev = [], [], 0, k
         out[i] = ai_minute_detail(hist) + ai_minute_on_return(hist)
         m60[i] = (ai_minutes_60(hist), ai_minutes_60_on_return(hist), ai_minutes_short(hist))
@@ -2107,13 +2104,14 @@ def likely_xi(squad: list[dict], lineup: dict | None, gw: int, club: str | None 
     def find(name):
         n = _name_key(name)
         for test in (lambda p: full(p) == n, lambda p: _name_key(p["name"]) == n, lambda p: set(n.split()) <= set(full(p).split()),
-                     lambda p: set(_name_key(p["name"]).split()) <= set(n.split()), lambda p: n.split()[-1] == full(p).split()[-1]):
+                     lambda p: set(_name_key(p["name"]).split()) <= set(n.split()) and n.split()[-1] in full(p).split(),
+                     lambda p: n.split()[-1] == full(p).split()[-1], lambda p: n.split()[-1] in full(p).split()):  # "Yeremi Pino" is Yeremy Pino Santos
             hit = [p for p in squad if test(p)]
             if len(hit) == 1:
                 return hit[0]
-        # spelling differs (Yeremi / Yeremy): closest short name to any word of his name
+        # spelling differs: the closest whole name or surname (not any one word: "Gabriel Martinelli" is not Gabriel)
         import difflib
-        best = max(((max(difflib.SequenceMatcher(None, _name_key(p["name"]), w).ratio() for w in n.split() + [n]), p) for p in squad), key=lambda x: x[0], default=(0, None))
+        best = max(((max(difflib.SequenceMatcher(None, a, b).ratio() for a in (_name_key(p["name"]), full(p), full(p).split()[-1]) for b in (n, n.split()[-1])), p) for p in squad), key=lambda x: x[0], default=(0, None))
         return best[1] if best[0] >= 0.8 else None
 
     row = lambda p, x, y, new, was=None: {"name": p["name"], "pos": p["position"], "xmin": round(xmin(p)), "x": x, "y": y, "new": new, "for": was}
@@ -3693,8 +3691,6 @@ def historic_absences(df: pd.DataFrame, folder: Path = INJURY_ARCHIVE) -> pd.Dat
                 rows = s[(s["fixture"] == f) & (s["was_home"] == home)]
                 for u in m.get(side) or []:
                     i = _one_web(u.get("name"), rows, web)
-                    if "Guimar" in str(u.get("name")):
-                        print("DBG unav", season, m["round"], m["home"], m["away"], "->", i, list(rows["name"])[:30])
                     if i is not None:
                         df.at[i, "hist_out"] = True
                         inj.at[i] = inj.at[i] or ((u.get("unavailability") or {}).get("type") == "injury")
@@ -3733,10 +3729,6 @@ def historic_absences(df: pd.DataFrame, folder: Path = INJURY_ARCHIVE) -> pd.Dat
     prev_inj = (out & inj.loc[order]).groupby(pid.to_numpy()).shift(1).fillna(False).astype(bool)
     df.loc[order, "hist_back"] = (prev_inj & ~out).to_numpy()
     df["hist_skip"] = (df["hist_out"] & (df["minutes"].fillna(0) == 0)) | (hurt & ~df["hist_out"])
-    _k = os.environ.get("FPL_DEBUG_KEY")
-    if _k:
-        for _, r in df[(df["pid"] == _k)].sort_values("kickoff_time").iterrows():
-            print("DBG row", r["season"], r["GW"], r["kickoff_time"], r.get("name"), r["minutes"], bool(r["hist_out"]), bool(r["hist_skip"]))
     # Back from an injury absence, the site's return rule: his share of usual minutes by days out and days since his
     # first match back (hist_ret, what was known before each match), and his recovery matches under his usual minutes
     # from before the injury left out of the formula, until he plays his usual minutes again (as the site does).
@@ -5768,7 +5760,9 @@ def predict_frame(data_dir: Path, seasons: list[str], horizon: int, offline: boo
     if REPLAY_GW:  # what the admin recorded about matches before that deadline
         admin = {"manual": [dict(a, endGw=min(int(a.get("endGw") or a.get("startGw") or 0), first - 1)) for a in admin["manual"] if int(a.get("startGw") or 99) < first],
                  "startOverrides": admin["startOverrides"]}
-    df = beach_skip(mark_injuries(df, log, admin, hurt, covered))
+    # past seasons' injuries and absences (archive/injuries, FotMob squads), as the backtest reads them: before 16 Dec
+    # 2026 the site left them in, so a long injury last season still counted as 0-minute matches
+    df = beach_skip(mark_injuries(historic_absences(df), log, admin, hurt, covered))
     feat = build_features(df, fm_oop)
     model = XPointsModel().fit(feat)
     target = feat[feat["future"]].copy()
