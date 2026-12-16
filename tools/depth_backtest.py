@@ -73,3 +73,8 @@ for lab, m in (("all", np.ones(len(a), bool)), ("played or predicted 1+", (a[:, 
 for g in range(6, 15):
     m = (a[:, 0] == g) & ((a[:, 1] >= 1) | (a[:, 2] >= 1) | (a[:, 3] >= 1))
     print(f"R GW{g} | xMin {rm(a[m, 1] - a[m, 3]):.2f} | depth {rm(a[m, 2] - a[m, 3]):.2f}")
+# where the two differ: unchanged (depth = xMin), cut to 0, lowered, raised
+x, d, r = a[:, 1], a[:, 2], a[:, 3]
+for lab, m in (("same", np.isclose(d, x, atol=0.5)), ("cut to 0", (d < 0.5) & (x >= 0.5)), ("lowered", (d >= 0.5) & (d < x - 0.5)), ("raised", d > x + 0.5)):
+    if m.any():
+        print(f"R part {lab} | n {m.sum()} | mean xMin {x[m].mean():.1f} depth {d[m].mean():.1f} real {r[m].mean():.1f} | sq err sum xMin {np.sum((x[m]-r[m])**2)/1e3:.0f}k depth {np.sum((d[m]-r[m])**2)/1e3:.0f}k")
