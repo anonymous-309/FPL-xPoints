@@ -12,4 +12,5 @@ jobs:
       - run: pip install -r requirements.txt
       - run: |
           curl -s https://anonymous-309.github.io/FPL-xPoints/data.json > /tmp/d.json
-          python tools/depth_backtest.py /tmp/d.json 2>&1 | grep -v Warning | grep "^R \|Error\|Trace\|line "
+          mkdir -p /tmp/gws; for g in 6 7 8 9 10 11 12 13 14; do curl -sf https://raw.githubusercontent.com/vaastav/Fantasy-Premier-League/master/data/2026-27/gws/gw$g.csv -o /tmp/gws/gw$g.csv || echo "R no gw$g"; done
+          python tools/depth_backtest.py /tmp/d.json /tmp/gws 2>&1 | grep -v Warning | grep "^R \|Error\|Trace\|line "

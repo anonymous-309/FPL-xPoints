@@ -21,6 +21,19 @@ for p in live["players"]:
     for g, ms in by.items():
         if len(ms) == 1:
             real[(p["id"], g)] = ms[0]
+own = None  # (player id, gw) -> share of teams, when the gameweek files are given
+if len(sys.argv) > 2:
+    import pandas as pd
+    own = {}
+    for g in range(6, 15):
+        f = Path(sys.argv[2]) / f"gw{g}.csv"
+        if not f.exists():
+            continue
+        df = pd.read_csv(f).drop_duplicates("element")
+        tot = df["selected"].sum() / 15
+        for e, sv in zip(df["element"], df["selected"]):
+            own[(int(e), g)] = sv / tot
+    print(f"R ownership rows {len(own)}")
 names = json.load(gzip.open(ROOT / "archive/2026-27/gw14/team_news.json.gz"))
 A = ROOT / "archive" / "2026-27"
 rows = []
@@ -37,6 +50,8 @@ for g in range(6, 15):
         if k not in real or p["id"] not in got:
             continue
         x = float((p["byGw"].get(str(g)) or {}).get("xmin") or 0)
+        if own is not None and own.get(k, 0) < 0.01:
+            continue
         rows.append((g, x, got[p["id"]], real[k], p["position"]))
 a = np.array([(r[0], r[1], r[2], r[3]) for r in rows])
 rm = lambda e: float(np.sqrt(np.mean(e ** 2)))
