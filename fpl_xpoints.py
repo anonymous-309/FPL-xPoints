@@ -3693,6 +3693,8 @@ def historic_absences(df: pd.DataFrame, folder: Path = INJURY_ARCHIVE) -> pd.Dat
                 rows = s[(s["fixture"] == f) & (s["was_home"] == home)]
                 for u in m.get(side) or []:
                     i = _one_web(u.get("name"), rows, web)
+                    if "Guimar" in str(u.get("name")):
+                        print("DBG unav", season, m["round"], m["home"], m["away"], "->", i, list(rows["name"])[:30])
                     if i is not None:
                         df.at[i, "hist_out"] = True
                         inj.at[i] = inj.at[i] or ((u.get("unavailability") or {}).get("type") == "injury")
@@ -3731,6 +3733,10 @@ def historic_absences(df: pd.DataFrame, folder: Path = INJURY_ARCHIVE) -> pd.Dat
     prev_inj = (out & inj.loc[order]).groupby(pid.to_numpy()).shift(1).fillna(False).astype(bool)
     df.loc[order, "hist_back"] = (prev_inj & ~out).to_numpy()
     df["hist_skip"] = (df["hist_out"] & (df["minutes"].fillna(0) == 0)) | (hurt & ~df["hist_out"])
+    _k = os.environ.get("FPL_DEBUG_KEY")
+    if _k:
+        for _, r in df[(df["pid"] == _k)].sort_values("kickoff_time").iterrows():
+            print("DBG row", r["season"], r["GW"], r["kickoff_time"], r.get("name"), r["minutes"], bool(r["hist_out"]), bool(r["hist_skip"]))
     # Back from an injury absence, the site's return rule: his share of usual minutes by days out and days since his
     # first match back (hist_ret, what was known before each match), and his recovery matches under his usual minutes
     # from before the injury left out of the formula, until he plays his usual minutes again (as the site does).
