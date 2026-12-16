@@ -940,11 +940,6 @@ def beach_skip(df: pd.DataFrame) -> pd.DataFrame:
     df["beach_skip"] = False
     if not BEACH_FROM_GW:
         return df
-    if os.environ.get("FPL_BEACH_ALL"):  # every match of a finished season's run-in left out, whatever he played
-        past = (df["season"] < CURRENT_SEASON) & ~df["future"] & df["minutes"].notna()
-        df.loc[past & (df["GW"] >= BEACH_FROM_GW), "beach_skip"] = True
-        print(f"Beach rounds (GW{BEACH_FROM_GW}-38 of past seasons) left out: {int(df['beach_skip'].sum())} player-matches")
-        return df
     sk = skipped(df)
     past = (df["season"] < CURRENT_SEASON) & ~df["future"] & df["minutes"].notna()
     o = df[past & ~sk].sort_values(["pid", "season", "kickoff_time", "fixture"])
@@ -2971,6 +2966,19 @@ DC_TEAM_PRIOR = os.environ.get("FPL_DC_TEAM", "0") != "0"  # pad with his club's
 K_DC_TEAM = float(os.environ.get("FPL_K_DC_TEAM", "5"))
 
 
+class _NoDampGoals:
+    """Goal rate with the first input (his log baseline) as a fixed offset (weight 1), the others learnt."""
+    def __init__(self, train, target, feats):
+        self.feats, self.base, self.rest = feats, feats[0], feats[1:]
+        d = train[train["minutes"] > 0]
+        e = (d["minutes"] / 90).to_numpy() * np.exp(d[self.base].to_numpy(float))
+        self.m = _glm().fit(d[self.rest], d[target].fillna(0).to_numpy() / e, poissonregressor__sample_weight=e)
+        print(f"Goals without damping: baseline weight fixed at 1")
+
+    def predict(self, X):
+        return np.exp(X[self.base].to_numpy(float)) * self.m.predict(X[self.rest])
+
+
 def _fit_rate(train: pd.DataFrame, target: str, feats: list[str], cards: bool = False):
     d = train[train["minutes"] > 0]
     e = d["minutes"] / 90  # (cards too: fitted in proportion to minutes, the extra for short matches is added when predicting)
@@ -3149,6 +3157,8 @@ class XPointsModel:
         # the first GWs of the data have no position priors or player history yet
         train = train[train["t"] >= train["t"].min() + BURN_IN_GWS]
         self.rates = {k: _fit_rate(train, tgt, f, k == "yellow") for k, (tgt, f) in GLMS.items()}
+        if os.environ.get("FPL_GOAL_NODAMP"):  # experiment: his goal baseline with weight 1 (no damping toward average)
+            self.rates["goals"] = _NoDampGoals(train, GLMS["goals"][0], GLMS["goals"][1])
         self.rate_real = None
         if REAL_SPLIT and "real_a" in train:
             rt = train[train["real_a"].notna()]
