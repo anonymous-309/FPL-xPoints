@@ -1,10 +1,30 @@
 name: Data check
 on: workflow_dispatch
+permissions:
+  actions: read
+  contents: read
 jobs:
+  season:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: pip install numpy pandas
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: d-base-*
+          path: dumps
+          merge-multiple: true
+          run-id: 49741093895
+          github-token: ${{ github.token }}
+      - run: |
+          curl -s https://anonymous-309.github.io/FPL-xPoints/data.json > /tmp/d.json
+          python tools/gwreview.py season /tmp/d.json dumps/base
   backtest:
     runs-on: ubuntu-latest
     strategy:
-      fail-fast: false
       matrix:
         seasons: ["2023-24 2024-25 2025-26", "2023-24 2024-25"]
     steps:
@@ -19,5 +39,5 @@ jobs:
           path: fpl_data/20*
           key: fpl-history-v1
       - run: python fpl_xpoints.py download
-      - run: FPL_PRED_DUMP=/tmp/pred.pkl PYTHONWARNINGS=ignore python fpl_xpoints.py backtest --seasons ${{ matrix.seasons }} > bt.txt 2>&1; grep "^R \|Traceback\|Error" bt.txt; tail -3 bt.txt
-      - run: PYTHONWARNINGS=ignore python tools/haul.py /tmp/pred.pkl
+      - run: FPL_PRED_DUMP=/tmp/pred.pkl PYTHONWARNINGS=ignore python fpl_xpoints.py backtest --seasons ${{ matrix.seasons }} > bt.txt 2>&1; tail -2 bt.txt
+      - run: s="${{ matrix.seasons }}"; PYTHONWARNINGS=ignore python tools/gwreview.py bt /tmp/pred.pkl "${s##* }"
