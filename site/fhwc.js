@@ -13,12 +13,12 @@
   const when = (t) => (t === 'replay' ? 'replay' : new Date(t).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }));
   const entries = () => Object.values(log.entries).sort((a, b) => b.gw - a.gw);
   const num = (t) => el('td', { className: 'num', textContent: t });
-  // the gameweek's match(es) for a player, home side first ("LEE v FUL"); data.json gives the opponent, upper case at home
+  // the gameweek's match(es) for a player, his club first: "LEE vs FUL" at home, "new vs BRE" away (data.json: opponent upper case when he is at home)
   const match = (id, g) => {
     const opp = (fx[id] || {})[g], team = name(id).team;
     if (!opp) return '';
     if (!opp.length) return 'no match';
-    return opp.map((o) => (o === o.toUpperCase() ? `${team} v ${o}` : `${o.toUpperCase()} v ${team}`)).join(', ');
+    return opp.map((o) => (o === o.toUpperCase() ? `${team} vs ${o}` : `${team.toLowerCase()} vs ${o.toUpperCase()}`)).join(', ');
   };
 
   function summary() {
