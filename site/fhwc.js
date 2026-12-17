@@ -5,7 +5,7 @@
   const el = (tag, props, ...kids) => { const n = Object.assign(document.createElement(tag), props || {}); n.append(...kids.filter((k) => k !== null && k !== undefined && k !== '')); return n; };
   const f1 = (x) => (x === null || x === undefined ? '–' : Number(x).toFixed(1));
   const has = (x) => x !== null && x !== undefined;
-  let log = null, tab = 'fh';
+  let log = null, tab = 'fh', fx = {};
   const name = (id) => (log.names[id] || { name: id, team: '', pos: '' });
   const table = (head, rows) => el('div', { className: 'wrap fh-wrap' }, el('table', { className: 'fh-table' },
     el('thead', {}, el('tr', {}, ...head.map((h) => el('th', { scope: 'col', textContent: h })))), el('tbody', {}, ...rows)));
@@ -13,6 +13,13 @@
   const when = (t) => (t === 'replay' ? 'replay' : new Date(t).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }));
   const entries = () => Object.values(log.entries).sort((a, b) => b.gw - a.gw);
   const num = (t) => el('td', { className: 'num', textContent: t });
+  // the gameweek's match(es) for a player, home side first ("LEE v FUL"); data.json gives the opponent, upper case at home
+  const match = (id, g) => {
+    const opp = (fx[id] || {})[g], team = name(id).team;
+    if (!opp) return '';
+    if (!opp.length) return 'no match';
+    return opp.map((o) => (o === o.toUpperCase() ? `${team} v ${o}` : `${o.toUpperCase()} v ${team}`)).join(', ');
+  };
 
   function summary() {
     if (tab === 'fh') {
@@ -35,11 +42,12 @@
   // one gameweek's 15: starters then bench, with xPts and the real points
   function weekRows(w) {
     const line = (id, k, bench) => {
+      const m = match(id, w.gw);
       const n = name(id), pts = w.playerPts ? w.playerPts[id] : undefined, mins = w.playerMins ? w.playerMins[id] : undefined;
       const tag = id === w.cap ? ' (C)' : id === w.vice ? ' (V)' : '';
       const sub = (w.subs || []).includes(id) ? ' ↑ came on' : mins === 0 && !bench ? ' ✕ did not play' : '';
       return el('tr', { className: bench ? 'bench' : '' }, el('td', { textContent: bench ? (k === 0 ? 'GK2' : `Sub ${k}`) : n.pos }),
-        el('td', {}, el('b', { textContent: n.name + tag }), el('small', { textContent: ` ${n.team}${sub}` })),
+        el('td', {}, el('b', { textContent: n.name + tag }), el('small', { textContent: ` ${m || n.team}${sub}` })),
         num(f1(w.xp ? w.xp[id] : undefined)), num(has(pts) ? pts : '–'));
     };
     return w.xi.map((id) => line(id, 0, false)).concat(w.bench.map((id, k) => line(id, k, true)));
@@ -81,6 +89,16 @@
     $('gw-label').textContent = tab === 'fh' ? 'Gameweek' : 'Wildcard from';
     draw();
   }));
+  // each player's opponents by gameweek: played ones from seasonGw, upcoming ones from byGw
+  fetch('data.json', { cache: 'no-cache' }).then((r) => r.json()).then((d) => {
+    (d.players || []).forEach((p) => {
+      const m = {};
+      (p.seasonGw || []).forEach((r) => { (m[r[0]] = m[r[0]] || []).push(r[1]); });
+      Object.entries(p.byGw || {}).forEach(([g, v]) => { if (!m[g] && v && v.opp) m[g] = v.opp; });
+      fx[p.id] = m;
+    });
+    if (log) draw();
+  }).catch(() => {});
   fetch('fhwc_log.json', { cache: 'no-cache' }).then((r) => { if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.json(); }).then((d) => {
     log = d;
     const gws = Object.keys(log.entries).map(Number).sort((a, b) => b - a);

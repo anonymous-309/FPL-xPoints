@@ -33,7 +33,7 @@
     const list = rows().map((p) => ({ p, sum: summary(p) })).sort((a, b) => better(a.sum, b.sum));
     $('benchTable').tHead.replaceChildren(el('tr', {}, el('th', { scope: 'col', textContent: 'Rank' }), el('th', { scope: 'col', textContent: 'Provider' }),
       el('th', { scope: 'col', textContent: total + span })));
-    $('benchTable').tBodies[0].replaceChildren(...list.map((x, i) => el('tr', { className: x.p.ours ? 'bench-ours' : '' },
+    $('benchTable').tBodies[0].replaceChildren(...list.map((x, i) => el('tr', { className: x.p.ours ? 'bm-ours' : '' },
       el('td', {}, i < 3 ? el('span', { className: `medal m${i + 1}`, textContent: String(i + 1) }) : String(i + 1)), el('td', { textContent: x.p.name }), el('td', { textContent: fmt(m, x.sum, 4) }))));
     // every gameweek in the range
     const gws = Array.from({ length: state.to - state.from + 1 }, (_, i) => state.from + i);
@@ -42,11 +42,11 @@
     $('benchGrid').tHead.replaceChildren(el('tr', {}, el('th', { scope: 'col', textContent: 'Provider' }), ...gws.map((k) => el('th', { scope: 'col', textContent: `GW${k}` })),
       el('th', { scope: 'col', textContent: total + span })));
     const live = data.ours.liveFh || [];
-    $('benchGrid').tBodies[0].replaceChildren(...all.map((p) => el('tr', { className: p.ours ? 'bench-ours' : '' },
+    $('benchGrid').tBodies[0].replaceChildren(...all.map((p) => el('tr', { className: p.ours ? 'bm-ours' : '' },
       el('th', { scope: 'row', textContent: p.name }),
       ...gws.map((k, j) => {
         const v = p[m][k - 1];
-        const td = el('td', { className: v === best[j] ? 'bench-best' : '' }, fmt(m, v));
+        const td = el('td', { className: v === best[j] ? 'bm-best' : '' }, fmt(m, v));
         if (p.ours) td.append(el('small', { textContent: `#${1 + all.filter((q) => better(q[m][k - 1], v) < 0).length}${m === 'fh' && live.includes(k) ? ' · live' : ''}` }));
         return td;
       }),
