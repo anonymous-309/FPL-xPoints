@@ -14,64 +14,56 @@
     top: 'Share of the real top 15 point scorers that were in the predicted top 15 (every player with a fixture). Higher is better.',
   };
   let data = null;
-  const state = { metric: 'fh', gw: 0, from: 1 };
+  const state = { metric: 'fh', from: 1, to: 1 };
 
   const fmt = (m, v, d = 3) => (v == null || Number.isNaN(v) ? '–' : m === 'fh' ? String(Math.round(v)) : m === 'top' && d === 3 ? `${Math.round(v * 15)}/15` : v.toFixed(d));
   const rows = () => data.providers.concat([Object.assign({ ours: true }, data.ours)]).filter((p) => Array.isArray(p[state.metric]));
   const summary = (p) => {
-    const v = p[state.metric].slice(state.from - 1, data.gws);
+    const v = p[state.metric].slice(state.from - 1, state.to);
     const s = v.reduce((a, b) => a + b, 0);
     return state.metric === 'fh' ? s : s / v.length;
   };
   const better = (a, b) => (HIGH[state.metric] ? b - a : a - b);
 
   function render() {
-    const m = state.metric, g = state.gw;
+    const m = state.metric;
     $('benchHelp').textContent = HELP[m];
-    const list = rows().map((p) => ({ p, gwv: p[m][g - 1], sum: summary(p) })).sort((a, b) => better(a.sum, b.sum));
     const total = m === 'fh' ? 'Total' : 'Average';
-    const span = state.from > 1 ? ` GW${state.from}-${data.gws}` : '';
+    const span = state.from === state.to ? ` GW${state.from}` : ` GW${state.from}-${state.to}`;
+    const list = rows().map((p) => ({ p, sum: summary(p) })).sort((a, b) => better(a.sum, b.sum));
     $('benchTable').tHead.replaceChildren(el('tr', {}, el('th', { scope: 'col', textContent: 'Rank' }), el('th', { scope: 'col', textContent: 'Provider' }),
-      el('th', { scope: 'col', textContent: `GW${g}` }), el('th', { scope: 'col', textContent: total + span })));
-    const gwRank = (v) => 1 + list.filter((x) => better(x.gwv, v) < 0).length;
-    $('benchTable').tBodies[0].replaceChildren(...list.map((x, i) => {
-      const liveFh = m === 'fh' && x.p.ours && (data.ours.liveFh || []).includes(g);
-      const tr = el('tr', { className: x.p.ours ? 'bench-ours' : '' },
-        el('td', { textContent: String(i + 1) }),
-        el('td', { textContent: x.p.name }),
-        el('td', {}, fmt(m, x.gwv), el('small', { textContent: `#${gwRank(x.gwv)}${x.p.ours ? (liveFh ? ' · live' : ' · replay') : ''}` })),
-        el('td', { textContent: fmt(m, x.sum, 4) }));
-      return tr;
-    }));
-    // every gameweek
-    const gws = Array.from({ length: data.gws }, (_, i) => i + 1);
-    const all = rows().sort((a, b) => better(summary(a), summary(b)));
+      el('th', { scope: 'col', textContent: total + span })));
+    $('benchTable').tBodies[0].replaceChildren(...list.map((x, i) => el('tr', { className: x.p.ours ? 'bench-ours' : '' },
+      el('td', { textContent: String(i + 1) }), el('td', { textContent: x.p.name }), el('td', { textContent: fmt(m, x.sum, 4) }))));
+    // every gameweek in the range
+    const gws = Array.from({ length: state.to - state.from + 1 }, (_, i) => state.from + i);
+    const all = list.map((x) => x.p);
     const best = gws.map((k) => all.map((p) => p[m][k - 1]).reduce((a, b) => (better(a, b) <= 0 ? a : b)));
     $('benchGrid').tHead.replaceChildren(el('tr', {}, el('th', { scope: 'col', textContent: 'Provider' }), ...gws.map((k) => el('th', { scope: 'col', textContent: `GW${k}` })),
       el('th', { scope: 'col', textContent: total + span })));
+    const live = data.ours.liveFh || [];
     $('benchGrid').tBodies[0].replaceChildren(...all.map((p) => el('tr', { className: p.ours ? 'bench-ours' : '' },
       el('th', { scope: 'row', textContent: p.name }),
-      ...gws.map((k) => {
+      ...gws.map((k, j) => {
         const v = p[m][k - 1];
-        const td = el('td', { className: v === best[k - 1] ? 'bench-best' : '' }, fmt(m, v));
-        if (p.ours) td.append(el('small', { textContent: `#${1 + all.filter((q) => better(q[m][k - 1], v) < 0).length}` }));
+        const td = el('td', { className: v === best[j] ? 'bench-best' : '' }, fmt(m, v));
+        if (p.ours) td.append(el('small', { textContent: `#${1 + all.filter((q) => better(q[m][k - 1], v) < 0).length}${m === 'fh' && live.includes(k) ? ' · live' : ''}` }));
         return td;
       }),
       el('td', { textContent: fmt(m, summary(p), 4) }))));
   }
 
   function setup() {
-    const opts = (id, first) => $(id).replaceChildren(...Array.from({ length: data.gws }, (_, i) => el('option', { value: String(i + 1), textContent: i === 0 && first ? first : `GW${i + 1}` })));
-    opts('benchGw');
-    opts('benchFrom', 'Full season');
-    Array.from($('benchFrom').options).forEach((o, i) => { if (i) o.textContent = `From GW${i + 1}`; });
-    state.gw = data.gws;
-    $('benchGw').value = String(state.gw);
+    const opts = (id) => $(id).replaceChildren(...Array.from({ length: data.gws }, (_, i) => el('option', { value: String(i + 1), textContent: `GW${i + 1}` })));
+    opts('benchFrom');
+    opts('benchTo');
+    state.to = data.gws;
+    $('benchTo').value = String(state.to);
     const live = (data.ours.liveFh || []).map((g) => `GW${g}`).join(' and ');
     $('benchNote').textContent = `Other models: FPL Bench (fplbench.com), read on ${data.fetched}; each gameweek is worked out from its "From gameweek" totals and averages, so RMSE, MAE and NDCG may be off by about 0.005. This site: Free Hit ${live ? `${live} as picked before the deadline, the rest ` : ''}from replays (today's formulas, only what was known before each deadline, today's prices); the other measures from replays for every gameweek. FPL Bench collects each model's predictions within 24 hours of the deadline.`;
     $('benchMetric').addEventListener('change', (e) => { state.metric = e.target.value; render(); });
-    $('benchGw').addEventListener('change', (e) => { state.gw = +e.target.value; render(); });
-    $('benchFrom').addEventListener('change', (e) => { state.from = +e.target.value; render(); });
+    $('benchFrom').addEventListener('change', (e) => { state.from = +e.target.value; if (state.to < state.from) { state.to = state.from; $('benchTo').value = String(state.to); } render(); });
+    $('benchTo').addEventListener('change', (e) => { state.to = +e.target.value; if (state.from > state.to) { state.from = state.to; $('benchFrom').value = String(state.from); } render(); });
     $('benchPick').addEventListener('submit', (e) => e.preventDefault());
     render();
   }

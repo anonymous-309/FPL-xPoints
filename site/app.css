@@ -900,3 +900,6 @@ table.stats thead tr:nth-child(2) th:first-child { z-index: 5; }
 .bench-wrap { min-height: 0; max-height: none; }
 .bench:not(.bench-grid) { width: auto; min-width: 520px; }
 .bench td:nth-child(2) { text-align: left; }
+.bench-grid td, .bench-grid thead th { padding: 6px 10px; text-align: right; }
+.bench-grid thead th:first-child { text-align: left; }
+.bench-wrap:has(> .bench:not(.bench-grid)) { width: fit-content; max-width: 100%; }
