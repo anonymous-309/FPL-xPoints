@@ -890,3 +890,22 @@ table.stats thead tr:nth-child(2) th:first-child { z-index: 5; }
 .tn-p b small { color: rgba(255,255,255,.85); font-size: 10.5px; font-weight: 500; }
 .tn-p > b { max-width: 130%; }
 .tn-p .tn-bench span { max-width: 130%; }
+/* Admin, Benchmark tab */
+.bm-wrap { overflow-x: auto; background: var(--paper); border: 1px solid var(--line); border-radius: 10px; -webkit-overflow-scrolling: touch; }
+.bm-rank-wrap { max-width: 560px; }
+.bm { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; font-size: 14px; }
+.bm th, .bm td { height: auto; padding: 9px 12px; border-bottom: 1px solid var(--line); text-align: right; white-space: nowrap; line-height: 1.25; }
+.bm thead th { position: sticky; top: 0; background: var(--paper); color: var(--muted); font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .03em; border-bottom: 2px solid var(--line); }
+.bm tbody tr:last-child td, .bm tbody tr:last-child th { border-bottom: 0; }
+.bm small { display: block; color: var(--muted); font-size: 11px; font-weight: 400; }
+.bm-rank td:first-child, .bm-rank th:first-child { width: 3.2em; text-align: center; color: var(--muted); }
+.bm-rank td:nth-child(2), .bm-rank th:nth-child(2) { text-align: left; width: 100%; white-space: normal; }
+.bm-rank td:last-child { font-weight: 650; font-size: 15px; }
+.bm-rank .medal { display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; color: #1b1b1b; font-weight: 700; font-size: 12px; }
+.bm-rank .m1 { background: #f5c542; } .bm-rank .m2 { background: #cfd6dc; } .bm-rank .m3 { background: #e0a26b; }
+.bm tr.bm-ours td, .bm tr.bm-ours th { background: #fff3c4; font-weight: 700; color: var(--ink, #14281d); }
+.bm td.bm-best { font-weight: 700; color: #0b6b3a; }
+.bm-grid th[scope=row] { position: sticky; left: 0; z-index: 1; background: var(--paper); text-align: left; font-weight: 600; box-shadow: 1px 0 0 var(--line); }
+.bm-grid thead th:first-child { left: 0; z-index: 2; text-align: left; }
+.bm-grid td:last-child, .bm-grid thead th:last-child { font-weight: 650; border-left: 1px solid var(--line); }
+@media (max-width: 600px) { .bm th, .bm td { padding: 8px 8px; } .bm { font-size: 13.5px; } }
