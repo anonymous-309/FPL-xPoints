@@ -1,64 +1,12 @@
 name: Data check
 on: workflow_dispatch
 jobs:
-  backtest:
-    runs-on: ubuntu-latest
-    strategy:
-      fail-fast: false
-      matrix:
-        a: ["0", "1"]
-        seasons: ["2023-24 2024-25 2025-26", "2023-24 2024-25"]
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.13"
-          cache: pip
-      - run: pip install -r requirements.txt
-      - uses: actions/cache/restore@v4
-        with:
-          path: fpl_data/20*
-          key: fpl-history-v1
-      - run: python fpl_xpoints.py download
-      - run: |
-          FPL_ADDED_SEASON=${{ matrix.a }} PYTHONWARNINGS=ignore python fpl_xpoints.py backtest --seasons ${{ matrix.seasons }} > bt.txt 2>&1 || tail -20 bt.txt
-          s="${{ matrix.seasons }}"; t="A${{ matrix.a }} ${s##* }"
-          grep "^Average |" bt.txt | tail -1 | sed "s/^/R $t | /"
-          grep "xPoints (xMin) against" bt.txt | tail -1 | sed "s/^/R $t | /"
-  site:
+  check:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.13"
-          cache: pip
       - run: pip install -r requirements.txt
-      - uses: actions/cache/restore@v4
-        with:
-          path: fpl_data/20*
-          key: fpl-history-v1
-      - uses: actions/cache/restore@v4
-        with:
-          path: |
-            fpl_data/api_cache/fotmob
-            fpl_data/api_cache/espn
-          key: fotmob-none
-          restore-keys: fotmob-
-      - run: python fpl_xpoints.py download
-      - run: |
-          PYTHONWARNINGS=ignore python fpl_xpoints.py site --out _site > site.txt 2>&1 || tail -30 site.txt
-          tail -2 site.txt | sed "s/^/R site | /"
-          python -c "
-          import json; d=json.load(open('_site/data.json')); g=str(min(int(k) for p in d['players'] for k in p['byGw']))
-          for n in ('Haaland','Salah','Saka','Gyökeres','Merino','Ekitiké'):
-              p=[x for x in d['players'] if x['name']==n]
-              if p: print('R xp', n, g, round(p[0]['byGw'][g].get('xpts') or 0,2), round(p[0]['byGw'][g].get('xmin') or 0,1))
-          "
-          curl -s https://anonymous-309.github.io/FPL-xPoints/data.json > old.json
-          python -c "
-          import json; d=json.load(open('old.json')); g=str(min(int(k) for p in d['players'] for k in p['byGw']))
-          for n in ('Haaland','Salah','Saka','Gyökeres','Merino','Ekitiké'):
-              p=[x for x in d['players'] if x['name']==n]
-              if p: print('R old', n, g, round(p[0]['byGw'][g].get('xpts') or 0,2), round(p[0]['byGw'][g].get('xmin') or 0,1))
-          "
+      - run: python tools/role_dump.py
