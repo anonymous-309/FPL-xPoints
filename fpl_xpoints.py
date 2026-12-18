@@ -218,7 +218,6 @@ HISTORY_MATCHES = int(os.environ.get("FPL_HISTORY", "76"))  # every decayed reco
 PEN_XGOT_SCORED, PEN_XGOT_MISSED = 0.95, 0.3   # rough xGOT of a scored and a missed penalty (FotMob rates each one by where it went)
 HL_ROLE, ROLE_MIN_90S = 6, 3.0  # playing role from recent matches, needs about 270 recent minutes
 K_VENUE = 6.0  # home or away record of a team, shrunk toward its overall record
-VENUE_XG = float(os.environ.get("FPL_VENUE_XG", "0"))  # experiments: >0 uses each side's home or away xG record, shrunk with this many matches
 # goals, xG, xGOT weights, and how many average xG each player's record is padded with (smaller = closer to a plain average)
 GOAL_MODES = {"learned": (None, None, None, None), "equal": (1 / 3, 1 / 3, 1 / 3, 15.0), "g50": (0.5, 0.25, 0.25, 15.0), "xg40": (0.3, 0.4, 0.3, 15.0),
               "g50_k5": (0.5, 0.25, 0.25, 5.0), "g50_k2": (0.5, 0.25, 0.25, 2.0), "equal_k5": (1 / 3, 1 / 3, 1 / 3, 5.0), "equal_k2": (1 / 3, 1 / 3, 1 / 3, 2.0),
@@ -833,8 +832,7 @@ def team_features(df: pd.DataFrame) -> pd.DataFrame:
     if PROMOTED_XG_ONLY:  # goals ratios set to the xG ones: every real goals / xG mix of this side is then xG alone
         t["att_g_ratio"] = np.where(prom, t["att_ratio"], t["att_g_ratio"])
         t["def_g_ratio"] = np.where(prom, t["def_ratio"], t["def_g_ratio"])
-    t["league_x"] = t["league"]
-    out = t[["team", "tf", "att_ratio", "def_ratio", "att_g_ratio", "def_g_ratio", "league_g", "league_x", "sot_att", "sot_def", "dc_made", "dc_allowed"]]
+    out = t[["team", "tf", "att_ratio", "def_ratio", "att_g_ratio", "def_g_ratio", "league_g", "sot_att", "sot_def", "dc_made", "dc_allowed"]]
     # each team's working at its latest row (the rating its next match uses), for the Team odds page's Steps tab
     TEAM_STEPS.clear()
     t["_sn"], t["_kx"], t["_kg"], t["_ba"], t["_bd"], t["_played"], t["_prom"] = sn, kx, kg, b_att, b_def, played, prom
@@ -851,23 +849,19 @@ def venue_ratings(df: pd.DataFrame, fx: pd.DataFrame, overall: pd.DataFrame) -> 
     """Each team's goals scored and conceded at home and away, shrunk toward its overall goal record."""
     home = df.drop_duplicates(["season", "fixture", "team"])[["season", "fixture", "team", "was_home"]]
     v = fx.drop(columns=["was_home"], errors="ignore").merge(home, on=["season", "fixture", "team"], how="left").rename(columns={"was_home": "home"})
-    v = v.groupby(["team", "home", "tf"], as_index=False).agg(n=("gf_raw", "size"), gf=("gf_raw", "sum"), ga=("ga_raw", "sum"), xg=("xg_raw", "sum"), xga=("xga_raw", "sum"))
+    v = v.groupby(["team", "home", "tf"], as_index=False).agg(n=("gf_raw", "size"), gf=("gf_raw", "sum"), ga=("ga_raw", "sum"))
     sides = pd.concat([df[["team", "was_home", "tf"]].rename(columns={"was_home": "home"}),
                        df[["opp", "was_home", "tf"]].rename(columns={"opp": "team"}).assign(home=lambda x: 1 - x["was_home"]).drop(columns="was_home")])
     sides = sides.drop_duplicates()
     v = sides.merge(v, on=["team", "home", "tf"], how="left").fillna(0.0).sort_values(["team", "home", "tf"])
-    v = v.merge(overall[["team", "tf", "att_g_ratio", "def_g_ratio", "league_g", "att_ratio", "def_ratio", "league_x"]], on=["team", "tf"], how="left")
+    v = v.merge(overall[["team", "tf", "att_g_ratio", "def_g_ratio", "league_g"]], on=["team", "tf"], how="left")
     keys = (v["team"].astype(str) + "|" + v["home"].astype(int).astype(str)).to_numpy()
     periods = v["tf"].to_numpy() // 100
     sn = team_pre(keys, v["n"].to_numpy(float), periods)
     lg = v["league_g"].fillna(LEAGUE_XG_FALLBACK)
     v["att_gv"] = (team_pre(keys, v["gf"].to_numpy(float), periods) + K_VENUE * lg * v["att_g_ratio"].fillna(1.0)) / (sn + K_VENUE) / lg
     v["def_gv"] = (team_pre(keys, v["ga"].to_numpy(float), periods) + K_VENUE * lg * v["def_g_ratio"].fillna(1.0)) / (sn + K_VENUE) / lg
-    lx = v["league_x"].fillna(LEAGUE_XG_FALLBACK)
-    kv = VENUE_XG or K_VENUE
-    v["att_xv"] = (team_pre(keys, v["xg"].to_numpy(float), periods) + kv * lx * v["att_ratio"].fillna(1.0)) / (sn + kv) / lx
-    v["def_xv"] = (team_pre(keys, v["xga"].to_numpy(float), periods) + kv * lx * v["def_ratio"].fillna(1.0)) / (sn + kv) / lx
-    return v[["team", "home", "tf", "att_gv", "def_gv", "att_xv", "def_xv"]]
+    return v[["team", "home", "tf", "att_gv", "def_gv"]]
 
 
 YELLOW_BANS = [(5, 19, 1), (10, 32, 2), (15, 38, 3)]  # Premier League: yellows reached by the club's Nth league match -> matches banned
@@ -2532,7 +2526,7 @@ def build_features(df: pd.DataFrame, fm_oop: dict | None = None) -> pd.DataFrame
 
     ratings, venue = team_features(df)
     fdr_steps(df)
-    ratings = ratings.drop(columns=["league_g", "league_x"])
+    ratings = ratings.drop(columns="league_g")
     df = df.merge(ratings.rename(columns={"att_ratio": "team_att", "def_ratio": "team_def", "att_g_ratio": "team_att_g", "def_g_ratio": "team_def_g",
                                           "sot_att": "team_sot_att", "sot_def": "team_sot_def", "dc_made": "team_dc_made", "dc_allowed": "team_dc_allowed"}), on=["team", "tf"], how="left")
     df = df.merge(ratings.rename(columns={"team": "opp", "att_ratio": "opp_att", "def_ratio": "opp_def", "att_g_ratio": "opp_att_g", "def_g_ratio": "opp_def_g",
@@ -2541,9 +2535,6 @@ def build_features(df: pd.DataFrame, fm_oop: dict | None = None) -> pd.DataFrame
     df = df.merge(venue[["team", "home", "tf", "def_gv"]].rename(columns={"home": "home_i", "def_gv": "team_def_gv"}), on=["team", "home_i", "tf"], how="left")
     df["opp_home_i"] = 1 - df["home_i"]
     df = df.merge(venue[["team", "home", "tf", "att_gv"]].rename(columns={"team": "opp", "home": "opp_home_i", "att_gv": "opp_att_gv"}), on=["opp", "opp_home_i", "tf"], how="left")
-    if VENUE_XG:
-        df = df.merge(venue[["team", "home", "tf", "att_xv", "def_xv"]].rename(columns={"home": "home_i", "att_xv": "team_att_xv", "def_xv": "team_def_xv"}), on=["team", "home_i", "tf"], how="left")
-        df = df.merge(venue[["team", "home", "tf", "att_xv", "def_xv"]].rename(columns={"team": "opp", "home": "opp_home_i", "att_xv": "opp_att_xv", "def_xv": "opp_def_xv"}), on=["opp", "opp_home_i", "tf"], how="left")
 
     obs = ~df["future"]
     mins = df["minutes"].where(obs, 0).fillna(0)
@@ -2879,8 +2870,6 @@ def build_features(df: pd.DataFrame, fm_oop: dict | None = None) -> pd.DataFrame
     for c in ["team_att", "team_def", "opp_att", "opp_def"]:
         df[f"l_{c}"] = ln(df[c].fillna(1.0))
         df[f"gap_{c}"] = ln(df[f"{c}_g"].fillna(1.0)) - df[f"l_{c}"]  # real goals relative to xG
-        if VENUE_XG and f"{c}_xv" in df:  # experiment: each side's xG rating at this venue (home record or away record) in place of the overall one
-            df[f"l_{c}"] = ln(df[f"{c}_xv"].fillna(df[c]).fillna(1.0))
     # Clean sheet inputs: real goals and xG blended with fixed weights, optionally from the venue-specific goal record.
     for mode, cfg in CS_MODES.items():
         if cfg is None:
