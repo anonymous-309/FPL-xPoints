@@ -1,8 +1,13 @@
 name: Data check
 on: workflow_dispatch
 jobs:
-  probe:
+  stoppage:
     runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        season: ["2024-25", "2025-26", "2026-27"]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -10,4 +15,8 @@ jobs:
           python-version: "3.13"
           cache: pip
       - run: pip install -r requirements.txt
-      - run: python tools/stoppage_probe.py 2026 2>&1 | cut -c1-900
+      - run: python tools/pl_stoppage.py ${{ matrix.season }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: stoppage-${{ matrix.season }}
+          path: archive/pl/stoppage_${{ matrix.season }}.json.gz
