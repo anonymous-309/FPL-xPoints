@@ -2580,6 +2580,11 @@ def build_features(df: pd.DataFrame, fm_oop: dict | None = None) -> pd.DataFrame
     n90_rates = mins / 90
     if REAL_MIN:
         h1, h2 = stoppage_of(df)
+        if ADDED_BY_SEASON:
+            df["exp_h1"], df["exp_h2"] = expected_added(df, h1, h2)
+            h1, h2 = h1.fillna(df["exp_h1"]), h2.fillna(df["exp_h2"])
+        else:
+            h1, h2 = h1.fillna(h1.mean() if h1.notna().any() else ADD_H1), h2.fillna(h2.mean() if h2.notna().any() else ADD_H2)
         df["eff_min"] = real_minutes_90(mins, started, h1, h2)
         n90_rates = pd.Series(df["eff_min"].to_numpy(), index=df.index).where(obs, 0).fillna(0) / 90
     roll = pd.DataFrame({
@@ -2971,12 +2976,12 @@ DC_TEAM_PRIOR = os.environ.get("FPL_DC_TEAM", "0") != "0"  # pad with his club's
 K_DC_TEAM = float(os.environ.get("FPL_K_DC_TEAM", "5"))
 
 
-# Experiment: rates per "real" minute. FPL credits a starter 90 and a substitute on at 80' 10 minutes, but the match runs
+# Rates per "real" minute (on since Dec 2026). FPL credits a starter 90 and a substitute on at 80' 10 minutes, but the match runs
 # on into added time (Premier League match centre, archive/pl/stoppage_<season>.json.gz). His real minutes: FPL's,
 # plus the first half's added time if he was on at half-time, plus the second half's if he was on at the end; put back
 # on a 90-minute scale by the match's length (a full match is still 90). Off: FPL minutes as before.
-REAL_MIN = os.environ.get("FPL_REAL_MIN", "0") != "0"
-ADD_H1, ADD_H2 = float(os.environ.get("FPL_ADD_H1", "3.0")), float(os.environ.get("FPL_ADD_H2", "6.0"))  # averages, for the future
+REAL_MIN = os.environ.get("FPL_REAL_MIN", "1") != "0"  # xPoints RMSE 2.8512 -> 2.8491 (2024-25), 2.9063 -> 2.9032 (2025-26)
+ADD_H1, ADD_H2 = float(os.environ.get("FPL_ADD_H1", "4.0")), float(os.environ.get("FPL_ADD_H2", "7.3"))  # added minutes expected in a coming match (2024-25 and 2025-26: +3.9-4.2 and +7.2-7.5; 3/6 and 3.5/6.5 tried, a little worse)
 
 
 def stoppage_of(df: pd.DataFrame) -> tuple[pd.Series, pd.Series]:
@@ -3002,7 +3007,34 @@ def stoppage_of(df: pd.DataFrame) -> tuple[pd.Series, pd.Series]:
         h1.loc[rows] = pd.to_numeric(a, errors="coerce").to_numpy()
         h2.loc[rows] = pd.to_numeric(b, errors="coerce").to_numpy()
         print(f"Added time {season}: {int(h1.loc[rows].notna().sum())} of {len(rows)} rows matched; avg +{h1.loc[rows].mean():.2f} / +{h2.loc[rows].mean():.2f}")
-    return h1.fillna(h1.mean() if h1.notna().any() else ADD_H1), h2.fillna(h2.mean() if h2.notna().any() else ADD_H2)
+    return h1, h2
+
+
+ADDED_BY_SEASON = os.environ.get("FPL_ADDED_SEASON", "1") != "0"  # expected added time from the season so far (off: ADD_H1 / ADD_H2 always)
+K_ADDED = 30.0  # matches of last season's average added time a season's own average is padded with
+
+
+def expected_added(df: pd.DataFrame, h1: pd.Series, h2: pd.Series) -> tuple[pd.Series, pd.Series]:
+    """Added time expected in each row's match, from what was known before its gameweek: this season's matches so
+    far, padded with K_ADDED matches at last season's average (ADD_H1 / ADD_H2 before any season is known). Used for
+    coming matches, and for past ones the archive missed."""
+    played = pd.DataFrame({"season": df["season"], "GW": df["GW"], "fixture": df["fixture"], "h1": h1, "h2": h2})
+    played = played[h1.notna() & h2.notna() & ~df["future"]].drop_duplicates(["season", "fixture"])
+    e1, e2 = pd.Series(ADD_H1, index=df.index), pd.Series(ADD_H2, index=df.index)
+    prev = (ADD_H1, ADD_H2)
+    for season in sorted(df["season"].dropna().unique()):
+        m = played[played["season"] == season].sort_values("GW")
+        rows = df.index[df["season"] == season]
+        for gw in sorted(df.loc[rows, "GW"].dropna().unique()):
+            before = m[m["GW"] < gw]
+            n = len(before)
+            a1 = (before["h1"].sum() + K_ADDED * prev[0]) / (n + K_ADDED)
+            a2 = (before["h2"].sum() + K_ADDED * prev[1]) / (n + K_ADDED)
+            idx = rows[df.loc[rows, "GW"].to_numpy() == gw]
+            e1.loc[idx], e2.loc[idx] = a1, a2
+        if len(m):
+            prev = (float(m["h1"].mean()), float(m["h2"].mean()))
+    return e1, e2
 
 
 def real_minutes_90(mins, started, h1, h2):
@@ -3368,11 +3400,13 @@ class XPointsModel:
                 rate90["assists"] = (1 - FA_PASS - FA_PEN - FA_SHOT) * rate90["assists"] + fa90
         rate90["goals"] = rate90["goals"] + pen90 * (1 - miss)
         n90r = n90
-        if REAL_MIN:
-            kk = 90 / (90 + ADD_H1 + ADD_H2)
+        if REAL_MIN:  # expected real minutes: added time after a full match, or after he comes on (see REAL_MIN)
+            a1 = df["exp_h1"].to_numpy(float) if ADDED_BY_SEASON and "exp_h1" in df else np.full(len(df), ADD_H1)
+            a2 = df["exp_h2"].to_numpy(float) if ADDED_BY_SEASON and "exp_h2" in df else np.full(len(df), ADD_H2)
+            kk = 90 / (90 + a1 + a2)
             m1r = np.where(np.isnan(base["m1"]), float(SUB_MINUTES), np.clip(np.nan_to_num(base["m1"], nan=SUB_MINUTES), 1, 59))
-            e60 = np.where(m60 >= 89.5, 90.0, (m60 + ADD_H1) * kk)
-            esub = np.clip((m1r + ADD_H2 + ADD_H1 * (m1r > 45)) * kk, 0, 90)
+            e60 = np.where(m60 >= 89.5, 90.0, (m60 + a1) * kk)
+            esub = np.clip((m1r + a2 + a1 * (m1r > 45)) * kk, 0, 90)
             n90r = (p_60 * e60 + p_sub * esub) / 90
         lam = {k: rate90[k] * (n90 if k == "yellow" else n90r) for k in rate90}
         red90 = df["r_rc"].to_numpy(float)

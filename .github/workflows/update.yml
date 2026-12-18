@@ -109,7 +109,7 @@ jobs:
       - name: Premier League site line-ups, cards, goals with assists, injuries and player match stats (each finished match read once)
         continue-on-error: true
         timeout-minutes: 30
-        run: python tools/pl_archive.py 2026-27
+        run: python tools/pl_archive.py 2026-27 && (python tools/pl_stoppage.py 2026-27 || echo "added time not read")
       - name: Build the points table
         run: python fpl_xpoints.py site --out _site
       - name: Free Hit and Wildcard log (the final teams are kept by the run before the deadline)
