@@ -1,26 +1,20 @@
 name: Data check
 on: workflow_dispatch
 jobs:
-  backtest:
+  fx:
     runs-on: ubuntu-latest
-    strategy:
-      fail-fast: false
-      matrix:
-        k: ["0", "6", "12", "24"]
-        seasons: ["2023-24 2024-25 2025-26", "2023-24 2024-25"]
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.13"
-          cache: pip
-      - run: pip install -r requirements.txt
-      - uses: actions/cache/restore@v4
-        with:
-          path: fpl_data/20*
-          key: fpl-history-v1
-      - run: python fpl_xpoints.py download
       - run: |
-          FPL_VENUE_XG=${{ matrix.k }} PYTHONWARNINGS=ignore python fpl_xpoints.py backtest --seasons ${{ matrix.seasons }} > bt.txt 2>&1 || tail -20 bt.txt
-          s="${{ matrix.seasons }}"; grep -A12 "=== Owned group, RMSE each gameweek ===" bt.txt | grep " | " | grep -v "^GW\|^measure" | sed "s/^/R K${{ matrix.k }} ${s##* } | /"
-          grep "^Average |" bt.txt | tail -1 | sed "s/^/R K${{ matrix.k }} ${s##* } | /"
+          curl -s -A "Mozilla/5.0" https://fantasy.premierleague.com/api/fixtures/ > fx.json
+          curl -s -A "Mozilla/5.0" https://fantasy.premierleague.com/api/bootstrap-static/ > b.json
+          python3 - <<'PY'
+          import json
+          fx=json.load(open("fx.json")); b=json.load(open("b.json")); nm={t["id"]:t["short_name"] for t in b["teams"]}
+          print("R unscheduled", [(nm[f["team_h"]], nm[f["team_a"]]) for f in fx if f["event"] is None])
+          for gw in range(1,39):
+              g=[f for f in fx if f["event"]==gw]; c={}
+              for f in g:
+                  for k in ("team_h","team_a"): c[f[k]]=c.get(f[k],0)+1
+              bl=sorted(nm[i] for i in nm if c.get(i,0)==0); db=sorted(nm[i] for i in nm if c.get(i,0)>=2)
+              if bl or db: print(f"R GW{gw}: {len(g)} | blank {bl} | double {db}")
+          PY
