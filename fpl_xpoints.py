@@ -2577,9 +2577,14 @@ def build_features(df: pd.DataFrame, fm_oop: dict | None = None) -> pd.DataFrame
     else:
         started = (mins >= 60).astype(float)
 
+    n90_rates = mins / 90
+    if REAL_MIN:
+        h1, h2 = stoppage_of(df)
+        df["eff_min"] = real_minutes_90(mins, started, h1, h2)
+        n90_rates = pd.Series(df["eff_min"].to_numpy(), index=df.index).where(obs, 0).fillna(0) / 90
     roll = pd.DataFrame({
         "pid": df["pid"], "tf": df["tf"], "position": df["position"], "future": df["future"], "team": df["team"],
-        "mins": mins, "n90": mins / 90, "g": df["np_goals"], "a": df["assists"],
+        "mins": mins, "n90": n90_rates, "g": df["np_goals"], "a": df["assists"],
         "ra": (df["real_a"].fillna(df["assists"] * 0.73) if "real_a" in df else df["assists"] * 0.73),
         "xg": df["np_xg"], "xa": df["expected_assists"], "bon": df["bonus"], "bps": df["bps"],
         "sv": df["saves"], "yc": df["yellow_cards"], "rc": df["red_cards"], "xgot": df["np_xgot"], "xgk": df["np_xg_known"], "ps": df["penalties_saved"], "pm": df["penalties_missed"], "og": df["own_goals"], "pts": df["total_points"],
@@ -2966,9 +2971,55 @@ DC_TEAM_PRIOR = os.environ.get("FPL_DC_TEAM", "0") != "0"  # pad with his club's
 K_DC_TEAM = float(os.environ.get("FPL_K_DC_TEAM", "5"))
 
 
+# Experiment: rates per "real" minute. FPL credits a starter 90 and a substitute on at 80' 10 minutes, but the match runs
+# on into added time (Premier League match centre, archive/pl/stoppage_<season>.json.gz). His real minutes: FPL's,
+# plus the first half's added time if he was on at half-time, plus the second half's if he was on at the end; put back
+# on a 90-minute scale by the match's length (a full match is still 90). Off: FPL minutes as before.
+REAL_MIN = os.environ.get("FPL_REAL_MIN", "0") != "0"
+ADD_H1, ADD_H2 = float(os.environ.get("FPL_ADD_H1", "3.0")), float(os.environ.get("FPL_ADD_H2", "6.0"))  # averages, for the future
+
+
+def stoppage_of(df: pd.DataFrame) -> tuple[pd.Series, pd.Series]:
+    """First- and second-half added minutes of each past match row (season averages where not found)."""
+    h1, h2 = pd.Series(np.nan, index=df.index), pd.Series(np.nan, index=df.index)
+    for season in sorted(df["season"].dropna().unique()):
+        path = Path(__file__).resolve().parent / "archive" / "pl" / f"stoppage_{season}.json.gz"
+        if not path.exists():
+            continue
+        s = df[(df["season"] == season) & ~df["future"]]
+        sides = s.groupby(["fixture", "was_home"])["team"].first().unstack()
+        if 0 not in sides or 1 not in sides:
+            continue
+        fx = {(_club(h), _club(a)): f for f, h, a in zip(sides.index, sides[1], sides[0])}
+        by_fx = {}
+        for m in json.loads(gzip.decompress(path.read_bytes())).values():
+            f = fx.get((_club(m.get("home")), _club(m.get("away"))))
+            if f is not None:
+                by_fx[f] = (m.get("h1"), m.get("h2"))
+        rows = s.index
+        a = s["fixture"].map(lambda f: (by_fx.get(f) or (None, None))[0])
+        b = s["fixture"].map(lambda f: (by_fx.get(f) or (None, None))[1])
+        h1.loc[rows] = pd.to_numeric(a, errors="coerce").to_numpy()
+        h2.loc[rows] = pd.to_numeric(b, errors="coerce").to_numpy()
+        print(f"Added time {season}: {int(h1.loc[rows].notna().sum())} of {len(rows)} rows matched; avg +{h1.loc[rows].mean():.2f} / +{h2.loc[rows].mean():.2f}")
+    return h1.fillna(h1.mean() if h1.notna().any() else ADD_H1), h2.fillna(h2.mean() if h2.notna().any() else ADD_H2)
+
+
+def real_minutes_90(mins, started, h1, h2):
+    """FPL minutes to real minutes on a 90-minute scale (see REAL_MIN)."""
+    mins, started, h1, h2 = (np.asarray(x, float) for x in (mins, started, h1, h2))
+    full = mins >= 89.5
+    on_ht = np.where(started > 0.5, mins > 45, mins > 45)  # a starter still on at half-time / a sub on before it
+    on_ft = np.where(started > 0.5, full, mins > 0)          # a starter who played on / any substitute who came on
+    real = mins + h1 * on_ht + h2 * on_ft
+    return np.where(mins > 0, np.clip(real * 90 / (90 + h1 + h2), 0, 90), 0.0)
+
+
 def _fit_rate(train: pd.DataFrame, target: str, feats: list[str], cards: bool = False):
     d = train[train["minutes"] > 0]
     e = d["minutes"] / 90  # (cards too: fitted in proportion to minutes, the extra for short matches is added when predicting)
+    if REAL_MIN and not cards and "eff_min" in d:
+        e = d["eff_min"].where(d["eff_min"] > 0, d["minutes"]) / 90
     return _glm().fit(d[feats], (d[target].fillna(0) / e).to_numpy(), poissonregressor__sample_weight=e.to_numpy())
 
 
@@ -3316,7 +3367,14 @@ class XPointsModel:
             else:
                 rate90["assists"] = (1 - FA_PASS - FA_PEN - FA_SHOT) * rate90["assists"] + fa90
         rate90["goals"] = rate90["goals"] + pen90 * (1 - miss)
-        lam = {k: rate90[k] * n90 for k in rate90}
+        n90r = n90
+        if REAL_MIN:
+            kk = 90 / (90 + ADD_H1 + ADD_H2)
+            m1r = np.where(np.isnan(base["m1"]), float(SUB_MINUTES), np.clip(np.nan_to_num(base["m1"], nan=SUB_MINUTES), 1, 59))
+            e60 = np.where(m60 >= 89.5, 90.0, (m60 + ADD_H1) * kk)
+            esub = np.clip((m1r + ADD_H2 + ADD_H1 * (m1r > 45)) * kk, 0, 90)
+            n90r = (p_60 * e60 + p_sub * esub) / 90
+        lam = {k: rate90[k] * (n90 if k == "yellow" else n90r) for k in rate90}
         red90 = df["r_rc"].to_numpy(float)
         pcs = np.exp(-conc)
         is_gkdef = pos.isin(["GK", "DEF"]).to_numpy()

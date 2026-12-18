@@ -1,13 +1,11 @@
 name: Data check
 on: workflow_dispatch
+permissions:
+  actions: read
+  contents: read
 jobs:
-  stoppage:
+  sub:
     runs-on: ubuntu-latest
-    timeout-minutes: 120
-    strategy:
-      fail-fast: false
-      matrix:
-        season: ["2024-25", "2025-26", "2026-27"]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -15,8 +13,43 @@ jobs:
           python-version: "3.13"
           cache: pip
       - run: pip install -r requirements.txt
-      - run: python tools/pl_stoppage.py ${{ matrix.season }}
-      - uses: actions/upload-artifact@v4
+      - uses: actions/download-artifact@v4
         with:
-          name: stoppage-${{ matrix.season }}
-          path: archive/pl/stoppage_${{ matrix.season }}.json.gz
+          pattern: stoppage-*
+          path: archive/pl
+          merge-multiple: true
+          run-id: 50284421784
+          github-token: ${{ github.token }}
+      - run: python tools/subrate2.py
+  backtest:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        rm: ["0", "1"]
+        seasons: ["2023-24 2024-25 2025-26", "2023-24 2024-25"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: stoppage-*
+          path: archive/pl
+          merge-multiple: true
+          run-id: 50284421784
+          github-token: ${{ github.token }}
+      - uses: actions/cache/restore@v4
+        with:
+          path: fpl_data/20*
+          key: fpl-history-v1
+      - run: python fpl_xpoints.py download
+      - run: |
+          FPL_REAL_MIN=${{ matrix.rm }} PYTHONWARNINGS=ignore python fpl_xpoints.py backtest --seasons ${{ matrix.seasons }} > bt.txt 2>&1 || tail -20 bt.txt
+          s="${{ matrix.seasons }}"; t="RM${{ matrix.rm }} ${s##* }"
+          grep "Added time" bt.txt | head -3 | sed "s/^/R $t | /"
+          grep -A12 "=== Owned group, RMSE each gameweek ===" bt.txt | grep " | " | grep -v "^GW\|^measure" | sed "s/^/R $t | /"
+          grep "^Average |" bt.txt | tail -1 | sed "s/^/R $t | /"
