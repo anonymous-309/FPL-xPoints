@@ -7,7 +7,7 @@ function foldName(x) { return String(x || '').replace(/ß/g, 'ss').replace(/[ø�
   const state = { data: null, pos: '', sort: 'order', dir: 1, hideOut: true, overrides: XMin.load() };
   // key, header, value at full colour, format ('pct', 'pct1' or number of decimals)
   const METRICS = [
-    ['pStart', 'Start', 1, 'pct'], ['pApp1', 'Appearance 1+', 1, 'pct'], ['pApp60', 'Appearance 60+', 1, 'pct'], ['pUnder60', 'Under 60', 1, 'pct'], ['pNotPlay', 'Not playing', 1, 'pct'],
+    ['pStart', 'Start', 1, 'pct'], ['pApp1', 'Appearance 1+', 1, 'pct'], ['pApp60', 'Appearance 60+', 1, 'pct'], ['pFull', 'PlayFull', 1, 'pct'], ['pUnder60', 'Under 60', 1, 'pct'], ['pNotPlay', 'Not playing', 1, 'pct'],
     ['pScore', 'Score 1+', 0.6, 'pct'], ['npxGoals', 'Predicted NP goals', 0.8, 2], ['xPenGoals', 'Predicted pen goals', 0.15, 2], ['pAssist', 'FPL assist 1+', 0.35, 'pct'], ['xRealA', 'Predicted Real assists', 0.4, 2], ['xFantasyA', 'Predicted Fantasy assists', 0.1, 2],
     ['pCs', 'Clean sheet', 0.6, 'pct'], ['xConceded', 'Conceded', 2.4, 2], ['pDefcon', 'DefCon', 0.7, 'pct'], ['xDefcon', 'DefCon actions', 14, 1], ['xSaves', 'Saves', 4.5, 1],
     ['pPenSave', 'Pen save', 0.03, 'pct1'], ['pPenMiss', 'Pen miss', 0.03, 'pct1'], ['pOwnGoal', 'Own goal', 0.03, 'pct1'],
@@ -26,6 +26,12 @@ function foldName(x) { return String(x || '').replace(/ß/g, 'ss').replace(/[ø�
     "Chance he plays 60+ minutes",
     "As above, counting matches with 60+ minutes",
     "+1 more point × this chance. Also the factor for clean sheet and goals conceded."
+   ],
+   "pFull": [
+    "PlayFull",
+    "Chance he plays the full 90 minutes",
+    "Appearance 60+ × the share of his 60+ matches he played in full (same last 6 matches, weighted 6-5-4-3-2-1)",
+    "A full match counts its added time in both halves, a 60-89 one only the first half's: goals, assists and bonus use the real minutes on the pitch"
    ],
    "pScore": [
     "Score 1+",

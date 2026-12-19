@@ -180,16 +180,16 @@ window.XMin = (function () {
   function applied(overrides, p, g) {
     const m = p.byGw[g] ? minutes(overrides, p, g) : null;
     if (!m || m.source === 'model') return null;
-    const match = m.mins.map((x) => ({ pApp1: x > 0 ? 1 : 0, pApp60: x >= 60 ? 1 : 0 }));
+    const match = m.mins.map((x) => ({ pApp1: x > 0 ? 1 : 0, pApp60: x >= 60 ? 1 : 0, pFull: x >= 90 ? 1 : 0 }));
     const any = (k) => 1 - match.reduce((a, o) => a * (1 - o[k]), 1);
-    return { pApp1: any('pApp1'), pApp60: any('pApp60'), match };
+    return { pApp1: any('pApp1'), pApp60: any('pApp60'), pFull: any('pFull'), match };
   }
   // Gameweek figures (and one match of a double) with the viewer's minutes applied to the appearance chances.
   function withEdits(overrides, p, g, d, j) {
     const a = applied(overrides, p, g);
     if (!a) return d;
     const x = j == null ? a : a.match[j];
-    return { ...d, pApp1: x.pApp1, pApp60: x.pApp60 };
+    return { ...d, pApp1: x.pApp1, pApp60: x.pApp60, pFull: x.pFull };
   }
 
   // Change in his full-90 goal, penalty miss and xG figures for match j when the penalty share moves.
