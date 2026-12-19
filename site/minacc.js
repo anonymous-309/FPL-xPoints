@@ -29,7 +29,7 @@
     ' = how much better than giving every match the same average chance (0 = no better, 1 = perfect), ', b('AUC'),
     ' = how well it ranks the matches where it happened above those where it did not (0.5 = a coin flip, 1 = perfect). ', b('Minutes'), ': ',
     b('Average miss'), ' = how far the prediction was from his real minutes, ', b('Bias'), ' above 0 = predicted too high. ',
-    b('Minutes when under 60'), ' and ', b('Minutes when 60+'), ' compare his predicted minutes for that case (Min1, Min60) with what he played in the matches where it happened.');
+    b('Minutes when under 60'), ' and ', b('Minutes when 60-89'), ' compare his predicted minutes for that case (MinU60, Min6089) with what he played in the matches where it happened.');
   function part(title, intro, ch, mins) {
     if (!ch.length && !mins.length) return null;
     return card(title, p(intro),

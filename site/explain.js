@@ -19,15 +19,16 @@ function foldName(x) { return String(x || '').replace(/ß/g, 'ss').replace(/[ø�
   const m60Of = (d) => (d.m60 && d.m60.length ? d.m60.reduce((a, b) => a + b, 0) / d.m60.length : 90);
   function how(d, key, kind) {
     const full = (d.full || {})[key] || 0, n = d.opp.length, on = Math.round(m60Of(d));
-    if (kind === 'app') return `Appearance 1+ ${pc(d.pApp1)} + Appearance 60+ ${pc(d.pApp60)}`;
-    if (kind === 'p60') return `${f2(full)} over 90 × Appearance 60+ ${pc(d.pApp60)}, counting only the goals in his ${on} minutes on`;
+    if (kind === 'app') return `1 × Play under 60 ${pc(Math.max(0, d.pApp1 - d.pApp60))} + 2 × (Play 60-89 ${pc(Math.max(0, d.pApp60 - (d.pFull || 0)))} + Play full ${pc(d.pFull || 0)})`;
+    if (kind === 'p60') return `${f2(full)} over 90 × (Play 60-89 + Play full) ${pc(d.pApp60)}, counting only the goals in his ${on} minutes on`;
     if (kind === 'dc') { const mu = d.dm && d.dm.length ? d.dm[0] : null;
-      return `${f2(full)} over 90 (DefCon chance ${pc(full / 2)}${mu ? ` from ${mu.toFixed(1)} actions over 90` : ''}) × Appearance 60+ ${pc(d.pApp60)}, in his ${on} minutes${mu ? ` about ${(mu * on / 90).toFixed(1)} actions` : ''}, plus almost nothing from short appearances`; }
+      return `${f2(full)} over 90 (DefCon chance ${pc(full / 2)}${mu ? ` from ${mu.toFixed(1)} actions over 90` : ''}) × (Play 60-89 + Play full) ${pc(d.pApp60)}, in his ${on} minutes${mu ? ` about ${(mu * on / 90).toFixed(1)} actions` : ''}, plus almost nothing from short appearances`; }
     return `${f2(full)} over 90 × ${Math.round(d.xmin / n)}/90 minutes`;
   }
   const value = (p, d, key) => (key === 'name' ? p.name.toLowerCase() : key === 'opp' ? d.opp.join() : key === 'xpts' ? d.xpts
-    : key === 'xmin' ? d.xmin : key === 'p1' ? d.pApp1 : key === 'p60' ? d.pApp60 : key === 'm60' ? m60Of(d) : (d.parts[key] || 0));
-  const COLS = [['name', 'Player'], ['opp', 'Opp'], ['xmin', 'xMin'], ['p1', 'Appear\u00adance 1+'], ['p60', 'Appear\u00adance 60+'], ['m60', 'Min when 60+'],
+    : key === 'xmin' ? d.xmin : key === 'p0' ? 1 - d.pApp1 : key === 'pu' ? d.pApp1 - d.pApp60 : key === 'p6' ? d.pApp60 - (d.pFull || 0)
+    : key === 'pf' ? (d.pFull || 0) : (d.parts[key] || 0));
+  const COLS = [['name', 'Player'], ['opp', 'Opp'], ['xmin', 'xMin'], ['p0', 'Not playing'], ['pu', 'Play under 60'], ['p6', 'Play 60-89'], ['pf', 'Play full'],
     ...PARTS.map(([k, l]) => [k, l]), ['xpts', 'xPoints']];
 
   function header() {
@@ -58,7 +59,8 @@ function foldName(x) { return String(x || '').replace(/ß/g, 'ss').replace(/[ø�
       });
       return el('tr', {}, el('td', { className: 'player' }, el('b', { textContent: p.name }), el('span', { textContent: `${p.team} ${p.position}` })),
         el('td', { className: 'opp', textContent: d.opp.join(', ') }), el('td', { textContent: Math.round(d.xmin) }),
-        el('td', { textContent: pc(d.pApp1) }), el('td', { textContent: pc(d.pApp60) }), el('td', { textContent: d.pApp60 > 0 ? Math.round(m60Of(d)) : '–' }),
+        el('td', { textContent: pc(1 - d.pApp1) }), el('td', { textContent: pc(Math.max(0, d.pApp1 - d.pApp60)) }),
+        el('td', { textContent: pc(Math.max(0, d.pApp60 - (d.pFull || 0))) }), el('td', { textContent: pc(d.pFull || 0) }),
         ...cells, el('td', { className: 'ex-total', textContent: f2(d.xpts) }));
     });
     $('exTable').tBodies[0].replaceChildren(...(rows.length ? rows : [el('tr', {}, el('td', { colSpan: COLS.length, className: 'none', textContent: 'No players match.' }))]));

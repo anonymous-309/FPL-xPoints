@@ -497,7 +497,7 @@ def ai_minutes_short(history: list[float]) -> float:
 
 
 def ai_minutes_full(history: list[float]) -> tuple[float, float]:
-    """PlayFull and Min60: the weighted share of his 60+ matches in the same 6 that he played in full (90), and his
+    """PlayFull and Min6089: the weighted share of his 60+ matches in the same 6 that he played in full (90), and his
     minutes in the ones he did not (60-89); nan when there is none. A full match gets added time on top, a 60-89 one
     only the first half's, so the two are counted apart (FULL_SPLIT)."""
     window = np.array(history[::-1][:len(MINUTE_WEIGHTS)], dtype=float)
@@ -537,7 +537,7 @@ def ai_minutes(keys: np.ndarray, mins: np.ndarray, matches: np.ndarray, reds: np
     and so are matches he missed through a yellow-card ban (banned: how many of the row's matches, see yellow_bans).
     """
     out = np.full((len(mins), 6), np.nan)
-    m60 = np.full((len(mins), 5), np.nan)  # minutes in his 60+ matches, normal and on return; in his 1-59 matches; PlayFull, Min60
+    m60 = np.full((len(mins), 5), np.nan)  # minutes in his 60+ matches, normal and on return; in his 1-59 matches (MinU60); PlayFull, Min6089
     banned = np.zeros(len(mins)) if banned is None else banned
     recent: list[str] = []
     hist: list[float] = []
@@ -2615,7 +2615,7 @@ def build_features(df: pd.DataFrame, fm_oop: dict | None = None) -> pd.DataFrame
         "ban": (skipped(df) & obs).astype(float),
         "dh": (can_defcon & (dc >= thr)).astype(float), "do": can_defcon.astype(float),
         # defensive actions where FPL counts them (from 2025-26), any minutes
-        "dcs": dc.where(obs & dc.notna() & (mins > 0), 0).fillna(0), "dcn": (mins / 90).where(obs & dc.notna() & (mins > 0), 0),
+        "dcs": dc.where(obs & dc.notna() & (mins > 0), 0).fillna(0), "dcn": ((df["eff_min"] / 90) if DC_REAL and "eff_min" in df else (mins / 90)).where(obs & dc.notna() & (mins > 0), 0),
     })
     stat = ["mins", "n90", "g", "a", "ra", "xg", "xa", "bon", "bps", "sv", "yc", "rc", "xgot", "xgk", "ps", "pm", "og", "pts", "box", "shots", "kp", "boxn90", "st", "n", "dh", "do", "ban", "ptk", "pmk", "dcs", "dcn"]
     roll[stat] = roll[stat].where(obs, 0).fillna(0.0)
@@ -3023,7 +3023,8 @@ def stoppage_of(df: pd.DataFrame) -> tuple[pd.Series, pd.Series]:
     return h1, h2
 
 
-FULL_SPLIT = os.environ.get("FPL_FULL_SPLIT", "1") != "0"  # real minutes of a 60+ match from PlayFull and Min60 (off: 90 only if his average is 90)
+DC_REAL = os.environ.get("FPL_DC_REAL", "1") != "0"  # DefCon per 90 of real minutes (added time counted), like goals and assists
+FULL_SPLIT = os.environ.get("FPL_FULL_SPLIT", "1") != "0"  # real minutes of a 60+ match from PlayFull and Min6089 (off: 90 only if his average is 90)
 ADDED_BY_SEASON = os.environ.get("FPL_ADDED_SEASON", "1") != "0"  # expected added time from the season so far (off: ADD_H1 / ADD_H2 always)
 K_ADDED = 30.0  # matches of last season's average added time a season's own average is padded with
 
@@ -3327,7 +3328,7 @@ class XPointsModel:
         # has none, worked back from xMin
         est = np.where(p_60 > 0.01, np.clip((xmin - p_sub * SUB_MINUTES) / np.maximum(p_60, 0.01), 60, 90), 90.0)
         m60 = np.where(np.isnan(base["m60"]), est, np.clip(np.nan_to_num(base["m60"], nan=90.0), 60, 90))
-        # PlayFull (share of his 60+ matches played in full) and Min60 (his minutes in the other 60+ ones); with no
+        # PlayFull (share of his 60+ matches played in full) and Min6089 (his minutes in the other 60+ ones); with no
         # record, worked back from m60 (assuming 80 in a 60-89 match)
         pf_raw, m6089_raw = np.asarray(base.get("pf", np.full(len(df), np.nan)), float), np.asarray(base.get("m6089", np.full(len(df), np.nan)), float)
         m6089 = np.where(np.isnan(m6089_raw), np.where(m60 >= 89.5, 80.0, m60), np.clip(np.nan_to_num(m6089_raw, nan=80.0), 60, 89))
@@ -3425,7 +3426,7 @@ class XPointsModel:
             a2 = df["exp_h2"].to_numpy(float) if ADDED_BY_SEASON and "exp_h2" in df else np.full(len(df), ADD_H2)
             kk = 90 / (90 + a1 + a2)
             m1r = np.where(np.isnan(base["m1"]), float(SUB_MINUTES), np.clip(np.nan_to_num(base["m1"], nan=SUB_MINUTES), 1, 59))
-            if FULL_SPLIT:  # PlayFull of his 60+ matches get 90 real minutes, the rest Min60 + first-half added time
+            if FULL_SPLIT:  # PlayFull of his 60+ matches get 90 real minutes, the rest Min6089 + first-half added time
                 e60 = pfull * 90.0 + (1 - pfull) * (m6089 + a1) * kk
             else:
                 e60 = np.where(m60 >= 89.5, 90.0, (m60 + a1) * kk)
@@ -3471,6 +3472,9 @@ class XPointsModel:
         m1 = np.where(np.isnan(base["m1"]), float(SUB_MINUTES), np.clip(np.nan_to_num(base["m1"], nan=SUB_MINUTES), 1, 59))
         dc_at = lambda mins: _nb_sf(thr, np.clip(dc90, 1e-6, None) * mins / 90, DC_SIZE or None)
         p_def, p_def60, p_defsub = dc_at(90.0), dc_at(m60), dc_at(m1)
+        if REAL_MIN and DC_REAL:  # real minutes (added time counted, see REAL_MIN): full match, 60-89 match, short one
+            p_def60 = (pfull * p_def + (1 - pfull) * dc_at((m6089 + a1) * kk)) if FULL_SPLIT else dc_at(e60)
+            p_defsub = dc_at(esub)
         dc_mu90 = dc90
         pts_def = (~gk) * (p_60 * p_def60 + p_sub * p_defsub) * DEFCON_PTS
         saves90 = np.zeros(len(df))
@@ -3520,7 +3524,8 @@ class XPointsModel:
         for k_, v_ in contrib.items():
             out[k_] = v_
         out["m1"] = m1
-        out["p_full"], out["m6089"] = p_60 * pfull, m6089  # PlayFull (chance of the full 90) and Min60
+        out["p_full"], out["m6089"] = p_60 * pfull, m6089  # PlayFull (chance of the full 90) and Min6089
+        out["m6089_raw"] = m6089_raw
         out["m60_raw"], out["m1_raw"] = base["m60"], base["m1"]
         out["p60_usual"], out["p1_usual"] = base["p60"], base["p1"]
         out["dc90"], out["bps90"] = (~gk) * dc90, self.bps.predict(df[BPS_FEATS])
@@ -4100,7 +4105,7 @@ def owned_rmse_report(pred: pd.DataFrame) -> None:
 
 def minutes_chance_report(pred: pd.DataFrame) -> None:
     """The Minutes page's Accuracy tab: Start, Appearance 1+, Appearance 60+, Under 60 and Not playing against what
-    happened, then his minutes when he played 60+ (Min60) and under 60 (Min1) against his real minutes then."""
+    happened, then his minutes when he played 60-89 (Min6089) and under 60 (MinU60) against his real minutes then."""
     d = pred[pred["minutes"].notna() & (pred["p_play"].fillna(0) >= 0.05)].copy()
     try:
         pst_all = pitch_profile(d)["p_start"]
@@ -4152,13 +4157,13 @@ def minutes_chance_report(pred: pd.DataFrame) -> None:
             print(f"{title} | {len(hit)} | {prob.mean():.1%} | {hit.mean():.1%} | {skill:+.3f} | {_auc(prob, hit):.3f}")
     else:
         c = None
-    # the minutes themselves: xMin over every match, his predicted minutes when he plays under 60 (Min1) and 60+ (Min60)
+    # the minutes themselves: xMin over every match, his predicted minutes when he plays under 60 (MinU60) and 60-89 (Min6089)
     def minutes_rows(rows):
         x = d[rows] if rows is not None else d
         mm = x["minutes"].to_numpy(float)
         out = []
         for title, col, sel in (("xMin", "xmin", np.ones(len(x), bool)), ("Minutes when under 60", "m1", (mm > 0) & (mm < 60)),
-                                ("Minutes when 60+", "m60", mm >= 60)):
+                                ("Minutes when 60-89", "m6089", (mm >= 60) & (mm < 89.5))):
             if col not in x or not sel.any():
                 continue
             pr, re_ = pd.to_numeric(x[col], errors="coerce").to_numpy(float)[sel], mm[sel]
@@ -6240,6 +6245,7 @@ def export_site(data_dir: Path, seasons: list[str], horizon: int, out_dir: Path,
             # his minutes in his recent 60+ matches and in his recent 1-59 matches (null if none in his last 6)
             "min60": None if pd.isna(r.get("m60_raw", np.nan)) else round(float(r["m60_raw"]), 1),
             "min1": None if pd.isna(r.get("m1_raw", np.nan)) else round(float(r["m1_raw"]), 1),
+            "min6089": None if pd.isna(r.get("m6089_raw", np.nan)) else round(float(r["m6089_raw"]), 1),
             "p60Usual": None if pd.isna(r.get("p60_usual", np.nan)) else round(float(r["p60_usual"]), 3),
             "p1Usual": None if pd.isna(r.get("p1_usual", np.nan)) else round(float(r["p1_usual"]), 3),
             "minModel": round(float(r["min_model"]), 1) if "min_model" in r and pd.notna(r["min_model"]) else None,

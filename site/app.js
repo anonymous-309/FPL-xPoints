@@ -22,7 +22,7 @@ function foldName(x) { return String(x || '').replace(/ß/g, 'ss').replace(/[ø�
   const pct = (v) => `${Math.round(v * 100)}%`;
   // The same figures as the Chance page: everything except appearances assumes a full 90 minutes.
   const CHANCES = [
-    ['pStart', 'Start', 'pct'], ['pApp1', 'Appearance 1+', 'pct'], ['pApp60', 'Appearance 60+', 'pct'],
+    ['pStart', 'Start', 'pct'], ['pNotPlay', 'Not playing', 'pct'], ['pUnder60', 'Play under 60', 'pct'], ['p6089', 'Play 60-89', 'pct'], ['pFull', 'Play full', 'pct'],
     ['npxGoals', 'Predicted NP goals', 2], ['xPenGoals', 'Predicted pen goals', 2], ['xRealA', 'Predicted Real assists', 2], ['xFantasyA', 'Predicted Fantasy assists', 2],
     ['pCs', 'Clean sheet', 'pct'], ['xConceded', 'Conceded', 2], ['pDefcon', 'DefCon', 'pct'], ['xDefcon', 'DefCon actions', 1], ['xSaves', 'Saves', 1],
     ['pPenSave', 'Pen save', 'pct1'], ['pPenMiss', 'Pen miss', 'pct1'], ['pOwnGoal', 'Own goal', 'pct1'],
@@ -41,7 +41,7 @@ function foldName(x) { return String(x || '').replace(/ß/g, 'ss').replace(/[ø�
       missed += pens * miss;
     });
     const np = Math.max(0, d.xGoals - penModel);
-    return { ...d, pStart: XMin.startChance(state.overrides, p, g), npxGoals: np, xPenGoals: pen, pScore: 1 - Math.exp(-(np + pen)), pPenMiss: d.fx ? 1 - Math.exp(-missed) : d.pPenMiss };
+    return { ...d, pNotPlay: 1 - d.pApp1, pUnder60: Math.max(0, d.pApp1 - d.pApp60), p6089: Math.max(0, d.pApp60 - (d.pFull || 0)), pFull: d.pFull || 0, pStart: XMin.startChance(state.overrides, p, g), npxGoals: np, xPenGoals: pen, pScore: 1 - Math.exp(-(np + pen)), pPenMiss: d.fx ? 1 - Math.exp(-missed) : d.pPenMiss };
   }
   function chanceText(p, g) {
     const d = goalsSplit(p, g);
