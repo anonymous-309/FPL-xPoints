@@ -2615,7 +2615,7 @@ def build_features(df: pd.DataFrame, fm_oop: dict | None = None) -> pd.DataFrame
         "ban": (skipped(df) & obs).astype(float),
         "dh": (can_defcon & (dc >= thr)).astype(float), "do": can_defcon.astype(float),
         # defensive actions where FPL counts them (from 2025-26), any minutes
-        "dcs": dc.where(obs & dc.notna() & (mins > 0), 0).fillna(0), "dcn": (mins / 90).where(obs & dc.notna() & (mins > 0), 0),
+        "dcs": dc.where(obs & dc.notna() & (mins > 0), 0).fillna(0), "dcn": ((df["eff_min"] / 90) if DC_REAL and "eff_min" in df else (mins / 90)).where(obs & dc.notna() & (mins > 0), 0),
     })
     stat = ["mins", "n90", "g", "a", "ra", "xg", "xa", "bon", "bps", "sv", "yc", "rc", "xgot", "xgk", "ps", "pm", "og", "pts", "box", "shots", "kp", "boxn90", "st", "n", "dh", "do", "ban", "ptk", "pmk", "dcs", "dcn"]
     roll[stat] = roll[stat].where(obs, 0).fillna(0.0)
@@ -3023,6 +3023,7 @@ def stoppage_of(df: pd.DataFrame) -> tuple[pd.Series, pd.Series]:
     return h1, h2
 
 
+DC_REAL = os.environ.get("FPL_DC_REAL", "1") != "0"  # DefCon per 90 of real minutes (added time counted), like goals and assists
 FULL_SPLIT = os.environ.get("FPL_FULL_SPLIT", "1") != "0"  # real minutes of a 60+ match from PlayFull and Min6089 (off: 90 only if his average is 90)
 ADDED_BY_SEASON = os.environ.get("FPL_ADDED_SEASON", "1") != "0"  # expected added time from the season so far (off: ADD_H1 / ADD_H2 always)
 K_ADDED = 30.0  # matches of last season's average added time a season's own average is padded with
@@ -3471,6 +3472,9 @@ class XPointsModel:
         m1 = np.where(np.isnan(base["m1"]), float(SUB_MINUTES), np.clip(np.nan_to_num(base["m1"], nan=SUB_MINUTES), 1, 59))
         dc_at = lambda mins: _nb_sf(thr, np.clip(dc90, 1e-6, None) * mins / 90, DC_SIZE or None)
         p_def, p_def60, p_defsub = dc_at(90.0), dc_at(m60), dc_at(m1)
+        if REAL_MIN and DC_REAL:  # real minutes (added time counted, see REAL_MIN): full match, 60-89 match, short one
+            p_def60 = (pfull * p_def + (1 - pfull) * dc_at((m6089 + a1) * kk)) if FULL_SPLIT else dc_at(e60)
+            p_defsub = dc_at(esub)
         dc_mu90 = dc90
         pts_def = (~gk) * (p_60 * p_def60 + p_sub * p_defsub) * DEFCON_PTS
         saves90 = np.zeros(len(df))
