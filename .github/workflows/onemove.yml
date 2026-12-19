@@ -1,28 +1,12 @@
 name: Data check
 on: workflow_dispatch
 jobs:
-  backtest:
+  check:
     runs-on: ubuntu-latest
-    strategy:
-      fail-fast: false
-      matrix:
-        a: ["0", "1"]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.13"
-          cache: pip
       - run: pip install -r requirements.txt
-      - uses: actions/cache/restore@v4
-        with:
-          path: fpl_data/20*
-          key: fpl-history-v1
-      - run: python fpl_xpoints.py download
-      - run: |
-          FPL_DC_REAL=${{ matrix.a }} PYTHONWARNINGS=ignore python fpl_xpoints.py backtest --seasons 2023-24 2024-25 2025-26 > bt.txt 2>&1 || tail -20 bt.txt
-          t="D${{ matrix.a }}"
-          grep "^Average |" bt.txt | tail -1 | sed "s/^/R $t | /"
-          grep "xPoints (xMin) against" bt.txt | tail -1 | sed "s/^/R $t | /"
-          grep -i "^defcon" bt.txt | sed "s/^/R $t | /"
-          grep -i "DefCon" bt.txt | grep -i "skill\|log\|AUC\||" | head -12 | sed "s/^/R $t | /"
+      - run: python tools/role_dump.py
