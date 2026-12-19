@@ -7,7 +7,7 @@ function foldName(x) { return String(x || '').replace(/ß/g, 'ss').replace(/[ø�
   const state = { data: null, pos: '', sort: 'order', dir: 1, hideOut: true, overrides: XMin.load() };
   // key, header, value at full colour, format ('pct', 'pct1' or number of decimals)
   const METRICS = [
-    ['pNotPlay', 'Not playing', 1, 'pct'], ['pUnder60', 'Play under 60', 1, 'pct'], ['p6089', 'Play 60-89', 1, 'pct'], ['pFull', 'Play full', 1, 'pct'],
+    ['pStart', 'Start', 1, 'pct'], ['pNotPlay', 'Not playing', 1, 'pct'], ['pUnder60', 'Play under 60', 1, 'pct'], ['p6089', 'Play 60-89', 1, 'pct'], ['pFull', 'Play full', 1, 'pct'],
     ['pScore', 'Score 1+', 0.6, 'pct'], ['npxGoals', 'Predicted NP goals', 0.8, 2], ['xPenGoals', 'Predicted pen goals', 0.15, 2], ['pAssist', 'FPL assist 1+', 0.35, 'pct'], ['xRealA', 'Predicted Real assists', 0.4, 2], ['xFantasyA', 'Predicted Fantasy assists', 0.1, 2],
     ['pCs', 'Clean sheet', 0.6, 'pct'], ['xConceded', 'Conceded', 2.4, 2], ['pDefcon', 'DefCon', 0.7, 'pct'], ['xDefcon', 'DefCon actions', 14, 1], ['xSaves', 'Saves', 4.5, 1],
     ['pPenSave', 'Pen save', 0.03, 'pct1'], ['pPenMiss', 'Pen miss', 0.03, 'pct1'], ['pOwnGoal', 'Own goal', 0.03, 'pct1'],
