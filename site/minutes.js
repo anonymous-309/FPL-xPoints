@@ -2,7 +2,7 @@
 function foldName(x) { return String(x || '').replace(/ß/g, 'ss').replace(/[øØ]/g, 'o').replace(/[æÆ]/g, 'ae').replace(/[łŁ]/g, 'l').replace(/[đĐ]/g, 'd').replace(/ı/g, 'i').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(); }
 (function () {
   'use strict';
-  // Min60 and Min1: his minutes in his recent matches of 60+ and of 1-59 (same last 6 and weights as the usual minutes)
+  // MinU60 and Min6089: his minutes in his recent matches of 1-59 and of 60-89 (same last 6 and weights as the usual minutes)
   const minSplit = (p) => {
     const pc = (x) => (x == null ? '–' : `${Math.round(x * 100)}%`);
     // Appearance 1+ and 60+ of the next gameweek, as on the Chance page (his recent matches and FPL flags)
@@ -10,8 +10,10 @@ function foldName(x) { return String(x || '').replace(/ß/g, 'ss').replace(/[ø�
     const d = g ? XMin.withEdits(state.overrides, p, g, p.byGw[g]) : null;
     const p60 = d ? d.pApp60 : p.p60Usual, p1 = d ? d.pApp1 : p.p1Usual;
     const short = p1 != null && p60 != null ? Math.max(0, p1 - p60) : null;
-    return [`Appearance 60+: ${pc(p60)}, Min60 ${p.min60 != null ? Math.round(p.min60) : '–'} (minutes when he plays 60+)`,
-      `Under 60: ${pc(short)}, Min1 ${p.min1 != null ? Math.round(p.min1) : '– (25 used)'} (minutes when he plays under 60)`,
+    const full = d && d.pFull != null ? d.pFull : null, part = p60 != null && full != null ? Math.max(0, p60 - full) : null;
+    return [`Play full: ${pc(full)}`,
+      `Play 60-89: ${pc(part)}, Min6089 ${p.min6089 != null ? Math.round(p.min6089) : '–'} (minutes when he plays 60-89)`,
+      `Play under 60: ${pc(short)}, MinU60 ${p.min1 != null ? Math.round(p.min1) : '– (25 used)'} (minutes when he plays under 60)`,
       `Not playing: ${pc(p1 == null ? null : 1 - p1)}${g ? ` (GW${g})` : ''}`].join('\n');
   };
   const $ = (id) => document.getElementById(id);
