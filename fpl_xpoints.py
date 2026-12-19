@@ -496,6 +496,19 @@ def ai_minutes_short(history: list[float]) -> float:
     return float(np.dot(window, w) / w.sum()) if len(window) and w.sum() > 0 else np.nan
 
 
+def ai_minutes_full(history: list[float]) -> tuple[float, float]:
+    """PlayFull and Min60: the weighted share of his 60+ matches in the same 6 that he played in full (90), and his
+    minutes in the ones he did not (60-89); nan when there is none. A full match gets added time on top, a 60-89 one
+    only the first half's, so the two are counted apart (FULL_SPLIT)."""
+    window = np.array(history[::-1][:len(MINUTE_WEIGHTS)], dtype=float)
+    w = MINUTE_WEIGHTS[:len(window)]
+    w60, wfull = w * (window >= 60), w * (window >= 89.5)
+    wpart = w60 - wfull
+    share = float(wfull.sum() / w60.sum()) if len(window) and w60.sum() > 0 else np.nan
+    part = float(np.dot(window, wpart) / wpart.sum()) if len(window) and wpart.sum() > 0 else np.nan
+    return share, part
+
+
 def ai_minutes_60_on_return(history: list[float]) -> float:
     end = len(history)
     while end > 0 and history[end - 1] == 0:
@@ -524,7 +537,7 @@ def ai_minutes(keys: np.ndarray, mins: np.ndarray, matches: np.ndarray, reds: np
     and so are matches he missed through a yellow-card ban (banned: how many of the row's matches, see yellow_bans).
     """
     out = np.full((len(mins), 6), np.nan)
-    m60 = np.full((len(mins), 3), np.nan)  # minutes in his 60+ matches, normal and on return; in his 1-59 matches
+    m60 = np.full((len(mins), 5), np.nan)  # minutes in his 60+ matches, normal and on return; in his 1-59 matches; PlayFull, Min60
     banned = np.zeros(len(mins)) if banned is None else banned
     recent: list[str] = []
     hist: list[float] = []
@@ -535,7 +548,7 @@ def ai_minutes(keys: np.ndarray, mins: np.ndarray, matches: np.ndarray, reds: np
         if k != prev:
             hist, raw, ban_left, prev = [], [], 0, k
         out[i] = ai_minute_detail(hist) + ai_minute_on_return(hist)
-        m60[i] = (ai_minutes_60(hist), ai_minutes_60_on_return(hist), ai_minutes_short(hist))
+        m60[i] = (ai_minutes_60(hist), ai_minutes_60_on_return(hist), ai_minutes_short(hist)) + ai_minutes_full(hist)
         recent.append(",".join("out" if m < 0 else str(int(round(m))) for m in raw[-8:]))
         if n > 0 and b >= n:
             raw.append(-1.0)  # shown as "out" in the log (ban or injury)
@@ -552,7 +565,7 @@ def ai_minutes(keys: np.ndarray, mins: np.ndarray, matches: np.ndarray, reds: np
             else:
                 ban_left = 0
                 hist.append(minutes)
-    return out[:, 0], out[:, 1], out[:, 2], out[:, 3], out[:, 4], out[:, 5], recent, m60[:, 0], m60[:, 1], m60[:, 2]
+    return out[:, 0], out[:, 1], out[:, 2], out[:, 3], out[:, 4], out[:, 5], recent, m60[:, 0], m60[:, 1], m60[:, 2], m60[:, 3], m60[:, 4]
 
 
 def _start_detail(history: list[tuple[float, float]]) -> tuple[float, float, float]:
@@ -2631,7 +2644,7 @@ def build_features(df: pd.DataFrame, fm_oop: dict | None = None) -> pd.DataFrame
     p["n_hist"] = g["n"].transform(lambda s: s.shift(1).fillna(0).cumsum())
     for c in ["g", "xg", "xgot", "xgk"]:
         p[f"F_{c}"] = decayed_pre(keys, p[c].to_numpy(float), HL_FINISH)
-    p["w5_min"], p["w5_p1"], p["w5_p60"], p["ret_min"], p["ret_p1"], p["ret_p60"], p["recent_mins"], p["w5_m60"], p["ret_m60"], p["w5_m1"] = ai_minutes(keys, p["mins"].to_numpy(float), p["n"].to_numpy(float), p["rc"].to_numpy(float), p["ban"].to_numpy(float))
+    p["w5_min"], p["w5_p1"], p["w5_p60"], p["ret_min"], p["ret_p1"], p["ret_p60"], p["recent_mins"], p["w5_m60"], p["ret_m60"], p["w5_m1"], p["w5_pf"], p["w5_m6089"] = ai_minutes(keys, p["mins"].to_numpy(float), p["n"].to_numpy(float), p["rc"].to_numpy(float), p["ban"].to_numpy(float))
     p["w5_st"], p["w5_ms"], p["w5_mb"], p["ret_st"], p["ret_ms"], p["ret_mb"], p["w5_last"], p["ret_last"] = ai_starts(keys, p["mins"].to_numpy(float), p["st"].to_numpy(float), p["n"].to_numpy(float), p["rc"].to_numpy(float), p["ban"].to_numpy(float))
     for c in ["n90", "xg", "xa", "box", "boxn90"]:
         p[f"R_{c}"] = decayed_pre(keys, p[c].to_numpy(float), HL_ROLE)
@@ -3010,6 +3023,7 @@ def stoppage_of(df: pd.DataFrame) -> tuple[pd.Series, pd.Series]:
     return h1, h2
 
 
+FULL_SPLIT = os.environ.get("FPL_FULL_SPLIT", "1") != "0"  # real minutes of a 60+ match from PlayFull and Min60 (off: 90 only if his average is 90)
 ADDED_BY_SEASON = os.environ.get("FPL_ADDED_SEASON", "1") != "0"  # expected added time from the season so far (off: ADD_H1 / ADD_H2 always)
 K_ADDED = 30.0  # matches of last season's average added time a season's own average is padded with
 
@@ -3060,11 +3074,12 @@ def usual_minutes(df: pd.DataFrame) -> dict[str, np.ndarray]:
     ret = df["from_return"].fillna(False).astype(bool).to_numpy() if "from_return" in df else np.zeros(len(df), bool)
     out = {}
     for key, w5, r in (("min", "w5_min", "ret_min"), ("p1", "w5_p1", "ret_p1"), ("p60", "w5_p60", "ret_p60"), ("m60", "w5_m60", "ret_m60"), ("m1", "w5_m1", "w5_m1"),
+                       ("pf", "w5_pf", "w5_pf"), ("m6089", "w5_m6089", "w5_m6089"),
                        ("st", "w5_st", "ret_st"), ("ms", "w5_ms", "ret_ms"), ("mb", "w5_mb", "ret_mb"), ("last", "w5_last", "ret_last")):
         if w5 not in df:
             out[key] = np.full(len(df), np.nan)
             continue
-        normal = df[w5].fillna(np.nan if key in ("st", "ms", "mb", "last", "m60", "m1") else 0.0).to_numpy(float)
+        normal = df[w5].fillna(np.nan if key in ("st", "ms", "mb", "last", "m60", "m1", "pf", "m6089") else 0.0).to_numpy(float)
         back = df[r].to_numpy(float) if r in df else np.full(len(df), np.nan)
         out[key] = np.where(ret & ~np.isnan(back), back, normal)
     return out
@@ -3312,6 +3327,11 @@ class XPointsModel:
         # has none, worked back from xMin
         est = np.where(p_60 > 0.01, np.clip((xmin - p_sub * SUB_MINUTES) / np.maximum(p_60, 0.01), 60, 90), 90.0)
         m60 = np.where(np.isnan(base["m60"]), est, np.clip(np.nan_to_num(base["m60"], nan=90.0), 60, 90))
+        # PlayFull (share of his 60+ matches played in full) and Min60 (his minutes in the other 60+ ones); with no
+        # record, worked back from m60 (assuming 80 in a 60-89 match)
+        pf_raw, m6089_raw = np.asarray(base.get("pf", np.full(len(df), np.nan)), float), np.asarray(base.get("m6089", np.full(len(df), np.nan)), float)
+        m6089 = np.where(np.isnan(m6089_raw), np.where(m60 >= 89.5, 80.0, m60), np.clip(np.nan_to_num(m6089_raw, nan=80.0), 60, 89))
+        pfull = np.where(np.isnan(pf_raw), np.clip((m60 - m6089) / np.maximum(90 - m6089, 1e-6), 0, 1), np.clip(np.nan_to_num(pf_raw), 0, 1))
         rate90 = {k: self.rates[k].predict(df[f]) for k, (_, f) in GLMS.items()}
         # Penalties on top of open-play goals: his share of team penalties while on the pitch x team penalties per match.
         pen_cond = df["pen_cond"].to_numpy(float) if "pen_cond" in df else df["pen_share_hist"].fillna(0).to_numpy(float)
@@ -3405,7 +3425,10 @@ class XPointsModel:
             a2 = df["exp_h2"].to_numpy(float) if ADDED_BY_SEASON and "exp_h2" in df else np.full(len(df), ADD_H2)
             kk = 90 / (90 + a1 + a2)
             m1r = np.where(np.isnan(base["m1"]), float(SUB_MINUTES), np.clip(np.nan_to_num(base["m1"], nan=SUB_MINUTES), 1, 59))
-            e60 = np.where(m60 >= 89.5, 90.0, (m60 + a1) * kk)
+            if FULL_SPLIT:  # PlayFull of his 60+ matches get 90 real minutes, the rest Min60 + first-half added time
+                e60 = pfull * 90.0 + (1 - pfull) * (m6089 + a1) * kk
+            else:
+                e60 = np.where(m60 >= 89.5, 90.0, (m60 + a1) * kk)
             esub = np.clip((m1r + a2 + a1 * (m1r > 45)) * kk, 0, 90)
             n90r = (p_60 * e60 + p_sub * esub) / 90
         lam = {k: rate90[k] * (n90 if k == "yellow" else n90r) for k in rate90}
@@ -3497,6 +3520,7 @@ class XPointsModel:
         for k_, v_ in contrib.items():
             out[k_] = v_
         out["m1"] = m1
+        out["p_full"], out["m6089"] = p_60 * pfull, m6089  # PlayFull (chance of the full 90) and Min60
         out["m60_raw"], out["m1_raw"] = base["m60"], base["m1"]
         out["p60_usual"], out["p1_usual"] = base["p60"], base["p1"]
         out["dc90"], out["bps90"] = (~gk) * dc90, self.bps.predict(df[BPS_FEATS])
@@ -5314,6 +5338,7 @@ def doubtful_minutes(target: pd.DataFrame, df: pd.DataFrame) -> pd.DataFrame:
         rows = target["pid"] == pid
         target.loc[rows, "w5_min"], target.loc[rows, "w5_p1"], target.loc[rows, "w5_p60"] = out[0][-1], out[1][-1], out[2][-1]
         target.loc[rows, "w5_m60"], target.loc[rows, "w5_m1"] = out[7][-1], out[9][-1]
+        target.loc[rows, "w5_pf"], target.loc[rows, "w5_m6089"] = out[10][-1], out[11][-1]
         target.loc[rows, "recent_mins"] = out[6][-1] + " (without the knock match)"
     return target
 
@@ -5830,6 +5855,8 @@ def admin_minutes(target: pd.DataFrame, path: Path = ADMIN_FILE) -> pd.DataFrame
     for col in ("w5_m60", "ret_m60"):  # admin minutes: his minutes when 60+ are those
         target.loc[rows, col] = m.where(m >= 60)
     target.loc[rows, "w5_m1"] = m.where((m > 0) & (m < 60))
+    target.loc[rows, "w5_pf"] = (m >= 89.5).astype(float).where(m >= 60)  # admin minutes: full or not
+    target.loc[rows, "w5_m6089"] = m.where((m >= 60) & (m < 89.5))
     for col in ("w5_st", "ret_st", "w5_last", "ret_last"):  # admin minutes: a starter from 45, his minutes when starting are those
         target.loc[rows, col] = (m >= 45).astype(float)
     for col in ("w5_ms", "ret_ms"):
@@ -6226,7 +6253,7 @@ def export_site(data_dir: Path, seasons: list[str], horizon: int, out_dir: Path,
             # Start (6-5-4-3-2-1 over his last 6 matches) and his minutes when starting and not, for penalty shares
             "pitch": {"start": round(float(r["pit_start"]), 3), "last": int(r["pit_last"]), "ms": round(float(r["pit_ms"]), 1), "mb": round(float(r["pit_mb"]), 1)},
             "season": season_stats.get(r["pid"]), "seasonGw": season_rows.get(r["pid"], []), "pastGw": {ps: rows_.get(r["pid"], []) for ps, rows_ in past_rows.items() if rows_.get(r["pid"])}})
-        g = p["byGw"].setdefault(str(int(r["GW"])), {"xpts": 0.0, "xmin": 0.0, "mins": [], "xg": 0.0, "xa": 0.0, "opp": [], "parts": {}, "full": {}, "lg": 0.0, "la": 0.0, "ly": 0.0, "lr": 0.0, "lps": 0.0, "lpm": 0.0, "log": 0.0, "xSaves": 0.0, "xConceded": 0.0, "bonus": 0.0, "xDefcon": 0.0, "xBps": 0.0, "noCs": 1.0, "noDef": 1.0, "noApp": 1.0, "no60": 1.0})
+        g = p["byGw"].setdefault(str(int(r["GW"])), {"xpts": 0.0, "xmin": 0.0, "mins": [], "xg": 0.0, "xa": 0.0, "opp": [], "parts": {}, "full": {}, "lg": 0.0, "la": 0.0, "ly": 0.0, "lr": 0.0, "lps": 0.0, "lpm": 0.0, "log": 0.0, "xSaves": 0.0, "xConceded": 0.0, "bonus": 0.0, "xDefcon": 0.0, "xBps": 0.0, "noCs": 1.0, "noDef": 1.0, "noApp": 1.0, "no60": 1.0, "noFull": 1.0})
         for k in ("xpts", "xmin", "xg", "xa"):
             g[k] = round(g[k] + float(r[k]), 3)
         g["mins"].append(round(float(r["xmin"]), 1))
@@ -6238,6 +6265,9 @@ def export_site(data_dir: Path, seasons: list[str], horizon: int, out_dir: Path,
         # goals conceded and DefCon for minutes the viewer sets)
         g.setdefault("cc", []).append(round(float(r["conc90"]), 3))
         g.setdefault("m60", []).append(round(float(r["m60"]), 1))
+        # Min1 and Min60: his minutes when he plays 1-59 and 60-89 (a full match is MinFull, 90)
+        g.setdefault("m1", []).append(round(float(r["m1"]), 1))
+        g.setdefault("m6", []).append(round(float(r["m6089"]), 1))
         g.setdefault("dp", []).append(round(float(r["p_defcon"]), 4))
         g.setdefault("dm", []).append(round(float(r["dc_mu90"]), 3))  # the same as expected actions over 90
         if isinstance(r.get("euro_note"), str) and r["euro_note"]:
@@ -6266,11 +6296,12 @@ def export_site(data_dir: Path, seasons: list[str], horizon: int, out_dir: Path,
         if ban > 0:  # chance he misses this match through a yellow-card ban (one yellow short); the planner uses it
             g["ban"] = round(max(g.get("ban", 0.0), ban), 4)
         g["no60"] *= 1 - float(r["p_60"])
+        g["noFull"] *= 1 - float(r["p_full"])
         g["opp"].append(str(r["opp_short"]).upper() if r["was_home"] else str(r["opp_short"]).lower())
         # each match on its own (the Chance page shows one row per match in a double gameweek)
         e1 = lambda x: round(float(1 - np.exp(-x)), 5)
         g.setdefault("byMatch", []).append({
-            "opp": g["opp"][-1], "pApp1": round(float(r["p_play"]), 4), "pApp60": round(float(r["p_60"]), 4),
+            "opp": g["opp"][-1], "pApp1": round(float(r["p_play"]), 4), "pApp60": round(float(r["p_60"]), 4), "pFull": round(float(r["p_full"]), 4),
             "xGoals": round(float(r["g90"]), 3), "xAssists": round(float(r["a90"]), 3), "pAssist": e1(r["a90"]),
             "xFantasyA": round(float(r.get("fa90", 0.0) or 0.0), 3), "xRealA": round(float(r["a90"]) - float(r.get("fa90", 0.0) or 0.0), 3),
             "pCs": round(float(r["p_cs"]), 4), "xConceded": round(float(r["conc90"]), 3), "pDefcon": round(float(r["p_defcon"]), 4),
@@ -6291,6 +6322,7 @@ def export_site(data_dir: Path, seasons: list[str], horizon: int, out_dir: Path,
             g["pDefcon"] = round(1 - g.pop("noDef"), 4)
             g["pApp1"] = round(1 - g.pop("noApp"), 4)
             g["pApp60"] = round(1 - g.pop("no60"), 4)
+            g["pFull"] = round(1 - g.pop("noFull"), 4)  # PlayFull: chance he plays the full 90
             g["pYellow"] = round(1 - np.exp(-g.pop("ly")), 4)
             g["pRed"] = round(1 - np.exp(-g.pop("lr")), 5)
             g["pPenSave"] = round(1 - np.exp(-g.pop("lps")), 5)

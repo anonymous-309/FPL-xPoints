@@ -1,12 +1,60 @@
 name: Data check
 on: workflow_dispatch
 jobs:
-  check:
+  backtest:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        a: ["0", "1"]
+        seasons: ["2023-24 2024-25 2025-26", "2023-24 2024-25"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - uses: actions/cache/restore@v4
+        with:
+          path: fpl_data/20*
+          key: fpl-history-v1
+      - run: python fpl_xpoints.py download
+      - run: |
+          FPL_FULL_SPLIT=${{ matrix.a }} PYTHONWARNINGS=ignore python fpl_xpoints.py backtest --seasons ${{ matrix.seasons }} > bt.txt 2>&1 || tail -20 bt.txt
+          s="${{ matrix.seasons }}"; t="F${{ matrix.a }} ${s##* }"
+          grep "^Average |" bt.txt | tail -1 | sed "s/^/R $t | /"
+          grep "xPoints (xMin) against" bt.txt | tail -1 | sed "s/^/R $t | /"
+  site:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.13"
+          cache: pip
       - run: pip install -r requirements.txt
-      - run: python tools/role_dump.py
+      - uses: actions/cache/restore@v4
+        with:
+          path: fpl_data/20*
+          key: fpl-history-v1
+      - uses: actions/cache/restore@v4
+        with:
+          path: |
+            fpl_data/api_cache/fotmob
+            fpl_data/api_cache/espn
+          key: fotmob-none
+          restore-keys: fotmob-
+      - run: python fpl_xpoints.py download
+      - run: |
+          PYTHONWARNINGS=ignore python fpl_xpoints.py site --out _site > site.txt 2>&1 || tail -30 site.txt
+          tail -2 site.txt | sed "s/^/R site | /"
+          cat > show.py <<'PY'
+          import json, sys
+          d = json.load(open(sys.argv[1])); g = str(min(int(k) for p in d['players'] for k in p['byGw']))
+          for n in ('Haaland','B.Fernandes','Gabriel','Saka','Gyökeres','Rice','Semenyo','João Pedro','Wirtz'):
+              for x in [x for x in d['players'] if x['name']==n][:1]:
+                  b = x['byGw'][g]; print('R', sys.argv[2], n, g, round(b.get('xpts') or 0,2), round(b.get('xmin') or 0,1), b.get('pApp60'), b.get('pFull'), b.get('m60'), b.get('m6'), b.get('m1'), x.get('recentMins') or x.get('recent'))
+          PY
+          python show.py _site/data.json new
+          curl -s https://anonymous-309.github.io/FPL-xPoints/data.json > old.json; python show.py old.json old
