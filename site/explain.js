@@ -17,8 +17,6 @@ function foldName(x) { return String(x || '').replace(/ß/g, 'ss').replace(/[ø�
   let data = null, gw = null;
 
   const m60Of = (d) => (d.m60 && d.m60.length ? d.m60.reduce((a, b) => a + b, 0) / d.m60.length : 90);
-  const avgOf = (x) => (x && x.length ? x.reduce((a, b) => a + b, 0) / x.length : null);
-  const pFullOf = (d) => (d.pFull == null ? 0 : d.pFull);
   function how(d, key, kind) {
     const full = (d.full || {})[key] || 0, n = d.opp.length, on = Math.round(m60Of(d));
     if (kind === 'app') return `Appearance 1+ ${pc(d.pApp1)} + Appearance 60+ ${pc(d.pApp60)}`;
@@ -28,10 +26,8 @@ function foldName(x) { return String(x || '').replace(/ß/g, 'ss').replace(/[ø�
     return `${f2(full)} over 90 × ${Math.round(d.xmin / n)}/90 minutes`;
   }
   const value = (p, d, key) => (key === 'name' ? p.name.toLowerCase() : key === 'opp' ? d.opp.join() : key === 'xpts' ? d.xpts
-    : key === 'xmin' ? d.xmin : key === 'p1' ? d.pApp1 : key === 'p60' ? d.pApp60 : key === 'm60' ? m60Of(d) : key === 'pf' ? pFullOf(d)
-    : key === 'mn1' ? (avgOf(d.m1) || 0) : key === 'mn60' ? (avgOf(d.m6) || 0) : (d.parts[key] || 0));
-  const COLS = [['name', 'Player'], ['opp', 'Opp'], ['xmin', 'xMin'], ['p1', 'Appear\u00adance 1+'], ['p60', 'Appear\u00adance 60+'], ['pf', 'PlayFull'],
-    ['mn1', 'Min1'], ['mn60', 'Min60'], ['mfull', 'MinFull'],
+    : key === 'xmin' ? d.xmin : key === 'p1' ? d.pApp1 : key === 'p60' ? d.pApp60 : key === 'm60' ? m60Of(d) : (d.parts[key] || 0));
+  const COLS = [['name', 'Player'], ['opp', 'Opp'], ['xmin', 'xMin'], ['p1', 'Appear\u00adance 1+'], ['p60', 'Appear\u00adance 60+'], ['m60', 'Min when 60+'],
     ...PARTS.map(([k, l]) => [k, l]), ['xpts', 'xPoints']];
 
   function header() {
@@ -62,10 +58,7 @@ function foldName(x) { return String(x || '').replace(/ß/g, 'ss').replace(/[ø�
       });
       return el('tr', {}, el('td', { className: 'player' }, el('b', { textContent: p.name }), el('span', { textContent: `${p.team} ${p.position}` })),
         el('td', { className: 'opp', textContent: d.opp.join(', ') }), el('td', { textContent: Math.round(d.xmin) }),
-        el('td', { textContent: pc(d.pApp1) }), el('td', { textContent: pc(d.pApp60) }), el('td', { textContent: pc(pFullOf(d)) }),
-        el('td', { title: 'His minutes when he plays 1-59', textContent: d.pApp1 - d.pApp60 > 0.005 && avgOf(d.m1) ? Math.round(avgOf(d.m1)) : '–' }),
-        el('td', { title: 'His minutes when he plays 60-89', textContent: d.pApp60 - pFullOf(d) > 0.005 && avgOf(d.m6) ? Math.round(avgOf(d.m6)) : '–' }),
-        el('td', { title: 'A full match: 90 FPL minutes, plus added time in both halves', textContent: pFullOf(d) > 0.005 ? 90 : '–' }),
+        el('td', { textContent: pc(d.pApp1) }), el('td', { textContent: pc(d.pApp60) }), el('td', { textContent: d.pApp60 > 0 ? Math.round(m60Of(d)) : '–' }),
         ...cells, el('td', { className: 'ex-total', textContent: f2(d.xpts) }));
     });
     $('exTable').tBodies[0].replaceChildren(...(rows.length ? rows : [el('tr', {}, el('td', { colSpan: COLS.length, className: 'none', textContent: 'No players match.' }))]));

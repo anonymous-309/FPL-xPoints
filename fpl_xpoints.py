@@ -6265,9 +6265,6 @@ def export_site(data_dir: Path, seasons: list[str], horizon: int, out_dir: Path,
         # goals conceded and DefCon for minutes the viewer sets)
         g.setdefault("cc", []).append(round(float(r["conc90"]), 3))
         g.setdefault("m60", []).append(round(float(r["m60"]), 1))
-        # Min1 and Min60: his minutes when he plays 1-59 and 60-89 (a full match is MinFull, 90)
-        g.setdefault("m1", []).append(round(float(r["m1"]), 1))
-        g.setdefault("m6", []).append(round(float(r["m6089"]), 1))
         g.setdefault("dp", []).append(round(float(r["p_defcon"]), 4))
         g.setdefault("dm", []).append(round(float(r["dc_mu90"]), 3))  # the same as expected actions over 90
         if isinstance(r.get("euro_note"), str) and r["euro_note"]:
