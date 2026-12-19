@@ -7,7 +7,7 @@ function foldName(x) { return String(x || '').replace(/ß/g, 'ss').replace(/[ø�
   const state = { data: null, pos: '', sort: 'order', dir: 1, hideOut: true, overrides: XMin.load() };
   // key, header, value at full colour, format ('pct', 'pct1' or number of decimals)
   const METRICS = [
-    ['pStart', 'Start', 1, 'pct'], ['pApp1', 'Appearance 1+', 1, 'pct'], ['pApp60', 'Appearance 60+', 1, 'pct'], ['pFull', 'PlayFull', 1, 'pct'], ['pUnder60', 'Under 60', 1, 'pct'], ['pNotPlay', 'Not playing', 1, 'pct'],
+    ['pNotPlay', 'Not playing', 1, 'pct'], ['pUnder60', 'Play under 60', 1, 'pct'], ['p6089', 'Play 60-89', 1, 'pct'], ['pFull', 'Play full', 1, 'pct'],
     ['pScore', 'Score 1+', 0.6, 'pct'], ['npxGoals', 'Predicted NP goals', 0.8, 2], ['xPenGoals', 'Predicted pen goals', 0.15, 2], ['pAssist', 'FPL assist 1+', 0.35, 'pct'], ['xRealA', 'Predicted Real assists', 0.4, 2], ['xFantasyA', 'Predicted Fantasy assists', 0.1, 2],
     ['pCs', 'Clean sheet', 0.6, 'pct'], ['xConceded', 'Conceded', 2.4, 2], ['pDefcon', 'DefCon', 0.7, 'pct'], ['xDefcon', 'DefCon actions', 14, 1], ['xSaves', 'Saves', 4.5, 1],
     ['pPenSave', 'Pen save', 0.03, 'pct1'], ['pPenMiss', 'Pen miss', 0.03, 'pct1'], ['pOwnGoal', 'Own goal', 0.03, 'pct1'],
@@ -28,10 +28,16 @@ function foldName(x) { return String(x || '').replace(/ß/g, 'ss').replace(/[ø�
     "+1 more point × this chance. Also the factor for clean sheet and goals conceded."
    ],
    "pFull": [
-    "PlayFull",
+    "Play full",
     "Chance he plays the full 90 minutes",
-    "Appearance 60+ × the share of his 60+ matches he played in full (same last 6 matches, weighted 6-5-4-3-2-1)",
-    "A full match counts its added time in both halves, a 60-89 one only the first half's: goals, assists and bonus use the real minutes on the pitch"
+    "The share of his last 6 matches (weighted 6-5-4-3-2-1, newest first) he played in full, times the FPL flag",
+    "+2 appearance points, clean sheet; goals, assists and bonus get the added time of both halves"
+   ],
+   "p6089": [
+    "Play 60-89",
+    "Chance he plays 60 minutes or more but is taken off before the end",
+    "The share of his last 6 matches (weighted 6-5-4-3-2-1) with 60 to 89 minutes, times the FPL flag",
+    "+2 appearance points, clean sheet; goals, assists and bonus for his usual minutes in those matches plus first-half added time"
    ],
    "pScore": [
     "Score 1+",
@@ -154,15 +160,15 @@ function foldName(x) { return String(x || '').replace(/ß/g, 'ss').replace(/[ø�
     "Not used directly; it places the penalty takers on the pitch (Predicted pen goals)"
    ],
    "pUnder60": [
-    "Under 60",
+    "Play under 60",
     "Chance he plays 1 to 59 minutes",
-    "Appearance 1+ minus Appearance 60+",
+    "The share of his last 6 matches (weighted 6-5-4-3-2-1) with 1 to 59 minutes, times the FPL flag",
     "1 appearance point; no clean sheet; DefCon in his short-match minutes"
    ],
    "pNotPlay": [
     "Not playing",
     "Chance he does not come on",
-    "100% minus Appearance 1+",
+    "100% minus the other three",
     "No points (your bench player comes on instead)"
    ]
   };
@@ -185,7 +191,7 @@ function foldName(x) { return String(x || '').replace(/ß/g, 'ss').replace(/[ø�
       missed += pens * miss;
     });
     const np = Math.max(0, d.xGoals - penModel);
-    const out = { ...d, pUnder60: Math.max(0, d.pApp1 - d.pApp60), pNotPlay: 1 - d.pApp1, pStart: XMin.startChance(state.overrides, p, g), npxGoals: np, xPenGoals: pen, pScore: 1 - Math.exp(-(np + pen)), pPenMiss: d.fx ? 1 - Math.exp(-missed) : d.pPenMiss };
+    const out = { ...d, pUnder60: Math.max(0, d.pApp1 - d.pApp60), p6089: Math.max(0, d.pApp60 - (d.pFull || 0)), pNotPlay: 1 - d.pApp1, pStart: XMin.startChance(state.overrides, p, g), npxGoals: np, xPenGoals: pen, pScore: 1 - Math.exp(-(np + pen)), pPenMiss: d.fx ? 1 - Math.exp(-missed) : d.pPenMiss };
     cache.set(key, out);
     return out;
   }
@@ -197,7 +203,7 @@ function foldName(x) { return String(x || '').replace(/ß/g, 'ss').replace(/[ø�
     const penModel = (d.pc ? d.pc[j] : 0) * tp * (1 - miss);
     const pens = XMin.penCond(state.overrides, p, g, j) * tp;
     const np = Math.max(0, m.xGoals - penModel), pen = pens * (1 - miss);
-    return { ...m, opp: [m.opp], pUnder60: Math.max(0, m.pApp1 - m.pApp60), pNotPlay: 1 - m.pApp1, pStart: XMin.startChanceAt(state.overrides, p, g, j), npxGoals: np, xPenGoals: pen,
+    return { ...m, opp: [m.opp], pUnder60: Math.max(0, m.pApp1 - m.pApp60), p6089: Math.max(0, m.pApp60 - (m.pFull || 0)), pNotPlay: 1 - m.pApp1, pStart: XMin.startChanceAt(state.overrides, p, g, j), npxGoals: np, xPenGoals: pen,
       pScore: 1 - Math.exp(-(np + pen)), pPenMiss: 1 - Math.exp(-pens * miss), match: j + 1, of: d.byMatch.length };
   }
   // the rows of a player in gameweek g: one, or one per match in a double gameweek
