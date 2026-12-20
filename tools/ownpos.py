@@ -12,7 +12,7 @@ def get(u):
 
 if sys.argv[1] == "own":
     boot = get("https://fantasy.premierleague.com/api/bootstrap-static/")
-    pos = {t["id"]: t["singular_name_short"] for t in boot["element_types"]}
+    pos = {t["id"]: t["singular_name_short"].replace("GKP", "GK") for t in boot["element_types"]}
     team = {t["id"]: t["short_name"] for t in boot["teams"]}
     els = boot["elements"]
     with ThreadPoolExecutor(8) as ex:
@@ -25,7 +25,7 @@ if sys.argv[1] == "own":
     print("players", len(out))
     sys.exit()
 
-own = json.load(open(sys.argv[2])); g = int(sys.argv[3]); d = json.load(open(sys.argv[4]))
+own = json.load(open(sys.argv[2])); [p.update(pos=p["pos"].replace("GKP", "GK")) for p in own.values()]; g = int(sys.argv[3]); d = json.load(open(sys.argv[4]))
 tot = sum(r["selected"] for p in own.values() for r in p["h"] if r["round"] == g) / 15
 GP = {"GK": 10, "DEF": 6, "MID": 5, "FWD": 4}; CS = {"GK": 4, "DEF": 4, "MID": 1, "FWD": 0}; DCT = {"GK": 99, "DEF": 10, "MID": 12, "FWD": 12}
 for p in d["players"]:
