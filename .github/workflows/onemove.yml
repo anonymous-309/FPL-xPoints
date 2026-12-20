@@ -1,35 +1,12 @@
 name: Data check
 on: workflow_dispatch
 jobs:
-  backtest:
+  check:
     runs-on: ubuntu-latest
-    strategy:
-      fail-fast: false
-      matrix:
-        v: ["own|||||0.01|", "ownxa|||||0.01|g,xg,a,xa", "ownxa5|0|0|5||0.01|g,xg,a,xa", "xa6|||||0|g,xg,a,xa"]
-        seasons: ["2023-24 2024-25 2025-26", "2023-24 2024-25"]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.13"
-          cache: pip
       - run: pip install -r requirements.txt
-      - uses: actions/cache/restore@v4
-        with:
-          path: fpl_data/20*
-          key: fpl-history-v1
-      - run: python fpl_xpoints.py download
-      - run: |
-          IFS='|' read -r name kxg kxa fill x own r6 <<< "${{ matrix.v }}"
-          [ -n "$own" ] && export FPL_PAD_OWNED=$own
-          [ -n "$r6" ] && export FPL_ROLE6_FOR=$r6
-          [ -n "$kxg" ] && export FPL_K_XG=$kxg
-          [ -n "$kxa" ] && export FPL_K_XGA=$kxa
-          case "$fill" in 5) export FPL_K_NEW_FILL=5;; 5x) export FPL_K_NEW_FILL=5;; 5a) export FPL_K_NEW_FILL=5;; esac
-          PYTHONWARNINGS=ignore python fpl_xpoints.py backtest --seasons ${{ matrix.seasons }} > bt.txt 2>&1 || tail -20 bt.txt
-          s="${{ matrix.seasons }}"; t="$name ${s##* }"
-          grep "xPoints (xMin) against" bt.txt | tail -1 | sed "s/^/R $t | /"
-          grep "^NP goals |\|^FPL assists |\|^Real assists |" bt.txt | sed "s/^/R $t | /"
-          grep "^Score 1+\|^Assist 1+" bt.txt | tail -2 | sed "s/^/R $t | /"
-          grep -i "log loss\|logloss" bt.txt | grep -i "goal\|assist" | head -6 | sed "s/^/R $t | /"
+      - run: python tools/role_dump.py
