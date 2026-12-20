@@ -20,7 +20,7 @@ if sys.argv[1] == "own":
     out = {}
     for e, h in zip(els, hs):
         out[f"c{e['code']}"] = {"name": e["web_name"], "pos": pos[e["element_type"]], "team": team[e["team"]],
-                                "h": [] if not h else [{k: r.get(k) for k in ("round", "selected", "minutes", "total_points", "goals_scored", "assists", "clean_sheets", "goals_conceded", "own_goals", "penalties_saved", "penalties_missed", "yellow_cards", "red_cards", "saves", "bonus", "defensive_contribution")} for r in h]}
+                                "h": [] if not h else [{k: r.get(k) for k in ("round", "selected", "minutes", "total_points", "goals_scored", "assists", "clean_sheets", "goals_conceded", "own_goals", "penalties_saved", "penalties_missed", "yellow_cards", "red_cards", "saves", "bonus", "defensive_contribution")} for r in h.get("history", [])]}
     json.dump(out, open("own.json", "w"))
     print("players", len(out))
     sys.exit()
