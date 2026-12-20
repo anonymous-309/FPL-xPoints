@@ -1,12 +1,33 @@
 name: Data check
 on: workflow_dispatch
 jobs:
-  check:
+  backtest:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        v: ["base||||", "club20||||20", "club60||||60", "club20pad|3|8||20", "club20fill6|0|0|6|20"]
+        seasons: ["2023-24 2024-25 2025-26", "2023-24 2024-25"]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.13"
+          cache: pip
       - run: pip install -r requirements.txt
-      - run: python tools/role_dump.py
+      - uses: actions/cache/restore@v4
+        with:
+          path: fpl_data/20*
+          key: fpl-history-v1
+      - run: python fpl_xpoints.py download
+      - run: |
+          IFS='|' read -r name kxg kxa fill tp <<< "${{ matrix.v }}"
+          [ -n "$kxg" ] && export FPL_K_XG=$kxg
+          [ -n "$kxa" ] && export FPL_K_XGA=$kxa
+          [ -n "$fill" ] && export FPL_K_NEW_FILL=$fill
+          [ -n "$tp" ] && export FPL_TEAM_PAD_K=$tp
+          PYTHONWARNINGS=ignore python fpl_xpoints.py backtest --seasons ${{ matrix.seasons }} > bt.txt 2>&1 || tail -20 bt.txt
+          s="${{ matrix.seasons }}"; t="$name ${s##* }"
+          grep "xPoints (xMin) against" bt.txt | tail -1 | sed "s/^/R $t | /"
+          grep "^NP goals | 3\|^FPL assists | 3\|^NP goals | 5\|^FPL assists | 5" bt.txt | sed "s/^/R $t | /"
+          grep "Club padding" bt.txt | tail -1 | sed "s/^/R $t | /"
