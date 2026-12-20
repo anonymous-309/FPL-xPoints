@@ -48,6 +48,7 @@ function foldName(x) { return String(x || '').replace(/ß/g, 'ss').replace(/[ø�
     const noPen = !(d.xPenGoals >= 0.005);  // no penalty share: no penalty lines
     return CHANCES.filter(([key]) => !(noPen && (key === 'xPenGoals' || key === 'pPenMiss')) && !((key === 'pDefcon' || key === 'xDefcon') && p.position === 'GK') && !((key === 'xSaves' || key === 'pPenSave') && p.position !== 'GK') && d[key] != null)
       .map(([key, label, fmt]) => `${label}: ${fmt === 'pct' ? `${Math.round(d[key] * 100)}%` : fmt === 'pct1' ? `${(d[key] * 100).toFixed(1)}%` : d[key].toFixed(fmt)}`)
+      .filter((line) => !/: 0(\.0)?%$/.test(line))  // a chance shown as 0% is left out
       .join('\n');
   }
   const findPlayer = (id) => state.data.players.find((p) => p.id === id);

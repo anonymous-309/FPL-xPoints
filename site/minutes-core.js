@@ -334,7 +334,8 @@ window.XMin = (function () {
     const f = chanceFigures(overrides, p, g);
     const noPen = !(f.xPenGoals >= 0.005);  // no penalty share: no penalty lines
     const chances = CHANCES.filter(([key]) => f[key] != null && !(noPen && (key === 'xPenGoals' || key === 'pPenMiss')) && !((key === 'pDefcon' || key === 'xDefcon') && p.position === 'GK') && !((key === 'xSaves' || key === 'pPenSave') && p.position !== 'GK'))
-      .map(([key, label, fmt]) => `${label}: ${fmt === 'pct' ? `${Math.round(f[key] * 100)}%` : fmt === 'pct1' ? `${(f[key] * 100).toFixed(1)}%` : f[key].toFixed(fmt)}`).join('\n');
+      .map(([key, label, fmt]) => `${label}: ${fmt === 'pct' ? `${Math.round(f[key] * 100)}%` : fmt === 'pct1' ? `${(f[key] * 100).toFixed(1)}%` : f[key].toFixed(fmt)}`)
+      .filter((line) => !/: 0(\.0)?%$/.test(line)).join('\n');  // a chance shown as 0% is left out
     return `${p.name}, GW${g} v ${d.opp.join(', ')}\nExpected ${d.xpts.toFixed(1)} points, ${join(m.mins)} minutes${d.edited ? ' (yours)' : ''}\n\nChance 90min\n${chances}\n\n${seasonText(p)}${decayText(p)}`;
   }
 
