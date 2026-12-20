@@ -204,8 +204,6 @@ EPS = 1e-3
 TEAM_CARRY = float(os.environ.get("FPL_TEAM_CARRY", "1.0"))   # share of a team's record kept when a new season starts
 # If above 0: a team's record is this season's matches plus its latest TEAM_PREV_MATCHES of the season before (not a
 # fixed number of matches); older ones are dropped
-HL_TEAM_DEF = float(os.environ["FPL_HL_TEAM_DEF"]) if os.environ.get("FPL_HL_TEAM_DEF") else None  # half-life of the team defence ratings (None: HL_TEAM)
-TEAM_CARRY_DEF = float(os.environ["FPL_TEAM_CARRY_DEF"]) if os.environ.get("FPL_TEAM_CARRY_DEF") else None  # share of last season's defence record kept (None: TEAM_CARRY)
 TEAM_PREV_MATCHES = int(os.environ.get("FPL_TEAM_PREV_MATCHES", "0"))
 TEAM_WINDOW = 0    # if above 0, use only this many latest matches, equally weighted
 MAX_BAN_MATCHES = 4
@@ -763,22 +761,9 @@ def team_features(df: pd.DataFrame) -> pd.DataFrame:
         kx, kg = np.full(len(t), K_TEAM), np.full(len(t), K_TEAM_GOALS)
     safe = lambda a: np.where(a > 0, a, np.nan)
     def rate(col, k, lg, belief):
-        global HL_TEAM, TEAM_CARRY
-        n_ = sn
-        if col in ("xga", "ga") and (HL_TEAM_DEF is not None or TEAM_CARRY_DEF is not None):
-            # defence on its own half-life / carry-over (HL_TEAM_DEF, TEAM_CARRY_DEF)
-            keep_ = (HL_TEAM, TEAM_CARRY)
-            HL_TEAM = HL_TEAM_DEF if HL_TEAM_DEF is not None else HL_TEAM
-            TEAM_CARRY = TEAM_CARRY_DEF if TEAM_CARRY_DEF is not None else TEAM_CARRY
-            try:
-                pre = team_pre(keys, t[col].to_numpy(float), periods)
-                n_ = team_pre(keys, t["n"].to_numpy(float), periods)
-            finally:
-                HL_TEAM, TEAM_CARRY = keep_
-        else:
-            pre = team_pre(keys, t[col].to_numpy(float), periods)
+        pre = team_pre(keys, t[col].to_numpy(float), periods)
         t[f"pre_{col}"] = pre
-        return np.nan_to_num(((pre + k * t[lg] * belief) / safe(n_ + k)) / t[lg], nan=1.0)
+        return np.nan_to_num(((pre + k * t[lg] * belief) / safe(sn + k)) / t[lg], nan=1.0)
     sname = df.groupby("season_idx")["season"].first().to_dict()
     belief = {}
     for a, b, p in zip(t["team"], t["tf"], prom):
