@@ -6,7 +6,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        v: ["base||||", "club20||||20", "club60||||60", "club20pad|3|8||20", "club20fill6|0|0|6|20"]
+        v: ["base|||||", "user20|5|5|0|20|g,xg,a,xa", "user60|5|5|0|60|g,xg,a,xa", "noclub|5|5|0||g,xg,a,xa"]
         seasons: ["2023-24 2024-25 2025-26", "2023-24 2024-25"]
     steps:
       - uses: actions/checkout@v4
@@ -21,7 +21,8 @@ jobs:
           key: fpl-history-v1
       - run: python fpl_xpoints.py download
       - run: |
-          IFS='|' read -r name kxg kxa fill tp <<< "${{ matrix.v }}"
+          IFS='|' read -r name kxg kxa fill tp r6 <<< "${{ matrix.v }}"
+          [ -n "$r6" ] && export FPL_ROLE6_FOR=$r6
           [ -n "$kxg" ] && export FPL_K_XG=$kxg
           [ -n "$kxa" ] && export FPL_K_XGA=$kxa
           [ -n "$fill" ] && export FPL_K_NEW_FILL=$fill
