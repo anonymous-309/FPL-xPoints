@@ -2749,8 +2749,6 @@ def build_features(df: pd.DataFrame, fm_oop: dict | None = None) -> pd.DataFrame
 
     if ROLE6:
         role6_mix(df, roll)
-    if TEAM_PAD_K > 0:
-        team_pad(df, roll)
     if USE_SK_PRIOR and "SK_shots" in df:
         den = df["SK_boxn90"].fillna(0.0)
         hist = ~df["future"] & (den >= 1)
@@ -3644,37 +3642,6 @@ def role6_of(pos: pd.Series) -> pd.Series:
                      ((p >= 63) & (p <= 67)) | ((p >= 73) & (p <= 77)), np.isin(p, [71, 72, 78, 79]) | ((p >= 81) & (p <= 89)), p >= 100],
                     ROLES6, default="")
     return pd.Series(np.where(out == "", None, out), index=pos.index, dtype=object)
-
-
-TEAM_PAD_K = float(os.environ.get("FPL_TEAM_PAD_K", "0"))  # experiments: 90s of league average a club's own record is padded with
-
-
-def team_pad(df: pd.DataFrame, roll: pd.DataFrame) -> None:
-    """Experiment: the average a player's xG and xA are padded with is moved to his club's: xG and xA per 90 of every
-    player who played for that club in that FPL position (all seasons before the gameweek), against the league's for
-    the position; the club's record padded with TEAM_PAD_K 90s at the league's. p_xg and p_xa are multiplied by it."""
-    hist = ~df["future"] & df["position"].isin(["DEF", "MID", "FWD"])
-    st = pd.DataFrame({"n90": roll["n90"], "xg": roll["xg"], "xa": roll["xa"]}, index=df.index)[hist.to_numpy()]
-    tfs = sorted(df["tf"].unique())
-    team = df["team"].astype(str)
-    pos = df["position"].astype(str)
-    lg = st.groupby([pos[hist], df.loc[hist, "tf"]]).sum()
-    lg = lg.reindex(pd.MultiIndex.from_product([["DEF", "MID", "FWD"], tfs]), fill_value=0.0)
-    lg = lg.groupby(level=0).cumsum().groupby(level=0).shift(1).fillna(0.0)
-    tm = st.groupby([team[hist] + "|" + pos[hist], df.loc[hist, "tf"]]).sum()
-    keys_ = sorted(set(team + "|" + pos))
-    tm = tm.reindex(pd.MultiIndex.from_product([keys_, tfs]), fill_value=0.0)
-    tm = tm.groupby(level=0).cumsum().groupby(level=0).shift(1).fillna(0.0)
-    row_key = pd.MultiIndex.from_arrays([team + "|" + pos, df["tf"]])
-    row_lg = pd.MultiIndex.from_arrays([pos, df["tf"]])
-    for c in ("xg", "xa"):
-        L = (lg[c] / lg["n90"].where(lg["n90"] > 0)).reindex(row_lg).to_numpy(float)
-        S, N = tm[c].reindex(row_key).to_numpy(float), tm["n90"].reindex(row_key).to_numpy(float)
-        f = ((np.nan_to_num(S) + TEAM_PAD_K * L) / (np.nan_to_num(N) + TEAM_PAD_K)) / L
-        f = np.where(np.isfinite(f) & (df["position"] != "GK").to_numpy(), np.clip(f, 0.3, 3.0), 1.0)
-        df[f"p_{c}"] = df[f"p_{c}"] * f
-        df[f"team_pad_{c}"] = f
-    print("Club padding: factor xG " + ", ".join(f"{q}={df.loc[df['future'], 'team_pad_xg'].quantile(q):.2f}" for q in (0.1, 0.5, 0.9)))
 
 
 def role6_mix(df: pd.DataFrame, roll: pd.DataFrame) -> None:
