@@ -6,7 +6,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        v: ["base|||", "both5|0|0|5", "xg5|0||5x", "xa5||0|5a"]
+        v: ["own|||||0.01|", "ownxa|||||0.01|g,xg,a,xa", "ownxa5|0|0|5||0.01|g,xg,a,xa", "xa6|||||0|g,xg,a,xa"]
         seasons: ["2023-24 2024-25 2025-26", "2023-24 2024-25"]
     steps:
       - uses: actions/checkout@v4
@@ -21,7 +21,9 @@ jobs:
           key: fpl-history-v1
       - run: python fpl_xpoints.py download
       - run: |
-          IFS='|' read -r name kxg kxa fill <<< "${{ matrix.v }}"
+          IFS='|' read -r name kxg kxa fill x own r6 <<< "${{ matrix.v }}"
+          [ -n "$own" ] && export FPL_PAD_OWNED=$own
+          [ -n "$r6" ] && export FPL_ROLE6_FOR=$r6
           [ -n "$kxg" ] && export FPL_K_XG=$kxg
           [ -n "$kxa" ] && export FPL_K_XGA=$kxa
           case "$fill" in 5) export FPL_K_NEW_FILL=5;; 5x) export FPL_K_NEW_FILL=5;; 5a) export FPL_K_NEW_FILL=5;; esac
