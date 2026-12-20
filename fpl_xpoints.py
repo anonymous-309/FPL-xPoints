@@ -659,6 +659,7 @@ REAL_SPLIT = os.environ.get("FPL_REAL_SPLIT", "1") != "0"  # fantasy assists = r
 # the team's attack stays (without both team inputs: better on 2025-26, worse on 2024-25).
 REAL_FEATS = ["l_xa", "creat_r", "l_team_att", "l_opp_def", "gap_opp_def", "was_home"]  # + PDUM below
 REAL_FEATS = [f for f in REAL_FEATS if f not in os.environ.get("FPL_REAL_DROP", "").split(",")]  # experiments
+REAL_FEATS += [f for f in os.environ.get("FPL_REAL_ADD", "").split(",") if f]  # experiments: e.g. l_team_fin
 FASSIST = os.environ.get("FPL_FASSIST", "0") != "0"  # fantasy assists that are not real assists, by kind (predict); 2025-26: a little worse (0.036 -> 0.035), off
 FA_MIX = float(os.environ.get("FPL_FA_MIX", "0.25"))  # FAssist: share handed out by minutes alone, the rest by his figure; 0.25 better than 0.5 and 0.75 on 2024-25 and 2025-26 (Dec 2026)
 FA_SHOT_BY = os.environ.get("FPL_FA_SHOT_BY", "xg")  # what the shot kind of FAssist follows: "xg" (2025-26: a little better) or "unconv"  # the part handed out by minutes alone
@@ -2871,6 +2872,8 @@ def build_features(df: pd.DataFrame, fm_oop: dict | None = None) -> pd.DataFrame
     df["form_xg"], df["form_xa"] = ln(df["f_xg"]) - ln(df["r_xg"]), ln(df["f_xa"]) - ln(df["r_xa"])
     df["finish"], df["creat"] = ln(df["r_g"]) - ln(df["r_xg"]), ln(df["r_a"]) - ln(df["r_xa"])
     # real assists against xA, both padded with 10 90s at his role's xA (real assists run about level with xA)
+    # his team's finishing: its goals against its xG (both against the league, padded the same way as the ratings)
+    df["l_team_fin"] = (np.log(df["team_att_g"].clip(lower=EPS)) - np.log(df["team_att"].clip(lower=EPS))).fillna(0.0) if "team_att_g" in df else 0.0
     df["creat_r"] = ln(df["L_ra"] + K_XGA * df["p_xa"]) - ln(df["L_xa"] + K_XGA * df["p_xa"]) if "L_ra" in df else 0.0
     # Long-run finishing over several seasons: non-penalty goals and xGOT against non-penalty xG, shrunk by xG volume.
     df["finish_goals"] = np.log((df["F_g"] + K_FINISH_XG) / (df["F_xg"] + K_FINISH_XG))

@@ -1,12 +1,33 @@
 name: Data check
 on: workflow_dispatch
 jobs:
-  check:
+  backtest:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        v: ["base||", "tfin|l_team_fin|", "tfin_nocreat|l_team_fin|creat_r", "nocreat||creat_r"]
+        seasons: ["2023-24 2024-25 2025-26", "2023-24 2024-25"]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.13"
+          cache: pip
       - run: pip install -r requirements.txt
-      - run: python tools/role_dump.py
+      - uses: actions/cache/restore@v4
+        with:
+          path: fpl_data/20*
+          key: fpl-history-v1
+      - run: python fpl_xpoints.py download
+      - run: |
+          IFS='|' read -r name add drop <<< "${{ matrix.v }}"
+          [ -n "$add" ] && export FPL_REAL_ADD=$add
+          [ -n "$drop" ] && export FPL_REAL_DROP=$drop
+          PYTHONWARNINGS=ignore python fpl_xpoints.py backtest --seasons ${{ matrix.seasons }} > bt.txt 2>&1 || tail -20 bt.txt
+          s="${{ matrix.seasons }}"; t="$name ${s##* }"
+          grep "xPoints (xMin) against" bt.txt | tail -1 | sed "s/^/R $t | /"
+          grep "^FPL assists | 4\|^FPL assists | 5" bt.txt | sed "s/^/R $t | /"
+          grep -i "assist.*log loss\|log loss.*assist" bt.txt | head -3 | sed "s/^/R $t | /"
+          grep "^Assist 1+" bt.txt | tail -1 | sed "s/^/R $t | /"
+          grep -i "l_team_fin" bt.txt | head -3 | sed "s/^/R $t | /"
