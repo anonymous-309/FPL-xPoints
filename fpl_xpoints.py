@@ -125,6 +125,7 @@ K_XGA = float(os.environ.get("FPL_K_XGA", "5"))  # average 90s his xA is padded 
 # 2024-25 and 2025-26, most for players with little data. A player new to the league (few 90s) has his xG and xA padded
 # up to 6 90s at his role's average (K_NEW_FILL); xA 5 90s for everyone (was 10).
 K_NEW_FILL = float(os.environ.get("FPL_K_NEW_FILL", "6"))
+PAD_OWNED = float(os.environ.get("FPL_PAD_OWNED", "0"))  # if above 0: the role averages players are padded with come from players owned by at least this share
 K_XG = float(os.environ.get("FPL_K_XG", "1"))  # and his xG: 1 with the six roles' averages (2025-26: best, 10 and 1 tried)
 # Rare events need long memory and strong pull to the role average (rare-tune, log loss on 2025-26):
 # (half-life in matches, latest matches used, k). Red cards: a player's own record did not beat the role average.
@@ -3652,6 +3653,9 @@ def role6_mix(df: pd.DataFrame, roll: pd.DataFrame) -> None:
     r6 = role6_of(fm_start_positions(df))
     df["start6"] = r6
     hist = ~df["future"] & r6.notna()
+    if PAD_OWNED > 0 and "sel_pct" in df:  # averages from players owned by PAD_OWNED or more that gameweek (ownership unknown: kept)
+        own_ = pd.to_numeric(df["sel_pct"], errors="coerce")
+        hist = hist & (own_.isna() | (own_ >= PAD_OWNED))
     # league averages by role, before each gameweek (all minutes of the matches he started in that role)
     stats = pd.DataFrame({"n90": roll["n90"], "g": roll["g"], "a": roll["a"], "xg": roll["xg"], "xa": roll["xa"],
                           "dcs": roll["dcs"], "dcn": roll["dcn"]}, index=df.index)[hist.to_numpy()]
