@@ -27,6 +27,7 @@ import gzip
 import json
 import re
 import shutil
+import sys
 import time
 import urllib.error
 import urllib.parse
@@ -1148,7 +1149,7 @@ def injury_subs(cache: Path, offline: bool, boot: dict) -> tuple[set, set]:
             idx.write_text(json.dumps({"fixtures": league.get("fixtures"), "matches": league.get("matches")}))
             league = json.loads(idx.read_text())
     except Exception as e:  # never stop the site for this: use the kept matches (FotMob's and the PL site's)
-        print(f"FotMob not read ({e}); using the kept injury substitutions (injury_subs.json)")
+        print(f"FotMob not read ({e}); using the kept injury substitutions (injury_subs.json, the PL site's)")
         league, offline = None, True
     if league is None:
         kept = json.loads(INJURY_SUBS.read_text(encoding="utf-8")) if INJURY_SUBS.exists() else {}
@@ -3890,13 +3891,30 @@ def role6_mix(df: pd.DataFrame, roll: pd.DataFrame) -> None:
         f"{r} xG {avg['xg'].at[last_tf, r]:.3f} xA {avg['xa'].at[last_tf, r]:.3f} DefCon {avg['dc'].at[last_tf, r]:.2f}" for r in ROLES6 if r in avg["xg"].columns))
 
 
+POS_FROM_PL = os.environ.get("FPL_POS_SOURCE", "pl") == "pl"  # starting places from the Premier League site only (Dec 2026)
+
+
+def _pl_lineup_matches(path: Path) -> list:
+    """The Premier League site's kept matches (archive/pl/<season>.json.gz) as {home, away, lineup} with FotMob-style
+    place numbers (tools/pl_archive.pl_pos)."""
+    sys.path.insert(0, str(Path(__file__).resolve().parent / "tools"))
+    import pl_archive as _P
+    out = []
+    for m in json.loads(gzip.decompress(path.read_bytes())).values():
+        if not m.get("lineups") or not m.get("events"):
+            continue
+        out.append({"home": m.get("home"), "away": m.get("away"), "lineup": _P.to_fotmob(m)[0].get("lineup")})
+    return out
+
+
 def fm_start_positions(df: pd.DataFrame) -> pd.Series:
-    """FotMob position id where each player started (archive/fotmob line-ups), by row; NaN if he did not start or the
-    match is not archived."""
+    """Place in the formation where each player started, as a FotMob-style number (row x 10 + column), by row; NaN if
+    he did not start or the match is not archived. From the Premier League site's line-ups (archive/pl, every season
+    from 2023-24; POS_FROM_PL), or FotMob's (archive/fotmob)."""
     out = pd.Series(np.nan, index=df.index)
     web = _web_names(df)
     for season in sorted(df["season"].dropna().unique()):
-        path = Path("archive/fotmob") / f"{season}.json.gz"
+        path = Path("archive/pl" if POS_FROM_PL else "archive/fotmob") / f"{season}.json.gz"
         s = df[(df["season"] == season) & ~df["future"]]
         if s.empty or not path.exists():
             continue
@@ -3904,7 +3922,8 @@ def fm_start_positions(df: pd.DataFrame) -> pd.Series:
         if 0 not in sides or 1 not in sides:
             continue
         fx = {(_club(h), _club(a)): f for f, h, a in zip(sides.index, sides[1], sides[0])}
-        for m in json.loads(gzip.decompress(path.read_bytes())).values():
+        matches = _pl_lineup_matches(path) if POS_FROM_PL else json.loads(gzip.decompress(path.read_bytes())).values()
+        for m in matches:
             lu = m.get("lineup")
             f = fx.get((_club(m.get("home")), _club(m.get("away"))))
             if not lu or f is None:

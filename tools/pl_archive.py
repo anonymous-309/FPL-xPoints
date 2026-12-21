@@ -16,6 +16,7 @@ import fpl_xpoints as F
 API = "https://sdp-prem-prod.premier-league-prod.pulselive.com/api"
 COMP = 8  # Premier League
 ROOT = Path(__file__).resolve().parent.parent / "archive"
+PL_ONLY = True  # only the Premier League site's matches in the FotMob-format archives (FotMob's are dropped)
 HEAD = {"User-Agent": "Mozilla/5.0 (compatible; FPL-xPoints; +https://github.com/anonymous-309/FPL-xPoints)",
         "Accept": "application/json", "Origin": "https://www.premierleague.com", "Referer": "https://www.premierleague.com/"}
 
@@ -291,6 +292,74 @@ def player_stats(season: str, store: dict) -> None:
     print(f"PL player stats {season}: {len(keep['matches'])} matches ({n_new} new, {n_req} requests); complete gameweeks {keep['complete']}")
 
 
+def to_formats(season: str, store: dict, injuries: bool = True) -> None:
+    """The kept PL matches into the FotMob-format archives the model reads (archive/fotmob/<season>.json.gz and
+    goals_<season>.json.gz) and, this season, injury_subs.json."""
+    # hand matches FotMob could not read to the FotMob-format archives the model reads
+    fm_path, g_path = ROOT / "fotmob" / f"{season}.json.gz", ROOT / "fotmob" / f"goals_{season}.json.gz"
+    fm, gl = _load(fm_path), _load(g_path)
+    if PL_ONLY:  # Dec 2026: the Premier League site is the only source of line-ups, events and goals
+        fm = {k: v for k, v in fm.items() if k.startswith("pl")}
+        gl = {k: v for k, v in gl.items() if k.startswith("pl")}
+    have = {(F._club(v.get("home")), F._club(v.get("away"))) for k, v in fm.items() if not k.startswith("pl")}
+    have_g = {(F._club(v.get("home")), F._club(v.get("away"))) for k, v in gl.items() if not k.startswith("pl")}
+    for d, h in ((fm, have), (gl, have_g)):  # FotMob read the match after all: keep one copy
+        for k in [k for k, v in d.items() if k.startswith("pl") and (F._club(v.get("home")), F._club(v.get("away"))) in h]:
+            del d[k]
+    added, replaced = 0, 0
+    fm_key = {(F._club(v.get("home")), F._club(v.get("away"))): k for k, v in fm.items() if not k.startswith("pl")}
+    for mid, m in store.items():
+        pair = (F._club(m["home"]), F._club(m["away"]))
+        entry, goals = to_fotmob(m)
+        if pair not in have:
+            fm[f"pl{mid}"] = entry
+            added += 1
+        else:  # FotMob's match: the line-up (places) and events from the Premier League site, FotMob's stats kept
+            k = fm_key[pair]
+            fm[k]["lineup"], fm[k]["ev"], fm[k]["lineupSrc"] = entry["lineup"], entry["ev"], "pl"
+            replaced += 1
+        if pair not in have_g:
+            gl[f"pl{mid}"] = goals
+    # in-match injuries, starters' places, reds and substitutions for injury_subs.json (FotMob's format, key "pl<id>")
+    inj_path = ROOT.parent / "injury_subs.json"
+    if not injuries:  # past seasons: injury_subs.json is this season's
+        _save(fm_path, fm)
+        _save(g_path, gl)
+        print(f"PL -> FotMob-format archive {season}: {added} matches from the PL site, {len(fm)} in all")
+        return
+    inj = json.loads(inj_path.read_text(encoding="utf-8")) if inj_path.exists() else {}
+    if PL_ONLY:
+        inj = {k: v for k, v in inj.items() if k.startswith("pl")}
+    have_i = {(F._club(v.get("home")), F._club(v.get("away"))) for k, v in inj.items() if not k.startswith("pl")}
+    for k in [k for k, v in inj.items() if k.startswith("pl") and (F._club(v.get("home")), F._club(v.get("away"))) in have_i]:
+        del inj[k]
+    for mid, m in store.items():
+        if (F._club(m["home"]), F._club(m["away"])) in have_i or "comm" not in m:
+            continue
+        entry, _ = to_fotmob(m)
+        lu = entry["lineup"]
+        xs = {}
+        for key in ("home_team", "away_team"):
+            for row in ((m["lineups"].get(key) or {}).get("formation") or {}).get("lineup") or []:
+                for k, i in enumerate(row):
+                    xs[int(i)] = round((k + 0.5) / len(row), 3)
+        names = {p[0]: p[1] for sd in ("home", "away") for p in lu[sd]["starters"] + lu[sd]["subs"]}
+        tm = lambda mn, add: mn + add
+        inj[f"pl{mid}"] = {
+            "round": int(m.get("mw") or 0), "home": m["home"], "away": m["away"], "src": "pl",
+            "injured": [{"name": names.get(pid) or nm, "home": bool(h), "time": tm(mn, add)} for mn, add, h, pid, nm in m["comm"]["injured"]],
+            "starters": {sd: [[p[1], p[2], xs.get(p[0], 0.5)] for p in lu[sd]["starters"]] for sd in ("home", "away")},
+            "reds": [{"name": names.get(pid), "home": bool(h), "time": tm(mn, add)} for mn, add, h, pid in entry["ev"]["reds"]],
+            "subs": [{"in": names.get(a), "out": names.get(b), "home": bool(h), "time": tm(mn, add)} for mn, add, h, a, b in entry["ev"]["subs"]],
+            "bcc": {"home": [], "away": []}}
+    inj_path.write_text(json.dumps(inj, ensure_ascii=False, indent=0), encoding="utf-8")
+    print(f"PL -> injury_subs.json: {sum(k.startswith('pl') for k in inj)} matches from the PL site, "
+          f"{sum(len(v['injured']) for k, v in inj.items() if k.startswith('pl'))} injury substitutions")
+    _save(fm_path, fm)
+    _save(g_path, gl)
+    print(f"PL -> FotMob-format archive {season}: {added} matches from the PL site, {replaced} FotMob matches given its line-ups and events, {len(fm)} in all")
+
+
 def run(season: str) -> None:
     sid = season.split("-")[0]
     path = ROOT / "pl" / f"{season}.json.gz"
@@ -355,59 +424,7 @@ def run(season: str) -> None:
     if new:
         _save(path, store)
     print(f"PL archive {season}: {len(store)} matches kept ({new} new)")
-    # hand matches FotMob could not read to the FotMob-format archives the model reads
-    fm_path, g_path = ROOT / "fotmob" / f"{season}.json.gz", ROOT / "fotmob" / f"goals_{season}.json.gz"
-    fm, gl = _load(fm_path), _load(g_path)
-    have = {(F._club(v.get("home")), F._club(v.get("away"))) for k, v in fm.items() if not k.startswith("pl")}
-    have_g = {(F._club(v.get("home")), F._club(v.get("away"))) for k, v in gl.items() if not k.startswith("pl")}
-    for d, h in ((fm, have), (gl, have_g)):  # FotMob read the match after all: keep one copy
-        for k in [k for k, v in d.items() if k.startswith("pl") and (F._club(v.get("home")), F._club(v.get("away"))) in h]:
-            del d[k]
-    added, replaced = 0, 0
-    fm_key = {(F._club(v.get("home")), F._club(v.get("away"))): k for k, v in fm.items() if not k.startswith("pl")}
-    for mid, m in store.items():
-        pair = (F._club(m["home"]), F._club(m["away"]))
-        entry, goals = to_fotmob(m)
-        if pair not in have:
-            fm[f"pl{mid}"] = entry
-            added += 1
-        else:  # FotMob's match: the line-up (places) and events from the Premier League site, FotMob's stats kept
-            k = fm_key[pair]
-            fm[k]["lineup"], fm[k]["ev"], fm[k]["lineupSrc"] = entry["lineup"], entry["ev"], "pl"
-            replaced += 1
-        if pair not in have_g:
-            gl[f"pl{mid}"] = goals
-    # in-match injuries, starters' places, reds and substitutions for injury_subs.json (FotMob's format, key "pl<id>")
-    inj_path = ROOT.parent / "injury_subs.json"
-    inj = json.loads(inj_path.read_text(encoding="utf-8")) if inj_path.exists() else {}
-    have_i = {(F._club(v.get("home")), F._club(v.get("away"))) for k, v in inj.items() if not k.startswith("pl")}
-    for k in [k for k, v in inj.items() if k.startswith("pl") and (F._club(v.get("home")), F._club(v.get("away"))) in have_i]:
-        del inj[k]
-    for mid, m in store.items():
-        if (F._club(m["home"]), F._club(m["away"])) in have_i or "comm" not in m:
-            continue
-        entry, _ = to_fotmob(m)
-        lu = entry["lineup"]
-        xs = {}
-        for key in ("home_team", "away_team"):
-            for row in ((m["lineups"].get(key) or {}).get("formation") or {}).get("lineup") or []:
-                for k, i in enumerate(row):
-                    xs[int(i)] = round((k + 0.5) / len(row), 3)
-        names = {p[0]: p[1] for sd in ("home", "away") for p in lu[sd]["starters"] + lu[sd]["subs"]}
-        tm = lambda mn, add: mn + add
-        inj[f"pl{mid}"] = {
-            "round": int(m.get("mw") or 0), "home": m["home"], "away": m["away"], "src": "pl",
-            "injured": [{"name": names.get(pid) or nm, "home": bool(h), "time": tm(mn, add)} for mn, add, h, pid, nm in m["comm"]["injured"]],
-            "starters": {sd: [[p[1], p[2], xs.get(p[0], 0.5)] for p in lu[sd]["starters"]] for sd in ("home", "away")},
-            "reds": [{"name": names.get(pid), "home": bool(h), "time": tm(mn, add)} for mn, add, h, pid in entry["ev"]["reds"]],
-            "subs": [{"in": names.get(a), "out": names.get(b), "home": bool(h), "time": tm(mn, add)} for mn, add, h, a, b in entry["ev"]["subs"]],
-            "bcc": {"home": [], "away": []}}
-    inj_path.write_text(json.dumps(inj, ensure_ascii=False, indent=0), encoding="utf-8")
-    print(f"PL -> injury_subs.json: {sum(k.startswith('pl') for k in inj)} matches from the PL site, "
-          f"{sum(len(v['injured']) for k, v in inj.items() if k.startswith('pl'))} injury substitutions")
-    _save(fm_path, fm)
-    _save(g_path, gl)
-    print(f"PL -> FotMob-format archive {season}: {added} matches from the PL site, {replaced} FotMob matches given its line-ups and events, {len(fm)} in all")
+    to_formats(season, store)
     try:  # each club's last league line-up, for the likely XI on Team news (FotMob's team pages gave it before)
         last, seen = {}, {}
         for mid, m in sorted(store.items(), key=lambda kv: str(kv[1].get("kickoff"))):

@@ -1,12 +1,96 @@
 name: Data check
 on: workflow_dispatch
 jobs:
-  check:
+  backtest:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        v: ["old", "new"]
+        seasons: ["2023-24 2024-25 2025-26", "2023-24 2024-25"]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - if: matrix.v == 'old'
+        run: git fetch -q origin main && git checkout origin/main -- fpl_xpoints.py archive injury_subs.json tools
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - uses: actions/cache/restore@v4
+        with:
+          path: fpl_data/20*
+          key: fpl-history-v1
+      - run: python fpl_xpoints.py download
+      - run: |
+          PYTHONWARNINGS=ignore python fpl_xpoints.py backtest --seasons ${{ matrix.seasons }} > bt.txt 2>&1 || tail -20 bt.txt
+          s="${{ matrix.seasons }}"; t="${{ matrix.v }} ${s##* }"
+          grep "xPoints (xMin) against" bt.txt | tail -1 | sed "s/^/R $t | /"
+          grep "Six roles:" bt.txt | tail -1 | cut -c1-70 | sed "s/^/R $t | /"
+  own:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.13"
+      - run: python tools/ownpos.py own
+      - uses: actions/upload-artifact@v4
+        with:
+          name: own
+          path: own.json
+  rep:
+    needs: own
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix:
+        gw: [6, 7, 8, 9, 10, 11, 12, 13, 14, 15]
+        v: ["old", "new"]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - if: matrix.v == 'old'
+        run: git fetch -q origin main && git checkout origin/main -- fpl_xpoints.py archive injury_subs.json tools && git checkout HEAD -- tools/ownpos.py
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
       - run: pip install -r requirements.txt
-      - run: python tools/role_dump.py
+      - uses: actions/cache/restore@v4
+        with:
+          path: fpl_data/20*
+          key: fpl-history-v1
+      - uses: actions/cache/restore@v4
+        with:
+          path: fpl_data/api_cache/fotmob
+          key: fotmob-none
+          restore-keys: fotmob-
+      - run: python fpl_xpoints.py download
+      - uses: actions/download-artifact@v4
+        with:
+          name: own
+      - run: |
+          for t in 1 2 3; do PYTHONWARNINGS=ignore python fpl_xpoints.py site --out _rep --as-of ${{ matrix.gw }} > rep.log 2>&1 && break; tail -3 rep.log; sleep 20; done
+          python tools/ownpos.py rows own.json ${{ matrix.gw }} _rep/data.json | sed "s/^ROW /ROW ${{ matrix.v }} /"
+  live:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - uses: actions/cache/restore@v4
+        with:
+          path: fpl_data/20*
+          key: fpl-history-v1
+      - run: python fpl_xpoints.py download
+      - run: |
+          PYTHONWARNINGS=ignore python fpl_xpoints.py site --out _s > s.log 2>&1 || tail -30 s.log
+          grep -i "injury sub\|Six roles\|line-up\|FotMob\|error" s.log | head -15 | sed "s/^/R live | /"
