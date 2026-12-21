@@ -3701,7 +3701,7 @@ def team_pad(df: pd.DataFrame, roll: pd.DataFrame) -> None:
     print("Club padding: factor xG " + ", ".join(f"{q}={df.loc[df['future'], 'team_pad_xg'].quantile(q):.2f}" for q in (0.1, 0.5, 0.9)))
 
 
-CHAIN = os.environ.get("FPL_CHAIN", "1") != "0"
+CHAIN = os.environ.get("FPL_CHAIN", "0") != "0"  # off: about level (Dec 2026, club part 10: 2.8498 / 2.9059, this season GW6-15 2.8912 vs 2.8900)
 CHAIN_ONE90 = os.environ.get("FPL_CHAIN_ONE90", "1") != "0"  # each club or league match in the chain counts as one 90
 CHAIN_CLUB, CHAIN_LEAGUE = int(os.environ.get("FPL_CHAIN_CLUB", "10")), int(os.environ.get("FPL_CHAIN_LEAGUE", "10"))
 
