@@ -3657,6 +3657,7 @@ SQUAD_ABSENT_SEASONS = tuple(x for x in os.environ.get("FPL_SQUAD_ABSENT", "2023
 # spells are no longer read (FPL_PAST_INJ=1 brings them back)
 PAST_INJ_RECORDS = os.environ.get("FPL_PAST_INJ", "0") != "0"
 SQUAD_ABSENT_NOW = os.environ.get("FPL_SQUAD_NOW", "1") != "0"  # this season too: out of the matchday squad = absent
+SQUAD_NOW_MAX_GW = int(os.environ.get("FPL_SQUAD_NOW_MAX_GW", "9"))  # this season: only up to this gameweek (the injury log covers the rest)
 SQUAD_TO_END = os.environ.get("FPL_SQUAD_TO_END", "1") != "0"  # ... also after his last matchday squad so far
 
 
@@ -3985,7 +3986,8 @@ def squad_absent(df: pd.DataFrame) -> None:
                 continue
             first, last = np.argmax(sq), len(sq) - 1 - np.argmax(sq[::-1])
             # out of the matchday squad after his first one in the season (SQUAD_TO_END: up to the end too)
-            gone = [i for k, i in enumerate(g.index) if first < k and (SQUAD_TO_END or k < last) and not sq[k] and covered.at[i]]
+            gone = [i for k, i in enumerate(g.index) if first < k and (SQUAD_TO_END or k < last) and not sq[k] and covered.at[i]
+                    and (season != CURRENT_SEASON or int(df.at[i, "GW"]) <= SQUAD_NOW_MAX_GW)]
             if gone:
                 df.loc[gone, "hist_out"] = True
                 df.loc[gone, "squad_out"] = True
