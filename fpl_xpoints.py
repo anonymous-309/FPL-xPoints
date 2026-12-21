@@ -3711,8 +3711,7 @@ def team_pad(df: pd.DataFrame, roll: pd.DataFrame) -> None:
 
 CHAIN = os.environ.get("FPL_CHAIN", "0") != "0"  # off: about level (Dec 2026, club part 10: 2.8498 / 2.9059, this season GW6-15 2.8912 vs 2.8900)
 CHAIN_ONE90 = os.environ.get("FPL_CHAIN_ONE90", "1") != "0"  # each club or league match in the chain counts as one 90
-CHAIN_CLUB, CHAIN_LEAGUE = int(os.environ.get("FPL_CHAIN_CLUB", "38")), int(os.environ.get("FPL_CHAIN_LEAGUE", "38"))
-CHAIN_MATCH_MIN = float(os.environ.get("FPL_CHAIN_MATCH_MIN", "10"))  # minutes each club or league match counts as (the user's sheet: 10)
+CHAIN_CLUB, CHAIN_LEAGUE = int(os.environ.get("FPL_CHAIN_CLUB", "10")), int(os.environ.get("FPL_CHAIN_LEAGUE", "10"))
 
 
 def chain_baseline(df, stats, r6, hist, avg, w, tfs, tf_idx) -> None:
@@ -3737,7 +3736,7 @@ def chain_baseline(df, stats, r6, hist, avg, w, tfs, tf_idx) -> None:
                 wt = d ** np.arange(len(h))
                 res[(k, tf_)] = (*(wt @ h), len(h))
             if a[t_i, 0] > 0:  # one club match counts as one match: its players in the role, scaled to one 90
-                seen.append(a[t_i] / a[t_i, 0] * CHAIN_MATCH_MIN / 90 if CHAIN_ONE90 else a[t_i])
+                seen.append(a[t_i] / a[t_i, 0] if CHAIN_ONE90 else a[t_i])
     # a club's usual 90s in a role per gameweek (league, before the gameweek)
     lg_n = stats["n90"].groupby([r6[hist], df.loc[hist, "tf"]]).sum().reindex(pd.MultiIndex.from_product([ROLES6, tfs]), fill_value=0.0)
     n_gw = lg_n.groupby(level=1).sum().gt(0).astype(float).cumsum().shift(1).fillna(0.0)
@@ -3745,7 +3744,7 @@ def chain_baseline(df, stats, r6, hist, avg, w, tfs, tf_idx) -> None:
     per_gw = per_gw.reindex(index=tfs, columns=ROLES6).reindex(tf_idx).to_numpy(float)
     tail = float((d ** np.arange(CHAIN_LEAGUE)).sum())
     if CHAIN_ONE90:
-        per_gw = np.where(np.isfinite(per_gw), CHAIN_MATCH_MIN / 90, np.nan)
+        per_gw = np.where(np.isfinite(per_gw), 1.0, np.nan)
     m = np.minimum(df["L_cnt"].fillna(0.0).to_numpy(float), HISTORY_MATCHES) if "L_cnt" in df else np.zeros(len(df))
     Lxg = avg["xg"].reindex(index=tfs, columns=ROLES6).reindex(tf_idx).to_numpy(float)
     Lxa = avg["xa"].reindex(index=tfs, columns=ROLES6).reindex(tf_idx).to_numpy(float)
