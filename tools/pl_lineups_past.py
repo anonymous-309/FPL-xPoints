@@ -1,5 +1,7 @@
-"""Line-ups (places in the formation) of past seasons from the Premier League site, into archive/pl/<season>.json.gz and
-the FotMob-format archive/fotmob/<season>.json.gz the model reads for starters' roles. Usage: pl_lineups_past.py 2024-25"""
+"""Line-ups (places in the formation), events (substitutions, cards, goals) and the live commentary (players taken off
+"because of an injury", missed penalties) of past seasons from the Premier League site, into archive/pl/<season>.json.gz,
+and the line-ups into the FotMob-format archive/fotmob/<season>.json.gz the model reads for starters' roles.
+Usage: pl_lineups_past.py 2023-24 2024-25 2025-26"""
 import sys, time
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -28,6 +30,17 @@ for season in sys.argv[1:]:
                           "away": (m.get("awayTeam") or {}).get("name"), "lineups": lineups, "events": events}
             time.sleep(0.3)
         print(f"{season} mw {mw}: {len(store)} matches")
+    n_comm = n_inj = 0
+    for mid, m in store.items():  # players taken off injured, from the commentary (read once per match)
+        if (m.get("comm") or {}).get("v") != 2:
+            try:
+                m["comm"] = P.commentary(mid, str((m["lineups"].get("home_team") or {}).get("teamId") or ""))
+                n_comm += 1
+                time.sleep(0.3)
+            except Exception as e:
+                print(f"commentary {mid}: not read ({e})")
+        n_inj += len((m.get("comm") or {}).get("injured") or [])
+    print(f"R {season}: commentary read for {n_comm} matches; {n_inj} players taken off injured")
     P._save(path, store)
     fm_path = P.ROOT / "fotmob" / f"{season}.json.gz"
     fm = P._load(fm_path)
