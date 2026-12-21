@@ -3651,7 +3651,11 @@ def _one(name: str, pool: list) -> int | None:
 # Past seasons whose matchday squads (FotMob line-ups, archive/fotmob) mark who was absent: a player of the club who
 # was in one of its squads earlier and in one later that season, but in neither the starters nor the substitutes of
 # this match, counts as out for it (reason not known: not an injury). Not used for the current season.
-SQUAD_ABSENT_SEASONS = tuple(x for x in os.environ.get("FPL_SQUAD_ABSENT", "2025-26").split(",") if x)
+SQUAD_ABSENT_SEASONS = tuple(x for x in os.environ.get("FPL_SQUAD_ABSENT", "2023-24,2024-25,2025-26").split(",") if x)
+# Dec 2026 (user's rule): past seasons' absences only from the Premier League site's matchday squads (not in the
+# starting XI or on the bench: absent, left out of the minutes formula); FotMob's injury lists and Soccerway's injury
+# spells are no longer read (FPL_PAST_INJ=1 brings them back)
+PAST_INJ_RECORDS = os.environ.get("FPL_PAST_INJ", "0") != "0"
 
 
 WIDE_FWD_AM = os.environ.get("FPL_WIDE_AM", "1") != "0"
@@ -3981,7 +3985,7 @@ def squad_absent(df: pd.DataFrame) -> None:
                 df.loc[gone, "hist_out"] = True
                 n += len(gone)
     if SQUAD_ABSENT_SEASONS:
-        print(f"Out of the matchday squad (FotMob line-ups, {', '.join(SQUAD_ABSENT_SEASONS)}): {n} player-matches")
+        print(f"Out of the matchday squad (Premier League line-ups, {', '.join(SQUAD_ABSENT_SEASONS)}): {n} player-matches")
 
 
 PL_HURT = os.environ.get("FPL_PL_HURT", "1") != "0"  # past seasons: players taken off injured, from the PL commentary
@@ -4040,7 +4044,7 @@ def historic_absences(df: pd.DataFrame, folder: Path = INJURY_ARCHIVE) -> pd.Dat
     if not folder.exists() or "kickoff_time" not in df:
         return df
     inj = pd.Series(False, index=df.index)
-    for path in sorted(folder.glob("fotmob_*.json.gz")):
+    for path in (sorted(folder.glob("fotmob_*.json.gz")) if PAST_INJ_RECORDS else []):
         season = path.name[len("fotmob_"):-len(".json.gz")]
         s = df[df["season"] == season]
         if s.empty:
@@ -4063,7 +4067,7 @@ def historic_absences(df: pd.DataFrame, folder: Path = INJURY_ARCHIVE) -> pd.Dat
     squad_absent(df)
     sw_path = folder / "soccerway_players.json.gz"
     hurt = pd.Series(False, index=df.index)
-    if sw_path.exists():
+    if PAST_INJ_RECORDS and sw_path.exists():
         names = df.drop_duplicates("pid")[["pid", "name"]]
         tok = {pid: frozenset(_plain(n).split()) for pid, n in zip(names["pid"], names["name"])}
         spells = {}
