@@ -2626,7 +2626,6 @@ def build_features(df: pd.DataFrame, fm_oop: dict | None = None) -> pd.DataFrame
     for c in ["n90", "g", "a", "xg", "xa", "bon", "bps", "sv", "yc", "rc", "ps", "pm", "og"]:
         p[f"L_{c}"] = decayed_pre(keys, p[c].to_numpy(float), HL_LONG)
         p[f"S_{c}"] = decayed_pre(keys, p[c].to_numpy(float), HL_SHORT)
-    p["L_cnt"] = decayed_pre(keys, np.ones(len(p)), 1e9)  # his matches in the record (up to HISTORY_MATCHES)
     p["L_dcs"], p["L_dcn"] = decayed_pre(keys, p["dcs"].to_numpy(float), HL_DC), decayed_pre(keys, p["dcn"].to_numpy(float), HL_DC)
     for c in ("box", "boxn90", "ra"):  # touches in the opposition box (FAssist: earned penalties); real assists
         p[f"L_{c}"] = decayed_pre(keys, p[c].to_numpy(float), HL_LONG)
@@ -2780,14 +2779,6 @@ def build_features(df: pd.DataFrame, fm_oop: dict | None = None) -> pd.DataFrame
             if c in ("xg", "xa") and K_NEW_FILL > 0:  # experiments: a player new to the league padded up to K_NEW_FILL 90s
                 k = np.maximum(k, K_NEW_FILL - df["L_n90"].fillna(0.0))
             df[f"r_{c}"] = (df[f"L_{c}"] + k * df[f"p_{c}"]) / (df["L_n90"] + k)
-            if c in ("xg", "xa") and os.environ.get("FPL_CHAIN_DUMP"):
-                sel = df.index[df["name"].astype(str).str.contains(os.environ["FPL_CHAIN_DUMP"], case=False) & df["future"]]
-                if len(sel):
-                    i0 = df.loc[sel, "tf"].idxmin()
-                    print(f"D now (5 90s at the club's role average): {c}/90 {df.at[i0, f'r_{c}']:.3f} (padding average {df.at[i0, f'p_{c}']:.3f})")
-            if c in ("xg", "xa") and CHAIN and "chain_n" in df:  # the chain: his record, then his club's, then the league's
-                ch = df["chain_n"].notna()
-                df.loc[ch, f"r_{c}"] = (df.loc[ch, f"L_{c}"] + df.loc[ch, f"chain_{c}"]) / (df.loc[ch, "L_n90"] + df.loc[ch, "chain_n"])
         df[f"f_{c}"] = (df[f"S_{c}"] + K_SHORT * df[f"r_{c}"]) / (df["S_n90"] + K_SHORT)
     df["defcon_rate"] = (df["X_dh"] + K_PLAYER * df["p_dh"]) / (df["X_do"] + K_PLAYER)
     # Defensive actions per 90 (the DefCon count), shrunk to the role average.
@@ -2996,9 +2987,7 @@ ROLE6_FOR = [c for c in os.environ.get("FPL_ROLE6_FOR", "g,xg,a,xa").split(",") 
 # role (latest 76 gameweeks, padded with 10 90s at the league's role average) instead of the league's role average x
 # club factor. About level: 2025-26 RMSE 2.9060 -> 2.9056, this season GW6-15 2.8908 -> 2.8908, GW10-15 2.9704 -> 2.9710.
 CLUB_ROLE_N = float(os.environ.get("FPL_CLUB_ROLE_N", "76"))  # gameweeks of the club's record (0: off)
-CLUB_ROLE_K = float(os.environ.get("FPL_CLUB_ROLE_K", "10"))
-CLUB_ROLE_HL = float(os.environ.get("FPL_CLUB_ROLE_HL", "0"))  # if above 0: the club's gameweeks weighted by age (this half-life)
-CLUB_ROLE_TAIL = float(os.environ.get("FPL_CLUB_ROLE_TAIL", "10"))  # ... and this many league-average gameweeks after them  # 90s at the league's role average the club's record is padded with
+CLUB_ROLE_K = float(os.environ.get("FPL_CLUB_ROLE_K", "10"))  # 90s at the league's role average the club's record is padded with
 ROLE6_LAST = int(os.environ.get("FPL_ROLE6_LAST", "5"))  # starts the mix is taken from
 ROLE6_MIN90 = 30.0  # 90s a role needs before its average is used (else the older average stays)
 ROLES6 = ["GK", "CB", "FB", "DM", "AM", "FWD"]
@@ -3696,88 +3685,6 @@ def team_pad(df: pd.DataFrame, roll: pd.DataFrame) -> None:
     print("Club padding: factor xG " + ", ".join(f"{q}={df.loc[df['future'], 'team_pad_xg'].quantile(q):.2f}" for q in (0.1, 0.5, 0.9)))
 
 
-CHAIN = os.environ.get("FPL_CHAIN", "1") != "0"
-CHAIN_ONE90 = os.environ.get("FPL_CHAIN_ONE90", "1") != "0"  # each club or league match in the chain counts as one 90
-CHAIN_CLUB, CHAIN_LEAGUE = int(os.environ.get("FPL_CHAIN_CLUB", "76")), int(os.environ.get("FPL_CHAIN_LEAGUE", "10"))
-
-
-def chain_baseline(df, stats, r6, hist, avg, w, tfs, tf_idx) -> None:
-    """The user's chain (Dec 2026): a player's npxG and xA per 90 from one record, newest first, weighted by age with
-    half-life HL_LONG: his own latest HISTORY_MATCHES matches, then his club's latest CHAIN_CLUB gameweeks in his roles
-    (every club player who started there), then CHAIN_LEAGUE made-up gameweeks at the league's role average. A player
-    with a long record barely touches the club's and league's part (it sits at the far end); a new signing leans on what
-    his club's players in his role did; a new player at a promoted club starts from the league's role average.
-    Sets chain_n, chain_xg, chain_xa: the club and league parts, already weighted, to add to L_n90, L_xg, L_xa."""
-    d = 0.5 ** (1 / HL_LONG)
-    team = df["team"].astype(str)
-    ct = stats[["n90", "xg", "xa"]].groupby([team[hist] + "|" + r6[hist], df.loc[hist, "tf"]]).sum()
-    keys_ = sorted(set(team[hist] + "|" + r6[hist]))
-    ct = ct.reindex(pd.MultiIndex.from_product([keys_, tfs]), fill_value=0.0)
-    res = {}  # (key, tf) -> (n90, xg, xa, count) of the club's gameweeks before tf, newest weighted 1
-    for k in keys_:
-        a = ct.loc[k][["n90", "xg", "xa"]].to_numpy(float)
-        seen = []
-        for t_i, tf_ in enumerate(tfs):
-            if seen:
-                h = np.array(seen[-CHAIN_CLUB:][::-1])
-                wt = d ** np.arange(len(h))
-                res[(k, tf_)] = (*(wt @ h), len(h))
-            if a[t_i, 0] > 0:  # one club match counts as one match: its players in the role, scaled to one 90
-                seen.append(a[t_i] / a[t_i, 0] if CHAIN_ONE90 else a[t_i])
-    # a club's usual 90s in a role per gameweek (league, before the gameweek)
-    lg_n = stats["n90"].groupby([r6[hist], df.loc[hist, "tf"]]).sum().reindex(pd.MultiIndex.from_product([ROLES6, tfs]), fill_value=0.0)
-    n_gw = lg_n.groupby(level=1).sum().gt(0).astype(float).cumsum().shift(1).fillna(0.0)
-    per_gw = lg_n.groupby(level=0).cumsum().groupby(level=0).shift(1).fillna(0.0).unstack(0).div(20 * n_gw.replace(0, np.nan), axis=0)
-    per_gw = per_gw.reindex(index=tfs, columns=ROLES6).reindex(tf_idx).to_numpy(float)
-    tail = float((d ** np.arange(CHAIN_LEAGUE)).sum())
-    if CHAIN_ONE90:
-        per_gw = np.where(np.isfinite(per_gw), 1.0, np.nan)
-    m = np.minimum(df["L_cnt"].fillna(0.0).to_numpy(float), HISTORY_MATCHES) if "L_cnt" in df else np.zeros(len(df))
-    Lxg = avg["xg"].reindex(index=tfs, columns=ROLES6).reindex(tf_idx).to_numpy(float)
-    Lxa = avg["xa"].reindex(index=tfs, columns=ROLES6).reindex(tf_idx).to_numpy(float)
-    out = np.zeros((len(df), 3)); ok = np.ones(len(df), bool)
-    tfv = df["tf"].to_numpy()
-    for j, r in enumerate(ROLES6):
-        use = w[:, j] > 0
-        if not use.any():
-            continue
-        kk = (team + "|" + r).to_numpy()
-        C = np.array([res.get((k, t), (0.0, 0.0, 0.0, 0)) for k, t in zip(kk, tfv)], float)
-        tn = tail * per_gw[:, j]
-        T = np.stack([tn, tn * Lxg[:, j], tn * Lxa[:, j]], axis=1)
-        part = (d ** m)[:, None] * C[:, :3] + (d ** (m + C[:, 3]))[:, None] * T
-        ok &= ~use | np.isfinite(part).all(axis=1)
-        out += np.where(use[:, None], w[:, [j]] * np.nan_to_num(part), 0.0)
-    good = ok & (df["position"] != "GK").to_numpy() & (out[:, 0] > 0)
-    dump = os.environ.get("FPL_CHAIN_DUMP")
-    if dump:  # print one player's chain (his first coming match)
-        sel = df.index[df["name"].astype(str).str.contains(dump, case=False) & df["future"]]
-        if len(sel):
-            i0 = df.loc[sel, "tf"].idxmin(); ip = df.index.get_loc(i0)
-            pid_, tf0 = df.at[i0, "pid"], df.at[i0, "tf"]
-            print(f"D player {df.at[i0, 'name']} {df.at[i0, 'team']} {df.at[i0, 'position']} GW{df.at[i0, 'GW']} roles {df.at[i0, 'role6'] if 'role6' in df else ''}; own matches m={m[ip]:.0f}")
-            own = df[(df["pid"] == pid_) & (df["tf"] < tf0) & ~df["future"]].sort_values("tf").tail(HISTORY_MATCHES)
-            st_ = stats.reindex(own.index)
-            for k_, (ix, r_) in enumerate(list(own.iterrows())[::-1]):
-                print(f"D own {k_ + 1} | {r_['season']} GW{r_['GW']} {r_['team']} | w {d ** k_:.3f} | 90s {np.nan_to_num(st_.at[ix, 'n90']):.2f} | npxG {np.nan_to_num(st_.at[ix, 'xg']):.2f} | xA {np.nan_to_num(st_.at[ix, 'xa']):.2f}")
-            for j, r in enumerate(ROLES6):
-                if w[ip, j] <= 0:
-                    continue
-                k = f"{df.at[i0, 'team']}|{r}"
-                a = ct.loc[k][["n90", "xg", "xa"]] if k in ct.index.get_level_values(0) else None
-                rows_ = [] if a is None else [(t_, v) for t_, v in zip(tfs, a.to_numpy(float)) if t_ < tf0 and v[0] > 0][-CHAIN_CLUB:][::-1]
-                gwmap = df.drop_duplicates("tf").set_index("tf")[["season", "GW"]]
-                print(f"D club {k} share {w[ip, j]:.0%}: {len(rows_)} club matches")
-                for q, (t_, v) in enumerate(rows_):
-                    print(f"D club {q + 1} | {gwmap.at[t_, 'season']} GW{gwmap.at[t_, 'GW']} | w {d ** (m[ip] + q):.3f} | role 90s {v[0]:.2f} | npxG/90 {v[1] / v[0]:.3f} | xA/90 {v[2] / v[0]:.3f}")
-                print(f"D league {r}: {CHAIN_LEAGUE} matches at npxG/90 {Lxg[ip, j]:.3f} xA/90 {Lxa[ip, j]:.3f}, weights {d ** (m[ip] + len(rows_)):.3f} .. {d ** (m[ip] + len(rows_) + CHAIN_LEAGUE - 1):.3f}")
-            print(f"D totals: own 90s {df.at[i0, 'L_n90']:.2f} npxG {df.at[i0, 'L_xg']:.3f} xA {df.at[i0, 'L_xa']:.3f}; club+league 90s {out[ip, 0]:.2f} npxG {out[ip, 1]:.3f} xA {out[ip, 2]:.3f}")
-            print(f"D chain npxG/90 {(df.at[i0, 'L_xg'] + out[ip, 1]) / (df.at[i0, 'L_n90'] + out[ip, 0]):.3f} xA/90 {(df.at[i0, 'L_xa'] + out[ip, 2]) / (df.at[i0, 'L_n90'] + out[ip, 0]):.3f}; own only npxG/90 {df.at[i0, 'L_xg'] / max(df.at[i0, 'L_n90'], 1e-9):.3f} xA/90 {df.at[i0, 'L_xa'] / max(df.at[i0, 'L_n90'], 1e-9):.3f}")
-    for i_, c in enumerate(("n", "xg", "xa")):
-        df[f"chain_{c}"] = np.where(good, out[:, i_], np.nan)
-    print(f"Chain baseline: {int(good.sum())} rows; club + league part, in 90s: median {np.nanmedian(df['chain_n']):.2f}")
-
-
 def role6_mix(df: pd.DataFrame, roll: pd.DataFrame) -> None:
     """Goals, assists, xG, xA and DefCon averages to pad each player with: the six roles' league averages (per 90,
     before the gameweek) mixed by where he started his latest ROLE6_LAST matches (3 as attacking midfielder and 2 as
@@ -3824,25 +3731,7 @@ def role6_mix(df: pd.DataFrame, roll: pd.DataFrame) -> None:
         ct = stats[["n90", "xg", "xa"]].groupby([team[hist] + "|" + r6[hist], df.loc[hist, "tf"]]).sum()
         ck = sorted(set(team[hist] + "|" + r6[hist]))
         ct = ct.reindex(pd.MultiIndex.from_product([ck, tfs]), fill_value=0.0)
-        nN = int(CLUB_ROLE_N)
-        if CLUB_ROLE_HL > 0:
-            # the club's latest N gameweeks before this one, weighted by age (half-life CLUB_ROLE_HL), and CLUB_ROLE_TAIL
-            # made-up gameweeks at the league's role average after them, at the weights of gameweeks N+1 .. N+tail
-            wts = 0.5 ** (np.arange(nN) / CLUB_ROLE_HL)
-            tail_w = float((0.5 ** (np.arange(nN, nN + int(CLUB_ROLE_TAIL)) / CLUB_ROLE_HL)).sum())
-
-            def dsum(x: pd.Series) -> pd.Series:
-                a = x.to_numpy(float)
-                full = np.convolve(a, wts)[:len(a)]  # full[t] = sum_k wts[k] * a[t-k]
-                return pd.Series(np.concatenate([[0.0], full[:-1]]), index=x.index)  # before the gameweek
-            ct = ct.groupby(level=0).transform(dsum)
-            # a club's usual 90s in a role per gameweek (league, before the gameweek): played 90s / club-gameweeks
-            lg_n = stats["n90"].groupby([r6[hist], df.loc[hist, "tf"]]).sum().reindex(pd.MultiIndex.from_product([ROLES6, tfs]), fill_value=0.0)
-            n_gw = lg_n.groupby(level=1).sum().gt(0).astype(float).cumsum().shift(1).fillna(0.0)  # gameweeks with data before
-            per_gw = (lg_n.groupby(level=0).cumsum().groupby(level=0).shift(1).fillna(0.0).unstack(0).div(20 * n_gw.replace(0, np.nan), axis=0))
-            per_gw = per_gw.reindex(index=tfs, columns=ROLES6).reindex(tf_idx).to_numpy(float)
-        else:
-            ct = ct.groupby(level=0).transform(lambda x: x.rolling(nN, min_periods=1).sum().shift(1)).fillna(0.0)
+        ct = ct.groupby(level=0).transform(lambda x: x.rolling(int(CLUB_ROLE_N), min_periods=1).sum().shift(1)).fillna(0.0)
         df["club_direct"] = False
         for c in ("xg", "xa"):
             A = avg[c].reindex(index=tfs, columns=ROLES6)
@@ -3852,19 +3741,13 @@ def role6_mix(df: pd.DataFrame, roll: pd.DataFrame) -> None:
                 idx = pd.MultiIndex.from_arrays([team + "|" + r, df["tf"]])
                 S = ct[c].reindex(idx).to_numpy(float); N = ct["n90"].reindex(idx).to_numpy(float)
                 L = lgv[:, j]
-                if CLUB_ROLE_HL > 0:
-                    kn = tail_w * np.nan_to_num(per_gw[:, j])  # the made-up gameweeks' 90s
-                    v = (np.nan_to_num(S) + kn * L) / (np.nan_to_num(N) + kn)
-                else:
-                    v = (np.nan_to_num(S) + CLUB_ROLE_K * L) / (np.nan_to_num(N) + CLUB_ROLE_K)
+                v = (np.nan_to_num(S) + CLUB_ROLE_K * L) / (np.nan_to_num(N) + CLUB_ROLE_K)
                 use = w[:, j] > 0
                 ok &= ~use | np.isfinite(v)
                 out += np.where(use, w[:, j] * np.nan_to_num(v), 0.0)
             good = ok & (df["position"] != "GK").to_numpy()
             df[f"club_{c}"] = np.where(good, np.maximum(out, EPS), np.nan)
             df["club_direct"] = df["club_direct"] | good
-    if CHAIN:
-        chain_baseline(df, stats, r6, hist, avg, w, tfs, tf_idx)
     n_set = 0
     for c in [c for c in ("g", "a", "xg", "xa", "dc") if c in ROLE6_FOR]:
         A = avg[c].reindex(index=tfs, columns=ROLES6)

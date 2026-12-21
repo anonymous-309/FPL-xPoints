@@ -8,18 +8,5 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.13"
-          cache: pip
       - run: pip install -r requirements.txt
-      - uses: actions/cache/restore@v4
-        with:
-          path: fpl_data/20*
-          key: fpl-history-v1
-      - uses: actions/cache/restore@v4
-        with:
-          path: fpl_data/api_cache/fotmob
-          key: fotmob-none
-          restore-keys: fotmob-
-      - run: python fpl_xpoints.py download
-      - run: |
-          FPL_CHAIN=1 FPL_CHAIN_DUMP=Tzolis PYTHONWARNINGS=ignore python fpl_xpoints.py site --out _s > s.log 2>&1 || tail -30 s.log
-          grep "^D " s.log
+      - run: python tools/role_dump.py
