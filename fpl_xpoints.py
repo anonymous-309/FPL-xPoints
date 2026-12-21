@@ -3991,7 +3991,7 @@ def squad_absent(df: pd.DataFrame) -> None:
                 df.loc[gone, "squad_out"] = True
                 n += len(gone)
     if SQUAD_ABSENT_SEASONS:
-        print(f"Out of the matchday squad (Premier League line-ups, {', '.join(SQUAD_ABSENT_SEASONS)}): {n} player-matches")
+        print(f"Out of the matchday squad (Premier League line-ups, {', '.join(tuple(SQUAD_ABSENT_SEASONS) + ((CURRENT_SEASON,) if SQUAD_ABSENT_NOW else ()))}): {n} player-matches")
 
 
 PL_HURT = os.environ.get("FPL_PL_HURT", "1") != "0"  # past seasons: players taken off injured, from the PL commentary
