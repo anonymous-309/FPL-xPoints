@@ -120,12 +120,13 @@ K_SK = 3.0
 # x (his shots per 90 / role's), and xA by key passes the same way (goals and assists scaled alike, so finishing is
 # unchanged). Shots and key passes settle faster than xG, and one big chance does not move them.
 USE_SK_PRIOR = os.environ.get("FPL_SK_PRIOR", "0") != "0"  # off: baselines from xG / xA and the position average only (2025-26: no worse)
-K_XGA = float(os.environ.get("FPL_K_XGA", "5"))  # average 90s his xA is padded with (5, 10, 20 tried: 10 best with the inputs below)
-# Players' records over their latest 76 matches, half-life 24 (Dec 2026; was 38 and 12): better goals and assists on
-# 2024-25 and 2025-26, most for players with little data. A player new to the league (few 90s) has his xG and xA padded
-# up to 6 90s at his role's average (K_NEW_FILL); xA 5 90s for everyone (was 10).
-K_NEW_FILL = float(os.environ.get("FPL_K_NEW_FILL", "6"))
-K_XG = float(os.environ.get("FPL_K_XG", "1"))  # and his xG: 1 with the six roles' averages (2025-26: best, 10 and 1 tried)
+# Players' records over their latest 76 matches, half-life 24 (Dec 2026; was 38 and 12). Dec 2026, the user's rule:
+# every player's xG and xA are padded with 5 90s at his roles' average x his club's factor (team_pad), new to the
+# league or not (was: xG 1, xA 5, a player new to the league up to 6). Owned 1%+ xPoints RMSE 2.8498 -> 2.8485
+# (2024-25), 2.9050 -> 2.9060 (2025-26), this season's replays GW6-15 2.8910 -> 2.8908.
+K_XGA = float(os.environ.get("FPL_K_XGA", "5"))  # average 90s his xA is padded with
+K_NEW_FILL = float(os.environ.get("FPL_K_NEW_FILL", "0"))  # if above 0: a player with fewer 90s is padded up to this many
+K_XG = float(os.environ.get("FPL_K_XG", "5"))  # average 90s his xG is padded with
 # Rare events need long memory and strong pull to the role average (rare-tune, log loss on 2025-26):
 # (half-life in matches, latest matches used, k). Red cards: a player's own record did not beat the role average.
 RARE_MEMORY = {"yc": (1e9, 114, 20.0), "og": (1e9, 114, 200.0), "ps": (24, 76, 400.0)}
@@ -2749,6 +2750,8 @@ def build_features(df: pd.DataFrame, fm_oop: dict | None = None) -> pd.DataFrame
 
     if ROLE6:
         role6_mix(df, roll)
+    if TEAM_PAD_K > 0:
+        team_pad(df, roll)
     if USE_SK_PRIOR and "SK_shots" in df:
         den = df["SK_boxn90"].fillna(0.0)
         hist = ~df["future"] & (den >= 1)
@@ -2976,10 +2979,10 @@ def card_minutes(m):
 # record settles fast)
 K_DC = float(os.environ.get("FPL_K_DC", "1"))  # 5, 2, 1 and 0.3 tried on 2025-26: 1 and 2 about level, 1 fits 40-60% chances better
 HL_DC = float(os.environ.get("FPL_HL_DC", str(HL_LONG)))  # half-life of his DefCon record, in matches (6 and 8 tried: worse)
-# Baselines from six roles mixed by his latest starts (role6_mix), for goals only: on 2025-26 goals were better
-# (with xG padded with 1 match), assists and DefCon a little worse, so those keep their older averages.
+# Baselines from six roles mixed by his latest starts (role6_mix), for goals and assists (assists since Dec 2026, with
+# the 5-90s padding); DefCon keeps its older averages.
 ROLE6 = os.environ.get("FPL_ROLE6", "1") != "0"
-ROLE6_FOR = [c for c in os.environ.get("FPL_ROLE6_FOR", "g,xg").split(",") if c]
+ROLE6_FOR = [c for c in os.environ.get("FPL_ROLE6_FOR", "g,xg,a,xa").split(",") if c]
 ROLE6_LAST = int(os.environ.get("FPL_ROLE6_LAST", "5"))  # starts the mix is taken from
 ROLE6_MIN90 = 30.0  # 90s a role needs before its average is used (else the older average stays)
 ROLES6 = ["GK", "CB", "FB", "DM", "AM", "FWD"]
@@ -3644,6 +3647,37 @@ def role6_of(pos: pd.Series) -> pd.Series:
     return pd.Series(np.where(out == "", None, out), index=pos.index, dtype=object)
 
 
+TEAM_PAD_K = float(os.environ.get("FPL_TEAM_PAD_K", "20"))  # 90s of league average a club's own record is padded with (0: off; 60 tried, about level)
+
+
+def team_pad(df: pd.DataFrame, roll: pd.DataFrame) -> None:
+    """The average a player's xG and xA are padded with is moved to his club's: xG and xA per 90 of every
+    player who played for that club in that FPL position (all seasons before the gameweek), against the league's for
+    the position; the club's record padded with TEAM_PAD_K 90s at the league's. p_xg and p_xa are multiplied by it."""
+    hist = ~df["future"] & df["position"].isin(["DEF", "MID", "FWD"])
+    st = pd.DataFrame({"n90": roll["n90"], "xg": roll["xg"], "xa": roll["xa"]}, index=df.index)[hist.to_numpy()]
+    tfs = sorted(df["tf"].unique())
+    team = df["team"].astype(str)
+    pos = df["position"].astype(str)
+    lg = st.groupby([pos[hist], df.loc[hist, "tf"]]).sum()
+    lg = lg.reindex(pd.MultiIndex.from_product([["DEF", "MID", "FWD"], tfs]), fill_value=0.0)
+    lg = lg.groupby(level=0).cumsum().groupby(level=0).shift(1).fillna(0.0)
+    tm = st.groupby([team[hist] + "|" + pos[hist], df.loc[hist, "tf"]]).sum()
+    keys_ = sorted(set(team + "|" + pos))
+    tm = tm.reindex(pd.MultiIndex.from_product([keys_, tfs]), fill_value=0.0)
+    tm = tm.groupby(level=0).cumsum().groupby(level=0).shift(1).fillna(0.0)
+    row_key = pd.MultiIndex.from_arrays([team + "|" + pos, df["tf"]])
+    row_lg = pd.MultiIndex.from_arrays([pos, df["tf"]])
+    for c in ("xg", "xa"):
+        L = (lg[c] / lg["n90"].where(lg["n90"] > 0)).reindex(row_lg).to_numpy(float)
+        S, N = tm[c].reindex(row_key).to_numpy(float), tm["n90"].reindex(row_key).to_numpy(float)
+        f = ((np.nan_to_num(S) + TEAM_PAD_K * L) / (np.nan_to_num(N) + TEAM_PAD_K)) / L
+        f = np.where(np.isfinite(f) & (df["position"] != "GK").to_numpy(), np.clip(f, 0.3, 3.0), 1.0)
+        df[f"p_{c}"] = df[f"p_{c}"] * f
+        df[f"team_pad_{c}"] = f
+    print("Club padding: factor xG " + ", ".join(f"{q}={df.loc[df['future'], 'team_pad_xg'].quantile(q):.2f}" for q in (0.1, 0.5, 0.9)))
+
+
 def role6_mix(df: pd.DataFrame, roll: pd.DataFrame) -> None:
     """Goals, assists, xG, xA and DefCon averages to pad each player with: the six roles' league averages (per 90,
     before the gameweek) mixed by where he started his latest ROLE6_LAST matches (3 as attacking midfielder and 2 as
@@ -4278,7 +4312,7 @@ def step_report(played: pd.DataFrame) -> None:
     pos_g = pd.Series(g / np.maximum(f, 1e-9) * f).groupby(pos).transform("mean").to_numpy() / np.maximum(pd.Series(f).groupby(pos).transform("mean").to_numpy(), 1e-9)
     check("NP goals", "1. Position average", pos_g, g)
     check("NP goals", f"2. His own npxG per 90 (latest {HISTORY_MATCHES} matches, a match {HL_LONG:g} back counts half)", raw("L_xg", "L_n90", "p_xg"), g)
-    check("NP goals", f"3. Baseline: padded with {K_XG:g} 90 at his roles' average (new to the league: up to {K_NEW_FILL:g} 90s)", num("r_xg"), g)
+    check("NP goals", f"3. Baseline: padded with {K_XG:g} 90s at his roles' average x his club's", num("r_xg"), g)
     if "blend_g50" in d:
         check("NP goals", "4. With his finishing (goals and xG on target against xG)", np.exp(num("blend_g50")), g)
     np_final = (num("g90") - (np.nan_to_num(num("pen90")) - np.nan_to_num(num("pm90")))).clip(0)
@@ -4288,7 +4322,7 @@ def step_report(played: pd.DataFrame) -> None:
     pos_a = pd.Series(a).groupby(pos).transform("mean").to_numpy() / np.maximum(pd.Series(f).groupby(pos).transform("mean").to_numpy(), 1e-9)
     check("FPL assists", "1. Position average", pos_a, a)
     check("FPL assists", f"2. His own xA per 90 (latest {HISTORY_MATCHES} matches, a match {HL_LONG:g} back counts half)", raw("L_xa", "L_n90", "p_xa"), a)
-    check("FPL assists", f"3. Baseline: padded with {K_XGA:g} 90s at his role's average (new to the league: up to {K_NEW_FILL:g})", num("r_xa"), a)
+    check("FPL assists", f"3. Baseline: padded with {K_XGA:g} 90s at his roles' average x his club's", num("r_xa"), a)
     if "real90" in d and np.isfinite(num("real90")).any():
         check("FPL assists", "4. Real assists model: + his Real assists against xA, team's attack, opponent, home or away, position", num("real90"), a)
         check("FPL assists", "5. + Fantasy assists by kind: deflected pass, earned penalty, rebound (final)", num("a90"), a)
@@ -6013,7 +6047,7 @@ def player_steps(res: pd.DataFrame) -> dict:
             "role6": str(r.get("role6") or ""),
             "g": {"fin": [v(r.get("F_g"), 2), v(r.get("F_xg"), 2), v(r.get("F_xgot"), 2), v(r.get("F_xgk"), 2)],
                   "n90": v(n90, 1), "ownXg": v(r["L_xg"] / n90) if n90 > 0 else None, "ownG": v(r.get("L_g", np.nan) / n90) if n90 > 0 else None,
-                  "prior": v(r.get("p_xg")), "shrunk": v(r.get("r_xg")), "start": v(r.get("g_int"), 4), "f": factors(r, "g", gfe),
+                  "prior": v(r.get("p_xg")), "club": v(r.get("team_pad_xg"), 3), "shrunk": v(r.get("r_xg")), "start": v(r.get("g_int"), 4), "f": factors(r, "g", gfe),
                   "glm": v(r.get("g90_glm")), "ts": v(r.get("tscale")), "final": v(float(r.get("g90_glm", np.nan)) * float(r.get("tscale", 1.0)))},
             "r": None if r.get("real90") is None or not np.isfinite(float(r.get("real90", np.nan))) else {
                 "ownRa": v(float(r.get("L_ra", np.nan)) / n90) if n90 > 0 else None, "start": v(r.get("r_int"), 4), "f": factors(r, "r", REAL_FEATS + PDUM),
@@ -6021,14 +6055,14 @@ def player_steps(res: pd.DataFrame) -> dict:
                 "fa": {k: v(r.get(k), 4) for k in ("fa_pass", "fa_pen", "fa_shot", "fa_rpass", "fa_rpen", "fa_rshot", "fa_xa", "fa_xalg", "fa_box", "fa_boxlg", "fa_unc", "fa_unclg", "fa_ctx")},
                 "faFinal": v(r.get("fa90"))},
             "a": {"n90": v(n90, 1), "ownXa": v(r["L_xa"] / n90) if n90 > 0 else None, "ownA": v(r.get("L_a", np.nan) / n90) if n90 > 0 and "L_a" in r else None,
-                  "prior": v(r.get("p_xa")), "shrunk": v(r.get("r_xa")), "start": v(r.get("a_int"), 4), "f": factors(r, "a", afe),
+                  "prior": v(r.get("p_xa")), "club": v(r.get("team_pad_xa"), 3), "shrunk": v(r.get("r_xa")), "start": v(r.get("a_int"), 4), "f": factors(r, "a", afe),
                   "glm": v(r.get("a90_glm")), "ts": v(r.get("tscale")), "final": v(r.get("a90"))},
             "dc": None if r["position"] == "GK" else {"role": str(r.get("dc_role", r.get("role", ""))), "n": v(dcn, 1), "own": v(float(r.get("L_dcs") or 0) / dcn, 2) if dcn > 0 else None,
                   "avg": v(r.get("p_dc"), 2), "k": K_DC, "shrunk": v(r.get("r_dc"), 2), "opp": v(dco), "pow": DC_SIMPLE, "final": v(r.get("dc_mu90"), 2)},
         })
     return {"gf": gfe, "af": afe, "rf": REAL_FEATS + PDUM, "rm": GLM_PARAMS.get("r", {}), "faShares": [FA_PASS, FA_PEN, FA_SHOT], "faMix": FA_MIX,
             "faPos": {p: {"all": a, "real": r, **dict(zip(("pass", "pen", "shot"), FA_RATES.get(p, (0.0, 0.0, 0.0))))} for p, (a, r) in FA_POS_ALL.items()},
-            "gm": GLM_PARAMS.get("g", {}), "am": GLM_PARAMS.get("a", {}), "gpm": GLM_POS_MEAN.get("g", {}), "rpm": GLM_POS_MEAN.get("r", {}), "kg": K_XG, "ka": K_XGA, "fill": K_NEW_FILL, "hist": HISTORY_MATCHES, "hl": HL_LONG, "kdc": K_DC,
+            "gm": GLM_PARAMS.get("g", {}), "am": GLM_PARAMS.get("a", {}), "gpm": GLM_POS_MEAN.get("g", {}), "rpm": GLM_POS_MEAN.get("r", {}), "kg": K_XG, "ka": K_XGA, "fill": K_NEW_FILL, "kClub": TEAM_PAD_K, "hist": HISTORY_MATCHES, "hl": HL_LONG, "kdc": K_DC,
             "dcPow": DC_SIMPLE, "kFin": K_FINISH_XG, "players": out}
 
 
