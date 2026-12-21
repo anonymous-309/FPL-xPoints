@@ -3843,6 +3843,44 @@ def squad_absent(df: pd.DataFrame) -> None:
         print(f"Out of the matchday squad (FotMob line-ups, {', '.join(SQUAD_ABSENT_SEASONS)}): {n} player-matches")
 
 
+PL_HURT = os.environ.get("FPL_PL_HURT", "1") != "0"  # past seasons: players taken off injured, from the PL commentary
+
+
+def pl_hurt(df: pd.DataFrame, web: pd.Series) -> pd.Series:
+    """Rows of past seasons where the player was taken off "because of an injury" (the Premier League site's live
+    commentary, archive/pl/<season>.json.gz from tools/pl_lineups_past.py): that match is left out of his minutes,
+    as the site does with this season's."""
+    out = pd.Series(False, index=df.index)
+    if not PL_HURT:
+        return out
+    n = 0
+    for season in sorted(df["season"].dropna().unique()):
+        path = Path("archive/pl") / f"{season}.json.gz"
+        s = df[(df["season"] == season) & ~df["future"]]
+        if season == CURRENT_SEASON or s.empty or not path.exists():
+            continue
+        sides = s.groupby(["fixture", "was_home"])["team"].first().unstack()
+        if 0 not in sides or 1 not in sides:
+            continue
+        fx = {(_club(h), _club(a)): f for f, h, a in zip(sides.index, sides[1], sides[0])}
+        for m in json.loads(gzip.decompress(path.read_bytes())).values():
+            inj = (m.get("comm") or {}).get("injured") or []
+            f = fx.get((_club(m.get("home")), _club(m.get("away"))))
+            if not inj or f is None:
+                continue
+            names = {str(p.get("id")): p.get("knownName") or " ".join(x for x in (p.get("firstName"), p.get("lastName")) if x)
+                     for k in ("home_team", "away_team") for p in (m["lineups"].get(k) or {}).get("players") or []}
+            for mn, add, home, plid, nm in inj:
+                rows = s[(s["fixture"] == f) & (s["was_home"] == int(bool(home)))]
+                i = _one_web(names.get(str(plid)) or nm, rows, web)
+                if i is not None and (df.at[i, "minutes"] or 0) > 0:
+                    out.at[i] = True
+                    n += 1
+    if n:
+        print(f"Past seasons: {n} players taken off injured (PL commentary), those matches left out of the minutes formula")
+    return out
+
+
 def historic_absences(df: pd.DataFrame, folder: Path = INJURY_ARCHIVE) -> pd.DataFrame:
     """Injuries and absences of past seasons, from archive/injuries (tools/history_injuries.py for FotMob's lists of
     unavailable players per league match, tools/history_soccerway.py for Soccerway's injury spells), so past
@@ -3907,6 +3945,7 @@ def historic_absences(df: pd.DataFrame, folder: Path = INJURY_ARCHIVE) -> pd.Dat
                     inj.at[i] = True
                 elif m > 0 and k <= a <= k + pd.Timedelta(days=2):
                     hurt.at[i] = True
+    hurt |= pl_hurt(df, web)
     order = df.sort_values(["pid", "kickoff_time"]).index
     mins = df.loc[order, "minutes"].fillna(0)
     pid = df.loc[order, "pid"]
