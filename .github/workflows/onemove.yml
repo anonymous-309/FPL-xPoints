@@ -1,12 +1,109 @@
 name: Data check
 on: workflow_dispatch
+permissions:
+  contents: write
 jobs:
-  check:
+  stoppage:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.13"
+          cache: pip
       - run: pip install -r requirements.txt
-      - run: python tools/role_dump.py
+      - run: python tools/pl_stoppage.py 2023-24 2>&1 | tail -5
+      - run: |
+          python -c "
+          import gzip,json; d=json.load(gzip.open('archive/pl/stoppage_2023-24.json.gz')); ok=[v for v in d.values() if v.get('h1') is not None and v.get('h2') is not None]
+          print('R stoppage', len(d), 'both halves', len(ok), 'avg h1 %.2f h2 %.2f' % (sum(v['h1'] for v in ok)/len(ok), sum(v['h2'] for v in ok)/len(ok)))"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: stop
+          path: archive/pl/stoppage_2023-24.json.gz
+      - run: |
+          git config user.name "github-actions[bot]"; git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git checkout -b data-stoppage && git add -f archive/pl/stoppage_2023-24.json.gz && git commit -qm "stoppage 2023-24" && git push -qf origin data-stoppage
+  backtest:
+    needs: stoppage
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        v: ["old", "new"]
+        seasons: ["2023-24 2024-25 2025-26", "2023-24 2024-25"]
+    steps:
+      - uses: actions/checkout@v4
+      - if: matrix.v == 'old'
+        run: git fetch -q origin main && git checkout origin/main -- archive
+      - if: matrix.v == 'new'
+        uses: actions/download-artifact@v4
+        with:
+          name: stop
+          path: archive/pl
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - uses: actions/cache/restore@v4
+        with:
+          path: fpl_data/20*
+          key: fpl-history-v1
+      - run: python fpl_xpoints.py download
+      - run: |
+          PYTHONWARNINGS=ignore python fpl_xpoints.py backtest --seasons ${{ matrix.seasons }} > bt.txt 2>&1 || tail -20 bt.txt
+          s="${{ matrix.seasons }}"; t="${{ matrix.v }} ${s##* }"
+          grep "xPoints (xMin) against" bt.txt | tail -1 | sed "s/^/R $t | /"
+          grep "^FPL assists | 5\|^NP goals | 5" bt.txt | sed "s/^/R $t | /"
+  own:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: python tools/ownpos.py own
+      - uses: actions/upload-artifact@v4
+        with:
+          name: own
+          path: own.json
+  rep:
+    needs: [own, stoppage]
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix:
+        gw: [6, 7, 8, 9, 10, 11, 12, 13, 14, 15]
+        v: ["old", "new"]
+    steps:
+      - uses: actions/checkout@v4
+      - if: matrix.v == 'old'
+        run: git fetch -q origin main && git checkout origin/main -- archive
+      - if: matrix.v == 'new'
+        uses: actions/download-artifact@v4
+        with:
+          name: stop
+          path: archive/pl
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - uses: actions/cache/restore@v4
+        with:
+          path: fpl_data/20*
+          key: fpl-history-v1
+      - uses: actions/cache/restore@v4
+        with:
+          path: fpl_data/api_cache/fotmob
+          key: fotmob-none
+          restore-keys: fotmob-
+      - run: python fpl_xpoints.py download
+      - uses: actions/download-artifact@v4
+        with:
+          name: own
+      - run: |
+          for t in 1 2 3; do PYTHONWARNINGS=ignore python fpl_xpoints.py site --out _rep --as-of ${{ matrix.gw }} > rep.log 2>&1 && break; tail -3 rep.log; sleep 20; done
+          python tools/ownpos.py rows own.json ${{ matrix.gw }} _rep/data.json | sed "s/^ROW /ROW ${{ matrix.v }} /"
