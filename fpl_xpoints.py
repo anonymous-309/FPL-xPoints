@@ -2987,7 +2987,9 @@ ROLE6_FOR = [c for c in os.environ.get("FPL_ROLE6_FOR", "g,xg,a,xa").split(",") 
 # role (latest 76 gameweeks, padded with 10 90s at the league's role average) instead of the league's role average x
 # club factor. About level: 2025-26 RMSE 2.9060 -> 2.9056, this season GW6-15 2.8908 -> 2.8908, GW10-15 2.9704 -> 2.9710.
 CLUB_ROLE_N = float(os.environ.get("FPL_CLUB_ROLE_N", "76"))  # gameweeks of the club's record (0: off)
-CLUB_ROLE_K = float(os.environ.get("FPL_CLUB_ROLE_K", "10"))  # 90s at the league's role average the club's record is padded with
+CLUB_ROLE_K = float(os.environ.get("FPL_CLUB_ROLE_K", "10"))
+CLUB_ROLE_HL = float(os.environ.get("FPL_CLUB_ROLE_HL", "0"))  # if above 0: the club's gameweeks weighted by age (this half-life)
+CLUB_ROLE_TAIL = float(os.environ.get("FPL_CLUB_ROLE_TAIL", "10"))  # ... and this many league-average gameweeks after them  # 90s at the league's role average the club's record is padded with
 ROLE6_LAST = int(os.environ.get("FPL_ROLE6_LAST", "5"))  # starts the mix is taken from
 ROLE6_MIN90 = 30.0  # 90s a role needs before its average is used (else the older average stays)
 ROLES6 = ["GK", "CB", "FB", "DM", "AM", "FWD"]
@@ -3731,7 +3733,25 @@ def role6_mix(df: pd.DataFrame, roll: pd.DataFrame) -> None:
         ct = stats[["n90", "xg", "xa"]].groupby([team[hist] + "|" + r6[hist], df.loc[hist, "tf"]]).sum()
         ck = sorted(set(team[hist] + "|" + r6[hist]))
         ct = ct.reindex(pd.MultiIndex.from_product([ck, tfs]), fill_value=0.0)
-        ct = ct.groupby(level=0).transform(lambda x: x.rolling(int(CLUB_ROLE_N), min_periods=1).sum().shift(1)).fillna(0.0)
+        nN = int(CLUB_ROLE_N)
+        if CLUB_ROLE_HL > 0:
+            # the club's latest N gameweeks before this one, weighted by age (half-life CLUB_ROLE_HL), and CLUB_ROLE_TAIL
+            # made-up gameweeks at the league's role average after them, at the weights of gameweeks N+1 .. N+tail
+            wts = 0.5 ** (np.arange(nN) / CLUB_ROLE_HL)
+            tail_w = float((0.5 ** (np.arange(nN, nN + int(CLUB_ROLE_TAIL)) / CLUB_ROLE_HL)).sum())
+
+            def dsum(x: pd.Series) -> pd.Series:
+                a = x.to_numpy(float)
+                full = np.convolve(a, wts)[:len(a)]  # full[t] = sum_k wts[k] * a[t-k]
+                return pd.Series(np.concatenate([[0.0], full[:-1]]), index=x.index)  # before the gameweek
+            ct = ct.groupby(level=0).transform(dsum)
+            # a club's usual 90s in a role per gameweek (league, before the gameweek): played 90s / club-gameweeks
+            lg_n = stats["n90"].groupby([r6[hist], df.loc[hist, "tf"]]).sum().reindex(pd.MultiIndex.from_product([ROLES6, tfs]), fill_value=0.0)
+            n_gw = lg_n.groupby(level=1).sum().gt(0).astype(float).cumsum().shift(1).fillna(0.0)  # gameweeks with data before
+            per_gw = (lg_n.groupby(level=0).cumsum().groupby(level=0).shift(1).fillna(0.0).unstack(0).div(20 * n_gw.replace(0, np.nan), axis=0))
+            per_gw = per_gw.reindex(index=tfs, columns=ROLES6).reindex(tf_idx).to_numpy(float)
+        else:
+            ct = ct.groupby(level=0).transform(lambda x: x.rolling(nN, min_periods=1).sum().shift(1)).fillna(0.0)
         df["club_direct"] = False
         for c in ("xg", "xa"):
             A = avg[c].reindex(index=tfs, columns=ROLES6)
@@ -3741,7 +3761,11 @@ def role6_mix(df: pd.DataFrame, roll: pd.DataFrame) -> None:
                 idx = pd.MultiIndex.from_arrays([team + "|" + r, df["tf"]])
                 S = ct[c].reindex(idx).to_numpy(float); N = ct["n90"].reindex(idx).to_numpy(float)
                 L = lgv[:, j]
-                v = (np.nan_to_num(S) + CLUB_ROLE_K * L) / (np.nan_to_num(N) + CLUB_ROLE_K)
+                if CLUB_ROLE_HL > 0:
+                    kn = tail_w * np.nan_to_num(per_gw[:, j])  # the made-up gameweeks' 90s
+                    v = (np.nan_to_num(S) + kn * L) / (np.nan_to_num(N) + kn)
+                else:
+                    v = (np.nan_to_num(S) + CLUB_ROLE_K * L) / (np.nan_to_num(N) + CLUB_ROLE_K)
                 use = w[:, j] > 0
                 ok &= ~use | np.isfinite(v)
                 out += np.where(use, w[:, j] * np.nan_to_num(v), 0.0)

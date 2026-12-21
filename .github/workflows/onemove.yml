@@ -1,12 +1,71 @@
 name: Data check
 on: workflow_dispatch
 jobs:
-  check:
+  backtest:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        v: ["0", "24"]
+        seasons: ["2023-24 2024-25 2025-26", "2023-24 2024-25"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - uses: actions/cache/restore@v4
+        with:
+          path: fpl_data/20*
+          key: fpl-history-v1
+      - run: python fpl_xpoints.py download
+      - run: |
+          FPL_CLUB_ROLE_HL=${{ matrix.v }} PYTHONWARNINGS=ignore python fpl_xpoints.py backtest --seasons ${{ matrix.seasons }} > bt.txt 2>&1 || tail -20 bt.txt
+          s="${{ matrix.seasons }}"; t="hl${{ matrix.v }} ${s##* }"
+          grep "xPoints (xMin) against" bt.txt | tail -1 | sed "s/^/R $t | /"
+          grep "^NP goals | 3\|^FPL assists | 3\|^NP goals | 5\|^FPL assists | 5" bt.txt | sed "s/^/R $t | /"
+  own:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.13"
+      - run: python tools/ownpos.py own
+      - uses: actions/upload-artifact@v4
+        with:
+          name: own
+          path: own.json
+  rep:
+    needs: own
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix:
+        gw: [6, 7, 8, 9, 10, 11, 12, 13, 14, 15]
+        v: ["0", "24"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
       - run: pip install -r requirements.txt
-      - run: python tools/role_dump.py
+      - uses: actions/cache/restore@v4
+        with:
+          path: fpl_data/20*
+          key: fpl-history-v1
+      - uses: actions/cache/restore@v4
+        with:
+          path: fpl_data/api_cache/fotmob
+          key: fotmob-none
+          restore-keys: fotmob-
+      - run: python fpl_xpoints.py download
+      - uses: actions/download-artifact@v4
+        with:
+          name: own
+      - run: |
+          for t in 1 2 3; do FPL_CLUB_ROLE_HL=${{ matrix.v }} PYTHONWARNINGS=ignore python fpl_xpoints.py site --out _rep --as-of ${{ matrix.gw }} > rep.log 2>&1 && break; tail -3 rep.log; sleep 20; done
+          python tools/ownpos.py rows own.json ${{ matrix.gw }} _rep/data.json | sed "s/^ROW /ROW hl${{ matrix.v }} /"
