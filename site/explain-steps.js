@@ -117,7 +117,9 @@
       el('p', { className: 'meta', textContent: 'A. His baseline (steps 1–4); B. the model: against the average player of his position, damped (step 5), then this match (step 6). Over 90 minutes; penalties come apart.' }),
       el('h5', { textContent: 'A. His baseline' }), el('ol', {},
       el('li', { textContent: `His own non-penalty xG per 90: ${f(g.ownXg)}, over ${f(g.n90, 1)} weighted 90s (his latest ${steps.hist || 76} matches; a match counts half as much ${steps.hl || 24} gameweeks later). His real non-penalty goals per 90 over the same matches: ${f(g.ownG)}.` }),
-      el('li', { textContent: `The average non-penalty xG per 90 of his roles${m.role6 ? ` (${mixText(m.role6)}, from his latest 5 starts)` : ''}` + (g.club != null && g.club !== 1
+      el('li', { textContent: g.clubRole
+        ? `${p.team}'s own non-penalty xG per 90 in his roles${m.role6 ? ` (${mixText(m.role6)}, from his latest 5 starts)` : ''}: every ${p.team} player who started there, the club's latest ${steps.clubRoleN || 76} gameweeks, padded with ${steps.clubRoleK || 10} 90s at the league's average for the role: ${f(g.prior)}.`
+        : `The average non-penalty xG per 90 of his roles${m.role6 ? ` (${mixText(m.role6)}, from his latest 5 starts)` : ''}` + (g.club != null && g.club !== 1
         ? `: ${f(g.prior / g.club)} × his club's factor ${f(g.club, 2)} (xG per 90 of every ${p.team} ${p.position} in our data, all seasons, against the league's; padded with ${steps.kClub || 20} 90s at the league's) = ${f(g.prior)}.`
         : `: ${f(g.prior)}.`) }),
       el('li', {}, `Padded with ${kg === 1 ? 'one 90' : `${kg} 90s`} at that average${kg > steps.kg ? ' (new to the league: padded up to ' + fill + ' 90s)' : ''}: (${f(g.ownXg)} × ${f(g.n90, 1)} + ${f(g.prior)} × ${kg}) ÷ (${f(g.n90, 1)} + ${kg}) = `, el('b', { textContent: f(g.shrunk) }), '.'),
@@ -137,7 +139,9 @@
         el('h5', { textContent: 'Part 1: Real assists' }),
         el('p', { className: 'meta', textContent: 'A. His baseline (steps 1–3); B. the model: against the average player of his position, damped (step 4), then this match (step 5).' }), el('ol', {},
           el('li', { textContent: `His own xA per 90: ${f(a.ownXa)}, over ${f(a.n90, 1)} weighted 90s (his latest ${steps.hist || 76} matches; a match counts half as much ${steps.hl || 24} gameweeks later). His Real assists per 90 over the same matches: ${f(r.ownRa)} (FPL assists: ${f(a.ownA)}).` }),
-          el('li', { textContent: `The average xA per 90 of his roles${m.role6 ? ` (${mixText(m.role6)})` : ''}` + (a.club != null && a.club !== 1
+          el('li', { textContent: a.clubRole
+            ? `${p.team}'s own xA per 90 in his roles${m.role6 ? ` (${mixText(m.role6)})` : ''}: the club's latest ${steps.clubRoleN || 76} gameweeks, padded with ${steps.clubRoleK || 10} 90s at the league's average for the role: ${f(a.prior)}.`
+            : `The average xA per 90 of his roles${m.role6 ? ` (${mixText(m.role6)})` : ''}` + (a.club != null && a.club !== 1
             ? `: ${f(a.prior / a.club)} × his club's factor ${f(a.club, 2)} (xA per 90 of every ${p.team} ${p.position}, against the league's) = ${f(a.prior)}.`
             : `: ${f(a.prior)}.`) }),
           el('li', {}, `Baseline: his xA padded with ${ka} 90s at that average${ka > steps.ka ? ' (new to the league: padded up to ' + fill + ' 90s)' : ''}: (${f(a.ownXa)} × ${f(a.n90, 1)} + ${f(a.prior)} × ${ka}) ÷ (${f(a.n90, 1)} + ${ka}) = `, el('b', { textContent: f(a.shrunk) }), '.'),

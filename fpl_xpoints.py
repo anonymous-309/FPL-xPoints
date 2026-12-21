@@ -2983,6 +2983,11 @@ HL_DC = float(os.environ.get("FPL_HL_DC", str(HL_LONG)))  # half-life of his Def
 # the 5-90s padding); DefCon keeps its older averages.
 ROLE6 = os.environ.get("FPL_ROLE6", "1") != "0"
 ROLE6_FOR = [c for c in os.environ.get("FPL_ROLE6_FOR", "g,xg,a,xa").split(",") if c]
+# Dec 2026 (user's choice): where FotMob roles are known, xG and xA are padded at his club's own npxG / xA per 90 by
+# role (latest 76 gameweeks, padded with 10 90s at the league's role average) instead of the league's role average x
+# club factor. About level: 2025-26 RMSE 2.9060 -> 2.9056, this season GW6-15 2.8908 -> 2.8908, GW10-15 2.9704 -> 2.9710.
+CLUB_ROLE_N = float(os.environ.get("FPL_CLUB_ROLE_N", "76"))  # gameweeks of the club's record (0: off)
+CLUB_ROLE_K = float(os.environ.get("FPL_CLUB_ROLE_K", "10"))  # 90s at the league's role average the club's record is padded with
 ROLE6_LAST = int(os.environ.get("FPL_ROLE6_LAST", "5"))  # starts the mix is taken from
 ROLE6_MIN90 = 30.0  # 90s a role needs before its average is used (else the older average stays)
 ROLES6 = ["GK", "CB", "FB", "DM", "AM", "FWD"]
@@ -3673,6 +3678,8 @@ def team_pad(df: pd.DataFrame, roll: pd.DataFrame) -> None:
         S, N = tm[c].reindex(row_key).to_numpy(float), tm["n90"].reindex(row_key).to_numpy(float)
         f = ((np.nan_to_num(S) + TEAM_PAD_K * L) / (np.nan_to_num(N) + TEAM_PAD_K)) / L
         f = np.where(np.isfinite(f) & (df["position"] != "GK").to_numpy(), np.clip(f, 0.3, 3.0), 1.0)
+        if "club_direct" in df:  # rows padded with the club's own role averages already
+            f = np.where(df["club_direct"].to_numpy(bool), 1.0, f)
         df[f"p_{c}"] = df[f"p_{c}"] * f
         df[f"team_pad_{c}"] = f
     print("Club padding: factor xG " + ", ".join(f"{q}={df.loc[df['future'], 'team_pad_xg'].quantile(q):.2f}" for q in (0.1, 0.5, 0.9)))
@@ -3719,6 +3726,28 @@ def role6_mix(df: pd.DataFrame, roll: pd.DataFrame) -> None:
     w = m[ROLES6].to_numpy(float)
     df["role6"] = [" ".join(f"{r} {x:.0%}" for r, x in zip(ROLES6, row) if x > 0) for row in w]
     tf_idx = df["tf"].to_numpy()
+    if CLUB_ROLE_N > 0:  # his club's own averages by role, over its latest CLUB_ROLE_N gameweeks
+        team = df["team"].astype(str)
+        ct = stats[["n90", "xg", "xa"]].groupby([team[hist] + "|" + r6[hist], df.loc[hist, "tf"]]).sum()
+        ck = sorted(set(team[hist] + "|" + r6[hist]))
+        ct = ct.reindex(pd.MultiIndex.from_product([ck, tfs]), fill_value=0.0)
+        ct = ct.groupby(level=0).transform(lambda x: x.rolling(int(CLUB_ROLE_N), min_periods=1).sum().shift(1)).fillna(0.0)
+        df["club_direct"] = False
+        for c in ("xg", "xa"):
+            A = avg[c].reindex(index=tfs, columns=ROLES6)
+            lgv = A.reindex(tf_idx).to_numpy(float)
+            out = np.zeros(len(df)); ok = np.ones(len(df), bool)
+            for j, r in enumerate(ROLES6):
+                idx = pd.MultiIndex.from_arrays([team + "|" + r, df["tf"]])
+                S = ct[c].reindex(idx).to_numpy(float); N = ct["n90"].reindex(idx).to_numpy(float)
+                L = lgv[:, j]
+                v = (np.nan_to_num(S) + CLUB_ROLE_K * L) / (np.nan_to_num(N) + CLUB_ROLE_K)
+                use = w[:, j] > 0
+                ok &= ~use | np.isfinite(v)
+                out += np.where(use, w[:, j] * np.nan_to_num(v), 0.0)
+            good = ok & (df["position"] != "GK").to_numpy()
+            df[f"club_{c}"] = np.where(good, np.maximum(out, EPS), np.nan)
+            df["club_direct"] = df["club_direct"] | good
     n_set = 0
     for c in [c for c in ("g", "a", "xg", "xa", "dc") if c in ROLE6_FOR]:
         A = avg[c].reindex(index=tfs, columns=ROLES6)
@@ -3731,6 +3760,9 @@ def role6_mix(df: pd.DataFrame, roll: pd.DataFrame) -> None:
             col = f"p_{c}"
             df[col] = np.where(known & (df["position"] != "GK"), np.maximum(mix, EPS), df[col])
             n_set = int((known & (df["position"] != "GK")).sum())
+    if CLUB_ROLE_N > 0:
+        for c in ("xg", "xa"):
+            df[f"p_{c}"] = np.where(df[f"club_{c}"].notna(), df[f"club_{c}"], df[f"p_{c}"])
     last_tf = tfs[-1]
     print(f"Six roles: {n_set} rows use the mixed averages; now per 90 " + "; ".join(
         f"{r} xG {avg['xg'].at[last_tf, r]:.3f} xA {avg['xa'].at[last_tf, r]:.3f} DefCon {avg['dc'].at[last_tf, r]:.2f}" for r in ROLES6 if r in avg["xg"].columns))
@@ -6047,7 +6079,7 @@ def player_steps(res: pd.DataFrame) -> dict:
             "role6": str(r.get("role6") or ""),
             "g": {"fin": [v(r.get("F_g"), 2), v(r.get("F_xg"), 2), v(r.get("F_xgot"), 2), v(r.get("F_xgk"), 2)],
                   "n90": v(n90, 1), "ownXg": v(r["L_xg"] / n90) if n90 > 0 else None, "ownG": v(r.get("L_g", np.nan) / n90) if n90 > 0 else None,
-                  "prior": v(r.get("p_xg")), "club": v(r.get("team_pad_xg"), 3), "shrunk": v(r.get("r_xg")), "start": v(r.get("g_int"), 4), "f": factors(r, "g", gfe),
+                  "prior": v(r.get("p_xg")), "club": v(r.get("team_pad_xg"), 3), "clubRole": bool(r.get("club_direct", False)), "shrunk": v(r.get("r_xg")), "start": v(r.get("g_int"), 4), "f": factors(r, "g", gfe),
                   "glm": v(r.get("g90_glm")), "ts": v(r.get("tscale")), "final": v(float(r.get("g90_glm", np.nan)) * float(r.get("tscale", 1.0)))},
             "r": None if r.get("real90") is None or not np.isfinite(float(r.get("real90", np.nan))) else {
                 "ownRa": v(float(r.get("L_ra", np.nan)) / n90) if n90 > 0 else None, "start": v(r.get("r_int"), 4), "f": factors(r, "r", REAL_FEATS + PDUM),
@@ -6055,14 +6087,14 @@ def player_steps(res: pd.DataFrame) -> dict:
                 "fa": {k: v(r.get(k), 4) for k in ("fa_pass", "fa_pen", "fa_shot", "fa_rpass", "fa_rpen", "fa_rshot", "fa_xa", "fa_xalg", "fa_box", "fa_boxlg", "fa_unc", "fa_unclg", "fa_ctx")},
                 "faFinal": v(r.get("fa90"))},
             "a": {"n90": v(n90, 1), "ownXa": v(r["L_xa"] / n90) if n90 > 0 else None, "ownA": v(r.get("L_a", np.nan) / n90) if n90 > 0 and "L_a" in r else None,
-                  "prior": v(r.get("p_xa")), "club": v(r.get("team_pad_xa"), 3), "shrunk": v(r.get("r_xa")), "start": v(r.get("a_int"), 4), "f": factors(r, "a", afe),
+                  "prior": v(r.get("p_xa")), "club": v(r.get("team_pad_xa"), 3), "clubRole": bool(r.get("club_direct", False)), "shrunk": v(r.get("r_xa")), "start": v(r.get("a_int"), 4), "f": factors(r, "a", afe),
                   "glm": v(r.get("a90_glm")), "ts": v(r.get("tscale")), "final": v(r.get("a90"))},
             "dc": None if r["position"] == "GK" else {"role": str(r.get("dc_role", r.get("role", ""))), "n": v(dcn, 1), "own": v(float(r.get("L_dcs") or 0) / dcn, 2) if dcn > 0 else None,
                   "avg": v(r.get("p_dc"), 2), "k": K_DC, "shrunk": v(r.get("r_dc"), 2), "opp": v(dco), "pow": DC_SIMPLE, "final": v(r.get("dc_mu90"), 2)},
         })
     return {"gf": gfe, "af": afe, "rf": REAL_FEATS + PDUM, "rm": GLM_PARAMS.get("r", {}), "faShares": [FA_PASS, FA_PEN, FA_SHOT], "faMix": FA_MIX,
             "faPos": {p: {"all": a, "real": r, **dict(zip(("pass", "pen", "shot"), FA_RATES.get(p, (0.0, 0.0, 0.0))))} for p, (a, r) in FA_POS_ALL.items()},
-            "gm": GLM_PARAMS.get("g", {}), "am": GLM_PARAMS.get("a", {}), "gpm": GLM_POS_MEAN.get("g", {}), "rpm": GLM_POS_MEAN.get("r", {}), "kg": K_XG, "ka": K_XGA, "fill": K_NEW_FILL, "kClub": TEAM_PAD_K, "hist": HISTORY_MATCHES, "hl": HL_LONG, "kdc": K_DC,
+            "gm": GLM_PARAMS.get("g", {}), "am": GLM_PARAMS.get("a", {}), "gpm": GLM_POS_MEAN.get("g", {}), "rpm": GLM_POS_MEAN.get("r", {}), "kg": K_XG, "ka": K_XGA, "fill": K_NEW_FILL, "kClub": TEAM_PAD_K, "clubRoleN": CLUB_ROLE_N, "clubRoleK": CLUB_ROLE_K, "hist": HISTORY_MATCHES, "hl": HL_LONG, "kdc": K_DC,
             "dcPow": DC_SIMPLE, "kFin": K_FINISH_XG, "players": out}
 
 
