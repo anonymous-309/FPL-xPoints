@@ -2983,8 +2983,6 @@ HL_DC = float(os.environ.get("FPL_HL_DC", str(HL_LONG)))  # half-life of his Def
 # the 5-90s padding); DefCon keeps its older averages.
 ROLE6 = os.environ.get("FPL_ROLE6", "1") != "0"
 ROLE6_FOR = [c for c in os.environ.get("FPL_ROLE6_FOR", "g,xg,a,xa").split(",") if c]
-CLUB_ROLE_N = float(os.environ.get("FPL_CLUB_ROLE_N", "0"))  # experiment: pad with the club's own role averages over its latest N gameweeks
-CLUB_ROLE_K = float(os.environ.get("FPL_CLUB_ROLE_K", "10"))  # ... padded with this many 90s at the league's role average
 ROLE6_LAST = int(os.environ.get("FPL_ROLE6_LAST", "5"))  # starts the mix is taken from
 ROLE6_MIN90 = 30.0  # 90s a role needs before its average is used (else the older average stays)
 ROLES6 = ["GK", "CB", "FB", "DM", "AM", "FWD"]
@@ -3675,8 +3673,6 @@ def team_pad(df: pd.DataFrame, roll: pd.DataFrame) -> None:
         S, N = tm[c].reindex(row_key).to_numpy(float), tm["n90"].reindex(row_key).to_numpy(float)
         f = ((np.nan_to_num(S) + TEAM_PAD_K * L) / (np.nan_to_num(N) + TEAM_PAD_K)) / L
         f = np.where(np.isfinite(f) & (df["position"] != "GK").to_numpy(), np.clip(f, 0.3, 3.0), 1.0)
-        if "club_direct" in df:  # rows padded with the club's own role averages already
-            f = np.where(df["club_direct"].to_numpy(bool), 1.0, f)
         df[f"p_{c}"] = df[f"p_{c}"] * f
         df[f"team_pad_{c}"] = f
     print("Club padding: factor xG " + ", ".join(f"{q}={df.loc[df['future'], 'team_pad_xg'].quantile(q):.2f}" for q in (0.1, 0.5, 0.9)))
@@ -3723,28 +3719,6 @@ def role6_mix(df: pd.DataFrame, roll: pd.DataFrame) -> None:
     w = m[ROLES6].to_numpy(float)
     df["role6"] = [" ".join(f"{r} {x:.0%}" for r, x in zip(ROLES6, row) if x > 0) for row in w]
     tf_idx = df["tf"].to_numpy()
-    if CLUB_ROLE_N > 0:  # experiment: his club's own averages by role, over its latest CLUB_ROLE_N gameweeks
-        team = df["team"].astype(str)
-        ct = stats[["n90", "xg", "xa"]].groupby([team[hist] + "|" + r6[hist], df.loc[hist, "tf"]]).sum()
-        ck = sorted(set(team[hist] + "|" + r6[hist]))
-        ct = ct.reindex(pd.MultiIndex.from_product([ck, tfs]), fill_value=0.0)
-        ct = ct.groupby(level=0).transform(lambda x: x.rolling(int(CLUB_ROLE_N), min_periods=1).sum().shift(1)).fillna(0.0)
-        df["club_direct"] = False
-        for c in ("xg", "xa"):
-            A = avg[c].reindex(index=tfs, columns=ROLES6)
-            lgv = A.reindex(tf_idx).to_numpy(float)
-            out = np.zeros(len(df)); ok = np.ones(len(df), bool)
-            for j, r in enumerate(ROLES6):
-                idx = pd.MultiIndex.from_arrays([team + "|" + r, df["tf"]])
-                S = ct[c].reindex(idx).to_numpy(float); N = ct["n90"].reindex(idx).to_numpy(float)
-                L = lgv[:, j]
-                v = (np.nan_to_num(S) + CLUB_ROLE_K * L) / (np.nan_to_num(N) + CLUB_ROLE_K)
-                use = w[:, j] > 0
-                ok &= ~use | np.isfinite(v)
-                out += np.where(use, w[:, j] * np.nan_to_num(v), 0.0)
-            good = ok & (df["position"] != "GK").to_numpy()
-            df[f"club_{c}"] = np.where(good, np.maximum(out, EPS), np.nan)
-            df["club_direct"] = df["club_direct"] | good
     n_set = 0
     for c in [c for c in ("g", "a", "xg", "xa", "dc") if c in ROLE6_FOR]:
         A = avg[c].reindex(index=tfs, columns=ROLES6)
@@ -3757,9 +3731,6 @@ def role6_mix(df: pd.DataFrame, roll: pd.DataFrame) -> None:
             col = f"p_{c}"
             df[col] = np.where(known & (df["position"] != "GK"), np.maximum(mix, EPS), df[col])
             n_set = int((known & (df["position"] != "GK")).sum())
-    if CLUB_ROLE_N > 0:
-        for c in ("xg", "xa"):
-            df[f"p_{c}"] = np.where(df[f"club_{c}"].notna(), df[f"club_{c}"], df[f"p_{c}"])
     last_tf = tfs[-1]
     print(f"Six roles: {n_set} rows use the mixed averages; now per 90 " + "; ".join(
         f"{r} xG {avg['xg'].at[last_tf, r]:.3f} xA {avg['xa'].at[last_tf, r]:.3f} DefCon {avg['dc'].at[last_tf, r]:.2f}" for r in ROLES6 if r in avg["xg"].columns))
