@@ -30728,5 +30728,752 @@
 "home": [],
 "away": []
 }
+},
+"pl2645346": {
+"round": 16,
+"home": "Arsenal",
+"away": "Manchester United",
+"src": "pl",
+"injured": [],
+"starters": {
+"home": [
+[
+"David Raya",
+11,
+0.5
+],
+[
+"Ben White",
+32,
+0.125
+],
+[
+"Ezri Konsa",
+34,
+0.375
+],
+[
+"Gabriel Magalhães",
+36,
+0.625
+],
+[
+"Piero Hincapié",
+38,
+0.875
+],
+[
+"Declan Rice",
+64,
+0.25
+],
+[
+"Bruno Guimarães",
+66,
+0.75
+],
+[
+"Noni Madueke",
+83,
+0.167
+],
+[
+"Martin Ødegaard",
+85,
+0.5
+],
+[
+"Christos Tzolis",
+87,
+0.833
+],
+[
+"Kai Havertz",
+115,
+0.5
+]
+],
+"away": [
+[
+"Senne Lammens",
+11,
+0.5
+],
+[
+"Noussair Mazraoui",
+32,
+0.125
+],
+[
+"Harry Maguire",
+34,
+0.375
+],
+[
+"Luke Shaw",
+36,
+0.625
+],
+[
+"Diogo Dalot",
+38,
+0.875
+],
+[
+"Kobbie Mainoo",
+64,
+0.25
+],
+[
+"Andrey Santos",
+66,
+0.75
+],
+[
+"Bryan Mbeumo",
+83,
+0.167
+],
+[
+"Bruno Fernandes",
+85,
+0.5
+],
+[
+"Mason Mount",
+87,
+0.833
+],
+[
+"Marcus Rashford",
+115,
+0.5
+]
+]
+},
+"reds": [],
+"subs": [
+{
+"in": "Jurriën Timber",
+"out": "Ben White",
+"home": true,
+"time": 75
+},
+{
+"in": "Eberechi Eze",
+"out": "Noni Madueke",
+"home": true,
+"time": 75
+},
+{
+"in": "Martín Zubimendi",
+"out": "Bruno Guimarães",
+"home": true,
+"time": 83
+},
+{
+"in": "Mikel Merino",
+"out": "Martin Ødegaard",
+"home": true,
+"time": 83
+},
+{
+"in": "Patrick Dorgu",
+"out": "Mason Mount",
+"home": false,
+"time": 45
+},
+{
+"in": "Youri Tielemans",
+"out": "Andrey Santos",
+"home": false,
+"time": 66
+},
+{
+"in": "Shea Lacey",
+"out": "Bryan Mbeumo",
+"home": false,
+"time": 78
+},
+{
+"in": "Matheus Cunha",
+"out": "Kobbie Mainoo",
+"home": false,
+"time": 79
+},
+{
+"in": "Joshua Zirkzee",
+"out": "Noussair Mazraoui",
+"home": false,
+"time": 89
+}
+],
+"bcc": {
+"home": [],
+"away": []
+}
+},
+"pl2645348": {
+"round": 16,
+"home": "Brighton and Hove Albion",
+"away": "Ipswich Town",
+"src": "pl",
+"injured": [
+{
+"name": "Leif Davis",
+"home": false,
+"time": 20
+}
+],
+"starters": {
+"home": [
+[
+"Bart Verbruggen",
+11,
+0.5
+],
+[
+"Ferdi Kadıoğlu",
+32,
+0.125
+],
+[
+"Luka Vuskovic",
+34,
+0.375
+],
+[
+"Pascal Struijk",
+36,
+0.625
+],
+[
+"Olivier Boscagli",
+38,
+0.875
+],
+[
+"Pascal Groß",
+64,
+0.25
+],
+[
+"Chema Andrés",
+66,
+0.75
+],
+[
+"Diego Gómez",
+83,
+0.167
+],
+[
+"Jack Hinshelwood",
+85,
+0.5
+],
+[
+"Maxim De Cuyper",
+87,
+0.833
+],
+[
+"Charalampos Kostoulas",
+115,
+0.5
+]
+],
+"away": [
+[
+"Christian Walton",
+11,
+0.5
+],
+[
+"Dara O'Shea",
+33,
+0.167
+],
+[
+"Issa Diop",
+35,
+0.5
+],
+[
+"Jacob Greaves",
+37,
+0.833
+],
+[
+"Abdoul Ouattara",
+62,
+0.125
+],
+[
+"Florentino",
+64,
+0.375
+],
+[
+"Azor Matusiwa",
+66,
+0.625
+],
+[
+"Leif Davis",
+68,
+0.875
+],
+[
+"Daizen Maeda",
+84,
+0.25
+],
+[
+"Julio Enciso",
+86,
+0.75
+],
+[
+"Zian Flemming",
+115,
+0.5
+]
+]
+},
+"reds": [],
+"subs": [
+{
+"in": "Yasin Ayari",
+"out": "Jack Hinshelwood",
+"home": true,
+"time": 74
+},
+{
+"in": "Yankuba Minteh",
+"out": "Diego Gómez",
+"home": true,
+"time": 80
+},
+{
+"in": "Georginio Rutter",
+"out": "Charalampos Kostoulas",
+"home": true,
+"time": 80
+},
+{
+"in": "Costinha",
+"out": "Ferdi Kadıoğlu",
+"home": true,
+"time": 87
+},
+{
+"in": "Ibrahim Osman",
+"out": "Maxim De Cuyper",
+"home": true,
+"time": 87
+},
+{
+"in": "Abdul Fatawu Issahaku",
+"out": "Leif Davis",
+"home": false,
+"time": 20
+},
+{
+"in": "Jack Clarke",
+"out": "Daizen Maeda",
+"home": false,
+"time": 62
+},
+{
+"in": "Chuba Akpom",
+"out": "Zian Flemming",
+"home": false,
+"time": 63
+},
+{
+"in": "Anis Mehmeti",
+"out": "Julio Enciso",
+"home": false,
+"time": 80
+},
+{
+"in": "Marcelino Núñez",
+"out": "Florentino",
+"home": false,
+"time": 80
+}
+],
+"bcc": {
+"home": [],
+"away": []
+}
+},
+"pl2645353": {
+"round": 16,
+"home": "Nottingham Forest",
+"away": "Everton",
+"src": "pl",
+"injured": [
+{
+"name": "Liam Delap",
+"home": true,
+"time": 68
+}
+],
+"starters": {
+"home": [
+[
+"Matz Sels",
+11,
+0.5
+],
+[
+"Jair Cunha",
+33,
+0.167
+],
+[
+"Nikola Milenkovic",
+35,
+0.5
+],
+[
+"Ousmane Diomande",
+37,
+0.833
+],
+[
+"Daniel Muñoz",
+62,
+0.125
+],
+[
+"Xaver Schlager",
+64,
+0.375
+],
+[
+"Ibrahim Sangaré",
+66,
+0.625
+],
+[
+"Luca Netz",
+68,
+0.875
+],
+[
+"Dan Ndoye",
+84,
+0.25
+],
+[
+"Morgan Gibbs-White",
+86,
+0.75
+],
+[
+"Liam Delap",
+115,
+0.5
+]
+],
+"away": [
+[
+"Jordan Pickford",
+11,
+0.5
+],
+[
+"Merlin Röhl",
+32,
+0.125
+],
+[
+"James Tarkowski",
+34,
+0.375
+],
+[
+"Jarrad Branthwaite",
+36,
+0.625
+],
+[
+"Vitalii Mykolenko",
+38,
+0.875
+],
+[
+"James Garner",
+64,
+0.25
+],
+[
+"Hayden Hackney",
+66,
+0.75
+],
+[
+"Tyler Dibling",
+83,
+0.167
+],
+[
+"Kiernan Dewsbury-Hall",
+85,
+0.5
+],
+[
+"Tyrique George",
+87,
+0.833
+],
+[
+"Thierno Barry",
+115,
+0.5
+]
+]
+},
+"reds": [],
+"subs": [
+{
+"in": "Igor Jesus",
+"out": "Liam Delap",
+"home": true,
+"time": 68
+},
+{
+"in": "Callum Hudson-Odoi",
+"out": "Dan Ndoye",
+"home": true,
+"time": 77
+},
+{
+"in": "Ryan Yates",
+"out": "Xaver Schlager",
+"home": true,
+"time": 78
+},
+{
+"in": "Neco Williams",
+"out": "Luca Netz",
+"home": true,
+"time": 84
+},
+{
+"in": "Jack Grealish",
+"out": "Tyler Dibling",
+"home": false,
+"time": 45
+},
+{
+"in": "Harrison Armstrong",
+"out": "Hayden Hackney",
+"home": false,
+"time": 45
+},
+{
+"in": "Jake O'Brien",
+"out": "Merlin Röhl",
+"home": false,
+"time": 45
+},
+{
+"in": "Brennan Johnson",
+"out": "Vitalii Mykolenko",
+"home": false,
+"time": 84
+}
+],
+"bcc": {
+"home": [],
+"away": []
+}
+},
+"pl2645354": {
+"round": 16,
+"home": "Sunderland",
+"away": "Crystal Palace",
+"src": "pl",
+"injured": [
+{
+"name": "Ben Chilwell",
+"home": false,
+"time": 80
+},
+{
+"name": "Jean-Philippe Mateta",
+"home": false,
+"time": 93
+}
+],
+"starters": {
+"home": [
+[
+"Robin Roefs",
+11,
+0.5
+],
+[
+"Kevin Danso",
+33,
+0.167
+],
+[
+"Luke O'Nien",
+35,
+0.5
+],
+[
+"Nordi Mukiele",
+37,
+0.833
+],
+[
+"Jules Ahoka",
+65,
+0.5
+],
+[
+"Thomas Meunier",
+82,
+0.125
+],
+[
+"Trai Hume",
+84,
+0.375
+],
+[
+"Habib Diarra",
+86,
+0.625
+],
+[
+"Reinildo Mandava",
+88,
+0.875
+],
+[
+"Tymur Tutierov",
+104,
+0.25
+],
+[
+"Nilson Angulo",
+106,
+0.75
+]
+],
+"away": [
+[
+"Dean Henderson",
+11,
+0.5
+],
+[
+"Chris Richards",
+33,
+0.167
+],
+[
+"Axel Disasi",
+35,
+0.5
+],
+[
+"Jefferson Lerma",
+37,
+0.833
+],
+[
+"Óscar Mingueza",
+62,
+0.125
+],
+[
+"Adam Wharton",
+64,
+0.375
+],
+[
+"Daichi Kamada",
+66,
+0.625
+],
+[
+"Ben Chilwell",
+68,
+0.875
+],
+[
+"Darío Osorio",
+84,
+0.25
+],
+[
+"Yéremy Pino",
+86,
+0.75
+],
+[
+"Jean-Philippe Mateta",
+115,
+0.5
+]
+]
+},
+"reds": [],
+"subs": [
+{
+"in": "Noah Sadiki",
+"out": "Tymur Tutierov",
+"home": true,
+"time": 63
+},
+{
+"in": "Jocelin Ta Bi",
+"out": "Habib Diarra",
+"home": true,
+"time": 77
+},
+{
+"in": "Juan Angulo",
+"out": "Thomas Meunier",
+"home": true,
+"time": 90
+},
+{
+"in": "Dwight McNeil",
+"out": "Darío Osorio",
+"home": false,
+"time": 45
+},
+{
+"in": "Evann Guessand",
+"out": "Yéremy Pino",
+"home": false,
+"time": 80
+},
+{
+"in": "Anan Khalaili",
+"out": "Ben Chilwell",
+"home": false,
+"time": 80
+},
+{
+"in": "Eddie Nketiah",
+"out": "Jean-Philippe Mateta",
+"home": false,
+"time": 93
+}
+],
+"bcc": {
+"home": [],
+"away": []
+}
 }
 }
