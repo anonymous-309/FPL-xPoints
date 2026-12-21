@@ -3709,9 +3709,14 @@ def team_pad(df: pd.DataFrame, roll: pd.DataFrame) -> None:
     print("Club padding: factor xG " + ", ".join(f"{q}={df.loc[df['future'], 'team_pad_xg'].quantile(q):.2f}" for q in (0.1, 0.5, 0.9)))
 
 
-CHAIN = os.environ.get("FPL_CHAIN", "0") != "0"  # off: about level (Dec 2026, club part 10: 2.8498 / 2.9059, this season GW6-15 2.8912 vs 2.8900)
+# Dec 2026 (user's choice): on. His own matches, then his club's 38 in his roles, then 38 at the league's role average,
+# each club or league match counted as 10 minutes; one half-life 24 over the whole chain. About level with the 5-90s
+# padding: 2.7936 / 2.9038 against 2.7931 / 2.9041, this season GW6-15 2.8875 against 2.8869.
+CHAIN = os.environ.get("FPL_CHAIN", "1") != "0"
 CHAIN_ONE90 = os.environ.get("FPL_CHAIN_ONE90", "1") != "0"  # each club or league match in the chain counts as one 90
-CHAIN_CLUB, CHAIN_LEAGUE = int(os.environ.get("FPL_CHAIN_CLUB", "10")), int(os.environ.get("FPL_CHAIN_LEAGUE", "10"))
+CHAIN_CLUB, CHAIN_LEAGUE = int(os.environ.get("FPL_CHAIN_CLUB", "38")), int(os.environ.get("FPL_CHAIN_LEAGUE", "38"))
+CHAIN_INTERLEAVE = os.environ.get("FPL_CHAIN_INTERLEAVE", "0") != "0"  # club and league matches take turns in the chain
+CHAIN_MATCH_MIN = float(os.environ.get("FPL_CHAIN_MATCH_MIN", "10"))  # minutes each club or league match counts as (the user's sheet: 10)
 
 
 def chain_baseline(df, stats, r6, hist, avg, w, tfs, tf_idx) -> None:
@@ -3731,12 +3736,12 @@ def chain_baseline(df, stats, r6, hist, avg, w, tfs, tf_idx) -> None:
         a = ct.loc[k][["n90", "xg", "xa"]].to_numpy(float)
         seen = []
         for t_i, tf_ in enumerate(tfs):
-            if seen:
+            if seen and CHAIN_CLUB > 0:
                 h = np.array(seen[-CHAIN_CLUB:][::-1])
-                wt = d ** np.arange(len(h))
+                wt = d ** ((2 if CHAIN_INTERLEAVE else 1) * np.arange(len(h)))  # interleaved: every other place
                 res[(k, tf_)] = (*(wt @ h), len(h))
             if a[t_i, 0] > 0:  # one club match counts as one match: its players in the role, scaled to one 90
-                seen.append(a[t_i] / a[t_i, 0] if CHAIN_ONE90 else a[t_i])
+                seen.append(a[t_i] / a[t_i, 0] * CHAIN_MATCH_MIN / 90 if CHAIN_ONE90 else a[t_i])
     # a club's usual 90s in a role per gameweek (league, before the gameweek)
     lg_n = stats["n90"].groupby([r6[hist], df.loc[hist, "tf"]]).sum().reindex(pd.MultiIndex.from_product([ROLES6, tfs]), fill_value=0.0)
     n_gw = lg_n.groupby(level=1).sum().gt(0).astype(float).cumsum().shift(1).fillna(0.0)
@@ -3744,7 +3749,7 @@ def chain_baseline(df, stats, r6, hist, avg, w, tfs, tf_idx) -> None:
     per_gw = per_gw.reindex(index=tfs, columns=ROLES6).reindex(tf_idx).to_numpy(float)
     tail = float((d ** np.arange(CHAIN_LEAGUE)).sum())
     if CHAIN_ONE90:
-        per_gw = np.where(np.isfinite(per_gw), 1.0, np.nan)
+        per_gw = np.where(np.isfinite(per_gw), CHAIN_MATCH_MIN / 90, np.nan)
     m = np.minimum(df["L_cnt"].fillna(0.0).to_numpy(float), HISTORY_MATCHES) if "L_cnt" in df else np.zeros(len(df))
     Lxg = avg["xg"].reindex(index=tfs, columns=ROLES6).reindex(tf_idx).to_numpy(float)
     Lxa = avg["xa"].reindex(index=tfs, columns=ROLES6).reindex(tf_idx).to_numpy(float)
@@ -3758,7 +3763,15 @@ def chain_baseline(df, stats, r6, hist, avg, w, tfs, tf_idx) -> None:
         C = np.array([res.get((k, t), (0.0, 0.0, 0.0, 0)) for k, t in zip(kk, tfv)], float)
         tn = tail * per_gw[:, j]
         T = np.stack([tn, tn * Lxg[:, j], tn * Lxa[:, j]], axis=1)
-        part = (d ** m)[:, None] * C[:, :3] + (d ** (m + C[:, 3]))[:, None] * T
+        if CHAIN_INTERLEAVE:
+            # club and league matches take turns (club 1, league 1, club 2, league 2, ...); once the club's run out,
+            # the league's go on alone: league match j sits at place j + min(j + 1, club matches) after his own
+            jj = np.arange(CHAIN_LEAGUE)
+            tw = np.array([(d ** (jj + np.minimum(jj + 1, c_))).sum() for c_ in range(CHAIN_CLUB + 1)])
+            T2 = T / tail * tw[np.clip(C[:, 3].astype(int), 0, CHAIN_CLUB)][:, None]
+            part = (d ** m)[:, None] * (C[:, :3] + T2)
+        else:
+            part = (d ** m)[:, None] * C[:, :3] + (d ** (m + C[:, 3]))[:, None] * T
         ok &= ~use | np.isfinite(part).all(axis=1)
         out += np.where(use[:, None], w[:, [j]] * np.nan_to_num(part), 0.0)
     good = ok & (df["position"] != "GK").to_numpy() & (out[:, 0] > 0)
@@ -6271,7 +6284,7 @@ def player_steps(res: pd.DataFrame) -> dict:
             "role6": str(r.get("role6") or ""),
             "g": {"fin": [v(r.get("F_g"), 2), v(r.get("F_xg"), 2), v(r.get("F_xgot"), 2), v(r.get("F_xgk"), 2)],
                   "n90": v(n90, 1), "ownXg": v(r["L_xg"] / n90) if n90 > 0 else None, "ownG": v(r.get("L_g", np.nan) / n90) if n90 > 0 else None,
-                  "prior": v(r.get("p_xg")), "club": v(r.get("team_pad_xg"), 3), "clubRole": bool(r.get("club_direct", False)), "shrunk": v(r.get("r_xg")), "start": v(r.get("g_int"), 4), "f": factors(r, "g", gfe),
+                  "prior": v(r.get("p_xg")), "club": v(r.get("team_pad_xg"), 3), "clubRole": bool(r.get("club_direct", False)), "chainN": v(r.get("chain_n"), 3), "chainX": v(r.get("chain_xg"), 3), "shrunk": v(r.get("r_xg")), "start": v(r.get("g_int"), 4), "f": factors(r, "g", gfe),
                   "glm": v(r.get("g90_glm")), "ts": v(r.get("tscale")), "final": v(float(r.get("g90_glm", np.nan)) * float(r.get("tscale", 1.0)))},
             "r": None if r.get("real90") is None or not np.isfinite(float(r.get("real90", np.nan))) else {
                 "ownRa": v(float(r.get("L_ra", np.nan)) / n90) if n90 > 0 else None, "start": v(r.get("r_int"), 4), "f": factors(r, "r", REAL_FEATS + PDUM),
@@ -6279,14 +6292,14 @@ def player_steps(res: pd.DataFrame) -> dict:
                 "fa": {k: v(r.get(k), 4) for k in ("fa_pass", "fa_pen", "fa_shot", "fa_rpass", "fa_rpen", "fa_rshot", "fa_xa", "fa_xalg", "fa_box", "fa_boxlg", "fa_unc", "fa_unclg", "fa_ctx")},
                 "faFinal": v(r.get("fa90"))},
             "a": {"n90": v(n90, 1), "ownXa": v(r["L_xa"] / n90) if n90 > 0 else None, "ownA": v(r.get("L_a", np.nan) / n90) if n90 > 0 and "L_a" in r else None,
-                  "prior": v(r.get("p_xa")), "club": v(r.get("team_pad_xa"), 3), "clubRole": bool(r.get("club_direct", False)), "shrunk": v(r.get("r_xa")), "start": v(r.get("a_int"), 4), "f": factors(r, "a", afe),
+                  "prior": v(r.get("p_xa")), "club": v(r.get("team_pad_xa"), 3), "clubRole": bool(r.get("club_direct", False)), "chainN": v(r.get("chain_n"), 3), "chainX": v(r.get("chain_xa"), 3), "shrunk": v(r.get("r_xa")), "start": v(r.get("a_int"), 4), "f": factors(r, "a", afe),
                   "glm": v(r.get("a90_glm")), "ts": v(r.get("tscale")), "final": v(r.get("a90"))},
             "dc": None if r["position"] == "GK" else {"role": str(r.get("dc_role", r.get("role", ""))), "n": v(dcn, 1), "own": v(float(r.get("L_dcs") or 0) / dcn, 2) if dcn > 0 else None,
                   "avg": v(r.get("p_dc"), 2), "k": K_DC, "shrunk": v(r.get("r_dc"), 2), "opp": v(dco), "pow": DC_SIMPLE, "final": v(r.get("dc_mu90"), 2)},
         })
     return {"gf": gfe, "af": afe, "rf": REAL_FEATS + PDUM, "rm": GLM_PARAMS.get("r", {}), "faShares": [FA_PASS, FA_PEN, FA_SHOT], "faMix": FA_MIX,
             "faPos": {p: {"all": a, "real": r, **dict(zip(("pass", "pen", "shot"), FA_RATES.get(p, (0.0, 0.0, 0.0))))} for p, (a, r) in FA_POS_ALL.items()},
-            "gm": GLM_PARAMS.get("g", {}), "am": GLM_PARAMS.get("a", {}), "gpm": GLM_POS_MEAN.get("g", {}), "rpm": GLM_POS_MEAN.get("r", {}), "kg": K_XG, "ka": K_XGA, "fill": K_NEW_FILL, "kClub": TEAM_PAD_K, "clubRoleN": CLUB_ROLE_N, "clubRoleK": CLUB_ROLE_K, "hist": HISTORY_MATCHES, "hl": HL_LONG, "kdc": K_DC,
+            "gm": GLM_PARAMS.get("g", {}), "am": GLM_PARAMS.get("a", {}), "gpm": GLM_POS_MEAN.get("g", {}), "rpm": GLM_POS_MEAN.get("r", {}), "kg": K_XG, "ka": K_XGA, "fill": K_NEW_FILL, "kClub": TEAM_PAD_K, "chainClub": CHAIN_CLUB, "chainLeague": CHAIN_LEAGUE, "chainMin": CHAIN_MATCH_MIN, "clubRoleN": CLUB_ROLE_N, "clubRoleK": CLUB_ROLE_K, "hist": HISTORY_MATCHES, "hl": HL_LONG, "kdc": K_DC,
             "dcPow": DC_SIMPLE, "kFin": K_FINISH_XG, "players": out}
 
 
