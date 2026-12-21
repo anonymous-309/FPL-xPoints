@@ -14,11 +14,10 @@ jobs:
           python-version: "3.13"
           cache: pip
       - run: pip install -r requirements.txt
-      - run: git fetch origin analysis-41 && git checkout origin/analysis-41 -- tools/pl_lineups_past.py
-      - run: python tools/pl_lineups_past.py 2023-24 2024-25 2>&1 | grep "^R "
+      - run: python tools/pl_lineups_past.py 2023-24 2024-25 2025-26 2>&1 | grep "^R \|Traceback\|Error"
       - run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
-          git add archive/pl/2023-24.json.gz archive/pl/2024-25.json.gz archive/fotmob/2023-24.json.gz archive/fotmob/2024-25.json.gz tools/pl_lineups_past.py
-          git commit -m "Line-ups of 2023-24 and 2024-25 from the Premier League site (starters' places for the six roles and the clubs' role averages)"
+          git add archive/pl/2023-24.json.gz archive/pl/2024-25.json.gz archive/pl/2025-26.json.gz archive/fotmob/2023-24.json.gz archive/fotmob/2024-25.json.gz archive/fotmob/2025-26.json.gz
+          git commit -m "Past seasons from the Premier League site: commentary (players taken off injured), 2025-26 line-ups and events"
           git pull --rebase --autostash origin main && git push origin HEAD:main
