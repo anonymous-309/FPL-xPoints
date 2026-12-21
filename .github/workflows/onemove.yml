@@ -1,53 +1,12 @@
 name: Data check
 on: workflow_dispatch
 jobs:
-  own:
+  check:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.13"
-      - run: python tools/ownpos.py own
-      - uses: actions/upload-artifact@v4
-        with:
-          name: own
-          path: own.json
-  rep:
-    needs: own
-    runs-on: ubuntu-latest
-    strategy:
-      fail-fast: false
-      max-parallel: 30
-      matrix:
-        gw: [6, 7, 8, 9, 10, 11, 12, 13, 14, 15]
-        v: ["base|||||", "user|5|5|0|20|g,xg,a,xa", "club||||20|"]
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.13"
-          cache: pip
       - run: pip install -r requirements.txt
-      - uses: actions/cache/restore@v4
-        with:
-          path: fpl_data/20*
-          key: fpl-history-v1
-      - uses: actions/cache/restore@v4
-        with:
-          path: fpl_data/api_cache/fotmob
-          key: fotmob-none
-          restore-keys: fotmob-
-      - run: python fpl_xpoints.py download
-      - uses: actions/download-artifact@v4
-        with:
-          name: own
-      - run: |
-          IFS='|' read -r name kxg kxa fill tp r6 <<< "${{ matrix.v }}"
-          [ -n "$kxg" ] && export FPL_K_XG=$kxg
-          [ -n "$kxa" ] && export FPL_K_XGA=$kxa
-          [ -n "$fill" ] && export FPL_K_NEW_FILL=$fill
-          [ -n "$tp" ] && export FPL_TEAM_PAD_K=$tp
-          [ -n "$r6" ] && export FPL_ROLE6_FOR=$r6
-          PYTHONWARNINGS=ignore python fpl_xpoints.py site --out _rep --as-of ${{ matrix.gw }} > rep.log 2>&1 || tail -30 rep.log
-          python tools/ownpos.py rows own.json ${{ matrix.gw }} _rep/data.json | sed "s/^ROW /ROW $name /"
+      - run: python tools/role_dump.py
