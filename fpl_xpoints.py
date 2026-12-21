@@ -3656,6 +3656,8 @@ SQUAD_ABSENT_SEASONS = tuple(x for x in os.environ.get("FPL_SQUAD_ABSENT", "2023
 # starting XI or on the bench: absent, left out of the minutes formula); FotMob's injury lists and Soccerway's injury
 # spells are no longer read (FPL_PAST_INJ=1 brings them back)
 PAST_INJ_RECORDS = os.environ.get("FPL_PAST_INJ", "0") != "0"
+SQUAD_ABSENT_NOW = os.environ.get("FPL_SQUAD_NOW", "1") != "0"  # this season too: out of the matchday squad = absent
+SQUAD_TO_END = os.environ.get("FPL_SQUAD_TO_END", "1") != "0"  # ... also after his last matchday squad so far
 
 
 WIDE_FWD_AM = os.environ.get("FPL_WIDE_AM", "1") != "0"
@@ -3945,10 +3947,12 @@ def fm_start_positions(df: pd.DataFrame) -> pd.Series:
 def squad_absent(df: pd.DataFrame) -> None:
     n = 0
     web = _web_names(df)
-    for season in SQUAD_ABSENT_SEASONS:
+    if "squad_out" not in df:
+        df["squad_out"] = False
+    for season in tuple(SQUAD_ABSENT_SEASONS) + ((CURRENT_SEASON,) if SQUAD_ABSENT_NOW else ()):
         path = Path("archive/fotmob") / f"{season}.json.gz"
         s = df[(df["season"] == season) & ~df["future"]]
-        if season == CURRENT_SEASON or s.empty or not path.exists():
+        if s.empty or not path.exists():
             continue
         sides = s.groupby(["fixture", "was_home"])["team"].first().unstack()
         if 0 not in sides or 1 not in sides:
@@ -3980,9 +3984,11 @@ def squad_absent(df: pd.DataFrame) -> None:
             if not sq.any():
                 continue
             first, last = np.argmax(sq), len(sq) - 1 - np.argmax(sq[::-1])
-            gone = [i for k, i in enumerate(g.index) if first < k < last and not sq[k] and covered.at[i]]
+            # out of the matchday squad after his first one in the season (SQUAD_TO_END: up to the end too)
+            gone = [i for k, i in enumerate(g.index) if first < k and (SQUAD_TO_END or k < last) and not sq[k] and covered.at[i]]
             if gone:
                 df.loc[gone, "hist_out"] = True
+                df.loc[gone, "squad_out"] = True
                 n += len(gone)
     if SQUAD_ABSENT_SEASONS:
         print(f"Out of the matchday squad (Premier League line-ups, {', '.join(SQUAD_ABSENT_SEASONS)}): {n} player-matches")
@@ -6331,6 +6337,7 @@ def export_site(data_dir: Path, seasons: list[str], horizon: int, out_dir: Path,
     # Why a played-gameweek 0 was left out of the formula: "i" injury or other absence, "b" ban (yellow cards or red).
     why = pd.Series("", index=played.index)
     why[played["minutes"].fillna(0).eq(0) & played.get("inj_skip", pd.Series(False, index=played.index)).fillna(False).astype(bool)] = "i"
+    why[played["minutes"].fillna(0).eq(0) & played.get("squad_out", pd.Series(False, index=played.index)).fillna(False).astype(bool) & why.eq("")] = "a"
     why[played.get("yellow_ban", pd.Series(False, index=played.index)).fillna(False).astype(bool)] = "b"
     # "h": the match he got hurt in, before a logged injury; "m": a match in an absence the admin added by hand
     why[played.get("inj_hurt", pd.Series(False, index=played.index)).fillna(False).astype(bool)] = "h"

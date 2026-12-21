@@ -1,32 +1,12 @@
 name: Data check
 on: workflow_dispatch
 jobs:
-  sources:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.13"
-          cache: pip
-      - run: pip install -r requirements.txt
-      - run: |
-          curl -s https://api.github.com/repos/olbauday/FPL-Core-Insights/contents/data | python -c "import json,sys; print('R core seasons', [x['name'] for x in json.load(sys.stdin)])"
-          python - <<'PY'
-          import sys, gzip, json
-          sys.path.insert(0, 'tools'); import pl_archive as P
-          d = json.load(gzip.open('archive/pl/2023-24.json.gz'))
-          mid, m = next(iter(d.items()))
-          pid = m['lineups']['home_team']['formation']['lineup'][-1][0]
-          st = (P.get(f"v1/matches/{mid}/players/{pid}/stats") or {}).get('stats') or {}
-          print('R pl stats 2023-24', mid, pid, {k: st.get(k) for k in ('minsPlayed', 'expectedGoals', 'expectedGoalsOnTarget', 'expectedAssists', 'attPenGoal', 'totalScoringAtt', 'touchesInOppBox')})
-          PY
   backtest:
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
-        v: ["base|2025-26|1|1", "A|||1", "B|||0"]
+        v: ["base|2025-26|1|1|0|0", "N|||1|1|1"]
         seasons: ["2023-24 2024-25 2025-26", "2023-24 2024-25"]
     steps:
       - uses: actions/checkout@v4
@@ -41,7 +21,8 @@ jobs:
           key: fpl-history-v1
       - run: python fpl_xpoints.py download
       - run: |
-          IFS='|' read -r name sq inj hurt <<< "${{ matrix.v }}"
+          IFS='|' read -r name sq inj hurt now toend <<< "${{ matrix.v }}"
+          export FPL_SQUAD_NOW=$now FPL_SQUAD_TO_END=$toend
           [ -n "$sq" ] && export FPL_SQUAD_ABSENT=$sq
           [ -n "$inj" ] && export FPL_PAST_INJ=$inj
           export FPL_PL_HURT=$hurt
@@ -49,7 +30,7 @@ jobs:
           s="${{ matrix.seasons }}"; t="$name ${s##* }"
           grep "xPoints (xMin) against" bt.txt | tail -1 | sed "s/^/R $t | /"
           grep "Out of the matchday squad" bt.txt | tail -1 | sed "s/^/R $t | /"
-          grep -i "^xMin\|regulars\|^Minutes" bt.txt | head -4 | sed "s/^/R $t | /"
+          grep -A7 "^xMin, per match" bt.txt | grep "^All" | sed "s/^/R $t | /"
   own:
     runs-on: ubuntu-latest
     steps:
@@ -70,7 +51,7 @@ jobs:
       max-parallel: 30
       matrix:
         gw: [6, 7, 8, 9, 10, 11, 12, 13, 14, 15]
-        v: ["base|2025-26|1|1", "A|||1", "B|||0"]
+        v: ["base|2025-26|1|1|0|0", "N|||1|1|1"]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -92,9 +73,37 @@ jobs:
         with:
           name: own
       - run: |
-          IFS='|' read -r name sq inj hurt <<< "${{ matrix.v }}"
+          IFS='|' read -r name sq inj hurt now toend <<< "${{ matrix.v }}"
+          export FPL_SQUAD_NOW=$now FPL_SQUAD_TO_END=$toend
           [ -n "$sq" ] && export FPL_SQUAD_ABSENT=$sq
           [ -n "$inj" ] && export FPL_PAST_INJ=$inj
           export FPL_PL_HURT=$hurt
           for t in 1 2 3; do PYTHONWARNINGS=ignore python fpl_xpoints.py site --out _rep --as-of ${{ matrix.gw }} > rep.log 2>&1 && break; tail -3 rep.log; sleep 20; done
           python tools/ownpos.py rows own.json ${{ matrix.gw }} _rep/data.json | sed "s/^ROW /ROW $name /"
+  live:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - uses: actions/cache/restore@v4
+        with:
+          path: fpl_data/20*
+          key: fpl-history-v1
+      - run: python fpl_xpoints.py download
+      - run: |
+          PYTHONWARNINGS=ignore python fpl_xpoints.py site --out _s > s.log 2>&1 || tail -30 s.log
+          grep "Out of the matchday squad\|Matches left out" s.log | sed "s/^/R live | /"
+          python -c "
+          import json; d=json.load(open('_s/data.json')); n=0
+          for p in d['players']:
+              for g, w in (p.get('pastWhy') or {}).items():
+                  n += sum(1 for x in w if x == 'a')
+          print('R live | absent marks', n)
+          for nm in ('Tzolis','Saka','Havertz','Rudoni'):
+              for p in [p for p in d['players'] if p['name']==nm][:1]:
+                  print('R live |', nm, p.get('pastWhy'), p.get('past'))
+          "
