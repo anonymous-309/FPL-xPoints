@@ -1,12 +1,12 @@
 name: Data check
 on: workflow_dispatch
 jobs:
-  check:
+  b:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
-        with:
-          python-version: "3.13"
-      - run: pip install -r requirements.txt
-      - run: python tools/role_dump.py
+        with: {python-version: "3.13"}
+      - run: pip install numpy
+      - run: curl -sfL https://anonymous-309.github.io/FPL-xPoints/data.json -o live.json
+      - run: python tools/bench_probe.py live.json 2026-27 15
