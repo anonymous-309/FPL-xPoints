@@ -1,61 +1,19 @@
 name: Data check
 on: workflow_dispatch
 jobs:
-  own:
+  b:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with: {python-version: "3.13"}
-      - run: python tools/ownpos_probe.py own
-      - uses: actions/upload-artifact@v4
-        with: {name: own, path: own.json}
-  bt:
-    runs-on: ubuntu-latest
-    strategy:
-      fail-fast: false
-      matrix:
-        v: ["base", "hl38", "g6", "g7", "g8", "g8x8"]
-        s: ["2025-26", "2024-25"]
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with: {python-version: "3.13", cache: pip}
-      - run: pip install -r requirements.txt
-      - uses: actions/cache@v4
-        with: {path: "fpl_data/20*", key: fpl-history-v1}
-      - uses: actions/cache/restore@v4
-        with: {path: fpl_data/api_cache/fotmob, key: "fotmob-${{ github.run_id }}", restore-keys: fotmob-}
-      - run: python fpl_xpoints.py download
       - run: |
-          case ${{ matrix.v }} in hl38) export FPL_HL_LONG=38;; g6) export FPL_MINUTE_WEIGHTS=1,0.6,0.36,0.216,0.1296,0.0778;; g7) export FPL_MINUTE_WEIGHTS=1,0.7,0.49,0.343,0.2401,0.1681;; g8) export FPL_MINUTE_WEIGHTS=1,0.8,0.64,0.512,0.4096,0.3277;; g8x8) export FPL_MINUTE_WEIGHTS=1,0.8,0.64,0.512,0.4096,0.3277,0.2621,0.2097;; esac
-          args=""; [ "${{ matrix.s }}" = "2024-25" ] && args="--seasons 2023-24 2024-25"
-          PYTHONWARNINGS=ignore python fpl_xpoints.py backtest $args > bt.txt 2>&1 || { tail -30 bt.txt; exit 1; }
-          echo "RES v=${{ matrix.v }} ${{ matrix.s }} $(grep -A120 'Owned group, RMSE each gameweek' bt.txt | grep '^Average' | head -1)"
-          grep -E "Clean sheet \(team\)|Conceded \(team\)" bt.txt | head -2 | sed "s/^/CAL v=${{ matrix.v }} ${{ matrix.s }} /"
-  rep:
-    needs: own
-    runs-on: ubuntu-latest
-    strategy:
-      fail-fast: false
-      max-parallel: 20
-      matrix:
-        v: ["base", "hl38", "g6", "g7", "g8", "g8x8"]
-        gw: [6,7,8,9,10,11,12,13,14,15]
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with: {python-version: "3.13", cache: pip}
-      - run: pip install -r requirements.txt
-      - uses: actions/cache@v4
-        with: {path: "fpl_data/20*", key: fpl-history-v1}
-      - uses: actions/cache/restore@v4
-        with: {path: fpl_data/api_cache/fotmob, key: "fotmob-${{ github.run_id }}", restore-keys: fotmob-}
-      - run: python fpl_xpoints.py download
-      - uses: actions/download-artifact@v4
-        with: {name: own}
-      - run: |
-          case ${{ matrix.v }} in hl38) export FPL_HL_LONG=38;; g6) export FPL_MINUTE_WEIGHTS=1,0.6,0.36,0.216,0.1296,0.0778;; g7) export FPL_MINUTE_WEIGHTS=1,0.7,0.49,0.343,0.2401,0.1681;; g8) export FPL_MINUTE_WEIGHTS=1,0.8,0.64,0.512,0.4096,0.3277;; g8x8) export FPL_MINUTE_WEIGHTS=1,0.8,0.64,0.512,0.4096,0.3277,0.2621,0.2097;; esac
-          for i in 1 2 3; do PYTHONWARNINGS=ignore python fpl_xpoints.py site --out _rep --as-of ${{ matrix.gw }} > rep.log 2>&1 && break; tail -5 rep.log; done
-          python tools/ownpos_probe.py rows own.json ${{ matrix.gw }} _rep/data.json | sed "s/^ROW /ROW ${{ matrix.v }} /"
-          python tools/teamcc_probe.py ${{ matrix.gw }} _rep/data.json | sed "s/^TEAM /TEAM ${{ matrix.v }} /"
+          curl -sfL https://anonymous-309.github.io/FPL-xPoints/data.json -o d.json
+          python3 - <<'PY'
+          import json
+          d=json.load(open('d.json'))
+          print("gws",d.get('gws')[:3],"past",d.get('pastGws')[-4:])
+          for x in d['players']:
+              if x['name']=='João Pedro':
+                  print("JP",x.get('status'),x.get('news'),x.get('minUsual'),x.get('minNote'))
+                  for k in ('pastMin','pastWhy','pastNote'): print(k,json.dumps({g:v for g,v in (x.get(k) or {}).items() if int(g)>=8}, ensure_ascii=False))
+                  g=str(min(map(int,x['byGw']))); print("next",g,json.dumps({k:x['byGw'][g].get(k) for k in ('xmin','minNote','why','note')},ensure_ascii=False))
+          PY
