@@ -2427,18 +2427,21 @@ def mark_injuries(df: pd.DataFrame, log: list[dict], admin: dict | None = None, 
         # his usual minutes again the recovery is over.
         # An injury flagged as doubtful (FPL's 75% after a long injury) counts too, and he is back from his first
         # match played after missing at least one, even with the flag still on (João Pedro, Dec 2026).
-        is_inj = str(r.get("type") or "Injury").lower().startswith("injur") or "injur" in str(r.get("news") or "").lower()
-        ret_gw = r.get("returnedGw")
-        if not r.get("manual") and is_inj:
-            mine_ = season & (df["pid"] == r["pid"]) & (df["GW"] >= r["startGw"])
-            seq = df.loc[mine_].sort_values(["GW", "kickoff_time"])
-            zero_seen = False
+        typed_inj = str(r.get("type") or "Injury").lower().startswith("injur")
+        is_inj = typed_inj or "injur" in str(r.get("news") or "").lower()
+        ret_gw, extended = r.get("returnedGw"), False
+        if not r.get("manual") and is_inj and not typed_inj:  # doubtful with injury news: back at his first match after 2+ missed
+            seq = df.loc[season & (df["pid"] == r["pid"]) & (df["GW"] >= r["startGw"])].sort_values(["GW", "kickoff_time"])
+            zeros = 0
             for _, rr in seq.iterrows():
                 if float(rr["minutes"]) == 0:
-                    zero_seen = True
-                elif zero_seen:
+                    zeros += 1
+                elif zeros >= 2:
                     g_ = int(rr["GW"])
-                    ret_gw = g_ if not ret_gw else min(int(ret_gw), g_)
+                    if not ret_gw or g_ < int(ret_gw):
+                        ret_gw, extended = g_, True
+                    break
+                else:
                     break
         if not r.get("manual") and is_inj and ret_gw:
             mine = (df["pid"] == r["pid"]) & ~df["future"] & df["minutes"].notna()
@@ -2451,6 +2454,8 @@ def mark_injuries(df: pd.DataFrame, log: list[dict], admin: dict | None = None, 
                              & ~df["inj_skip"] & ~df["yellow_ban"].fillna(False).astype(bool)].sort_values("kickoff_time")["minutes"].tail(len(MINUTE_WEIGHTS)).to_numpy(float)[::-1]
                 w = np.array(MINUTE_WEIGHTS[:len(pre)], float)
                 usual_pre = float(np.dot(pre, w) / w.sum()) if len(pre) else 0.0
+                if extended and usual_pre < 60:  # only a regular starter's return (a backup's zeros are not an injury)
+                    post = post.iloc[0:0]
                 window = return_window(out_days)
                 for i, row in post.iterrows():
                     since = (pd.to_datetime(row["kickoff_time"], utc=True) - k0).days
