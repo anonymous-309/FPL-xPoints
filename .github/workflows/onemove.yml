@@ -8,15 +8,4 @@ jobs:
       - uses: actions/setup-python@v5
         with: {python-version: "3.13"}
       - run: pip install -r requirements.txt
-      - uses: actions/cache@v4
-        with:
-          path: fpl_data/20*
-          key: fpl-history-v1
-      - uses: actions/cache/restore@v4
-        with:
-          path: fpl_data/api_cache/fotmob
-          key: fotmob-${{ github.run_id }}
-          restore-keys: fotmob-
-      - run: python fpl_xpoints.py download
-      - run: for i in 1 2 3; do FPL_BEACH_DEBUG=c244851,c223094 python fpl_xpoints.py site --out _rep --as-of 1 > log.txt 2>&1 && break; done; grep -i "beach\|AI Minute Palmer\|AI Minute Haaland" log.txt || true; tail -25 log.txt
-      - run: python tools/chk_probe.py
+      - run: python tools/role_dump.py
