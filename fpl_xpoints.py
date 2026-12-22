@@ -2382,6 +2382,9 @@ def absence_news(r: dict) -> str:
     return f" (FPL: {news})"
 
 
+INJ_EXT = os.environ.get("FPL_INJ_EXT", "1") != "0"  # recovery rule also after an injury flagged doubtful (Dec 2026)
+
+
 def mark_injuries(df: pd.DataFrame, log: list[dict], admin: dict | None = None, hurt: set | None = None, covered: set | None = None) -> pd.DataFrame:
     """Flags matches inside each absence ("inj_skip"), so the formula leaves them out: the zero-minute ones for a
     logged absence, every match for one the admin added by hand (he may have gone off injured early), and for a
@@ -2430,7 +2433,7 @@ def mark_injuries(df: pd.DataFrame, log: list[dict], admin: dict | None = None, 
         typed_inj = str(r.get("type") or "Injury").lower().startswith("injur")
         is_inj = typed_inj or "injur" in str(r.get("news") or "").lower()
         ret_gw, extended = r.get("returnedGw"), False
-        if not r.get("manual") and is_inj and not typed_inj:  # doubtful with injury news: back at his first match after 2+ missed
+        if INJ_EXT and not r.get("manual") and is_inj and not typed_inj:  # doubtful with injury news: back at his first match after 2+ missed
             seq = df.loc[season & (df["pid"] == r["pid"]) & (df["GW"] >= r["startGw"])].sort_values(["GW", "kickoff_time"])
             zeros = 0
             for _, rr in seq.iterrows():

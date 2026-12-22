@@ -15,8 +15,9 @@ jobs:
       - run: python fpl_xpoints.py download
       - run: |
           PYTHONWARNINGS=ignore python fpl_xpoints.py site --out _s > s.log 2>&1 || { tail -30 s.log; exit 1; }
+          FPL_INJ_EXT=0 PYTHONWARNINGS=ignore python fpl_xpoints.py site --out _o > o.log 2>&1 || { tail -30 o.log; exit 1; }
           grep -i "recovery matches under" s.log | tail -2
-          curl -sfL https://anonymous-309.github.io/FPL-xPoints/data.json -o old.json
+          cp _o/data.json old.json
           python3 - <<'PY'
           import json
           n=json.load(open('_s/data.json')); o=json.load(open('old.json'))
