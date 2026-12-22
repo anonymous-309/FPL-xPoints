@@ -2425,10 +2425,25 @@ def mark_injuries(df: pd.DataFrame, log: list[dict], admin: dict | None = None, 
         # days after it, by how long he was out) count in the formula only when he played at least his usual minutes
         # from before the injury; a lower figure is the recovery, not his place, and is left out. Once he has played
         # his usual minutes again the recovery is over.
-        if not r.get("manual") and str(r.get("type") or "Injury").lower().startswith("injur") and r.get("returnedGw"):
+        # An injury flagged as doubtful (FPL's 75% after a long injury) counts too, and he is back from his first
+        # match played after missing at least one, even with the flag still on (João Pedro, Dec 2026).
+        is_inj = str(r.get("type") or "Injury").lower().startswith("injur") or "injur" in str(r.get("news") or "").lower()
+        ret_gw = r.get("returnedGw")
+        if not r.get("manual") and is_inj:
+            mine_ = season & (df["pid"] == r["pid"]) & (df["GW"] >= r["startGw"])
+            seq = df.loc[mine_].sort_values(["GW", "kickoff_time"])
+            zero_seen = False
+            for _, rr in seq.iterrows():
+                if float(rr["minutes"]) == 0:
+                    zero_seen = True
+                elif zero_seen:
+                    g_ = int(rr["GW"])
+                    ret_gw = g_ if not ret_gw else min(int(ret_gw), g_)
+                    break
+        if not r.get("manual") and is_inj and ret_gw:
             mine = (df["pid"] == r["pid"]) & ~df["future"] & df["minutes"].notna()
-            post = df.loc[season & mine & (df["GW"] >= r["returnedGw"])].sort_values(["GW", "kickoff_time"])
-            missed = df.loc[season & mine & df["GW"].between(r["startGw"], int(r["returnedGw"]) - 1), "kickoff_time"]
+            post = df.loc[season & mine & (df["GW"] >= ret_gw)].sort_values(["GW", "kickoff_time"])
+            missed = df.loc[season & mine & df["GW"].between(r["startGw"], int(ret_gw) - 1), "kickoff_time"]
             if len(post):
                 k0 = pd.to_datetime(post["kickoff_time"].iloc[0], utc=True)
                 out_days = (k0 - pd.to_datetime(missed, utc=True).min()).days if len(missed) else 7
@@ -2448,7 +2463,7 @@ def mark_injuries(df: pd.DataFrame, log: list[dict], admin: dict | None = None, 
                         df.at[i, "inj_rest"] = True
                         df.at[i, "inj_note"] = (f"Reduced minutes after injury: {int(row['minutes'])} minutes "
                                                 f"{'in his first match back' if i == post.index[0] else f'{since} days after his first match back'} "
-                                                f"from {out_days} days out ({gw_span(r['startGw'], int(r['returnedGw']) - 1)}), under his usual {round(usual_pre)} before it"
+                                                f"from {out_days} days out ({gw_span(r['startGw'], int(ret_gw) - 1)}), under his usual {round(usual_pre)} before it"
                                                 + absence_news(r))
     # gameweeks whose matches FotMob's events cover (there, only a substitution for injury counts as getting hurt)
     df["fm_cov"] = season & df["GW"].isin(list(covered or []))
