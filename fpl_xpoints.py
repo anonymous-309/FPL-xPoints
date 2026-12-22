@@ -555,7 +555,7 @@ def ai_minutes(keys: np.ndarray, mins: np.ndarray, matches: np.ndarray, reds: np
         if n > 0 and b >= n:
             raw.append(-1.0)  # shown as "out" in the log (ban or injury)
         elif n > 0:
-            minutes = float(v) / n
+            minutes = float(v) / (n - b)  # v: minutes of the matches kept (a double gameweek can have one left out)
             raw.append(minutes)
             if r > 0:
                 ban_left = MAX_BAN_MATCHES
@@ -604,16 +604,16 @@ def ai_starts(keys: np.ndarray, mins: np.ndarray, starts: np.ndarray, matches: n
         if n > 0 and b >= n:
             continue
         if n > 0:
-            minutes = float(v) / n
+            minutes = float(v) / (n - b)
             if r > 0:
                 ban_left = MAX_BAN_MATCHES
                 if hist and minutes >= ai_minute_detail([m for m, _ in hist])[0]:
-                    hist.append((minutes, min(1.0, float(st) / n)))  # as in ai_minutes
+                    hist.append((minutes, min(1.0, float(st) / (n - b))))  # as in ai_minutes
             elif ban_left > 0 and minutes == 0:
                 ban_left -= 1
             else:
                 ban_left = 0
-                hist.append((minutes, min(1.0, float(st) / n)))
+                hist.append((minutes, min(1.0, float(st) / (n - b))))
     return tuple(out[:, j] for j in range(8))
 
 
@@ -984,8 +984,8 @@ def beach_skip(df: pd.DataFrame) -> pd.DataFrame:
                             keep, changed = trial, True
                             flag.append(idx[i])
                             break
-    if os.environ.get("FPL_BEACH_DEBUG") and "web_name" in o:
-        for pid, g in o[o["web_name"].isin(os.environ["FPL_BEACH_DEBUG"].split(","))].groupby("pid"):
+    if os.environ.get("FPL_BEACH_DEBUG"):
+        for pid, g in o[o["pid"].astype(str).isin(os.environ["FPL_BEACH_DEBUG"].split(","))].groupby("pid"):
             print("BEACHDBG", pid, [(s_, int(gw), float(m), i in flag) for i, s_, gw, m in zip(g.index, g["season"], g["GW"], g["minutes"])][-14:])
     df.loc[flag, "beach_skip"] = True
     print(f"Beach (GW{BEACH_FROM_GW}-38 of past seasons, left out only where they pull xMin down): {len(flag)} matches left out of the minutes formula")
@@ -2620,11 +2620,12 @@ def build_features(df: pd.DataFrame, fm_oop: dict | None = None) -> pd.DataFrame
         "kp": df["core_kp"].fillna(0) if "core_kp" in df else 0.0, "boxn90": (mins / 90).where(df["has_core"].fillna(False).astype(bool), 0),
         "st": started.where(obs, 0), "n": obs.astype(float),
         "ban": (skipped(df) & obs).astype(float),
+        "mins_k": mins.where(~skipped(df), 0), "st_k": started.where(obs & ~skipped(df), 0),
         "dh": (can_defcon & (dc >= thr)).astype(float), "do": can_defcon.astype(float),
         # defensive actions where FPL counts them (from 2025-26), any minutes
         "dcs": dc.where(obs & dc.notna() & (mins > 0), 0).fillna(0), "dcn": ((df["eff_min"] / 90) if DC_REAL and "eff_min" in df else (mins / 90)).where(obs & dc.notna() & (mins > 0), 0),
     })
-    stat = ["mins", "n90", "g", "a", "ra", "xg", "xa", "bon", "bps", "sv", "yc", "rc", "xgot", "xgk", "ps", "pm", "og", "pts", "box", "shots", "kp", "boxn90", "st", "n", "dh", "do", "ban", "ptk", "pmk", "dcs", "dcn"]
+    stat = ["mins", "n90", "g", "a", "ra", "xg", "xa", "bon", "bps", "sv", "yc", "rc", "xgot", "xgk", "ps", "pm", "og", "pts", "box", "shots", "kp", "boxn90", "st", "n", "dh", "do", "ban", "mins_k", "st_k", "ptk", "pmk", "dcs", "dcn"]
     roll[stat] = roll[stat].where(obs, 0).fillna(0.0)
     p = roll.groupby(["pid", "tf"], as_index=False, sort=True)[stat].sum()
     keys = p["pid"].to_numpy()
@@ -2652,8 +2653,8 @@ def build_features(df: pd.DataFrame, fm_oop: dict | None = None) -> pd.DataFrame
     p["n_hist"] = g["n"].transform(lambda s: s.shift(1).fillna(0).cumsum())
     for c in ["g", "xg", "xgot", "xgk"]:
         p[f"F_{c}"] = decayed_pre(keys, p[c].to_numpy(float), HL_FINISH)
-    p["w5_min"], p["w5_p1"], p["w5_p60"], p["ret_min"], p["ret_p1"], p["ret_p60"], p["recent_mins"], p["w5_m60"], p["ret_m60"], p["w5_m1"], p["w5_pf"], p["w5_m6089"] = ai_minutes(keys, p["mins"].to_numpy(float), p["n"].to_numpy(float), p["rc"].to_numpy(float), p["ban"].to_numpy(float))
-    p["w5_st"], p["w5_ms"], p["w5_mb"], p["ret_st"], p["ret_ms"], p["ret_mb"], p["w5_last"], p["ret_last"] = ai_starts(keys, p["mins"].to_numpy(float), p["st"].to_numpy(float), p["n"].to_numpy(float), p["rc"].to_numpy(float), p["ban"].to_numpy(float))
+    p["w5_min"], p["w5_p1"], p["w5_p60"], p["ret_min"], p["ret_p1"], p["ret_p60"], p["recent_mins"], p["w5_m60"], p["ret_m60"], p["w5_m1"], p["w5_pf"], p["w5_m6089"] = ai_minutes(keys, p["mins_k"].to_numpy(float), p["n"].to_numpy(float), p["rc"].to_numpy(float), p["ban"].to_numpy(float))
+    p["w5_st"], p["w5_ms"], p["w5_mb"], p["ret_st"], p["ret_ms"], p["ret_mb"], p["w5_last"], p["ret_last"] = ai_starts(keys, p["mins_k"].to_numpy(float), p["st_k"].to_numpy(float), p["n"].to_numpy(float), p["rc"].to_numpy(float), p["ban"].to_numpy(float))
     for c in ["n90", "xg", "xa", "box", "boxn90"]:
         p[f"R_{c}"] = decayed_pre(keys, p[c].to_numpy(float), HL_ROLE)
     for c in ["shots", "kp", "boxn90"]:  # shots and key passes: a shorter memory than goals and xG
