@@ -331,7 +331,15 @@ def load_core(data_dir: Path, season: str) -> pd.DataFrame:
     print(f"{season}: player match stats from the Premier League site for GW {min(gws)}-{max(gws)} ({len(gws)} gameweeks), Core Insights for the rest")
     if core.empty:
         return pl
-    return pd.concat([core[~core["GW"].isin(gws)], pl], ignore_index=True)
+    out = pd.concat([core[~core["GW"].isin(gws)], pl], ignore_index=True)
+    if "core_cbit" in core:  # the Premier League site has no defensive actions: Core Insights' kept for every gameweek
+        k = core[["GW", "code", "core_cbit", "core_rec"]].assign(code=lambda x: pd.to_numeric(x["code"], errors="coerce"), GW=lambda x: x["GW"].astype(int))
+        out = out.drop(columns=["core_cbit", "core_rec"], errors="ignore").assign(code=lambda x: pd.to_numeric(x["code"], errors="coerce"), GW=lambda x: x["GW"].astype(int))
+        out = out.merge(k, on=["GW", "code"], how="left")
+    return out
+
+
+DC_FROM_CORE = os.environ.get("FPL_DC_FROM_CORE", "1") != "0"  # Dec 2026: DefCon for 2024-25 rebuilt from Core Insights
 
 
 def _load_core_insights(data_dir: Path, season: str) -> pd.DataFrame:
@@ -349,12 +357,15 @@ def _load_core_insights(data_dir: Path, season: str) -> pd.DataFrame:
     if not frames:
         return pd.DataFrame()
     d = pd.concat(frames, ignore_index=True)
-    for c in ["minutes_played", "xgot", "penalties_scored", "penalties_missed", "total_shots", "shots_on_target", "touches_opposition_box", "chances_created"]:
+    for c in ["minutes_played", "xgot", "penalties_scored", "penalties_missed", "total_shots", "shots_on_target", "touches_opposition_box", "chances_created",
+              "tackles", "clearances", "blocks", "interceptions", "recoveries"]:
         d[c] = pd.to_numeric(d.get(c), errors="coerce")
+    d["cbit"] = d[["tackles", "clearances", "blocks", "interceptions"]].sum(axis=1, min_count=4)
     d = d[d["minutes_played"].fillna(0) > 0].merge(codes, on="player_id", how="inner")
     g = d.groupby(["GW", "player_code"], as_index=False).agg(core_xgot=("xgot", "sum"), core_pen_scored=("penalties_scored", "sum"),
                                                           core_pen_missed=("penalties_missed", "sum"), core_shots=("total_shots", "sum"),
-                                                          core_box=("touches_opposition_box", "sum"), core_kp=("chances_created", "sum"), core_sot=("shots_on_target", "sum"))
+                                                          core_box=("touches_opposition_box", "sum"), core_kp=("chances_created", "sum"), core_sot=("shots_on_target", "sum"),
+                                                          core_cbit=("cbit", "sum"), core_rec=("recoveries", "sum"))
     return g.rename(columns={"player_code": "code"}).assign(season=season)
 
 
@@ -374,10 +385,20 @@ def add_core(df: pd.DataFrame, data_dir: Path, seasons: list[str]) -> pd.DataFra
     # a double gameweek is one Core Insights row per match but one per gameweek here: split by minutes
     mins = pd.to_numeric(df["minutes"], errors="coerce").fillna(0)
     share = mins / mins.groupby([df["season"], df["GW"], df["code"]]).transform("sum").replace(0, np.nan)
-    for col in ["core_xgot", "core_pen_scored", "core_pen_missed", "core_shots", "core_box", "core_kp", "core_sot"]:
+    for col in ["core_xgot", "core_pen_scored", "core_pen_missed", "core_shots", "core_box", "core_kp", "core_sot", "core_cbit", "core_rec"]:
         if col in df:
             df[col] = df[col] * share.fillna(0)
     df["has_core"] = df["core_xgot"].notna() & (mins > 0)
+    # DefCon before FPL counted it (2024-25): rebuilt from Core Insights' tackles + clearances + blocks + interceptions,
+    # + recoveries for midfielders and forwards (FPL's own rule). Checked on 2025-26: the DefCon hit agrees in 99.6% of matches
+    if DC_FROM_CORE and "core_cbit" in df:
+        dc = df["defensive_contribution"] if "defensive_contribution" in df else pd.Series(np.nan, index=df.index)
+        dc = pd.to_numeric(dc, errors="coerce")
+        pos = df["position"].astype(str).str.upper()
+        rebuilt = (df["core_cbit"] + np.where(pos.isin(["MID", "FWD", "AM"]), df["core_rec"].fillna(0), 0)).round()
+        fill = dc.isna() & df["core_cbit"].notna() & (mins > 0) & (df["season"] < "2025-26")
+        df["defensive_contribution"] = dc.where(~fill, rebuilt)
+        print(f"DefCon rebuilt from Core Insights for {int(fill.sum())} player-matches before 2025-26")
     return df
 
 
