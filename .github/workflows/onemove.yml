@@ -1,11 +1,27 @@
 name: Data check
 on: workflow_dispatch
+permissions:
+  contents: write
 jobs:
   b:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with: {ref: main}
       - uses: actions/setup-python@v5
         with: {python-version: "3.13"}
       - run: pip install -r requirements.txt
-      - run: python tools/role_dump.py
+      - run: git fetch origin analysis-41 && git show origin/analysis-41:tools/bench_probe.py > /tmp/bench_probe.py
+      - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          for k in 1 2 3; do
+            git pull --rebase origin main
+            python tools/fhwc.py --replay "1-15"
+            git add fhwc_log.json
+            git commit -m "FH & WC: past gameweeks picked again from the replays" || break
+            git push origin HEAD:main && break
+            git reset --hard origin/main
+          done
+          python -c "import json;d=json.load(open('fhwc_log.json'))['entries'];print('FHPTS',[d[str(g)]['fh']['week'].get('actual') for g in range(1,16)])"
+      - run: curl -sfL https://anonymous-309.github.io/FPL-xPoints/data.json -o live.json && python /tmp/bench_probe.py live.json 2026-27 15
