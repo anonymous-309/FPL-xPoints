@@ -3744,7 +3744,7 @@ def team_pad(df: pd.DataFrame, roll: pd.DataFrame) -> None:
 # each club or league match counted as 10 minutes; one half-life 24 over the whole chain. About level with the 5-90s
 # padding: 2.7936 / 2.9038 against 2.7931 / 2.9041, this season GW6-15 2.8875 against 2.8869.
 CHAIN = os.environ.get("FPL_CHAIN", "1") != "0"
-DC_CHAIN = os.environ.get("FPL_DC_CHAIN", "0") != "0"  # DefCon from the same chain as npxG/xA (test, Dec 2026)
+DC_CHAIN = os.environ.get("FPL_DC_CHAIN", "1") != "0"  # DefCon from the same chain as npxG/xA (Dec 2026: level with the K_DC padding on 2024-25, 2025-26 and GW6-15)
 CHAIN_ONE90 = os.environ.get("FPL_CHAIN_ONE90", "1") != "0"  # each club or league match in the chain counts as one 90
 CHAIN_CLUB, CHAIN_LEAGUE = int(os.environ.get("FPL_CHAIN_CLUB", "38")), int(os.environ.get("FPL_CHAIN_LEAGUE", "38"))
 CHAIN_INTERLEAVE = os.environ.get("FPL_CHAIN_INTERLEAVE", "0") != "0"  # club and league matches take turns in the chain
@@ -4769,6 +4769,10 @@ def chance_report(pred: pd.DataFrame) -> None:
         per90("Assist 1+, DEF", "a90", "assists", defs)
     teams = d.dropna(subset=["ga"]).groupby(["season", "fixture", "team"], as_index=False).first()
     p, h = binary("Clean sheet (team)", teams["p_cs"], teams["ga"] == 0, np.zeros(len(teams))); calib["Clean sheet (team)"] = (p, h)
+    if os.environ.get("FPL_TEAM_DUMP"):  # one line per team-match: for checking the team model
+        for _, r in teams.iterrows():
+            print("TEAMROW " + json.dumps([str(r["season"]), int(r["GW"]), str(r["team"]), str(r.get("opp", r.get("opponent_team", ""))), int(bool(r.get("was_home"))),
+                                           float(r["p_cs"]), float(r["conc90"]) if "conc90" in r else None, float(r["ga"])]))
     dc = played[(played["minutes"] >= 60) & played["defensive_contribution"].notna() & (played["position"] != "GK")]
     if len(dc):
         p, h = binary("DefCon (60+ min)", dc["p_defcon_60"] if "p_defcon_60" in dc else dc["p_defcon"], dc["defensive_contribution"] >= dc["position"].map(DEFCON_THRESHOLD), dc["position"]); calib["DefCon (60+ min)"] = (p, h)
@@ -6346,7 +6350,7 @@ def player_steps(res: pd.DataFrame) -> dict:
                   "prior": v(r.get("p_xa")), "club": v(r.get("team_pad_xa"), 3), "clubRole": bool(r.get("club_direct", False)), "chainN": v(r.get("chain_n"), 3), "chainX": v(r.get("chain_xa"), 3), "shrunk": v(r.get("r_xa")), "start": v(r.get("a_int"), 4), "f": factors(r, "a", afe),
                   "glm": v(r.get("a90_glm")), "ts": v(r.get("tscale")), "final": v(r.get("a90"))},
             "dc": None if r["position"] == "GK" else {"role": str(r.get("dc_role", r.get("role", ""))), "n": v(dcn, 1), "own": v(float(r.get("L_dcs") or 0) / dcn, 2) if dcn > 0 else None,
-                  "avg": v(r.get("p_dc"), 2), "k": K_DC, "shrunk": v(r.get("r_dc"), 2), "opp": v(dco), "pow": DC_SIMPLE, "final": v(r.get("dc_mu90"), 2)},
+                  "avg": v(r.get("p_dc"), 2), "k": K_DC, "shrunk": v(r.get("r_dc"), 2), "cn": v(r.get("chain_dcn"), 2) if DC_CHAIN else None, "cs": v(r.get("chain_dcs"), 2) if DC_CHAIN else None, "opp": v(dco), "pow": DC_SIMPLE, "final": v(r.get("dc_mu90"), 2)},
         })
     return {"gf": gfe, "af": afe, "rf": REAL_FEATS + PDUM, "rm": GLM_PARAMS.get("r", {}), "faShares": [FA_PASS, FA_PEN, FA_SHOT], "faMix": FA_MIX,
             "faPos": {p: {"all": a, "real": r, **dict(zip(("pass", "pen", "shot"), FA_RATES.get(p, (0.0, 0.0, 0.0))))} for p, (a, r) in FA_POS_ALL.items()},
