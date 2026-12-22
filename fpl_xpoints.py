@@ -555,7 +555,7 @@ def ai_minutes(keys: np.ndarray, mins: np.ndarray, matches: np.ndarray, reds: np
         if n > 0 and b >= n:
             raw.append(-1.0)  # shown as "out" in the log (ban or injury)
         elif n > 0:
-            minutes = float(v) / n
+            minutes = float(v) / (n - b)  # v: minutes of the matches kept (a double gameweek can have one left out)
             raw.append(minutes)
             if r > 0:
                 ban_left = MAX_BAN_MATCHES
@@ -604,16 +604,16 @@ def ai_starts(keys: np.ndarray, mins: np.ndarray, starts: np.ndarray, matches: n
         if n > 0 and b >= n:
             continue
         if n > 0:
-            minutes = float(v) / n
+            minutes = float(v) / (n - b)
             if r > 0:
                 ban_left = MAX_BAN_MATCHES
                 if hist and minutes >= ai_minute_detail([m for m, _ in hist])[0]:
-                    hist.append((minutes, min(1.0, float(st) / n)))  # as in ai_minutes
+                    hist.append((minutes, min(1.0, float(st) / (n - b))))  # as in ai_minutes
             elif ban_left > 0 and minutes == 0:
                 ban_left -= 1
             else:
                 ban_left = 0
-                hist.append((minutes, min(1.0, float(st) / n)))
+                hist.append((minutes, min(1.0, float(st) / (n - b))))
     return tuple(out[:, j] for j in range(8))
 
 
@@ -929,7 +929,7 @@ def skipped(df: pd.DataFrame) -> pd.Series:
 
 NAILED_MIN = float(os.environ.get("FPL_NAILED_MIN", "60"))  # xMin from which the unforeseen-absence cut applies
 NAILED_CUT = float(os.environ.get("FPL_NAILED_CUT", "0"))  # off: xMin and xPoints are left as they are (the Planner counts a 3% floor instead)
-BEACH_FROM_GW = int(os.environ.get("FPL_BEACH_FROM", "0"))  # 36 = on from GW36; 0 = off (tested on 2025-26: xPoints RMSE 1.891 -> 1.893)
+BEACH_FROM_GW = int(os.environ.get("FPL_BEACH_FROM", "34"))  # "Beach": GW34-38 of past seasons, a match under the xMin he was given before it is left out (his rule, Dec 2026); 0 = off
 BEACH_MIN_USUAL = float(os.environ.get("FPL_BEACH_MIN_USUAL", "0"))  # only players whose usual minutes reach this (regulars)
 
 
@@ -948,42 +948,47 @@ def save_xmin(pred: pd.DataFrame, season: str) -> None:
 
 
 def beach_skip(df: pd.DataFrame) -> pd.DataFrame:
-    """"On the beach": in the last gameweeks of a finished season (BEACH_FROM_GW-38) a match he played fewer minutes
-    than the xMin he was given before it (the backtest's, archive/xmin) is left out of the minutes formula, so
-    end-of-season rotation does not carry into the next season. Seasons without kept xMin: his usual minutes instead
-    (the weighted average of his last 6 matches before that run-in)."""
+    """"Beach": in the last gameweeks of a finished season (BEACH_FROM_GW-38) a match whose minutes lower his
+    xMin at the end of that season (it pulls his xMin down) is left out of the minutes formula, so end-of-season rotation
+    does not carry into the next season; any other run-in match counts as normal."""
     df["beach_skip"] = False
     if not BEACH_FROM_GW:
         return df
     sk = skipped(df)
     past = (df["season"] < CURRENT_SEASON) & ~df["future"] & df["minutes"].notna()
     o = df[past & ~sk].sort_values(["pid", "season", "kickoff_time", "fixture"])
-    flag, used = [], {}
-    for season in o["season"].unique():
-        f = XMIN_ARCHIVE / f"{season}.json.gz"
-        if f.exists():
-            kept = json.loads(gzip.decompress(f.read_bytes()))
-            used[season] = {(pid, fx): xm for pid, rows in kept.items() for gw, fx, xm in rows if gw >= BEACH_FROM_GW}
-    for (pid, season), g in o.groupby(["pid", "season"], sort=False):
-        late = g[g["GW"] >= BEACH_FROM_GW]
-        if late.empty:
-            continue
-        if season in used:
-            xm = pd.Series([used[season].get((str(pid), int(fx))) for fx in late["fixture"]], index=late.index, dtype=float)
-            if BEACH_MIN_USUAL:
-                xm = xm.where(xm >= BEACH_MIN_USUAL)
-            flag += list(late.index[xm.notna() & (late["minutes"].astype(float) < xm)])
-            continue
-        before = g[g["GW"] < BEACH_FROM_GW]["minutes"].astype(float).to_numpy()[::-1][:len(MINUTE_WEIGHTS)]
-        if not len(before):
-            continue
-        w = MINUTE_WEIGHTS[:len(before)]
-        usual = float(np.dot(before, w) / w.sum())
-        if usual < BEACH_MIN_USUAL:
-            continue
-        flag += list(late.index[late["minutes"].astype(float) < usual])
+    flag = []
+    # His rule (Dec 2026): a run-in match is left out only if it pulls his xMin down. At the end of each past season his
+    # xMin (weighted last 6 counted matches, older seasons filling in) is worked out with and without each run-in match,
+    # lowest minutes first; a match goes only if leaving it out raises his xMin. Any other run-in match counts as normal.
+    w_ = MINUTE_WEIGHTS
+
+    def xm_(mins: list) -> float:
+        last = np.array(mins[::-1][:len(w_)], float)
+        return float(np.dot(last, w_[:len(last)]) / w_[:len(last)].sum()) if len(last) else 0.0
+
+    for pid, g in o.groupby("pid", sort=False):
+        idx, mins, seas, gws = list(g.index), list(g["minutes"].astype(float)), list(g["season"]), list(g["GW"].astype(int))
+        for season in dict.fromkeys(seas):
+            end = max(i for i, s_ in enumerate(seas) if s_ == season)
+            keep = [i for i in range(end + 1) if not (idx[i] in flag)]
+            late = sorted((i for i in keep if seas[i] == season and gws[i] >= BEACH_FROM_GW), key=lambda i: mins[i])
+            changed = True
+            while changed:
+                changed = False
+                base = xm_([mins[i] for i in keep])
+                for i in late:
+                    if i in keep and mins[i] < base:
+                        trial = [k for k in keep if k != i]
+                        if xm_([mins[k] for k in trial]) > base + 1e-9:
+                            keep, changed = trial, True
+                            flag.append(idx[i])
+                            break
+    if os.environ.get("FPL_BEACH_DEBUG"):
+        for pid, g in o[o["pid"].astype(str).isin(os.environ["FPL_BEACH_DEBUG"].split(","))].groupby("pid"):
+            print("BEACHDBG", pid, [(s_, int(gw), float(m), i in flag) for i, s_, gw, m in zip(g.index, g["season"], g["GW"], g["minutes"])][-14:])
     df.loc[flag, "beach_skip"] = True
-    print(f"On the beach (GW{BEACH_FROM_GW}-38 of past seasons, under xMin; kept xMin for {', '.join(used) or 'none'}): {len(flag)} matches left out of the minutes formula")
+    print(f"Beach (GW{BEACH_FROM_GW}-38 of past seasons, left out only where they pull xMin down): {len(flag)} matches left out of the minutes formula")
     return df
 
 
@@ -2615,11 +2620,12 @@ def build_features(df: pd.DataFrame, fm_oop: dict | None = None) -> pd.DataFrame
         "kp": df["core_kp"].fillna(0) if "core_kp" in df else 0.0, "boxn90": (mins / 90).where(df["has_core"].fillna(False).astype(bool), 0),
         "st": started.where(obs, 0), "n": obs.astype(float),
         "ban": (skipped(df) & obs).astype(float),
+        "mins_k": mins.where(~skipped(df), 0), "st_k": started.where(obs & ~skipped(df), 0),
         "dh": (can_defcon & (dc >= thr)).astype(float), "do": can_defcon.astype(float),
         # defensive actions where FPL counts them (from 2025-26), any minutes
         "dcs": dc.where(obs & dc.notna() & (mins > 0), 0).fillna(0), "dcn": ((df["eff_min"] / 90) if DC_REAL and "eff_min" in df else (mins / 90)).where(obs & dc.notna() & (mins > 0), 0),
     })
-    stat = ["mins", "n90", "g", "a", "ra", "xg", "xa", "bon", "bps", "sv", "yc", "rc", "xgot", "xgk", "ps", "pm", "og", "pts", "box", "shots", "kp", "boxn90", "st", "n", "dh", "do", "ban", "ptk", "pmk", "dcs", "dcn"]
+    stat = ["mins", "n90", "g", "a", "ra", "xg", "xa", "bon", "bps", "sv", "yc", "rc", "xgot", "xgk", "ps", "pm", "og", "pts", "box", "shots", "kp", "boxn90", "st", "n", "dh", "do", "ban", "mins_k", "st_k", "ptk", "pmk", "dcs", "dcn"]
     roll[stat] = roll[stat].where(obs, 0).fillna(0.0)
     p = roll.groupby(["pid", "tf"], as_index=False, sort=True)[stat].sum()
     keys = p["pid"].to_numpy()
@@ -2647,8 +2653,8 @@ def build_features(df: pd.DataFrame, fm_oop: dict | None = None) -> pd.DataFrame
     p["n_hist"] = g["n"].transform(lambda s: s.shift(1).fillna(0).cumsum())
     for c in ["g", "xg", "xgot", "xgk"]:
         p[f"F_{c}"] = decayed_pre(keys, p[c].to_numpy(float), HL_FINISH)
-    p["w5_min"], p["w5_p1"], p["w5_p60"], p["ret_min"], p["ret_p1"], p["ret_p60"], p["recent_mins"], p["w5_m60"], p["ret_m60"], p["w5_m1"], p["w5_pf"], p["w5_m6089"] = ai_minutes(keys, p["mins"].to_numpy(float), p["n"].to_numpy(float), p["rc"].to_numpy(float), p["ban"].to_numpy(float))
-    p["w5_st"], p["w5_ms"], p["w5_mb"], p["ret_st"], p["ret_ms"], p["ret_mb"], p["w5_last"], p["ret_last"] = ai_starts(keys, p["mins"].to_numpy(float), p["st"].to_numpy(float), p["n"].to_numpy(float), p["rc"].to_numpy(float), p["ban"].to_numpy(float))
+    p["w5_min"], p["w5_p1"], p["w5_p60"], p["ret_min"], p["ret_p1"], p["ret_p60"], p["recent_mins"], p["w5_m60"], p["ret_m60"], p["w5_m1"], p["w5_pf"], p["w5_m6089"] = ai_minutes(keys, p["mins_k"].to_numpy(float), p["n"].to_numpy(float), p["rc"].to_numpy(float), p["ban"].to_numpy(float))
+    p["w5_st"], p["w5_ms"], p["w5_mb"], p["ret_st"], p["ret_ms"], p["ret_mb"], p["w5_last"], p["ret_last"] = ai_starts(keys, p["mins_k"].to_numpy(float), p["st_k"].to_numpy(float), p["n"].to_numpy(float), p["rc"].to_numpy(float), p["ban"].to_numpy(float))
     for c in ["n90", "xg", "xa", "box", "boxn90"]:
         p[f"R_{c}"] = decayed_pre(keys, p[c].to_numpy(float), HL_ROLE)
     for c in ["shots", "kp", "boxn90"]:  # shots and key passes: a shorter memory than goals and xG
@@ -6419,6 +6425,36 @@ def export_site(data_dir: Path, seasons: list[str], horizon: int, out_dir: Path,
                 for pid, g in played[played["GW"].isin(past_gws)].groupby("pid")}
     past_note = {pid: {str(int(gw)): list(gg["why_note"]) for gw, gg in g.groupby("GW") if gg["why"].ne("").any()}
                  for pid, g in played[played["GW"].isin(past_gws)].groupby("pid")}
+    # Last season's run-in (GW BEACH_FROM_GW-38), shown while this season has fewer than 6 played gameweeks (those
+    # matches still feed xMin): keys "L34".."L38"; a match left out of the formula in red ("e" = Beach).
+    prev_s = sorted(s_ for s_ in df["season"].dropna().unique() if s_ < CURRENT_SEASON)
+    prev_gws = []
+    if prev_s and BEACH_FROM_GW and len(past_gws) < len(MINUTE_WEIGHTS):
+        pv = df[(df["season"] == prev_s[-1]) & ~df["future"] & (df["GW"] >= BEACH_FROM_GW) & df["pid"].isin(set(res["pid"]))].sort_values(["kickoff_time", "fixture"])
+        prev_gws = sorted(int(g) for g in pv["GW"].dropna().unique())
+        b_ = lambda c: pv.get(c, pd.Series(False, index=pv.index)).fillna(False).astype(bool)
+        z_ = pv["minutes"].fillna(0).eq(0)
+        pw = pd.Series("", index=pv.index)
+        pw[skipped(pv)] = "m"
+        pw[b_("hist_skip") & z_] = "i"
+        pw[b_("squad_out") & z_] = "a"
+        pw[b_("yellow_ban")] = "b"
+        pw[b_("beach_skip")] = "e"
+        pn = pd.Series("", index=pv.index)
+        pn[pw.eq("e")] = "Beach: last season's run-in (GW34-38), these minutes would pull his xMin down"
+        pn[pw.eq("m")] = "Injured or otherwise unavailable"
+        if "team_short" in pv:
+            short_of.update({k: v for k, v in zip(pv["team"].astype(str), pv["team_short"]) if k not in short_of and isinstance(v, str) and v})
+        if "opp_short" in pv and "opp" in pv:
+            short_of.update({k: v for k, v in zip(pv["opp"].astype(str), pv["opp_short"]) if k not in short_of and isinstance(v, str) and v})
+        for pid, g in pv.groupby("pid"):
+            for gw, gg in g.groupby("GW"):
+                k = f"L{int(gw)}"
+                past.setdefault(pid, {})[k] = [int(round(m)) for m in gg["minutes"].fillna(0)]
+                past_opp.setdefault(pid, {})[k] = [lab(o, h) for o, h in zip(gg["opp"], gg["was_home"])] if "opp" in gg else []
+                if pw[gg.index].ne("").any():
+                    past_why.setdefault(pid, {})[k] = list(pw[gg.index])
+                    past_note.setdefault(pid, {})[k] = list(pn[gg.index])
     usual = usual_minutes(res)
     res = res.assign(min_usual=usual["min"])
     prof = pitch_profile(res)
@@ -6608,7 +6644,7 @@ def export_site(data_dir: Path, seasons: list[str], horizon: int, out_dir: Path,
             g["xDefcon"], g["xBps"] = round(g["xDefcon"], 2), round(g["xBps"], 1)
             if len(g.get("byMatch", [])) < 2:
                 g.pop("byMatch", None)
-    payload = {"gws": sorted(int(g) for g in res["GW"].unique()), "pastGws": past_gws,
+    payload = {"gws": sorted(int(g) for g in res["GW"].unique()), "pastGws": past_gws, "prevGws": prev_gws, "prevSeason": (prev_s[-1] if prev_s else None),
                "season": CURRENT_SEASON, "pastSeasons": past_seasons,
                "dcSize": DC_SIZE, "players": list(players.values()),
                "updatedAt": int(time.time() * 1000), "warnings": []}
