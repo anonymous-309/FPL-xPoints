@@ -6438,9 +6438,9 @@ def export_site(data_dir: Path, seasons: list[str], horizon: int, out_dir: Path,
         pn[pw.eq("e")] = "Beach: last season's run-in (GW34-38), fewer minutes than the xMin he was given before it"
         pn[pw.eq("m")] = "Injured or otherwise unavailable"
         if "team_short" in pv:
-            short_of.update({k: v for k, v in zip(pv["team"].astype(str), pv["team_short"].astype(str)) if k not in short_of})
+            short_of.update({k: v for k, v in zip(pv["team"].astype(str), pv["team_short"]) if k not in short_of and isinstance(v, str) and v})
         if "opp_short" in pv and "opp" in pv:
-            short_of.update({k: v for k, v in zip(pv["opp"].astype(str), pv["opp_short"].astype(str)) if k not in short_of})
+            short_of.update({k: v for k, v in zip(pv["opp"].astype(str), pv["opp_short"]) if k not in short_of and isinstance(v, str) and v})
         for pid, g in pv.groupby("pid"):
             for gw, gg in g.groupby("GW"):
                 k = f"L{int(gw)}"
