@@ -2983,6 +2983,7 @@ TEAM_FEATS_LEARNED = ["l_team_def", "gap_team_def", "l_opp_att", "gap_opp_att", 
 _csm = os.environ.get("FPL_CS_MODE", "mix30")  # 30% real goals, 70% xG (Dec 2026; was mix70): better on 2024-25 and 2025-26
 TEAM_FEATS_DEFAULT = [f"cs_def_{_csm}", f"cs_att_{_csm}", "was_home"]
 TEAM_FEATS = TEAM_FEATS_DEFAULT
+HOME_SCALE = float(os.environ.get("FPL_HOME_SCALE", "1"))  # x the learnt home effect on goals conceded (test)
 # Expected BPS and defensive actions per 90 (shown on Chance 90min; they feed bonus and DefCon%).
 BPS_FEATS = ["l_bps", "form_bps", "rel_bps", "l_team_att", "gap_team_att", "l_team_def", "gap_team_def", "l_opp_att", "gap_opp_att", "l_opp_def", "gap_opp_def", "was_home"] + PDUM
 DC_FEATS = ["l_dc", "l_opp_att", "gap_opp_att", "l_team_att", "gap_team_att", "was_home", "is_MID", "is_FWD"]
@@ -3342,6 +3343,13 @@ class XPointsModel:
                 self.dc_combine = LogisticRegression(C=1.0, max_iter=1000).fit(X, hit)
         tm = train.dropna(subset=["ga"]).groupby(["season", "fixture", "team"], as_index=False).first()
         self.conceded = _glm().fit(tm[TEAM_FEATS], tm["ga"].to_numpy())
+        if HOME_SCALE != 1.0 and "was_home" in TEAM_FEATS:  # home advantage in goals conceded: the learnt one x HOME_SCALE (same average)
+            self.conceded[-1].coef_[TEAM_FEATS.index("was_home")] *= HOME_SCALE
+        try:
+            _b = self.conceded[-1].coef_[TEAM_FEATS.index("was_home")] / self.conceded[0].scale_[TEAM_FEATS.index("was_home")]
+            print(f"HOMECOEF conceded at home x{np.exp(_b):.3f} vs away (scale {HOME_SCALE})")
+        except Exception:
+            pass
         try:  # goals conceded = exp(a + b1 x ln(defence) + b2 x ln(opponent attack) + b3 x home), for the Steps tab
             sc, reg = self.conceded[0], self.conceded[-1]
             b = reg.coef_ / sc.scale_
