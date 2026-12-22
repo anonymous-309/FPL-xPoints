@@ -174,7 +174,9 @@
       out.push(el('h4', { textContent: 'Predicted DefCon actions' }), el('ol', {},
         el('li', { textContent: `His own DefCon actions per 90: ${f(dc.own, 2)}, over ${f(dc.n, 1)} weighted matches.` }),
         el('li', { textContent: `The average of ${ROLE[dc.role] || mixText(dc.role) || dc.role}: ${f(dc.avg, 2)} per 90.` }),
-        el('li', {}, `Baseline: padded with ${dc.k} match at that average: (${f(dc.own, 2)} × ${f(dc.n, 1)} + ${f(dc.avg, 2)} × ${dc.k}) ÷ (${f(dc.n, 1)} + ${dc.k}) = `, el('b', { textContent: f(dc.shrunk, 2) }), '.'),
+        dc.cn != null
+          ? el('li', {}, `Then his club's latest 38 matches in his roles and 38 at the league's average for them, each counted as 10 minutes, after his own matches and weighted the same way: together ${f(dc.cn, 2)} 90s with ${f(dc.cs, 2)} DefCon actions. Baseline: (${f(dc.own, 2)} × ${f(dc.n, 1)} + ${f(dc.cs, 2)}) ÷ (${f(dc.n, 1)} + ${f(dc.cn, 2)}) = `, el('b', { textContent: f(dc.shrunk, 2) }), '.')
+          : el('li', {}, `Baseline: padded with ${dc.k} match at that average: (${f(dc.own, 2)} × ${f(dc.n, 1)} + ${f(dc.avg, 2)} × ${dc.k}) ÷ (${f(dc.n, 1)} + ${dc.k}) = `, el('b', { textContent: f(dc.shrunk, 2) }), '.'),
         el('li', {}, `Opponent: teams make ${f(dc.opp, 2)} times the league's DefCon actions against them; to the power ${dc.pow}: × ${f(opp, 3)}. ${f(dc.shrunk, 2)} × ${f(opp, 3)} = `, el('b', { textContent: f(dc.final, 2) }), ' DefCon actions over 90.')));
     }
     out.push(el('p', { className: 'meta', textContent: 'All figures are over 90 minutes. For a match the site multiplies them by his expected minutes ÷ 90; penalty goals are added for penalty takers (Predicted pen goals); the chance of 1+ is 1 − e^(−expected number).' }));
