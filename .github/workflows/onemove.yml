@@ -1,60 +1,11 @@
 name: Data check
 on: workflow_dispatch
 jobs:
-  own:
+  b:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: {python-version: "3.13"}
-      - run: python tools/ownpos_probe.py own
-      - uses: actions/upload-artifact@v4
-        with: {name: own, path: own.json}
-  bt:
-    runs-on: ubuntu-latest
-    strategy:
-      fail-fast: false
-      matrix:
-        v: ["0", "1"]
-        s: ["2025-26", "2024-25"]
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with: {python-version: "3.13", cache: pip}
       - run: pip install -r requirements.txt
-      - uses: actions/cache@v4
-        with: {path: "fpl_data/20*", key: fpl-history-v1}
-      - uses: actions/cache/restore@v4
-        with: {path: fpl_data/api_cache/fotmob, key: "fotmob-${{ github.run_id }}", restore-keys: fotmob-}
-      - run: python fpl_xpoints.py download
-      - run: |
-          args=""; [ "${{ matrix.s }}" = "2024-25" ] && args="--seasons 2023-24 2024-25"
-          FPL_DC_CHAIN=${{ matrix.v }} PYTHONWARNINGS=ignore python fpl_xpoints.py backtest $args > bt.txt 2>&1 || { tail -30 bt.txt; exit 1; }
-          grep -i "DefCon chain" bt.txt | head -2
-          echo "RES v=${{ matrix.v }} ${{ matrix.s }} $(grep -A120 'Owned group, RMSE each gameweek' bt.txt | grep '^Average' | head -1)"
-          grep -A12 'Owned group, RMSE each gameweek' bt.txt | grep -i "DefCon and other" | sed "s/^/PART v=${{ matrix.v }} ${{ matrix.s }} /"
-  rep:
-    needs: own
-    runs-on: ubuntu-latest
-    strategy:
-      fail-fast: false
-      max-parallel: 20
-      matrix:
-        v: ["0", "1"]
-        gw: [6,7,8,9,10,11,12,13,14,15]
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with: {python-version: "3.13", cache: pip}
-      - run: pip install -r requirements.txt
-      - uses: actions/cache@v4
-        with: {path: "fpl_data/20*", key: fpl-history-v1}
-      - uses: actions/cache/restore@v4
-        with: {path: fpl_data/api_cache/fotmob, key: "fotmob-${{ github.run_id }}", restore-keys: fotmob-}
-      - run: python fpl_xpoints.py download
-      - uses: actions/download-artifact@v4
-        with: {name: own}
-      - run: |
-          for i in 1 2 3; do FPL_DC_CHAIN=${{ matrix.v }} PYTHONWARNINGS=ignore python fpl_xpoints.py site --out _rep --as-of ${{ matrix.gw }} > rep.log 2>&1 && break; tail -5 rep.log; done
-          grep -i "DefCon chain" rep.log | head -1
-          python tools/ownpos_probe.py rows own.json ${{ matrix.gw }} _rep/data.json | sed "s/^ROW /ROW ${{ matrix.v }} /"
+      - run: python tools/role_dump.py
