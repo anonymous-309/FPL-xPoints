@@ -245,8 +245,8 @@ function foldName(x) { return String(x || '').replace(/ß/g, 'ss').replace(/[ø�
         x: 'Not used by the Usual minutes',
         r: 'Reduced minutes after injury: under his usual minutes from before it, left out of the formula',
         d: 'Flagged doubtful: the match he got hurt in, or missed since, left out of the formula',
-    e: 'Beach: last season\'s run-in (GW34-38), under the xMin he was given before it, left out of the formula',
-        e: 'Beach: last season\'s run-in (GW34-38), under the xMin he was given before it, left out of the formula',
+    e: 'Beach: last season\'s run-in (GW34-38), under his usual minutes before it (would pull xMin down), left out of the formula',
+        e: 'Beach: last season\'s run-in (GW34-38), under his usual minutes before it (would pull xMin down), left out of the formula',
       };
       const nums = el('span', {});
       m.forEach((x, i) => {
