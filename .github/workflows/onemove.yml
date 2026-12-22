@@ -1,11 +1,24 @@
 name: Data check
 on: workflow_dispatch
 jobs:
-  b:
+  bt:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        s: ["2025-26", "2024-25"]
+        acc: ["6-33", "1-24"]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
-        with: {python-version: "3.13"}
+        with: {python-version: "3.13", cache: pip}
       - run: pip install -r requirements.txt
-      - run: python tools/role_dump.py
+      - uses: actions/cache@v4
+        with: {path: "fpl_data/20*", key: fpl-history-v1}
+      - uses: actions/cache/restore@v4
+        with: {path: fpl_data/api_cache/fotmob, key: "fotmob-${{ github.run_id }}", restore-keys: fotmob-}
+      - run: python fpl_xpoints.py download
+      - run: |
+          args=""; [ "${{ matrix.s }}" = "2024-25" ] && args="--seasons 2023-24 2024-25"
+          FPL_ACC_GWS=${{ matrix.acc }} PYTHONWARNINGS=ignore python fpl_xpoints.py backtest $args > bt.txt 2>&1 || { tail -30 bt.txt; exit 1; }
+          echo "RES ${{ matrix.s }} acc=${{ matrix.acc }} $(grep -A40 'Owned group, RMSE each gameweek' bt.txt | grep '^Average' | head -1)"

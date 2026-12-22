@@ -141,15 +141,15 @@ PROMOTED_ATT, PROMOTED_DEF = float(os.environ.get("FPL_PROMOTED_ATT", "0.70")), 
 # manager) is dropped (Dec 2026)
 PROMOTED_RESET = os.environ.get("FPL_PROMOTED_RESET", "1") != "0"
 # ...and that belief counts as PROMOTED_K made-up matches at the start, one fewer after each real match (12 made-up and 0
-# real, 11 and 1, ... 0 and 12; then real matches only). 0: the usual K_TEAM / K_TEAM_GOALS all season
-PROMOTED_K = float(os.environ.get("FPL_PROMOTED_K", "12"))
+# real, 18 and 1, ... 0 and 19; then real matches only). 0: the usual K_TEAM / K_TEAM_GOALS all season
+PROMOTED_K = float(os.environ.get("FPL_PROMOTED_K", "19"))  # Dec 2026: 19, one dropped per real match (none left after 19), level with 12 per 2 on 2024-25, 2025-26 and GW1-15 of 2026-27, simpler
 # "fade": the made-up matches fall by one per real match (above); "const": they stay at PROMOTED_K all season (the
 # promotion season's record kept at the weight of a few matches, never decayed)
 PROMOTED_K_MODE = os.environ.get("FPL_PROMOTED_K_MODE", "fade")
 # ...but never below this many all season (the average promoted side's record keeps a small say: a promoted side
 # conceding far fewer goals than its xG over a dozen matches is not taken at its word)
 PROMOTED_K_MIN = float(os.environ.get("FPL_PROMOTED_K_MIN", "5"))
-PROMOTED_K_STEP = float(os.environ.get("FPL_PROMOTED_K_STEP", "2"))
+PROMOTED_K_STEP = float(os.environ.get("FPL_PROMOTED_K_STEP", "1"))
 # "1": a promoted side's made-up matches sit in its record as its oldest matches, decayed like the real ones; the
 # oldest is dropped every PROMOTED_K_STEP real matches, down to none (no PROMOTED_K_MIN)
 PROMOTED_CHAIN = os.environ.get("FPL_PROMOTED_CHAIN", "1") != "0"  # on since Dec 2026 (as accurate as the floor of 5, simpler)
