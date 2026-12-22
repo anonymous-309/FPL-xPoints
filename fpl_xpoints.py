@@ -948,38 +948,44 @@ def save_xmin(pred: pd.DataFrame, season: str) -> None:
 
 
 def beach_skip(df: pd.DataFrame) -> pd.DataFrame:
-    """"Beach": in the last gameweeks of a finished season (BEACH_FROM_GW-38) a match he played fewer minutes than his
-    usual minutes before that run-in (weighted average of his last 6 counted matches) is left out of the minutes
-    formula, so end-of-season rotation does not carry into the next season; any other run-in match counts as normal."""
+    """"Beach": in the last gameweeks of a finished season (BEACH_FROM_GW-38) a match whose minutes lower his
+    xMin at the end of that season (it pulls his xMin down) is left out of the minutes formula, so end-of-season rotation
+    does not carry into the next season; any other run-in match counts as normal."""
     df["beach_skip"] = False
     if not BEACH_FROM_GW:
         return df
     sk = skipped(df)
     past = (df["season"] < CURRENT_SEASON) & ~df["future"] & df["minutes"].notna()
     o = df[past & ~sk].sort_values(["pid", "season", "kickoff_time", "fixture"])
-    flag, used = [], {}
-    # His rule (Dec 2026): a run-in match is left out only if it would pull his xMin down, i.e. he played fewer minutes
-    # than his usual minutes from before the run-in; one at or above them counts as normal.
-    for (pid, season), g in o.groupby(["pid", "season"], sort=False):
-        late = g[g["GW"] >= BEACH_FROM_GW]
-        if late.empty:
-            continue
-        if season in used:
-            xm = pd.Series([used[season].get((str(pid), int(fx))) for fx in late["fixture"]], index=late.index, dtype=float)
-            if BEACH_MIN_USUAL:
-                xm = xm.where(xm >= BEACH_MIN_USUAL)
-            flag += list(late.index[xm.notna() & (late["minutes"].astype(float) < xm)])
-            continue
-        before = g[g["GW"] < BEACH_FROM_GW]["minutes"].astype(float).to_numpy()[::-1][:len(MINUTE_WEIGHTS)]
-        if not len(before):
-            continue
-        w = MINUTE_WEIGHTS[:len(before)]
-        usual = float(np.dot(before, w) / w.sum())
-        if usual < BEACH_MIN_USUAL:
-            continue
-        flag += list(late.index[late["minutes"].astype(float) < usual])
+    flag = []
+    # His rule (Dec 2026): a run-in match is left out only if it pulls his xMin down. At the end of each past season his
+    # xMin (weighted last 6 counted matches, older seasons filling in) is worked out with and without each run-in match,
+    # lowest minutes first; a match goes only if leaving it out raises his xMin. Any other run-in match counts as normal.
+    w_ = MINUTE_WEIGHTS
+
+    def xm_(mins: list) -> float:
+        last = np.array(mins[::-1][:len(w_)], float)
+        return float(np.dot(last, w_[:len(last)]) / w_[:len(last)].sum()) if len(last) else 0.0
+
+    for pid, g in o.groupby("pid", sort=False):
+        idx, mins, seas, gws = list(g.index), list(g["minutes"].astype(float)), list(g["season"]), list(g["GW"].astype(int))
+        for season in dict.fromkeys(seas):
+            end = max(i for i, s_ in enumerate(seas) if s_ == season)
+            keep = [i for i in range(end + 1) if not (idx[i] in flag)]
+            late = sorted((i for i in keep if seas[i] == season and gws[i] >= BEACH_FROM_GW), key=lambda i: mins[i])
+            changed = True
+            while changed:
+                changed = False
+                base = xm_([mins[i] for i in keep])
+                for i in late:
+                    if i in keep and mins[i] < base:
+                        trial = [k for k in keep if k != i]
+                        if xm_([mins[k] for k in trial]) > base + 1e-9:
+                            keep, changed = trial, True
+                            flag.append(idx[i])
+                            break
     df.loc[flag, "beach_skip"] = True
-    print(f"Beach (GW{BEACH_FROM_GW}-38 of past seasons, under his usual minutes before the run-in): {len(flag)} matches left out of the minutes formula")
+    print(f"Beach (GW{BEACH_FROM_GW}-38 of past seasons, left out only where they pull xMin down): {len(flag)} matches left out of the minutes formula")
     return df
 
 
@@ -6431,7 +6437,7 @@ def export_site(data_dir: Path, seasons: list[str], horizon: int, out_dir: Path,
         pw[b_("yellow_ban")] = "b"
         pw[b_("beach_skip")] = "e"
         pn = pd.Series("", index=pv.index)
-        pn[pw.eq("e")] = "Beach: last season's run-in (GW34-38), fewer minutes than his usual minutes before it (would pull xMin down)"
+        pn[pw.eq("e")] = "Beach: last season's run-in (GW34-38), these minutes would pull his xMin down"
         pn[pw.eq("m")] = "Injured or otherwise unavailable"
         if "team_short" in pv:
             short_of.update({k: v for k, v in zip(pv["team"].astype(str), pv["team_short"]) if k not in short_of and isinstance(v, str) and v})
