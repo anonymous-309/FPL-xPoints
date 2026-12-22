@@ -1,7 +1,5 @@
 name: Data check
 on: workflow_dispatch
-permissions:
-  contents: write
 jobs:
   b:
     runs-on: ubuntu-latest
@@ -10,18 +8,6 @@ jobs:
         with: {ref: main}
       - uses: actions/setup-python@v5
         with: {python-version: "3.13"}
-      - run: pip install -r requirements.txt
-      - run: git fetch origin analysis-41 && git show origin/analysis-41:tools/bench_probe.py > /tmp/bench_probe.py
-      - run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          for k in 1 2 3; do
-            git pull --rebase origin main
-            python tools/fhwc.py --replay "1-15"
-            git add fhwc_log.json
-            git commit -m "FH & WC: past gameweeks picked again from the replays" || break
-            git push origin HEAD:main && break
-            git reset --hard origin/main
-          done
-          python -c "import json;d=json.load(open('fhwc_log.json'))['entries'];print('FHPTS',[d[str(g)]['fh']['week'].get('actual') for g in range(1,16)])"
-      - run: curl -sfL https://anonymous-309.github.io/FPL-xPoints/data.json -o live.json && python /tmp/bench_probe.py live.json 2026-27 15
+      - run: git fetch origin analysis-41 && git show origin/analysis-41:tools/ownpos_probe.py > /tmp/ownpos.py
+      - run: python /tmp/ownpos.py own
+      - run: for g in $(seq 1 15); do gunzip -c archive/2026-27/replay/gw$g/data.json.gz > /tmp/d.json; python /tmp/ownpos.py rows own.json $g /tmp/d.json; done
