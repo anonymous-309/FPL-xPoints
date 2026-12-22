@@ -173,7 +173,7 @@
       const opp = Math.pow(dc.opp, dc.pow);
       out.push(el('h4', { textContent: 'Predicted DefCon actions' }), el('ol', {},
         el('li', { textContent: `His own DefCon actions per 90: ${f(dc.own, 2)}, over ${f(dc.n, 1)} weighted matches.` }),
-        el('li', { textContent: `The average of ${ROLE[dc.role] || mixText(dc.role) || dc.role}: ${f(dc.avg, 2)} per 90.` }),
+        dc.cn != null ? null : el('li', { textContent: `The average of ${ROLE[dc.role] || mixText(dc.role) || dc.role}: ${f(dc.avg, 2)} per 90.` }),
         dc.cn != null
           ? el('li', {}, `Then his club's latest 38 matches in his roles and 38 at the league's average for them, each counted as 10 minutes, after his own matches and weighted the same way: together ${f(dc.cn, 2)} 90s with ${f(dc.cs, 2)} DefCon actions. Baseline: (${f(dc.own, 2)} × ${f(dc.n, 1)} + ${f(dc.cs, 2)}) ÷ (${f(dc.n, 1)} + ${f(dc.cn, 2)}) = `, el('b', { textContent: f(dc.shrunk, 2) }), '.')
           : el('li', {}, `Baseline: padded with ${dc.k} match at that average: (${f(dc.own, 2)} × ${f(dc.n, 1)} + ${f(dc.avg, 2)} × ${dc.k}) ÷ (${f(dc.n, 1)} + ${dc.k}) = `, el('b', { textContent: f(dc.shrunk, 2) }), '.'),
