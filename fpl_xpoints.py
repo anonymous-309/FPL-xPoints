@@ -2564,16 +2564,6 @@ def build_features(df: pd.DataFrame, fm_oop: dict | None = None) -> pd.DataFrame
         df["real_a"] = real_assists(df)
     last_hist = df.loc[~df["future"], "t"].max()
     df["tf"] = np.where(df["future"], last_hist + 1, df["t"])  # future GWs all see the same history
-    if LEVEL_HL > 0:  # the league's goals per team-match lately (actual goals, half-life LEVEL_HL gameweeks), before each gameweek
-        tm_ = df[~df["future"] & df["ga"].notna()].drop_duplicates(["season", "fixture", "team"])
-        by = tm_.groupby("t")["ga"].agg(["sum", "count"]).sort_index()
-        ts, lv = sorted(df["tf"].unique()), {}
-        for t_ in ts:
-            past = by[by.index < t_]
-            w = 0.5 ** ((t_ - past.index.to_numpy(float)) / LEVEL_HL)
-            lv[t_] = float((w * past["sum"]).sum() / max((w * past["count"]).sum(), 1e-9)) if len(past) else np.nan
-        df["lg_level"] = df["tf"].map(lv)
-        df["lg_level"] = df["lg_level"].fillna(df["lg_level"].mean() if df["lg_level"].notna().any() else 1.4)
 
     ratings, venue = team_features(df)
     fdr_steps(df)
@@ -2993,7 +2983,6 @@ TEAM_FEATS_LEARNED = ["l_team_def", "gap_team_def", "l_opp_att", "gap_opp_att", 
 _csm = os.environ.get("FPL_CS_MODE", "mix30")  # 30% real goals, 70% xG (Dec 2026; was mix70): better on 2024-25 and 2025-26
 TEAM_FEATS_DEFAULT = [f"cs_def_{_csm}", f"cs_att_{_csm}", "was_home"]
 TEAM_FEATS = TEAM_FEATS_DEFAULT
-LEVEL_HL = float(os.environ.get("FPL_LEVEL_HL", "0"))  # goals conceded scaled by the league's recent scoring (half-life in gameweeks; 0 = off; test)
 # Expected BPS and defensive actions per 90 (shown on Chance 90min; they feed bonus and DefCon%).
 BPS_FEATS = ["l_bps", "form_bps", "rel_bps", "l_team_att", "gap_team_att", "l_team_def", "gap_team_def", "l_opp_att", "gap_opp_att", "l_opp_def", "gap_opp_def", "was_home"] + PDUM
 DC_FEATS = ["l_dc", "l_opp_att", "gap_opp_att", "l_team_att", "gap_team_att", "was_home", "is_MID", "is_FWD"]
@@ -3300,10 +3289,6 @@ def team_goal_scale(df: pd.DataFrame, conc: np.ndarray, player_goals: np.ndarray
 
 
 class XPointsModel:
-    def _conc(self, df):
-        c = self.conceded.predict(df[TEAM_FEATS])
-        return c * df["lg_level"].to_numpy(float) if LEVEL_HL > 0 and "lg_level" in df else c
-
     def fit(self, train: pd.DataFrame) -> "XPointsModel":
         train = train[~train["future"] & train["minutes"].notna()]
         # the first GWs of the data have no position priors or player history yet
@@ -3356,11 +3341,7 @@ class XPointsModel:
             if hit.nunique() == 2:
                 self.dc_combine = LogisticRegression(C=1.0, max_iter=1000).fit(X, hit)
         tm = train.dropna(subset=["ga"]).groupby(["season", "fixture", "team"], as_index=False).first()
-        if LEVEL_HL > 0 and "lg_level" in tm:  # goals conceded over the league's recent level (Poisson with an offset)
-            lvl = tm["lg_level"].to_numpy(float)
-            self.conceded = _glm().fit(tm[TEAM_FEATS], tm["ga"].to_numpy() / lvl, poissonregressor__sample_weight=lvl)
-        else:
-            self.conceded = _glm().fit(tm[TEAM_FEATS], tm["ga"].to_numpy())
+        self.conceded = _glm().fit(tm[TEAM_FEATS], tm["ga"].to_numpy())
         try:  # goals conceded = exp(a + b1 x ln(defence) + b2 x ln(opponent attack) + b3 x home), for the Steps tab
             sc, reg = self.conceded[0], self.conceded[-1]
             b = reg.coef_ / sc.scale_
@@ -3410,11 +3391,11 @@ class XPointsModel:
         # Team penalties in this match: the league rate times the goals the team is expected to score in it over an
         # average team's (opponent and venue included; 2025-26: log-likelihood +3.9 per 1000 matches against +1.5 with
         # the team's attack rating alone). No goals model yet: the attack rating.
-        team_pens = df["league_pen_rate"].to_numpy(float) * pen_match_factor(df, self._conc(df), df["team_att"].fillna(1.0).to_numpy(float))
+        team_pens = df["league_pen_rate"].to_numpy(float) * pen_match_factor(df, self.conceded.predict(df[TEAM_FEATS]), df["team_att"].fillna(1.0).to_numpy(float))
         pen90 = pen_cond * team_pens  # penalties he takes in a full 90
         # His own miss rate over recent seasons, pulled to the league's (a saved penalty counts as a miss).
         miss = df["pen_miss_rate"].fillna(1 - PEN_CONVERSION).to_numpy(float) if "pen_miss_rate" in df else np.full(len(df), 1 - PEN_CONVERSION)
-        conc = self._conc(df)
+        conc = self.conceded.predict(df[TEAM_FEATS])
         g_glm, a_glm = rate90["goals"].copy(), rate90["assists"].copy()  # before the team scale (Accuracy, step by step)
         tscale = np.ones(len(df))
         if TEAM_SCALE > 0:
