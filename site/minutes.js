@@ -105,6 +105,9 @@ function foldName(x) { return String(x || '').replace(/ß/g, 'ss').replace(/[ø�
         fut: f.length ? slotsBetween(fStart, cal.gwSlot[f[f.length - 1]], f, false) : [],
       };
     }
+    // last season's run-in, while it still feeds xMin (early in the season): its own columns before this season's
+    const prev = (state.data.prevGws || []).map((g) => ({ key: `L${g}`, gws: [`L${g}`], past: true, plain: true, label: `GW${g}`, sub: state.data.prevSeason || 'last season' }));
+    if (prev.length) val = { past: [...prev, ...val.past], fut: val.fut };
     if (eplOnly) val = { past: val.past.filter((x) => x.gws.length), fut: val.fut.filter((x) => x.gws.length) };
     colsMemo = { key: memoKey, val };
     return val;
@@ -135,7 +138,7 @@ function foldName(x) { return String(x || '').replace(/ß/g, 'ss').replace(/[ø�
   }
 
   function slotHead(s) {
-    if (s.plain) return [el('span', { className: 'gwn', textContent: `GW${s.gws[0]}` }), el('small', { textContent: s.past ? 'played' : 'xMin' })];
+    if (s.plain) return [el('span', { className: 'gwn', textContent: s.label || `GW${s.gws[0]}` }), el('small', { textContent: s.sub || (s.past ? 'played' : 'xMin') })];
     // the dates are on hover, as the column title
     const kids = [el('span', { className: 'gwn', textContent: s.kind === 'mid' ? 'Midweek' : 'Weekend' })];
     if (s.gws.length) kids.push(el('span', { className: 'gwt', textContent: s.gws.map((g) => 'GW' + g).join(', ') }));
@@ -143,7 +146,7 @@ function foldName(x) { return String(x || '').replace(/ß/g, 'ss').replace(/[ø�
     return kids;
   }
   const slotClass = (s) => (s.plain ? (s.past ? 'past' : '') : `fx-gw ${s.kind}${s.past ? ' done' : ''}${s.intl ? ' intl' : ''}`);
-  const slotDates = (s) => (s.plain ? '' : `${s.kind === 'mid' ? 'Midweek' : 'Weekend'} ${s.first != null ? (s.first === s.last ? dShort(s.first) : `${dShort(s.first)} – ${dShort(s.last)}`) : `${dShort(s.key)} – ${dShort(s.key + (s.kind === 'mid' ? 2 : 3) * 864e5)}`}${s.gws.length ? `: GW${s.gws.join(', GW')} ${s.past ? '(minutes played)' : '(xMin, editable)'}` : s.intl ? ': international break' : ''}`);
+  const slotDates = (s) => (s.plain ? (s.sub ? `${s.label} of ${s.sub} (minutes played)` : '') : `${s.kind === 'mid' ? 'Midweek' : 'Weekend'} ${s.first != null ? (s.first === s.last ? dShort(s.first) : `${dShort(s.first)} – ${dShort(s.last)}`) : `${dShort(s.key)} – ${dShort(s.key + (s.kind === 'mid' ? 2 : 3) * 864e5)}`}${s.gws.length ? `: GW${s.gws.join(', GW')} ${s.past ? '(minutes played)' : '(xMin, editable)'}` : s.intl ? ': international break' : ''}`);
 
   function header() {
     const head = el('tr', {}, ...columns().map(([key, label, sub]) => {
@@ -204,7 +207,7 @@ function foldName(x) { return String(x || '').replace(/ß/g, 'ss').replace(/[ø�
       const notes = (p.pastNote && p.pastNote[g]) || [];
       return m.map((x, i) => {
         const w = why[i];
-        const tip = w ? `${notes[i] || WHY[w] || 'Left out of the formula'}${notes[i] ? '. Left out of the formula.' : ''}` : `GW${g} v ${opp[i] || ''}: ${Math.round(x)} minutes`;
+        const tip = w ? `${notes[i] || WHY[w] || 'Left out of the formula'}${notes[i] ? '. Left out of the formula.' : ''}` : `${String(g).replace(/^L/, "last season GW").replace(/^(\d)/, "GW$1")} v ${opp[i] || ''}: ${Math.round(x)} minutes`;
         const n = el('b', { className: w ? 'out-zero' : '', textContent: String(Math.round(x)) });
         const chip = el('span', { className: `fx-m lg${w ? ' out' : ''}`, title: tip }, opp[i] || '', n);
         if (w) {
@@ -239,10 +242,11 @@ function foldName(x) { return String(x || '').replace(/ß/g, 'ss').replace(/[ø�
         a: 'Not in the matchday squad (starting XI or bench): absent, left out of the formula',
         h: 'Taken off injured in this match: left out of the formula',
         m: 'In an absence set by the admin: left out of the formula',
-    x: 'Not used by the Usual minutes',
         x: 'Not used by the Usual minutes',
         r: 'Reduced minutes after injury: under his usual minutes from before it, left out of the formula',
         d: 'Flagged doubtful: the match he got hurt in, or missed since, left out of the formula',
+    e: 'Beach: last season\'s run-in (GW34-38), under the xMin he was given before it, left out of the formula',
+        e: 'Beach: last season\'s run-in (GW34-38), under the xMin he was given before it, left out of the formula',
       };
       const nums = el('span', {});
       m.forEach((x, i) => {

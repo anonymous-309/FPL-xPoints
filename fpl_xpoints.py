@@ -929,7 +929,7 @@ def skipped(df: pd.DataFrame) -> pd.Series:
 
 NAILED_MIN = float(os.environ.get("FPL_NAILED_MIN", "60"))  # xMin from which the unforeseen-absence cut applies
 NAILED_CUT = float(os.environ.get("FPL_NAILED_CUT", "0"))  # off: xMin and xPoints are left as they are (the Planner counts a 3% floor instead)
-BEACH_FROM_GW = int(os.environ.get("FPL_BEACH_FROM", "0"))  # 36 = on from GW36; 0 = off (tested on 2025-26: xPoints RMSE 1.891 -> 1.893)
+BEACH_FROM_GW = int(os.environ.get("FPL_BEACH_FROM", "34"))  # "Beach": GW34-38 of past seasons, a match under the xMin he was given before it is left out (his rule, Dec 2026); 0 = off
 BEACH_MIN_USUAL = float(os.environ.get("FPL_BEACH_MIN_USUAL", "0"))  # only players whose usual minutes reach this (regulars)
 
 
@@ -6419,6 +6419,36 @@ def export_site(data_dir: Path, seasons: list[str], horizon: int, out_dir: Path,
                 for pid, g in played[played["GW"].isin(past_gws)].groupby("pid")}
     past_note = {pid: {str(int(gw)): list(gg["why_note"]) for gw, gg in g.groupby("GW") if gg["why"].ne("").any()}
                  for pid, g in played[played["GW"].isin(past_gws)].groupby("pid")}
+    # Last season's run-in (GW BEACH_FROM_GW-38), shown while this season has fewer than 6 played gameweeks (those
+    # matches still feed xMin): keys "L34".."L38"; a match left out of the formula in red ("e" = Beach).
+    prev_s = sorted(s_ for s_ in df["season"].dropna().unique() if s_ < CURRENT_SEASON)
+    prev_gws = []
+    if prev_s and BEACH_FROM_GW and len(past_gws) < len(MINUTE_WEIGHTS):
+        pv = df[(df["season"] == prev_s[-1]) & ~df["future"] & (df["GW"] >= BEACH_FROM_GW) & df["pid"].isin(set(res["pid"]))].sort_values(["kickoff_time", "fixture"])
+        prev_gws = sorted(int(g) for g in pv["GW"].dropna().unique())
+        b_ = lambda c: pv.get(c, pd.Series(False, index=pv.index)).fillna(False).astype(bool)
+        z_ = pv["minutes"].fillna(0).eq(0)
+        pw = pd.Series("", index=pv.index)
+        pw[skipped(pv)] = "m"
+        pw[b_("hist_skip") & z_] = "i"
+        pw[b_("squad_out") & z_] = "a"
+        pw[b_("yellow_ban")] = "b"
+        pw[b_("beach_skip")] = "e"
+        pn = pd.Series("", index=pv.index)
+        pn[pw.eq("e")] = "Beach: last season's run-in (GW34-38), fewer minutes than the xMin he was given before it"
+        pn[pw.eq("m")] = "Injured or otherwise unavailable"
+        if "team_short" in pv:
+            short_of.update({k: v for k, v in zip(pv["team"].astype(str), pv["team_short"].astype(str)) if k not in short_of})
+        if "opp_short" in pv and "opp" in pv:
+            short_of.update({k: v for k, v in zip(pv["opp"].astype(str), pv["opp_short"].astype(str)) if k not in short_of})
+        for pid, g in pv.groupby("pid"):
+            for gw, gg in g.groupby("GW"):
+                k = f"L{int(gw)}"
+                past.setdefault(pid, {})[k] = [int(round(m)) for m in gg["minutes"].fillna(0)]
+                past_opp.setdefault(pid, {})[k] = [lab(o, h) for o, h in zip(gg["opp"], gg["was_home"])] if "opp" in gg else []
+                if pw[gg.index].ne("").any():
+                    past_why.setdefault(pid, {})[k] = list(pw[gg.index])
+                    past_note.setdefault(pid, {})[k] = list(pn[gg.index])
     usual = usual_minutes(res)
     res = res.assign(min_usual=usual["min"])
     prof = pitch_profile(res)
@@ -6608,7 +6638,7 @@ def export_site(data_dir: Path, seasons: list[str], horizon: int, out_dir: Path,
             g["xDefcon"], g["xBps"] = round(g["xDefcon"], 2), round(g["xBps"], 1)
             if len(g.get("byMatch", [])) < 2:
                 g.pop("byMatch", None)
-    payload = {"gws": sorted(int(g) for g in res["GW"].unique()), "pastGws": past_gws,
+    payload = {"gws": sorted(int(g) for g in res["GW"].unique()), "pastGws": past_gws, "prevGws": prev_gws, "prevSeason": (prev_s[-1] if prev_s else None),
                "season": CURRENT_SEASON, "pastSeasons": past_seasons,
                "dcSize": DC_SIZE, "players": list(players.values()),
                "updatedAt": int(time.time() * 1000), "warnings": []}
