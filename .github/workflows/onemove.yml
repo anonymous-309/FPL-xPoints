@@ -6,31 +6,6 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
-        with: {python-version: "3.13", cache: pip}
+        with: {python-version: "3.13"}
       - run: pip install -r requirements.txt
-      - uses: actions/cache@v4
-        with: {path: "fpl_data/20*", key: fpl-history-v1}
-      - uses: actions/cache/restore@v4
-        with: {path: fpl_data/api_cache/fotmob, key: "fotmob-${{ github.run_id }}", restore-keys: fotmob-}
-      - run: python fpl_xpoints.py download
-      - run: |
-          PYTHONWARNINGS=ignore python fpl_xpoints.py site --out _s > s.log 2>&1 || { tail -30 s.log; exit 1; }
-          FPL_INJ_EXT=0 PYTHONWARNINGS=ignore python fpl_xpoints.py site --out _o > o.log 2>&1 || { tail -30 o.log; exit 1; }
-          grep -i "recovery matches under" s.log | tail -2
-          cp _o/data.json old.json
-          python3 - <<'PY'
-          import json
-          n=json.load(open('_s/data.json')); o=json.load(open('old.json'))
-          om={p['id']:p for p in o['players']}
-          for x in n['players']:
-              if x['name']=='João Pedro':
-                  print("JP", x.get('minUsual'), json.dumps({g:v for g,v in (x.get('pastWhy') or {}).items() if int(g)>=14}), json.dumps((x.get('pastNote') or {}).get('16'),ensure_ascii=False))
-                  g=str(min(map(int,x['byGw']))); print("JPnext",g,x['byGw'][g].get('xmin'), "old", om[x['id']]['byGw'][g].get('xmin'))
-          ch=[]
-          for x in n['players']:
-              y=om.get(x['id'])
-              if not y: continue
-              rn=sum(1 for v in (x.get('pastWhy') or {}).values() for c in v if c=='r'); ro=sum(1 for v in (y.get('pastWhy') or {}).values() for c in v if c=='r')
-              if rn!=ro: ch.append((x['name'],x['team'],ro,rn,y.get('minUsual'),x.get('minUsual')))
-          print("CHANGED",len(ch)); [print("C",c) for c in ch[:30]]
-          PY
+      - run: python tools/role_dump.py
