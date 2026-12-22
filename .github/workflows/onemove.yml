@@ -5,9 +5,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-        with: {ref: main}
       - uses: actions/setup-python@v5
         with: {python-version: "3.13"}
-      - run: git fetch origin analysis-41 && git show origin/analysis-41:tools/ownpos_probe.py > /tmp/ownpos.py
-      - run: python /tmp/ownpos.py own
-      - run: for g in $(seq 1 15); do gunzip -c archive/2026-27/replay/gw$g/data.json.gz > /tmp/d.json; python /tmp/ownpos.py rows own.json $g /tmp/d.json; done
+      - run: pip install -r requirements.txt
+      - run: python tools/role_dump.py
