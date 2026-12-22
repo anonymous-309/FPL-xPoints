@@ -2382,6 +2382,9 @@ def absence_news(r: dict) -> str:
     return f" (FPL: {news})"
 
 
+INJ_EXT = os.environ.get("FPL_INJ_EXT", "1") != "0"  # recovery rule also after an injury flagged doubtful (Dec 2026)
+
+
 def mark_injuries(df: pd.DataFrame, log: list[dict], admin: dict | None = None, hurt: set | None = None, covered: set | None = None) -> pd.DataFrame:
     """Flags matches inside each absence ("inj_skip"), so the formula leaves them out: the zero-minute ones for a
     logged absence, every match for one the admin added by hand (he may have gone off injured early), and for a
@@ -2425,10 +2428,28 @@ def mark_injuries(df: pd.DataFrame, log: list[dict], admin: dict | None = None, 
         # days after it, by how long he was out) count in the formula only when he played at least his usual minutes
         # from before the injury; a lower figure is the recovery, not his place, and is left out. Once he has played
         # his usual minutes again the recovery is over.
-        if not r.get("manual") and str(r.get("type") or "Injury").lower().startswith("injur") and r.get("returnedGw"):
+        # An injury flagged as doubtful (FPL's 75% after a long injury) counts too, and he is back from his first
+        # match played after missing at least one, even with the flag still on (João Pedro, Dec 2026).
+        typed_inj = str(r.get("type") or "Injury").lower().startswith("injur")
+        is_inj = typed_inj or "injur" in str(r.get("news") or "").lower()
+        ret_gw, extended = r.get("returnedGw"), False
+        if INJ_EXT and not r.get("manual") and is_inj and not typed_inj:  # doubtful with injury news: back at his first match after 2+ missed
+            seq = df.loc[season & (df["pid"] == r["pid"]) & (df["GW"] >= r["startGw"])].sort_values(["GW", "kickoff_time"])
+            zeros = 0
+            for _, rr in seq.iterrows():
+                if float(rr["minutes"]) == 0:
+                    zeros += 1
+                elif zeros >= 2:
+                    g_ = int(rr["GW"])
+                    if not ret_gw or g_ < int(ret_gw):
+                        ret_gw, extended = g_, True
+                    break
+                else:
+                    break
+        if not r.get("manual") and is_inj and ret_gw:
             mine = (df["pid"] == r["pid"]) & ~df["future"] & df["minutes"].notna()
-            post = df.loc[season & mine & (df["GW"] >= r["returnedGw"])].sort_values(["GW", "kickoff_time"])
-            missed = df.loc[season & mine & df["GW"].between(r["startGw"], int(r["returnedGw"]) - 1), "kickoff_time"]
+            post = df.loc[season & mine & (df["GW"] >= ret_gw)].sort_values(["GW", "kickoff_time"])
+            missed = df.loc[season & mine & df["GW"].between(r["startGw"], int(ret_gw) - 1), "kickoff_time"]
             if len(post):
                 k0 = pd.to_datetime(post["kickoff_time"].iloc[0], utc=True)
                 out_days = (k0 - pd.to_datetime(missed, utc=True).min()).days if len(missed) else 7
@@ -2436,6 +2457,8 @@ def mark_injuries(df: pd.DataFrame, log: list[dict], admin: dict | None = None, 
                              & ~df["inj_skip"] & ~df["yellow_ban"].fillna(False).astype(bool)].sort_values("kickoff_time")["minutes"].tail(len(MINUTE_WEIGHTS)).to_numpy(float)[::-1]
                 w = np.array(MINUTE_WEIGHTS[:len(pre)], float)
                 usual_pre = float(np.dot(pre, w) / w.sum()) if len(pre) else 0.0
+                if extended and usual_pre < 60:  # only a regular starter's return (a backup's zeros are not an injury)
+                    post = post.iloc[0:0]
                 window = return_window(out_days)
                 for i, row in post.iterrows():
                     since = (pd.to_datetime(row["kickoff_time"], utc=True) - k0).days
@@ -2448,7 +2471,7 @@ def mark_injuries(df: pd.DataFrame, log: list[dict], admin: dict | None = None, 
                         df.at[i, "inj_rest"] = True
                         df.at[i, "inj_note"] = (f"Reduced minutes after injury: {int(row['minutes'])} minutes "
                                                 f"{'in his first match back' if i == post.index[0] else f'{since} days after his first match back'} "
-                                                f"from {out_days} days out ({gw_span(r['startGw'], int(r['returnedGw']) - 1)}), under his usual {round(usual_pre)} before it"
+                                                f"from {out_days} days out ({gw_span(r['startGw'], int(ret_gw) - 1)}), under his usual {round(usual_pre)} before it"
                                                 + absence_news(r))
     # gameweeks whose matches FotMob's events cover (there, only a substitution for injury counts as getting hurt)
     df["fm_cov"] = season & df["GW"].isin(list(covered or []))
