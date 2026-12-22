@@ -4769,10 +4769,6 @@ def chance_report(pred: pd.DataFrame) -> None:
         per90("Assist 1+, DEF", "a90", "assists", defs)
     teams = d.dropna(subset=["ga"]).groupby(["season", "fixture", "team"], as_index=False).first()
     p, h = binary("Clean sheet (team)", teams["p_cs"], teams["ga"] == 0, np.zeros(len(teams))); calib["Clean sheet (team)"] = (p, h)
-    if os.environ.get("FPL_TEAM_DUMP"):  # one line per team-match: for checking the team model
-        for _, r in teams.iterrows():
-            print("TEAMROW " + json.dumps([str(r["season"]), int(r["GW"]), str(r["team"]), str(r.get("opp", r.get("opponent_team", ""))), int(bool(r.get("was_home"))),
-                                           float(r["p_cs"]), float(r["conc90"]) if "conc90" in r else None, float(r["ga"])]))
     dc = played[(played["minutes"] >= 60) & played["defensive_contribution"].notna() & (played["position"] != "GK")]
     if len(dc):
         p, h = binary("DefCon (60+ min)", dc["p_defcon_60"] if "p_defcon_60" in dc else dc["p_defcon"], dc["defensive_contribution"] >= dc["position"].map(DEFCON_THRESHOLD), dc["position"]); calib["DefCon (60+ min)"] = (p, h)
