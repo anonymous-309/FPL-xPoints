@@ -313,8 +313,7 @@ def load_pl_stats(season: str, complete_only: bool = True) -> tuple[pd.DataFrame
     d = d[(d["GW"].isin(complete) if complete_only else True) & (d["minutes_played"] > 0)]
     g = d.groupby(["GW", "code"], as_index=False).agg(core_xgot=("xgot", "sum"), core_pen_scored=("penalties_scored", "sum"),
                                                      core_pen_missed=("penalties_missed", "sum"), core_shots=("total_shots", "sum"),
-                                                     core_box=("touches_opposition_box", "sum"), core_kp=("chances_created", "sum"), core_sot=("shots_on_target", "sum"),
-                                                          core_cbit=("cbit", "sum"), core_rec=("recoveries", "sum"))
+                                                     core_box=("touches_opposition_box", "sum"), core_kp=("chances_created", "sum"), core_sot=("shots_on_target", "sum"))
     return g.assign(season=season), complete
 
 
@@ -332,7 +331,12 @@ def load_core(data_dir: Path, season: str) -> pd.DataFrame:
     print(f"{season}: player match stats from the Premier League site for GW {min(gws)}-{max(gws)} ({len(gws)} gameweeks), Core Insights for the rest")
     if core.empty:
         return pl
-    return pd.concat([core[~core["GW"].isin(gws)], pl], ignore_index=True)
+    out = pd.concat([core[~core["GW"].isin(gws)], pl], ignore_index=True)
+    if "core_cbit" in core:  # the Premier League site has no defensive actions: Core Insights' kept for every gameweek
+        k = core[["GW", "code", "core_cbit", "core_rec"]].assign(code=lambda x: pd.to_numeric(x["code"], errors="coerce"), GW=lambda x: x["GW"].astype(int))
+        out = out.drop(columns=["core_cbit", "core_rec"], errors="ignore").assign(code=lambda x: pd.to_numeric(x["code"], errors="coerce"), GW=lambda x: x["GW"].astype(int))
+        out = out.merge(k, on=["GW", "code"], how="left")
+    return out
 
 
 DC_FROM_CORE = os.environ.get("FPL_DC_FROM_CORE", "1") != "0"  # Dec 2026: DefCon for 2024-25 rebuilt from Core Insights
@@ -360,7 +364,8 @@ def _load_core_insights(data_dir: Path, season: str) -> pd.DataFrame:
     d = d[d["minutes_played"].fillna(0) > 0].merge(codes, on="player_id", how="inner")
     g = d.groupby(["GW", "player_code"], as_index=False).agg(core_xgot=("xgot", "sum"), core_pen_scored=("penalties_scored", "sum"),
                                                           core_pen_missed=("penalties_missed", "sum"), core_shots=("total_shots", "sum"),
-                                                          core_box=("touches_opposition_box", "sum"), core_kp=("chances_created", "sum"), core_sot=("shots_on_target", "sum"))
+                                                          core_box=("touches_opposition_box", "sum"), core_kp=("chances_created", "sum"), core_sot=("shots_on_target", "sum"),
+                                                          core_cbit=("cbit", "sum"), core_rec=("recoveries", "sum"))
     return g.rename(columns={"player_code": "code"}).assign(season=season)
 
 
