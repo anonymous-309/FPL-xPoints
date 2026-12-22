@@ -6,11 +6,6 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
-        with: {python-version: "3.13", cache: pip}
+        with: {python-version: "3.13"}
       - run: pip install -r requirements.txt
-      - uses: actions/cache@v4
-        with: {path: "fpl_data/20*", key: fpl-history-v1}
-      - uses: actions/cache/restore@v4
-        with: {path: fpl_data/api_cache/fotmob, key: "fotmob-${{ github.run_id }}", restore-keys: fotmob-}
-      - run: python fpl_xpoints.py download
-      - run: PYTHONWARNINGS=ignore python tools/points_share.py 2025-26 > ps.txt 2>&1 || { tail -30 ps.txt; exit 1; }; grep -E "^POS|^JSON" ps.txt
+      - run: python tools/role_dump.py
