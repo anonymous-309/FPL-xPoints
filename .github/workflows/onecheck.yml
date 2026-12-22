@@ -1,0 +1,19 @@
+name: One check
+on: workflow_dispatch
+jobs:
+  b:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          curl -sfL https://anonymous-309.github.io/FPL-xPoints/data.json -o d.json
+          python3 - <<'PY'
+          import json
+          d=json.load(open('d.json'))
+          print("gws",d.get('gws')[:3],"past",d.get('pastGws')[-4:])
+          for x in d['players']:
+              if x['name']=='João Pedro':
+                  print("JP",x.get('status'),x.get('news'),x.get('minUsual'),x.get('minNote'))
+                  for k in ('pastMin','pastWhy','pastNote'): print(k,json.dumps({g:v for g,v in (x.get(k) or {}).items() if int(g)>=10}, ensure_ascii=False))
+                  g=str(min(map(int,x['byGw']))); print("next",g,json.dumps({k:x['byGw'][g].get(k) for k in ('xmin','minNote','why','note')},ensure_ascii=False))
+          PY
