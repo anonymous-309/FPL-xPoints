@@ -9,7 +9,7 @@
       ['setpieces.html', 'Set pieces', 'Penalty, free kick and corner takers'], ['oop.html', 'OOP', 'Out of position players'],
       ['injuries.html', 'Injuries', 'Absence log']]],
     ['About', [['minutetest.html', 'Test: Minute 2025-26', 'xMin against minutes played'], ['minutetest.html?season=2024-25', 'Test: Minute 2024-25', 'xMin against minutes played'], ['fhwc.html', 'Test: FH & WC', 'Best Free Hit and Wildcard teams against what they scored'], ['accuracy.html', 'Accuracy', 'Model against real results'],
-      ['points.html', 'Where points come from', 'Last season, core players: appearance, goals, assists, clean sheets, DefCon, bonus'],
+      ['points.html', 'Where points come from', 'Owned players (1%+), split like Chance 90min: minutes, goals, pens, assists, clean sheets, DefCon, bonus, cards'],
       ['explain.html', 'How it works', 'The formula, step by step'], ['admin.html', 'Admin', 'Minutes and absences']]],
   ];
   const nav = document.querySelector('nav.sitenav');
