@@ -2883,6 +2883,10 @@ def build_features(df: pd.DataFrame, fm_oop: dict | None = None) -> pd.DataFrame
     else:
         prior = df["p_dc"].fillna(DC_PRIOR_DEFAULT)
     df["r_dc"] = (df["L_dcs"].fillna(0) + K_DC * prior) / (df["L_dcn"].fillna(0) + K_DC)
+    if DC_CHAIN and "chain_dcn" in df:  # his chain (own record, club's role matches, league's role average) replaces the padding
+        okc = df["chain_dcn"].notna()
+        df.loc[okc, "r_dc"] = (df.loc[okc, "L_dcs"].fillna(0) + df.loc[okc, "chain_dcs"]) / (df.loc[okc, "L_dcn"].fillna(0) + df.loc[okc, "chain_dcn"])
+        print(f"DefCon chain: {int(okc.sum())} rows")
     df["l_dc"] = np.log(df["r_dc"].clip(lower=0.1))
     # Bonus goes to the top 3 BPS in a match: his BPS rate against the best 3 regulars in the same fixture.
     top3 = (df[df["min_long"].fillna(0) >= 60].groupby(["season", "fixture"])["r_bps"]
@@ -3740,6 +3744,7 @@ def team_pad(df: pd.DataFrame, roll: pd.DataFrame) -> None:
 # each club or league match counted as 10 minutes; one half-life 24 over the whole chain. About level with the 5-90s
 # padding: 2.7936 / 2.9038 against 2.7931 / 2.9041, this season GW6-15 2.8875 against 2.8869.
 CHAIN = os.environ.get("FPL_CHAIN", "1") != "0"
+DC_CHAIN = os.environ.get("FPL_DC_CHAIN", "1") != "0"  # DefCon from the same chain as npxG/xA (Dec 2026: level with the K_DC padding on 2024-25, 2025-26 and GW6-15)
 CHAIN_ONE90 = os.environ.get("FPL_CHAIN_ONE90", "1") != "0"  # each club or league match in the chain counts as one 90
 CHAIN_CLUB, CHAIN_LEAGUE = int(os.environ.get("FPL_CHAIN_CLUB", "38")), int(os.environ.get("FPL_CHAIN_LEAGUE", "38"))
 CHAIN_INTERLEAVE = os.environ.get("FPL_CHAIN_INTERLEAVE", "0") != "0"  # club and league matches take turns in the chain
@@ -3759,16 +3764,24 @@ def chain_baseline(df, stats, r6, hist, avg, w, tfs, tf_idx) -> None:
     keys_ = sorted(set(team[hist] + "|" + r6[hist]))
     ct = ct.reindex(pd.MultiIndex.from_product([keys_, tfs]), fill_value=0.0)
     res = {}  # (key, tf) -> (n90, xg, xa, count) of the club's gameweeks before tf, newest weighted 1
+    res_dc = {}  # (key, tf) -> (dcs, dcn) the same for DefCon (only gameweeks with DefCon counts)
+    cdc = stats[["dcs", "dcn"]].groupby([team[hist] + "|" + r6[hist], df.loc[hist, "tf"]]).sum().reindex(pd.MultiIndex.from_product([keys_, tfs]), fill_value=0.0)
     for k in keys_:
         a = ct.loc[k][["n90", "xg", "xa"]].to_numpy(float)
-        seen = []
+        b = cdc.loc[k][["dcs", "dcn"]].to_numpy(float)
+        seen, seen_dc = [], []
         for t_i, tf_ in enumerate(tfs):
             if seen and CHAIN_CLUB > 0:
                 h = np.array(seen[-CHAIN_CLUB:][::-1])
                 wt = d ** ((2 if CHAIN_INTERLEAVE else 1) * np.arange(len(h)))  # interleaved: every other place
                 res[(k, tf_)] = (*(wt @ h), len(h))
+            if seen_dc and CHAIN_CLUB > 0:
+                h = np.array(seen_dc[-CHAIN_CLUB:][::-1])
+                res_dc[(k, tf_)] = (*(d ** np.arange(len(h)) @ h), len(h))
             if a[t_i, 0] > 0:  # one club match counts as one match: its players in the role, scaled to one 90
                 seen.append(a[t_i] / a[t_i, 0] * CHAIN_MATCH_MIN / 90 if CHAIN_ONE90 else a[t_i])
+            if b[t_i, 1] > 0:
+                seen_dc.append(b[t_i] / b[t_i, 1] * CHAIN_MATCH_MIN / 90)
     # a club's usual 90s in a role per gameweek (league, before the gameweek)
     lg_n = stats["n90"].groupby([r6[hist], df.loc[hist, "tf"]]).sum().reindex(pd.MultiIndex.from_product([ROLES6, tfs]), fill_value=0.0)
     n_gw = lg_n.groupby(level=1).sum().gt(0).astype(float).cumsum().shift(1).fillna(0.0)
@@ -3780,7 +3793,9 @@ def chain_baseline(df, stats, r6, hist, avg, w, tfs, tf_idx) -> None:
     m = np.minimum(df["L_cnt"].fillna(0.0).to_numpy(float), HISTORY_MATCHES) if "L_cnt" in df else np.zeros(len(df))
     Lxg = avg["xg"].reindex(index=tfs, columns=ROLES6).reindex(tf_idx).to_numpy(float)
     Lxa = avg["xa"].reindex(index=tfs, columns=ROLES6).reindex(tf_idx).to_numpy(float)
+    Ldc = avg["dc"].reindex(index=tfs, columns=ROLES6).reindex(tf_idx).to_numpy(float) if "dc" in avg else np.full((len(df), len(ROLES6)), np.nan)
     out = np.zeros((len(df), 3)); ok = np.ones(len(df), bool)
+    out_dc = np.zeros((len(df), 2)); ok_dc = np.ones(len(df), bool)
     tfv = df["tf"].to_numpy()
     for j, r in enumerate(ROLES6):
         use = w[:, j] > 0
@@ -3801,6 +3816,13 @@ def chain_baseline(df, stats, r6, hist, avg, w, tfs, tf_idx) -> None:
             part = (d ** m)[:, None] * C[:, :3] + (d ** (m + C[:, 3]))[:, None] * T
         ok &= ~use | np.isfinite(part).all(axis=1)
         out += np.where(use[:, None], w[:, [j]] * np.nan_to_num(part), 0.0)
+        # DefCon: the same chain (his own record, then the club's role matches, then the league's role average)
+        Cd = np.array([res_dc.get((k, t), (0.0, 0.0, 0)) for k, t in zip(kk, tfv)], float)
+        tnd = tail * CHAIN_MATCH_MIN / 90
+        Td = np.stack([np.full(len(df), tnd) * Ldc[:, j], np.full(len(df), tnd)], axis=1)
+        pd_ = (d ** m)[:, None] * Cd[:, :2] + (d ** (m + Cd[:, 2]))[:, None] * Td
+        ok_dc &= ~use | np.isfinite(pd_).all(axis=1)
+        out_dc += np.where(use[:, None], w[:, [j]] * np.nan_to_num(pd_), 0.0)
     good = ok & (df["position"] != "GK").to_numpy() & (out[:, 0] > 0)
     dump = os.environ.get("FPL_CHAIN_DUMP")
     if dump:  # print one player's chain (his first coming match)
@@ -3828,6 +3850,8 @@ def chain_baseline(df, stats, r6, hist, avg, w, tfs, tf_idx) -> None:
             print(f"D chain npxG/90 {(df.at[i0, 'L_xg'] + out[ip, 1]) / (df.at[i0, 'L_n90'] + out[ip, 0]):.3f} xA/90 {(df.at[i0, 'L_xa'] + out[ip, 2]) / (df.at[i0, 'L_n90'] + out[ip, 0]):.3f}; own only npxG/90 {df.at[i0, 'L_xg'] / max(df.at[i0, 'L_n90'], 1e-9):.3f} xA/90 {df.at[i0, 'L_xa'] / max(df.at[i0, 'L_n90'], 1e-9):.3f}")
     for i_, c in enumerate(("n", "xg", "xa")):
         df[f"chain_{c}"] = np.where(good, out[:, i_], np.nan)
+    good_dc = ok_dc & (df["position"] != "GK").to_numpy() & (out_dc[:, 1] > 0)
+    df["chain_dcs"], df["chain_dcn"] = np.where(good_dc, out_dc[:, 0], np.nan), np.where(good_dc, out_dc[:, 1], np.nan)
     print(f"Chain baseline: {int(good.sum())} rows; club + league part, in 90s: median {np.nanmedian(df['chain_n']):.2f}")
 
 
