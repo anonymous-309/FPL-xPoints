@@ -984,6 +984,9 @@ def beach_skip(df: pd.DataFrame) -> pd.DataFrame:
                             keep, changed = trial, True
                             flag.append(idx[i])
                             break
+    if os.environ.get("FPL_BEACH_DEBUG") and "web_name" in o:
+        for pid, g in o[o["web_name"].isin(os.environ["FPL_BEACH_DEBUG"].split(","))].groupby("pid"):
+            print("BEACHDBG", pid, [(s_, int(gw), float(m), i in flag) for i, s_, gw, m in zip(g.index, g["season"], g["GW"], g["minutes"])][-14:])
     df.loc[flag, "beach_skip"] = True
     print(f"Beach (GW{BEACH_FROM_GW}-38 of past seasons, left out only where they pull xMin down): {len(flag)} matches left out of the minutes formula")
     return df
