@@ -1,11 +1,27 @@
 name: Data check
 on: workflow_dispatch
 jobs:
-  b:
+  bt:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        k: ["0", "20", "10", "6"]
+        s: ["2023-24 2024-25", "2024-25 2025-26"]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
-        with: {python-version: "3.13"}
+        with: {python-version: "3.13", cache: pip}
       - run: pip install -r requirements.txt
-      - run: python tools/role_dump.py
+      - uses: actions/cache/restore@v4
+        with: {path: fpl_data/20*, key: fpl-history-v1}
+      - uses: actions/cache/restore@v4
+        with:
+          path: fpl_data/api_cache/fotmob
+          key: fotmob-${{ github.run_id }}
+          restore-keys: fotmob-
+      - run: |
+          export FPL_CONC_K=${{ matrix.k }}
+          python fpl_xpoints.py download >/dev/null 2>&1
+          FPL_ACC_GWS=6-33 python fpl_xpoints.py backtest --seasons ${{ matrix.s }} > bt.txt 2>&1 || tail -5 bt.txt
+          grep -A16 'Owned group, RMSE each gameweek' bt.txt | grep -E '^Clean sheet at real|^Goals conceded at real|^At real minutes' | sed "s/^/BT k${{ matrix.k }} [${{ matrix.s }}] /"
