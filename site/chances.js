@@ -314,9 +314,8 @@ function foldName(x) { return String(x || '').replace(/ß/g, 'ss').replace(/[ø�
   let accLoaded = false;
   function showView(v) {
     document.querySelectorAll('#viewSeg button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.view === v)));
-    const acc = v === 'accuracy', stp = v === 'steps';
+    const acc = v === 'accuracy', stp = false;
     $('accBox').hidden = !acc;
-    $('stepBox').hidden = !stp;
     $('filters').hidden = acc || stp;
     document.querySelector('main').hidden = acc || stp;
     const notes = document.querySelector('footer'); if (notes) notes.hidden = acc || stp;
