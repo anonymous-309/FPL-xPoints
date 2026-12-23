@@ -1,0 +1,21 @@
+R GW1 | all n580 rmse 2.7027 mae 1.6017 | played n304 rmse 3.5209 mae 2.5476 | own1 n178 rmse 3.7372 mae 2.8094 | xp2 n231 rmse 3.3826 mae 2.7730 | ndcg 0.2039 | top15 0.0000
+R GW2 | all n580 rmse 2.2702 mae 1.3882 | played n307 rmse 2.9045 mae 2.1026 | own1 n183 rmse 3.2938 mae 2.4099 | xp2 n253 rmse 3.0842 mae 2.4217 | ndcg 0.6865 | top15 0.2667
+R GW3 | all n580 rmse 2.1381 mae 1.3260 | played n307 rmse 2.7341 mae 2.0170 | own1 n187 rmse 2.9609 mae 2.2575 | xp2 n251 rmse 2.8394 mae 2.3000 | ndcg 0.3799 | top15 0.1333
+R GW4 | all n580 rmse 2.2882 mae 1.3855 | played n307 rmse 2.9867 mae 2.1570 | own1 n182 rmse 3.3366 mae 2.4539 | xp2 n246 rmse 3.3020 mae 2.5981 | ndcg 0.5271 | top15 0.2000
+R GW5 | all n580 rmse 2.2918 mae 1.3021 | played n302 rmse 3.0354 mae 2.0615 | own1 n179 rmse 2.9876 mae 2.1386 | xp2 n235 rmse 3.2684 mae 2.4399 | ndcg 0.3181 | top15 0.0667
+R GW6 | all n580 rmse 2.1626 mae 1.2440 | played n315 rmse 2.8091 mae 1.9389 | own1 n172 rmse 2.7319 mae 2.0102 | xp2 n228 rmse 2.7991 mae 2.2438 | ndcg 0.3123 | top15 0.0667
+R GW7 | all n580 rmse 2.1226 mae 1.2994 | played n305 rmse 2.7575 mae 2.0165 | own1 n178 rmse 2.8381 mae 2.0869 | xp2 n238 rmse 2.9562 mae 2.3852 | ndcg 0.4098 | top15 0.0667
+R GW8 | all n579 rmse 2.2376 mae 1.3447 | played n303 rmse 2.9005 mae 2.0797 | own1 n176 rmse 3.1213 mae 2.3241 | xp2 n232 rmse 3.0044 mae 2.4215 | ndcg 0.3927 | top15 0.0667
+R GW9 | all n580 rmse 2.0353 mae 1.2465 | played n310 rmse 2.5964 mae 1.8881 | own1 n181 rmse 2.5984 mae 1.9294 | xp2 n242 rmse 2.6918 mae 2.2022 | ndcg 0.4155 | top15 0.2000
+R GW10 | all n580 rmse 2.1865 mae 1.3155 | played n313 rmse 2.8378 mae 2.0532 | own1 n178 rmse 2.8538 mae 2.0738 | xp2 n243 rmse 2.8619 mae 2.3162 | ndcg 0.5226 | top15 0.2667
+R GW11 | all n578 rmse 2.3857 mae 1.3948 | played n313 rmse 3.1129 mae 2.2111 | own1 n178 rmse 3.1607 mae 2.3442 | xp2 n244 rmse 3.1756 mae 2.5178 | ndcg 0.1952 | top15 0.0000
+R GW12 | all n578 rmse 2.3389 mae 1.3268 | played n310 rmse 3.0721 mae 2.1189 | own1 n175 rmse 2.9025 mae 2.0906 | xp2 n247 rmse 3.2596 mae 2.4597 | ndcg 0.2890 | top15 0.0667
+R GW13 | all n578 rmse 1.9797 mae 1.1698 | played n307 rmse 2.5653 mae 1.8382 | own1 n179 rmse 2.5243 mae 1.8392 | xp2 n247 rmse 2.6042 mae 2.0401 | ndcg 0.4779 | top15 0.2000
+R GW14 | all n578 rmse 2.2747 mae 1.3585 | played n309 rmse 2.9659 mae 2.1533 | own1 n174 rmse 3.1064 mae 2.2308 | xp2 n243 rmse 3.1258 mae 2.4439 | ndcg 0.5165 | top15 0.2000
+R GW15 | all n579 rmse 2.3463 mae 1.3509 | played n303 rmse 3.0956 mae 2.1704 | own1 n178 rmse 3.3610 mae 2.4563 | xp2 n244 rmse 3.1547 mae 2.4983 | ndcg 0.3201 | top15 0.1333
+R GW16 | all n579 rmse 2.2293 mae 1.2632 | played n310 rmse 2.9427 mae 2.0313 | own1 n169 rmse 3.1974 mae 2.1864 | xp2 n235 rmse 3.1888 mae 2.4034 | ndcg 0.5595 | top15 0.2667
+R AVG all rmse 2.2494 mae 1.3323
+R AVG played rmse 2.9273 mae 2.0866
+R AVG own1 rmse 3.0445 mae 2.2276
+R AVG xp2 rmse 3.0437 mae 2.4040
+R AVG ndcg 0.4079 top15 0.1375 over 16 GWs
