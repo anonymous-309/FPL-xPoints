@@ -3716,14 +3716,14 @@ def _one(name: str, pool: list) -> int | None:
 # Past seasons whose matchday squads (FotMob line-ups, archive/fotmob) mark who was absent: a player of the club who
 # was in one of its squads earlier and in one later that season, but in neither the starters nor the substitutes of
 # this match, counts as out for it (reason not known: not an injury). Not used for the current season.
-# Dec 2026 (user's rule): injuries only from official sources (FPL's news and the admin's input), so matchday-squad
-# absences are no longer used for any season (FPL_SQUAD_ABSENT="2023-24,2024-25,2025-26" / FPL_SQUAD_NOW=1 bring them back)
-SQUAD_ABSENT_SEASONS = tuple(x for x in os.environ.get("FPL_SQUAD_ABSENT", "").split(",") if x)
+# Dec 2026 (user's rule): this season's injuries only from official sources (FPL's news, the admin's input), so
+# matchday-squad absences count for past seasons only (FPL_SQUAD_NOW=1 brings them back for this season's GW1-9)
+SQUAD_ABSENT_SEASONS = tuple(x for x in os.environ.get("FPL_SQUAD_ABSENT", "2023-24,2024-25,2025-26").split(",") if x)
 # Dec 2026 (user's rule): past seasons' absences only from the Premier League site's matchday squads (not in the
 # starting XI or on the bench: absent, left out of the minutes formula); FotMob's injury lists and Soccerway's injury
 # spells are no longer read (FPL_PAST_INJ=1 brings them back)
 PAST_INJ_RECORDS = os.environ.get("FPL_PAST_INJ", "0") != "0"
-FPL_NEWS_PAST = os.environ.get("FPL_NEWS_PAST", "1") != "0"  # past seasons: FPL's own pre-deadline flags (archive/injuries/fpl_news_*), 2025-26 so far
+FPL_NEWS_PAST = os.environ.get("FPL_NEWS_PAST", "0") != "0"  # past seasons: FPL's own pre-deadline flags (archive/injuries/fpl_news_*) in place of nothing; off: 2025-26 backtest 2.9493 vs 2.9061 with the matchday squads (Dec 2026)
 SQUAD_ABSENT_NOW = os.environ.get("FPL_SQUAD_NOW", "0") != "0"  # this season too: out of the matchday squad = absent
 SQUAD_NOW_MAX_GW = int(os.environ.get("FPL_SQUAD_NOW_MAX_GW", "9"))  # this season: only up to this gameweek (the injury log covers the rest)
 SQUAD_TO_END = os.environ.get("FPL_SQUAD_TO_END", "1") != "0"  # ... also after his last matchday squad so far
@@ -4150,7 +4150,7 @@ def historic_absences(df: pd.DataFrame, folder: Path = INJURY_ARCHIVE) -> pd.Dat
     df["hist_out"] = False
     df["hist_skip"] = False
     df["hist_back"] = False
-    if not folder.exists() or "kickoff_time" not in df:
+    if "kickoff_time" not in df:
         return df
     inj = pd.Series(False, index=df.index)
     for path in (sorted(folder.glob("fotmob_*.json.gz")) if PAST_INJ_RECORDS else []):
@@ -4255,7 +4255,7 @@ def historic_absences(df: pd.DataFrame, folder: Path = INJURY_ARCHIVE) -> pd.Dat
             k += 1
     df.loc[order, "hist_ret"] = ret
     df.loc[order, "hist_skip"] = skipv
-    print(f"Past-season absences (FPL's pre-deadline news, archive/injuries): {int(df['hist_out'].sum())} matches out, {int(hurt.sum())} matches he got hurt in, "
+    print(f"Past-season absences: {int(df['hist_out'].sum())} matches out, {int(hurt.sum())} matches he got hurt in, "
           f"{int(df['hist_back'].sum())} first matches back, {recovered} recovery matches under his usual left out")
     return df
 
