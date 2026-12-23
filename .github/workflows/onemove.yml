@@ -21,10 +21,10 @@ jobs:
           restore-keys: fotmob-
       - run: python fpl_xpoints.py download > dl.log 2>&1 || tail -30 dl.log
       - run: |
-          export FPL_TEAM_ADJ_ALL=0
+          export FPL_TEAM_ADJ=0
           for g in ${{ matrix.h }}; do
             rm -rf _rep; PYTHONWARNINGS=ignore python fpl_xpoints.py site --out _rep --as-of $g > rep.log 2>&1 || { tail -20 rep.log; continue; }
-            python tools/am_probe.py tools/own.json.gz $g _rep/data.json E 2>&1 | grep '^AM\|Error' | tail -3
+            python tools/am_probe.py tools/own.json.gz $g _rep/data.json F 2>&1 | grep '^AM\|Error' | tail -3
           done
   bt:
     runs-on: ubuntu-latest
@@ -45,7 +45,7 @@ jobs:
           key: fotmob-${{ github.run_id }}
           restore-keys: fotmob-
       - run: |
-          export FPL_TEAM_ADJ_ALL=0
+          export FPL_TEAM_ADJ=0
           python fpl_xpoints.py download >/dev/null 2>&1
           FPL_ACC_GWS=6-33 python fpl_xpoints.py backtest --seasons ${{ matrix.s }} > bt.txt 2>&1 || tail -5 bt.txt
-          grep -A12 'Owned group, RMSE each gameweek' bt.txt | grep -E '^xPoints \(xMin\)|^At real minutes' | sed "s/^/BT E [${{ matrix.s }}] /"
+          grep -A12 'Owned group, RMSE each gameweek' bt.txt | grep -E '^xPoints \(xMin\)|^At real minutes' | sed "s/^/BT F [${{ matrix.s }}] /"
