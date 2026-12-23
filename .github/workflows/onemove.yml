@@ -24,5 +24,5 @@ jobs:
       - run: |
           [ "${{ matrix.v }}" = old ] && export FPL_SQUAD_ABSENT=2023-24,2024-25,2025-26 FPL_SQUAD_NOW=1
           python fpl_xpoints.py download >/dev/null
-          FPL_ACC_GWS=6-33 python fpl_xpoints.py backtest --seasons 2024-25 2025-26 > bt.txt 2>&1 || tail -20 bt.txt
-          grep -A120 'Owned group, RMSE each gameweek' bt.txt | grep '^Average' | sed "s/^/BT ${{ matrix.v }} /"
+          FPL_ACC_GWS=6-33 python fpl_xpoints.py backtest --seasons 2023-24 2024-25 > bt.txt 2>&1 || tail -20 bt.txt
+          grep -B2 -A120 'Owned group, RMSE each gameweek' bt.txt | grep '^Average' | sed "s/^/BT ${{ matrix.v }} /"
