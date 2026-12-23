@@ -3,9 +3,34 @@ on: workflow_dispatch
 jobs:
   b:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        v: [now, k12, nocore, nochain, noinj, none]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
-        with: {python-version: "3.13"}
+        with: {python-version: "3.13", cache: pip}
       - run: pip install -r requirements.txt
-      - run: python tools/role_dump.py
+      - uses: actions/cache@v4
+        with: {path: fpl_data/20*, key: fpl-history-v1}
+      - uses: actions/cache/restore@v4
+        with:
+          path: |
+            fpl_data/api_cache
+            fotmob
+          key: api-${{ github.run_id }}
+          restore-keys: api-
+      - run: |
+          case "${{ matrix.v }}" in
+            k12) export FPL_PROMOTED_K=12 FPL_PROMOTED_K_STEP=2;;
+            nocore) export FPL_DC_FROM_CORE=0;;
+            nochain) export FPL_DC_CHAIN=0;;
+            noinj) export FPL_INJ_EXT=0;;
+            none) export FPL_PROMOTED_K=12 FPL_PROMOTED_K_STEP=2 FPL_DC_FROM_CORE=0 FPL_DC_CHAIN=0 FPL_INJ_EXT=0;;
+          esac
+          python fpl_xpoints.py download >/dev/null
+          curl -sSL https://anonymous-309.github.io/FPL-xPoints/data.json -o live.json
+          rm -f archive/2026-27/replay/gw1/data.json.gz archive/2026-27/replay/gw2/data.json.gz
+          for g in 1 2; do for k in 1 2 3; do python fpl_xpoints.py site --out _rep$g --as-of $g >/dev/null 2>&1 && break; done; done
+          python tools/bench_probe.py live.json 2026-27 2 | grep '^R GW' | sed "s/^R /R ${{ matrix.v }} /"
