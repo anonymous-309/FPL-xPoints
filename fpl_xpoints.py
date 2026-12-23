@@ -691,6 +691,8 @@ FA_POS_ALL = {"GK": (0.0066, 0.0053), "DEF": (0.0748, 0.0515), "MID": (0.1671, 0
 FA_PASS, FA_PEN, FA_SHOT = 104 / 942, 67 / 942, 74 / 942  # shares of all fantasy assists, 2025-26 (tools/assist_types.py)
 GLM_POS_MEAN: dict = {}  # "g" / "r": {position: average baseline (log) in the training rows}
 GLM_PARAMS: dict = {}  # "g" / "a": {input: [training mean, spread, weight]}, set by predict for steps.json
+GK_W = float(os.environ.get("FPL_GK_W", "0"))  # shot-stopping: clean sheets and goals conceded x (goals conceded / xGOT faced)^GK_W (0 = off)
+GK_K = float(os.environ.get("FPL_GK_K", "20"))  # ... that ratio padded with GK_K league-average matches
 TEAM_XGOT = float(os.environ.get("FPL_TEAM_XGOT", "0"))  # xGOT share of the team ratings (0.25, 0.5, 1 tried on 2025-26: clean sheets worse)
 
 
@@ -721,10 +723,11 @@ def team_features(df: pd.DataFrame) -> pd.DataFrame:
     fx["sota"] = fx["sota"].fillna(0.0) * fx["ns"]
     fx["sot"] = fx["sot"] * fx["ns"]
     fx["xoa"] = fx["xoa"].fillna(0.0) * fx["ns"]
+    fx["ga_k"] = fx["ga"].fillna(0.0) * fx["ns"]  # goals conceded in the matches whose xGOT faced is known
     fx["xo"] = fx["xo"] * fx["ns"]
     fx["xg_raw"], fx["xga_raw"], fx["gf_raw"], fx["ga_raw"] = fx["xg"], fx["xga"], fx["gf"], fx["ga"]
     t = fx.groupby(["team", "tf"], as_index=False).agg(n=("xg", "size"), xg=("xg", "sum"), xga=("xga", "sum"), gf=("gf", "sum"), ga=("ga", "sum"),
-                                                     sot=("sot", "sum"), sota=("sota", "sum"), ns=("ns", "sum"), xo=("xo", "sum"), xoa=("xoa", "sum"),
+                                                     sot=("sot", "sum"), sota=("sota", "sum"), ns=("ns", "sum"), xo=("xo", "sum"), xoa=("xoa", "sum"), ga_k=("ga_k", "sum"),
                                                      dcm=("dcm", "sum"), dca=("dca", lambda x: x.fillna(0).sum()), nd=("nd", "sum"))
     pairs = pd.concat([df[["team", "tf"]], df[["opp", "tf"]].rename(columns={"opp": "team"})]).drop_duplicates()
     t = pairs.merge(t, on=["team", "tf"], how="left").fillna(0.0).sort_values(["team", "tf"])
@@ -868,7 +871,10 @@ def team_features(df: pd.DataFrame) -> pd.DataFrame:
     if PROMOTED_XG_ONLY:  # goals ratios set to the xG ones: every real goals / xG mix of this side is then xG alone
         t["att_g_ratio"] = np.where(prom, t["att_ratio"], t["att_g_ratio"])
         t["def_g_ratio"] = np.where(prom, t["def_ratio"], t["def_g_ratio"])
-    out = t[["team", "tf", "att_ratio", "def_ratio", "att_g_ratio", "def_g_ratio", "league_g", "sot_att", "sot_def", "dc_made", "dc_allowed"]]
+    # shot-stopping: goals conceded against the xGOT faced (decayed like the ratings), padded with GK_K league-average matches
+    pga, pxo = team_pre(keys, t["ga_k"].to_numpy(float), periods), team_pre(keys, t["xoa"].to_numpy(float), periods)
+    t["gk_ratio"] = ((pga + GK_K * t["league_xo"]) / (pxo + GK_K * t["league_xo"])).clip(0.5, 2.0)
+    out = t[["team", "tf", "att_ratio", "def_ratio", "att_g_ratio", "def_g_ratio", "league_g", "sot_att", "sot_def", "dc_made", "dc_allowed", "gk_ratio"]]
     # each team's working at its latest row (the rating its next match uses), for the Team odds page's Steps tab
     TEAM_STEPS.clear()
     t["_sn"], t["_kx"], t["_kg"], t["_ba"], t["_bd"], t["_played"], t["_prom"] = sn, kx, kg, b_att, b_def, played, prom
@@ -2603,9 +2609,9 @@ def build_features(df: pd.DataFrame, fm_oop: dict | None = None) -> pd.DataFrame
     fdr_steps(df)
     ratings = ratings.drop(columns="league_g")
     df = df.merge(ratings.rename(columns={"att_ratio": "team_att", "def_ratio": "team_def", "att_g_ratio": "team_att_g", "def_g_ratio": "team_def_g",
-                                          "sot_att": "team_sot_att", "sot_def": "team_sot_def", "dc_made": "team_dc_made", "dc_allowed": "team_dc_allowed"}), on=["team", "tf"], how="left")
+                                          "sot_att": "team_sot_att", "sot_def": "team_sot_def", "dc_made": "team_dc_made", "dc_allowed": "team_dc_allowed", "gk_ratio": "team_gk"}), on=["team", "tf"], how="left")
     df = df.merge(ratings.rename(columns={"team": "opp", "att_ratio": "opp_att", "def_ratio": "opp_def", "att_g_ratio": "opp_att_g", "def_g_ratio": "opp_def_g",
-                                          "sot_att": "opp_sot_att", "sot_def": "opp_sot_def", "dc_made": "opp_dc_made", "dc_allowed": "opp_dc_allowed"}), on=["opp", "tf"], how="left")
+                                          "sot_att": "opp_sot_att", "sot_def": "opp_sot_def", "dc_made": "opp_dc_made", "dc_allowed": "opp_dc_allowed", "gk_ratio": "opp_gk"}), on=["opp", "tf"], how="left")
     df["home_i"] = df["was_home"].astype(int)
     df = df.merge(venue[["team", "home", "tf", "def_gv"]].rename(columns={"home": "home_i", "def_gv": "team_def_gv"}), on=["team", "home_i", "tf"], how="left")
     df["opp_home_i"] = 1 - df["home_i"]
@@ -3540,6 +3546,9 @@ class XPointsModel:
             n90r = (p_60 * e60 + p_sub * esub) / 90
         lam = {k: rate90[k] * (n90 if k == "yellow" else n90r) for k in rate90}
         red90 = df["r_rc"].to_numpy(float)
+        conc_goals = conc  # goals, bonus and penalties keep the plain figure; the shot-stopping factor is for clean sheets alone
+        if GK_W and "team_gk" in df:
+            conc = conc * df["team_gk"].fillna(1.0).to_numpy(float) ** GK_W
         pcs = cs_prob(conc)
         is_gkdef = pos.isin(["GK", "DEF"]).to_numpy()
 
@@ -3609,7 +3618,7 @@ class XPointsModel:
         out = pd.DataFrame({
             "xmin": xmin, "p_play": p_play, "p_60": p_60, "xg": lam["goals"], "xa": lam["assists"],
             "xbonus": lam["bonus"], "p_cs": pcs, "g90": rate90["goals"], "a90": rate90["assists"], "g90_glm": g_glm, "a90_glm": a_glm, "y90": rate90["yellow"], "r90": red90, "bonus90": rate90["bonus"], "pen90": pen90, "pen_cond_used": pen_cond, "team_pens": team_pens, "pts_app": pts_app, "pts_goal": pts_goal, "pts_ast": pts_ast,
-            "pts_bonus": lam["bonus"], "pts_cs": pts_cs, "pts_conc": pts_conc, "pts_save": pts_save, "pts_pensave": pts_pensave, "pts_penmiss": pts_penmiss, "pts_own": pts_own, "pm90": pm90, "og90": og90, "saves90": saves90, "conc90": conc, "ps90": ps90,
+            "pts_bonus": lam["bonus"], "pts_cs": pts_cs, "pts_conc": pts_conc, "pts_save": pts_save, "pts_pensave": pts_pensave, "pts_penmiss": pts_penmiss, "pts_own": pts_own, "pm90": pm90, "og90": og90, "saves90": saves90, "conc90": conc_goals, "concs90": conc, "ps90": ps90,
             "pts_defcon": pts_def, "pts_card": pts_card,
         }, index=df.index)
         goal_pts, cs_pts = pos.map(GOAL_PTS).to_numpy(), pos.map(CS_PTS).to_numpy()
@@ -4977,7 +4986,7 @@ def parts_at_real_minutes(pred: pd.DataFrame) -> pd.DataFrame:
     g = lambda c: pred[c].fillna(0).to_numpy(float) if c in pred else np.zeros(len(pred))
     pen_goal90 = (g("pen90") - g("pm90")) * pred["position"].map(GOAL_PTS).to_numpy(float)  # penalty goals, left out
     # clean sheet, goals conceded and DefCon count only his minutes on the pitch (the same rule as the forecast)
-    on = g("conc90") * m / 90
+    on = (g("concs90") if "concs90" in pred else g("conc90")) * m / 90
     gkdef = pred["position"].isin(["GK", "DEF"]).to_numpy()
     cs = on60 * cs_prob(on) * pred["position"].map(CS_PTS).to_numpy(float)
     conc = -1.0 * gkdef * on60 * conc_floor_half(on)
@@ -6710,7 +6719,7 @@ def export_site(data_dir: Path, seasons: list[str], horizon: int, out_dir: Path,
         g.setdefault("tp", []).append(round(float(r["team_pens"]), 4))
         # per match: the team's expected goals conceded and his DefCon log-odds over 90 (the site redoes clean sheet,
         # goals conceded and DefCon for minutes the viewer sets)
-        g.setdefault("cc", []).append(round(float(r["conc90"]), 3))
+        g.setdefault("cc", []).append(round(float(r["concs90"] if "concs90" in r else r["conc90"]), 3))
         g.setdefault("m60", []).append(round(float(r["m60"]), 1))
         g.setdefault("dp", []).append(round(float(r["p_defcon"]), 4))
         g.setdefault("dm", []).append(round(float(r["dc_mu90"]), 3))  # the same as expected actions over 90
