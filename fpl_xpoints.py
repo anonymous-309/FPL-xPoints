@@ -3723,6 +3723,7 @@ SQUAD_ABSENT_SEASONS = tuple(x for x in os.environ.get("FPL_SQUAD_ABSENT", "").s
 # starting XI or on the bench: absent, left out of the minutes formula); FotMob's injury lists and Soccerway's injury
 # spells are no longer read (FPL_PAST_INJ=1 brings them back)
 PAST_INJ_RECORDS = os.environ.get("FPL_PAST_INJ", "0") != "0"
+FPL_NEWS_PAST = os.environ.get("FPL_NEWS_PAST", "1") != "0"  # past seasons: FPL's own pre-deadline flags (archive/injuries/fpl_news_*), 2025-26 so far
 SQUAD_ABSENT_NOW = os.environ.get("FPL_SQUAD_NOW", "0") != "0"  # this season too: out of the matchday squad = absent
 SQUAD_NOW_MAX_GW = int(os.environ.get("FPL_SQUAD_NOW_MAX_GW", "9"))  # this season: only up to this gameweek (the injury log covers the rest)
 SQUAD_TO_END = os.environ.get("FPL_SQUAD_TO_END", "1") != "0"  # ... also after his last matchday squad so far
@@ -4172,6 +4173,19 @@ def historic_absences(df: pd.DataFrame, folder: Path = INJURY_ARCHIVE) -> pd.Dat
                     if i is not None:
                         df.at[i, "hist_out"] = True
                         inj.at[i] = inj.at[i] or ((u.get("unavailability") or {}).get("type") == "injury")
+    # FPL's own flags just before each gameweek's deadline (FPL-Elo-Insights snapshots, tools/elo_news.py): a player
+    # FPL listed as injured, doubtful, suspended or unavailable who then played 0 minutes was out for that match.
+    for path in sorted(folder.glob("fpl_news_*.json.gz")) if FPL_NEWS_PAST else []:
+        season = path.name[len("fpl_news_"):-len(".json.gz")]
+        snaps = json.loads(gzip.decompress(path.read_bytes()))
+        s = df[(df["season"] == season) & ~df["future"]]
+        for i, pid, gw, m in zip(s.index, s["pid"], s["GW"], s["minutes"].fillna(0)):
+            f = (snaps.get(str(int(gw))) or {}).get("flags", {}).get(pid)
+            if not f or f[0] not in ("i", "d", "s", "n") or m > 0:
+                continue
+            df.at[i, "hist_out"] = True
+            injury = f[0] == "i" or (f[0] in ("d", "n") and re.search(r"\b(injur|knock|ill|strain|fitness|concussion)", (f[2] or "").lower()) is not None)
+            inj.at[i] = inj.at[i] or injury
     squad_absent(df)
     sw_path = folder / "soccerway_players.json.gz"
     hurt = pd.Series(False, index=df.index)
@@ -4241,7 +4255,7 @@ def historic_absences(df: pd.DataFrame, folder: Path = INJURY_ARCHIVE) -> pd.Dat
             k += 1
     df.loc[order, "hist_ret"] = ret
     df.loc[order, "hist_skip"] = skipv
-    print(f"Past-season absences from archive/injuries: {int(df['hist_out'].sum())} matches out, {int(hurt.sum())} matches he got hurt in, "
+    print(f"Past-season absences (FPL's pre-deadline news, archive/injuries): {int(df['hist_out'].sum())} matches out, {int(hurt.sum())} matches he got hurt in, "
           f"{int(df['hist_back'].sum())} first matches back, {recovered} recovery matches under his usual left out")
     return df
 
