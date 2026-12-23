@@ -17,7 +17,9 @@
   const state = { metric: 'fh', from: 1, to: 1 };
 
   const fmt = (m, v, d = 3) => (v == null || Number.isNaN(v) ? '–' : m === 'fh' ? String(Math.round(v)) : m === 'top' && d === 3 ? `${Math.round(v * 15)}/15` : v.toFixed(d));
-  const rows = () => data.providers.concat([Object.assign({ ours: true }, data.ours)]).filter((p) => Array.isArray(p[state.metric]));
+  // a provider is ranked only if it has every gameweek of the range (some joined FPL Bench mid-season)
+  const rows = () => data.providers.concat([Object.assign({ ours: true }, data.ours)]).filter((p) => Array.isArray(p[state.metric])
+    && p[state.metric].slice(state.from - 1, state.to).length === state.to - state.from + 1 && p[state.metric].slice(state.from - 1, state.to).every((v) => v != null));
   const summary = (p) => {
     const v = p[state.metric].slice(state.from - 1, state.to);
     const s = v.reduce((a, b) => a + b, 0);
