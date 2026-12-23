@@ -5,7 +5,15 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with: {python-version: "3.13"}
-      - run: pip install -r requirements.txt
-      - run: python tools/role_dump.py
+      - run: |
+          curl -sfL https://anonymous-309.github.io/FPL-xPoints/data.json -o d.json
+          python3 - <<'PY'
+          import json
+          d=json.load(open('d.json'))
+          print("past",d.get('pastGws')[-4:], d.get('generated') or d.get('updated'))
+          for x in d['players']:
+              if 'Pardo' in x['name']:
+                  print("P",x['name'],x['team'],x.get('status'),x.get('news'),x.get('minUsual'),x.get('minNote'))
+                  for k in ('pastMin','pastWhy','pastNote'): print(k,json.dumps(x.get(k) or {}, ensure_ascii=False))
+                  g=str(min(map(int,x['byGw']))); print("next",g,json.dumps({k:x['byGw'][g].get(k) for k in ('xmin','minNote','why','note')},ensure_ascii=False))
+          PY
