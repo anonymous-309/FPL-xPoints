@@ -16,9 +16,20 @@
 </header>
 <div id="error" class="error" role="alert" hidden></div>
 <div class="seg view-seg" role="group" aria-label="View" id="viewSeg">
-  <button type="button" data-view="table" aria-pressed="true">Table</button><button type="button" data-view="accuracy" aria-pressed="false">Accuracy</button>
+  <button type="button" data-view="table" aria-pressed="true">Table</button><button type="button" data-view="accuracy" aria-pressed="false">Accuracy</button><button type="button" data-view="steps" aria-pressed="false">Step by step</button>
 </div>
 <div id="accBox" class="acc" hidden></div>
+<section id="stepBox" class="acc acc-card" hidden>
+    <h2>One player, step by step</h2>
+    <p>Type a few letters of a player's name (or his club, e.g. ARS), tap him in the list, then pick an upcoming match to see how his predicted non-penalty goals, FPL assists and DefCon actions over 90 minutes are worked out, with his real numbers.</p>
+    <form class="filters" autocomplete="off" onsubmit="return false">
+      <label>Player <input id="stepPlayer" type="search" list="stepPlayers" placeholder="e.g. Saka"></label>
+      <datalist id="stepPlayers"></datalist>
+      <label>Match <select id="stepMatch"></select></label>
+    </form>
+    <div id="stepHits" class="step-hits"></div>
+    <div id="stepOut" class="step-prose"></div>
+</section>
 <form id="filters" class="filters" autocomplete="off">
   <div class="seg" role="group" aria-label="Position">
     <button type="button" data-pos="" aria-pressed="true">All</button>
@@ -52,7 +63,8 @@
 <script src="backup.js"></script>
 <script src="minutes-core.js?v=20261203"></script>
 <script src="app.js?v=20261209"></script>
-<script src="xpacc.js?v=20261205f"></script>
+<script src="xpacc.js?v=20261223"></script>
+<script src="explain-steps.js?v=20261223"></script>
 <script src="tips.js"></script>
 <script src="nav.js?v=20261202b"></script>
 </body>

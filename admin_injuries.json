@@ -11,6 +11,18 @@
    "endGw": 8,
    "note": "",
    "at": "2026-11-11T11:08:14.086Z"
+  },
+  {
+   "id": "c244851-admin-GW16-mxzhvem7",
+   "pid": "c244851",
+   "name": "Palmer",
+   "team": "CHE",
+   "position": "MID",
+   "type": "Illness",
+   "startGw": 16,
+   "endGw": 16,
+   "note": "",
+   "at": "2026-12-23T02:09:22.111Z"
   }
  ],
  "startOverrides": {}

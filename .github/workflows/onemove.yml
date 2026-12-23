@@ -4,8 +4,7 @@ jobs:
   b:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with: {python-version: "3.13"}
-      - run: pip install -r requirements.txt
-      - run: python tools/role_dump.py
+      - run: |
+          curl -sSL -A "Mozilla/5.0" https://www.fplbench.com/ -o h.html; wc -c h.html; head -c 1500 h.html; echo
+          grep -oE '(src|href)="[^"]+"' h.html | head -40
+          grep -oE '"/[a-zA-Z0-9_/.-]*\.json[^"]*"|/api/[a-zA-Z0-9_/.?=-]*' h.html | sort -u | head -40
