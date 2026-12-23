@@ -17,7 +17,7 @@ jobs:
           def arr(key):
               i=t.find('"%s":['%key)
               if i<0: return None
-              j=i+len(key)+3; depth=1; k=j
+              j=i+len(key)+4; depth=1; k=j
               while depth and k<len(t):
                   c=t[k]; depth+= c=='['; depth-= c==']'; k+=1
               return json.loads(t[j-1:k])
@@ -25,7 +25,9 @@ jobs:
           names=sorted({m["name"] for m in out["metrics"]}); print("NAMES",names)
           keys=sorted(set(re.findall(r'"([a-z_]+)":\[\{',t))); print("ARRAYS",keys)
           for k in keys:
-              if k not in out: out[k]=arr(k)
+              if k not in out:
+                  try: out[k]=arr(k)
+                  except Exception: pass
           json.dump(out,open('fplbench_raw.json','w'))
           PY
           git config user.name bot; git config user.email bot@x; git add fplbench_raw.json; git commit -qm raw; git push -qf origin HEAD:analysis-41
