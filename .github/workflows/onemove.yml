@@ -1,20 +1,64 @@
 name: Data check
 on: workflow_dispatch
-permissions:
-  contents: write
 jobs:
-  b:
+  r:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      max-parallel: 40
+      matrix:
+        v: [A, B, C, D]
+        g: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
-        with: {python-version: "3.13"}
+        with: {python-version: "3.13", cache: pip}
+      - run: pip install -r requirements.txt
+      - uses: actions/cache/restore@v4
+        with: {path: fpl_data/20*, key: fpl-history-v1}
+      - uses: actions/cache/restore@v4
+        with:
+          path: |
+            fpl_data/api_cache
+            fotmob
+          key: api-${{ github.run_id }}
+          restore-keys: api-
       - run: |
-          python tools/ownpos_probe.py own
-          python - <<'PY'
-          import json,urllib.request
-          fx=json.load(urllib.request.urlopen(urllib.request.Request("https://fantasy.premierleague.com/api/fixtures/",headers={"User-Agent":"Mozilla/5.0"})))
-          json.dump(fx,open("fixtures_fpl.json","w"))
-          PY
-          gzip -k own.json
-          git config user.name bot; git config user.email bot@x; git add -f own.json.gz fixtures_fpl.json; git commit -qm own; git push -qf origin HEAD:analysis-41
+          case "${{ matrix.v }}" in
+            B) export FPL_TEAM_HISTORY=38 FPL_HL_TEAM=12;;
+            C) export FPL_TEAM_ADJ_UNTIL=0;;
+            D) export FPL_TEAM_HISTORY=38 FPL_HL_TEAM=12 FPL_TEAM_ADJ_UNTIL=0;;
+          esac
+          python fpl_xpoints.py download >/dev/null 2>&1
+          for k in 1 2 3; do python fpl_xpoints.py site --out _rep --as-of ${{ matrix.g }} >/dev/null 2>&1 && break; done
+          python tools/am_probe.py tools/own.json.gz ${{ matrix.g }} _rep/data.json ${{ matrix.v }} 2>/dev/null | grep '^AM'
+  bt:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        v: [A, B, C, D]
+        s: ["2023-24 2024-25", "2024-25 2025-26"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.13", cache: pip}
+      - run: pip install -r requirements.txt
+      - uses: actions/cache/restore@v4
+        with: {path: fpl_data/20*, key: fpl-history-v1}
+      - uses: actions/cache/restore@v4
+        with:
+          path: |
+            fpl_data/api_cache
+            fotmob
+          key: api-${{ github.run_id }}
+          restore-keys: api-
+      - run: |
+          case "${{ matrix.v }}" in
+            B) export FPL_TEAM_HISTORY=38 FPL_HL_TEAM=12;;
+            C) export FPL_TEAM_ADJ_UNTIL=0;;
+            D) export FPL_TEAM_HISTORY=38 FPL_HL_TEAM=12 FPL_TEAM_ADJ_UNTIL=0;;
+          esac
+          python fpl_xpoints.py download >/dev/null 2>&1
+          FPL_ACC_GWS=6-33 python fpl_xpoints.py backtest --seasons ${{ matrix.s }} > bt.txt 2>&1 || tail -5 bt.txt
+          grep -A12 'Owned group, RMSE each gameweek' bt.txt | grep -E '^xPoints \(xMin\)|^At real minutes' | sed "s/^/BT ${{ matrix.v }} [${{ matrix.s }}] /"
