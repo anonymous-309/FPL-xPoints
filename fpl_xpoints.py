@@ -2988,6 +2988,27 @@ def build_features(df: pd.DataFrame, fm_oop: dict | None = None) -> pd.DataFrame
     return df
 
 
+# Goals a team concedes: Poisson by default; with CONC_K > 0 a negative binomial of that size (same mean, more 0s and
+# more heavy defeats), which moves the clean-sheet chance and the goals-conceded deduction.
+CONC_K = float(os.environ.get("FPL_CONC_K", "0"))
+
+
+def cs_prob(mu):
+    """Chance of conceding 0 when mu goals are expected."""
+    mu = np.clip(np.asarray(mu, float), 0, None)
+    return np.exp(-mu) if CONC_K <= 0 else (1 + mu / CONC_K) ** (-CONC_K)
+
+
+def conc_floor_half(mu):
+    """E[floor(G/2)]: the expected goals-conceded deduction (one point per 2 goals) when mu goals are expected."""
+    mu = np.clip(np.asarray(mu, float), 0, None)
+    if CONC_K <= 0:
+        return (mu - (1 - np.exp(-2 * mu)) / 2) / 2
+    from scipy.stats import nbinom
+    pr = CONC_K / (CONC_K + np.maximum(mu, 1e-12))
+    return sum(nbinom.sf(2 * j - 1, CONC_K, pr) for j in range(1, 16))
+
+
 # ---------------------------------------------------------------- model
 PDUM = ["is_DEF", "is_MID", "is_FWD"]
 GLMS = {
@@ -3519,16 +3540,16 @@ class XPointsModel:
             n90r = (p_60 * e60 + p_sub * esub) / 90
         lam = {k: rate90[k] * (n90 if k == "yellow" else n90r) for k in rate90}
         red90 = df["r_rc"].to_numpy(float)
-        pcs = np.exp(-conc)
+        pcs = cs_prob(conc)
         is_gkdef = pos.isin(["GK", "DEF"]).to_numpy()
 
         pts_app = p_play + p_60  # FPL: 1 point for 1+ minutes, another for 60+
         pts_goal = lam["goals"] * pos.map(GOAL_PTS).to_numpy()
         pts_ast = lam["assists"] * 3
         # FPL gives clean-sheet points and the goals-conceded deduction only to players with 60+ minutes.
-        floor_half = lambda g: -1.0 * is_gkdef * (g - (1 - np.exp(-2 * g)) / 2) / 2  # -E[floor(G/2)], G ~ Poisson(g)
+        floor_half = lambda g: -1.0 * is_gkdef * conc_floor_half(g)  # -E[floor(G/2)] (Poisson, or CONC_K's negative binomial)
         on = conc * m60 / 90  # goals conceded while he is on (60+ minutes)
-        pcs_on = np.exp(-on)
+        pcs_on = cs_prob(on)
         pts_cs = p_60 * pcs_on * pos.map(CS_PTS).to_numpy()
         full_conc = floor_half(conc)  # over 90
         pts_conc = floor_half(on) * p_60
@@ -4958,8 +4979,8 @@ def parts_at_real_minutes(pred: pd.DataFrame) -> pd.DataFrame:
     # clean sheet, goals conceded and DefCon count only his minutes on the pitch (the same rule as the forecast)
     on = g("conc90") * m / 90
     gkdef = pred["position"].isin(["GK", "DEF"]).to_numpy()
-    cs = on60 * np.exp(-on) * pred["position"].map(CS_PTS).to_numpy(float)
-    conc = -1.0 * gkdef * on60 * (on - (1 - np.exp(-2 * on)) / 2) / 2
+    cs = on60 * cs_prob(on) * pred["position"].map(CS_PTS).to_numpy(float)
+    conc = -1.0 * gkdef * on60 * conc_floor_half(on)
     thr = pred["position"].map(DEFCON_THRESHOLD).fillna(12).to_numpy(float)
     dc = DEFCON_PTS * (m > 0) * _nb_sf(thr, np.clip(g("dc90"), 1e-6, None) * np.clip(m, 0, 90) / 90, DC_SIZE or None) * (pred["position"] != "GK").to_numpy()
     return pd.DataFrame({
