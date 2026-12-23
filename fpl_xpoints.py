@@ -1124,8 +1124,8 @@ def manual_absences(target: pd.DataFrame, admin: dict) -> pd.DataFrame:
     return target
 
 
-# ---------------------------------------------------------------- substitutions for injury (FotMob)
-# FotMob's match events mark a substitution made because the player going off was hurt ("injuredPlayerOut"). Each
+# ---------------------------------------------------------------- substitutions for injury (Premier League match centre)
+# the Premier League match centre mark a substitution made because the player going off was hurt ("injuredPlayerOut"). Each
 # finished match is read once and kept in INJURY_SUBS (in the repo; the update workflow commits it).
 INJURY_SUBS = Path("injury_subs.json")
 TACTICAL: dict = {}  # (pid, gameweek) -> note: taken off for a defender just after a team-mate's red card
@@ -2428,7 +2428,7 @@ def mark_injuries(df: pd.DataFrame, log: list[dict], admin: dict | None = None, 
             before = df.index[season & (df["pid"] == r["pid"]) & (df["GW"] < r["startGw"])]
             if len(before):
                 last = df.loc[before].sort_values(["GW", "kickoff_time"]).index[-1]
-                # with FotMob's match events for that gameweek, only a substitution for injury counts (below)
+                # with the Premier League match centre for that gameweek, only a substitution for injury counts (below)
                 if int(df.at[last, "GW"]) not in (covered or set()) and 0 < float(df.at[last, "minutes"]) < 90:
                     df.at[last, "inj_skip"] = True
                     df.at[last, "inj_hurt"] = True
@@ -2492,7 +2492,7 @@ def mark_injuries(df: pd.DataFrame, log: list[dict], admin: dict | None = None, 
         rows = season & keys.isin(hurt)
         df.loc[rows, "inj_skip"] = True
         df.loc[rows, "inj_hurt"] = True
-        df.loc[rows, "inj_note"] = "Taken off injured after " + df.loc[rows, "minutes"].fillna(0).astype(int).astype(str) + " minutes (FotMob's match events)"
+        df.loc[rows, "inj_note"] = "Taken off injured after " + df.loc[rows, "minutes"].fillna(0).astype(int).astype(str) + " minutes (the Premier League match centre)"
     if TACTICAL:
         keys = pd.Series(list(zip(df["pid"], df["GW"].fillna(-1).astype(int))), index=df.index)
         for (pid, gw), txt in TACTICAL.items():
@@ -5496,6 +5496,22 @@ FIT_AFTER_FLAG_MIN = 90  # a full match outside the league after FPL's injury fl
 LOG_STARTED_GW = 9  # the injury log saw FPL's news from GW10 on; earlier absences were filled in afterwards
 
 
+NEWS_SNAPSHOTS = Path("archive/2026-27/fpl_news_deadlines.json.gz")  # FPL's flags just before each deadline (FPL-Elo-Insights' snapshots, tools/elo_news.py)
+NEWS_SNAPSHOT_TO_GW = int(os.environ.get("FPL_NEWS_SNAPSHOT_TO_GW", "10"))  # used up to here: the injury log saw FPL's news live from 11 Nov (GW11) on
+
+
+def snapshot_status(gw: int) -> dict | None:
+    """Every flagged player's FPL status, news and chance as they stood just before GW gw's deadline (the latest
+    FPL-Elo-Insights snapshot before it), or None where there is none."""
+    if gw > NEWS_SNAPSHOT_TO_GW or not NEWS_SNAPSHOTS.exists():
+        return None
+    snap = json.loads(gzip.open(NEWS_SNAPSHOTS, "rt", encoding="utf-8").read()).get(str(gw))
+    if not snap:
+        return None
+    return {pid: {"status": p["status"], "news": p["news"], "news_added": p["news_added"], "chance_of_playing_next_round": p["chance"]}
+            for pid, p in snap["players"].items() if p["status"] != "a"}
+
+
 def replay_status(gw: int, deadline: str | None) -> dict:
     """Each player's FPL flag just before GW gw's deadline, from the injury log (every FPL news change it saw, with
     its time). An absence the log rebuilt from missed matches, with no news seen by then, counts as injured with no
@@ -5503,8 +5519,9 @@ def replay_status(gw: int, deadline: str | None) -> dict:
     if not INJURY_LOG.exists():
         return {}
     code = {"Injury": "i", "Illness": "i", "Doubtful": "d", "Suspended": "s", "Unavailable": "u"}
-    out = {}
-    for e in json.loads(INJURY_LOG.read_text(encoding="utf-8")):
+    snap = snapshot_status(gw)
+    out = dict(snap or {})
+    for e in ([] if snap is not None else json.loads(INJURY_LOG.read_text(encoding="utf-8"))):
         if e.get("season") != CURRENT_SEASON or e.get("manual"):
             continue
         seen = [u for u in e.get("updates") or [] if deadline and u.get("at") and u["at"] <= deadline[:16] + "Z"]
@@ -5682,7 +5699,7 @@ def doubtful_minutes(target: pd.DataFrame, df: pd.DataFrame) -> pd.DataFrame:
     obs = df[~df["future"] & df["minutes"].notna()]
     for pid, cut in target.loc[target["flag_cut"].notna(), ["pid", "flag_cut"]].drop_duplicates("pid").itertuples(index=False):
         g = obs[obs["pid"] == pid]
-        # the match he got hurt in is left out only if FotMob shows him taken off injured (or, for a gameweek FotMob
+        # the match he got hurt in is left out only if the Premier League match centre shows him taken off injured (or, for a gameweek FotMob
         # does not cover, if he did not play the full 90)
         cov = g["fm_cov"].fillna(False).astype(bool) if "fm_cov" in g else pd.Series(False, index=g.index)
         hurt = g["inj_hurt"].fillna(False).astype(bool) if "inj_hurt" in g else pd.Series(False, index=g.index)
