@@ -3,7 +3,7 @@ import gzip, json, math, sys
 from collections import defaultdict
 import numpy as np
 own_path, g, data_path, tag = sys.argv[1], int(sys.argv[2]), sys.argv[3], sys.argv[4]
-sys.argv = ["x"]
+sys.argv = ["x"]; import os; sys.path.insert(0, os.getcwd())
 import fpl_xpoints as F
 own = json.load(gzip.open(own_path, "rt"))
 tot = sum(r["selected"] for p in own.values() for r in p["h"] if r["round"] == g) / 15
