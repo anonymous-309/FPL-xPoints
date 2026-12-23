@@ -1,26 +1,11 @@
 name: Data check
 on: workflow_dispatch
-permissions:
-  contents: write
 jobs:
   b:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-        with: {ref: main, path: m}
-      - uses: actions/checkout@v4
-        with: {path: p}
       - uses: actions/setup-python@v5
         with: {python-version: "3.13"}
-      - run: pip install numpy
-      - working-directory: m
-        run: |
-          python ../p/tools/ownpos_probe.py own
-          for g in $(seq 1 16); do gunzip -c archive/2026-27/replay/gw$g/data.json.gz > d$g.json; python ../p/tools/ownpos_probe.py rows own.json $g d$g.json; done > ../rows.txt
-          curl -sSL https://anonymous-309.github.io/FPL-xPoints/data.json -o live.json
-          python ../p/tools/bench_probe.py live.json 2026-27 16 > ../bench.txt
-          cp fhwc_log.json ../
-      - working-directory: p
-        run: |
-          cp ../rows.txt ../bench.txt ../fhwc_log.json .
-          git config user.name bot; git config user.email bot@x; git add rows.txt bench.txt fhwc_log.json; git commit -qm out; git push -qf origin HEAD:analysis-41
+      - run: pip install -r requirements.txt
+      - run: python tools/role_dump.py
