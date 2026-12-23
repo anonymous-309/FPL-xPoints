@@ -5,15 +5,32 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.13", cache: pip}
+      - run: pip install -r requirements.txt
+      - uses: actions/cache@v4
+        with: {path: "fpl_data/20*", key: fpl-history-v1}
+      - uses: actions/cache/restore@v4
+        with: {path: fpl_data/api_cache/fotmob, key: "fotmob-${{ github.run_id }}", restore-keys: fotmob-}
+      - run: python fpl_xpoints.py download
       - run: |
-          curl -sfL https://anonymous-309.github.io/FPL-xPoints/data.json -o d.json
+          PYTHONWARNINGS=ignore python fpl_xpoints.py site --out _s > s.log 2>&1 || { tail -30 s.log; exit 1; }
+          FPL_INJ_EXT=0 PYTHONWARNINGS=ignore python fpl_xpoints.py site --out _o > o.log 2>&1 || { tail -30 o.log; exit 1; }
           python3 - <<'PY'
           import json
-          d=json.load(open('d.json'))
-          print("past",d.get('pastGws')[-4:], d.get('generated') or d.get('updated'))
-          for x in d['players']:
-              if 'Pardo' in x['name']:
-                  print("P",x['name'],x['team'],x.get('status'),x.get('news'),x.get('minUsual'),x.get('minNote'))
-                  for k in ('pastMin','pastWhy','pastNote'): print(k,json.dumps(x.get(k) or {}, ensure_ascii=False))
-                  g=str(min(map(int,x['byGw']))); print("next",g,json.dumps({k:x['byGw'][g].get(k) for k in ('xmin','minNote','why','note')},ensure_ascii=False))
+          n=json.load(open('_s/data.json')); o=json.load(open('_o/data.json'))
+          om={p['id']:p for p in o['players']}
+          ch=[]
+          for x in n['players']:
+              y=om.get(x['id'])
+              if not y: continue
+              a=json.dumps(x.get('pastWhy')); b=json.dumps(y.get('pastWhy'))
+              if a!=b or abs((x.get('minUsual') or 0)-(y.get('minUsual') or 0))>0.5:
+                  g=str(min(map(int,x['byGw'])))
+                  newr={k:v for k,v in (x.get('pastWhy') or {}).items() if 'r' in v}
+                  ch.append((x['name'],x['team'],round(y.get('minUsual') or 0,1),round(x.get('minUsual') or 0,1),round(y['byGw'][g].get('xmin') or 0,1),round(x['byGw'][g].get('xmin') or 0,1),newr))
+          print("CHANGED",len(ch))
+          for c in ch: print("C",json.dumps(c,ensure_ascii=False))
+          for x in n['players']:
+              if 'Pardo' in x['name']: print("FP",json.dumps(x.get('pastNote'),ensure_ascii=False))
           PY

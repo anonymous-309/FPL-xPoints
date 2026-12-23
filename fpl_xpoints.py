@@ -2398,6 +2398,16 @@ def mark_injuries(df: pd.DataFrame, log: list[dict], admin: dict | None = None, 
     df["inj_note"] = ""  # what the absence was, for the reason shown on the Minutes page
     season = ~df["future"] & (df["season"] == CURRENT_SEASON) & df["minutes"].notna()
     manual_rows = set()  # matches inside an absence the admin set by hand: always left out
+    # every zero-minute match inside any logged absence, or out of the matchday squad: not part of "his usual minutes before it"
+    absent_rows = set()
+    if INJ_EXT:
+        for r0 in merged_injuries(log, admin or {"manual": [], "startOverrides": {}}):
+            if r0.get("season") != CURRENT_SEASON:
+                continue
+            e0 = r0["endGw"] if r0.get("manual") and r0.get("endGw") is not None else (r0["returnedGw"] - 1) if r0.get("returnedGw") else 99
+            absent_rows.update(df.index[season & (df["pid"] == r0["pid"]) & df["GW"].between(r0["startGw"], e0) & (df["minutes"] == 0)])
+        if "squad_out" in df:
+            absent_rows.update(df.index[season & df["squad_out"].fillna(False).astype(bool) & (df["minutes"] == 0)])
     for r in merged_injuries(log, admin or {"manual": [], "startOverrides": {}}):
         if r.get("season") != CURRENT_SEASON:
             continue
@@ -2430,7 +2440,7 @@ def mark_injuries(df: pd.DataFrame, log: list[dict], admin: dict | None = None, 
         # his usual minutes again the recovery is over.
         # An injury flagged as doubtful (FPL's 75% after a long injury) counts too, and he is back from his first
         # match played after missing at least one, even with the flag still on (João Pedro, Dec 2026).
-        typed_inj = str(r.get("type") or "Injury").lower().startswith("injur")
+        typed_inj = str(r.get("type") or "Injury").lower().startswith(("injur", "ill")) if INJ_EXT else str(r.get("type") or "Injury").lower().startswith("injur")
         is_inj = typed_inj or "injur" in str(r.get("news") or "").lower()
         ret_gw, extended = r.get("returnedGw"), False
         if INJ_EXT and not r.get("manual") and is_inj and not typed_inj:  # doubtful with injury news: back at his first match after 2+ missed
@@ -2454,7 +2464,8 @@ def mark_injuries(df: pd.DataFrame, log: list[dict], admin: dict | None = None, 
                 k0 = pd.to_datetime(post["kickoff_time"].iloc[0], utc=True)
                 out_days = (k0 - pd.to_datetime(missed, utc=True).min()).days if len(missed) else 7
                 pre = df.loc[mine & (pd.to_datetime(df["kickoff_time"], utc=True) < (pd.to_datetime(missed, utc=True).min() if len(missed) else k0))
-                             & ~df["inj_skip"] & ~df["yellow_ban"].fillna(False).astype(bool)].sort_values("kickoff_time")["minutes"].tail(len(MINUTE_WEIGHTS)).to_numpy(float)[::-1]
+                             & ~df["inj_skip"] & ~df["yellow_ban"].fillna(False).astype(bool)
+                             & ~(df.index.isin(absent_rows) if INJ_EXT else False)].sort_values("kickoff_time")["minutes"].tail(len(MINUTE_WEIGHTS)).to_numpy(float)[::-1]
                 w = np.array(MINUTE_WEIGHTS[:len(pre)], float)
                 usual_pre = float(np.dot(pre, w) / w.sum()) if len(pre) else 0.0
                 if extended and usual_pre < 60:  # only a regular starter's return (a backup's zeros are not an injury)
