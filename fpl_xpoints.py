@@ -1124,8 +1124,8 @@ def manual_absences(target: pd.DataFrame, admin: dict) -> pd.DataFrame:
     return target
 
 
-# ---------------------------------------------------------------- substitutions for injury (FotMob)
-# FotMob's match events mark a substitution made because the player going off was hurt ("injuredPlayerOut"). Each
+# ---------------------------------------------------------------- substitutions for injury (Premier League match centre)
+# the Premier League match centre mark a substitution made because the player going off was hurt ("injuredPlayerOut"). Each
 # finished match is read once and kept in INJURY_SUBS (in the repo; the update workflow commits it).
 INJURY_SUBS = Path("injury_subs.json")
 TACTICAL: dict = {}  # (pid, gameweek) -> note: taken off for a defender just after a team-mate's red card
@@ -2428,7 +2428,7 @@ def mark_injuries(df: pd.DataFrame, log: list[dict], admin: dict | None = None, 
             before = df.index[season & (df["pid"] == r["pid"]) & (df["GW"] < r["startGw"])]
             if len(before):
                 last = df.loc[before].sort_values(["GW", "kickoff_time"]).index[-1]
-                # with FotMob's match events for that gameweek, only a substitution for injury counts (below)
+                # with the Premier League match centre for that gameweek, only a substitution for injury counts (below)
                 if int(df.at[last, "GW"]) not in (covered or set()) and 0 < float(df.at[last, "minutes"]) < 90:
                     df.at[last, "inj_skip"] = True
                     df.at[last, "inj_hurt"] = True
@@ -2492,7 +2492,7 @@ def mark_injuries(df: pd.DataFrame, log: list[dict], admin: dict | None = None, 
         rows = season & keys.isin(hurt)
         df.loc[rows, "inj_skip"] = True
         df.loc[rows, "inj_hurt"] = True
-        df.loc[rows, "inj_note"] = "Taken off injured after " + df.loc[rows, "minutes"].fillna(0).astype(int).astype(str) + " minutes (FotMob's match events)"
+        df.loc[rows, "inj_note"] = "Taken off injured after " + df.loc[rows, "minutes"].fillna(0).astype(int).astype(str) + " minutes (the Premier League match centre)"
     if TACTICAL:
         keys = pd.Series(list(zip(df["pid"], df["GW"].fillna(-1).astype(int))), index=df.index)
         for (pid, gw), txt in TACTICAL.items():
@@ -5699,7 +5699,7 @@ def doubtful_minutes(target: pd.DataFrame, df: pd.DataFrame) -> pd.DataFrame:
     obs = df[~df["future"] & df["minutes"].notna()]
     for pid, cut in target.loc[target["flag_cut"].notna(), ["pid", "flag_cut"]].drop_duplicates("pid").itertuples(index=False):
         g = obs[obs["pid"] == pid]
-        # the match he got hurt in is left out only if FotMob shows him taken off injured (or, for a gameweek FotMob
+        # the match he got hurt in is left out only if the Premier League match centre shows him taken off injured (or, for a gameweek FotMob
         # does not cover, if he did not play the full 90)
         cov = g["fm_cov"].fillna(False).astype(bool) if "fm_cov" in g else pd.Series(False, index=g.index)
         hurt = g["inj_hurt"].fillna(False).astype(bool) if "inj_hurt" in g else pd.Series(False, index=g.index)
