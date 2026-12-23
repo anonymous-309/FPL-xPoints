@@ -1,17 +1,31 @@
 name: Data check
 on: workflow_dispatch
+permissions:
+  contents: write
 jobs:
   b:
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/checkout@v4
       - run: |
           curl -sSL -A "Mozilla/5.0" https://www.fplbench.com/ -o h.html
           python3 - <<'PY'
-          import re
+          import re, json
           s=open('h.html',encoding='utf-8').read()
           parts=re.findall(r'self\.__next_f\.push\(\[1,"(.*?)"\]\)',s,flags=re.S)
           t="".join(parts).encode().decode('unicode_escape',errors='ignore')
-          print("LEN",len(t))
-          for k in ("rmse","ndcg","freeHit","free_hit","fhPoints","gw16","\"gw\":16","gameweek\":16"):
-              i=t.find(k); print("KEY",k,i, t[max(0,i-300):i+500].replace("\n"," ") if i>=0 else "")
+          def arr(key):
+              i=t.find('"%s":['%key)
+              if i<0: return None
+              j=i+len(key)+3; depth=1; k=j
+              while depth and k<len(t):
+                  c=t[k]; depth+= c=='['; depth-= c==']'; k+=1
+              return json.loads(t[j-1:k])
+          out={"metrics":arr("metrics"),"providers":arr("providers")}
+          names=sorted({m["name"] for m in out["metrics"]}); print("NAMES",names)
+          keys=sorted(set(re.findall(r'"([a-z_]+)":\[\{',t))); print("ARRAYS",keys)
+          for k in keys:
+              if k not in out: out[k]=arr(k)
+          json.dump(out,open('fplbench_raw.json','w'))
           PY
+          git config user.name bot; git config user.email bot@x; git add fplbench_raw.json; git commit -qm raw; git push -qf origin HEAD:analysis-41
