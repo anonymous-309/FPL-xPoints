@@ -3716,12 +3716,14 @@ def _one(name: str, pool: list) -> int | None:
 # Past seasons whose matchday squads (FotMob line-ups, archive/fotmob) mark who was absent: a player of the club who
 # was in one of its squads earlier and in one later that season, but in neither the starters nor the substitutes of
 # this match, counts as out for it (reason not known: not an injury). Not used for the current season.
-SQUAD_ABSENT_SEASONS = tuple(x for x in os.environ.get("FPL_SQUAD_ABSENT", "2023-24,2024-25,2025-26").split(",") if x)
+# Dec 2026 (user's rule): injuries only from official sources (FPL's news and the admin's input), so matchday-squad
+# absences are no longer used for any season (FPL_SQUAD_ABSENT="2023-24,2024-25,2025-26" / FPL_SQUAD_NOW=1 bring them back)
+SQUAD_ABSENT_SEASONS = tuple(x for x in os.environ.get("FPL_SQUAD_ABSENT", "").split(",") if x)
 # Dec 2026 (user's rule): past seasons' absences only from the Premier League site's matchday squads (not in the
 # starting XI or on the bench: absent, left out of the minutes formula); FotMob's injury lists and Soccerway's injury
 # spells are no longer read (FPL_PAST_INJ=1 brings them back)
 PAST_INJ_RECORDS = os.environ.get("FPL_PAST_INJ", "0") != "0"
-SQUAD_ABSENT_NOW = os.environ.get("FPL_SQUAD_NOW", "1") != "0"  # this season too: out of the matchday squad = absent
+SQUAD_ABSENT_NOW = os.environ.get("FPL_SQUAD_NOW", "0") != "0"  # this season too: out of the matchday squad = absent
 SQUAD_NOW_MAX_GW = int(os.environ.get("FPL_SQUAD_NOW_MAX_GW", "9"))  # this season: only up to this gameweek (the injury log covers the rest)
 SQUAD_TO_END = os.environ.get("FPL_SQUAD_TO_END", "1") != "0"  # ... also after his last matchday squad so far
 
