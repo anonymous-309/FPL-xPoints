@@ -1,12 +1,39 @@
 name: Data check
 on: workflow_dispatch
 jobs:
+  r:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        w: ["0", "0.5", "1"]
+        h: ["1 2 3 4 5 6 7 8", "9 10 11 12 13 14 15 16"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.13", cache: pip}
+      - run: pip install -r requirements.txt
+      - uses: actions/cache/restore@v4
+        with: {path: fpl_data/20*, key: fpl-history-v1}
+      - uses: actions/cache/restore@v4
+        with:
+          path: fpl_data/api_cache/fotmob
+          key: fotmob-${{ github.run_id }}
+          restore-keys: fotmob-
+      - run: python fpl_xpoints.py download > dl.log 2>&1 || tail -30 dl.log
+      - run: |
+          export FPL_GK_W=${{ matrix.w }}
+          for g in ${{ matrix.h }}; do
+            rm -rf _rep; PYTHONWARNINGS=ignore python fpl_xpoints.py site --out _rep --as-of $g > rep.log 2>&1 || { tail -20 rep.log; continue; }
+            python tools/cs_probe.py tools/own.json.gz $g _rep/data.json w${{ matrix.w }} 2>&1 | tail -2
+          done
   bt:
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
-        k: ["0", "20", "10"]
+        w: ["0", "0.5", "1"]
+        s: ["2023-24 2024-25", "2023-24 2024-25 2025-26"]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -20,7 +47,7 @@ jobs:
           key: fotmob-${{ github.run_id }}
           restore-keys: fotmob-
       - run: |
-          export FPL_CONC_K=${{ matrix.k }}
+          export FPL_GK_W=${{ matrix.w }}
           python fpl_xpoints.py download >/dev/null 2>&1
-          FPL_ACC_GWS=6-33 python fpl_xpoints.py backtest --seasons 2023-24 2024-25 2025-26 > bt.txt 2>&1 || tail -5 bt.txt
-          grep -A16 'Owned group, RMSE each gameweek' bt.txt | grep -E '^Clean sheet at real|^Goals conceded at real|^At real minutes|^xPoints \(xMin\)' | sed "s/^/BT3 k${{ matrix.k }} /"
+          FPL_ACC_GWS=6-33 python fpl_xpoints.py backtest --seasons ${{ matrix.s }} > bt.txt 2>&1 || tail -20 bt.txt
+          grep -A16 'Owned group, RMSE each gameweek' bt.txt | grep -E '^Clean sheet at real|^Goals conceded at real|^At real minutes' | sed "s/^/BT w${{ matrix.w }} [${{ matrix.s }}] /"
