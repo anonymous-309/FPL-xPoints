@@ -16,7 +16,12 @@ jobs:
       - uses: actions/cache@v4
         with: {path: m/fpl_data/20*, key: fpl-history-v1}
       - uses: actions/cache/restore@v4
-        with: {path: "m/fpl_data/api_cache\nm/fotmob", key: api-${{ github.run_id }}, restore-keys: api-}
+        with:
+          path: |
+            m/fpl_data/api_cache
+            m/fotmob
+          key: api-${{ github.run_id }}
+          restore-keys: api-
       - working-directory: m
         run: |
           python fpl_xpoints.py download
