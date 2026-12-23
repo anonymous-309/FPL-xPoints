@@ -5,6 +5,13 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - run: |
-          curl -sSL -A "Mozilla/5.0" https://www.fplbench.com/ -o h.html; wc -c h.html; head -c 1500 h.html; echo
-          grep -oE '(src|href)="[^"]+"' h.html | head -40
-          grep -oE '"/[a-zA-Z0-9_/.-]*\.json[^"]*"|/api/[a-zA-Z0-9_/.?=-]*' h.html | sort -u | head -40
+          curl -sSL -A "Mozilla/5.0" https://www.fplbench.com/ -o h.html
+          python3 - <<'PY'
+          import re
+          s=open('h.html',encoding='utf-8').read()
+          parts=re.findall(r'self\.__next_f\.push\(\[1,"(.*?)"\]\)',s,flags=re.S)
+          t="".join(parts).encode().decode('unicode_escape',errors='ignore')
+          print("LEN",len(t))
+          for k in ("rmse","ndcg","freeHit","free_hit","fhPoints","gw16","\"gw\":16","gameweek\":16"):
+              i=t.find(k); print("KEY",k,i, t[max(0,i-300):i+500].replace("\n"," ") if i>=0 else "")
+          PY
