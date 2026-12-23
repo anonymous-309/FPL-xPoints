@@ -5496,6 +5496,22 @@ FIT_AFTER_FLAG_MIN = 90  # a full match outside the league after FPL's injury fl
 LOG_STARTED_GW = 9  # the injury log saw FPL's news from GW10 on; earlier absences were filled in afterwards
 
 
+NEWS_SNAPSHOTS = Path("archive/2026-27/fpl_news_deadlines.json.gz")  # FPL's flags just before each deadline (FPL-Elo-Insights' snapshots, tools/elo_news.py)
+NEWS_SNAPSHOT_TO_GW = int(os.environ.get("FPL_NEWS_SNAPSHOT_TO_GW", "10"))  # used up to here: the injury log saw FPL's news live from 11 Nov (GW11) on
+
+
+def snapshot_status(gw: int) -> dict | None:
+    """Every flagged player's FPL status, news and chance as they stood just before GW gw's deadline (the latest
+    FPL-Elo-Insights snapshot before it), or None where there is none."""
+    if gw > NEWS_SNAPSHOT_TO_GW or not NEWS_SNAPSHOTS.exists():
+        return None
+    snap = json.loads(gzip.open(NEWS_SNAPSHOTS, "rt", encoding="utf-8").read()).get(str(gw))
+    if not snap:
+        return None
+    return {pid: {"status": p["status"], "news": p["news"], "news_added": p["news_added"], "chance_of_playing_next_round": p["chance"]}
+            for pid, p in snap["players"].items() if p["status"] != "a"}
+
+
 def replay_status(gw: int, deadline: str | None) -> dict:
     """Each player's FPL flag just before GW gw's deadline, from the injury log (every FPL news change it saw, with
     its time). An absence the log rebuilt from missed matches, with no news seen by then, counts as injured with no
@@ -5503,8 +5519,9 @@ def replay_status(gw: int, deadline: str | None) -> dict:
     if not INJURY_LOG.exists():
         return {}
     code = {"Injury": "i", "Illness": "i", "Doubtful": "d", "Suspended": "s", "Unavailable": "u"}
-    out = {}
-    for e in json.loads(INJURY_LOG.read_text(encoding="utf-8")):
+    snap = snapshot_status(gw)
+    out = dict(snap or {})
+    for e in ([] if snap is not None else json.loads(INJURY_LOG.read_text(encoding="utf-8"))):
         if e.get("season") != CURRENT_SEASON or e.get("manual"):
             continue
         seen = [u for u in e.get("updates") or [] if deadline and u.get("at") and u["at"] <= deadline[:16] + "Z"]
