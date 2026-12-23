@@ -1,33 +1,11 @@
 name: Data check
 on: workflow_dispatch
 jobs:
-  r:
+  b:
     runs-on: ubuntu-latest
-    strategy:
-      fail-fast: false
-      matrix:
-        v: [A, B, C, D]
-        h: ["1 2 3 4 5 6 7 8", "9 10 11 12 13 14 15 16"]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
-        with: {python-version: "3.13", cache: pip}
+        with: {python-version: "3.13"}
       - run: pip install -r requirements.txt
-      - uses: actions/cache/restore@v4
-        with: {path: fpl_data/20*, key: fpl-history-v1}
-      - uses: actions/cache/restore@v4
-        with:
-          path: fpl_data/api_cache/fotmob
-          key: fotmob-${{ github.run_id }}
-          restore-keys: fotmob-
-      - run: python fpl_xpoints.py download > dl.log 2>&1 || tail -30 dl.log
-      - run: |
-          case "${{ matrix.v }}" in
-            B) export FPL_TEAM_HISTORY=38 FPL_HL_TEAM=12;;
-            C) export FPL_TEAM_ADJ_UNTIL=0;;
-            D) export FPL_TEAM_HISTORY=38 FPL_HL_TEAM=12 FPL_TEAM_ADJ_UNTIL=0;;
-          esac
-          for g in ${{ matrix.h }}; do
-            rm -rf _rep; PYTHONWARNINGS=ignore python fpl_xpoints.py site --out _rep --as-of $g > rep.log 2>&1 || { tail -20 rep.log; continue; }
-            python tools/am_probe.py tools/own.json.gz $g _rep/data.json ${{ matrix.v }} 2>&1 | grep '^AM\|Error\|error' | tail -3
-          done
+      - run: python tools/role_dump.py
