@@ -1,11 +1,51 @@
 name: Data check
 on: workflow_dispatch
 jobs:
-  b:
+  r:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        h: ["1 2 3 4", "5 6 7 8", "9 10 11 12", "13 14 15 16"]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
-        with: {python-version: "3.13"}
+        with: {python-version: "3.13", cache: pip}
       - run: pip install -r requirements.txt
-      - run: python tools/role_dump.py
+      - uses: actions/cache/restore@v4
+        with: {path: fpl_data/20*, key: fpl-history-v1}
+      - uses: actions/cache/restore@v4
+        with:
+          path: fpl_data/api_cache/fotmob
+          key: fotmob-${{ github.run_id }}
+          restore-keys: fotmob-
+      - run: python fpl_xpoints.py download > dl.log 2>&1 || tail -30 dl.log
+      - run: |
+          export FPL_TEAM_ADJ_ALL=0
+          for g in ${{ matrix.h }}; do
+            rm -rf _rep; PYTHONWARNINGS=ignore python fpl_xpoints.py site --out _rep --as-of $g > rep.log 2>&1 || { tail -20 rep.log; continue; }
+            python tools/am_probe.py tools/own.json.gz $g _rep/data.json E 2>&1 | grep '^AM\|Error' | tail -3
+          done
+  bt:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        s: ["2023-24 2024-25", "2024-25 2025-26"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.13", cache: pip}
+      - run: pip install -r requirements.txt
+      - uses: actions/cache/restore@v4
+        with: {path: fpl_data/20*, key: fpl-history-v1}
+      - uses: actions/cache/restore@v4
+        with:
+          path: fpl_data/api_cache/fotmob
+          key: fotmob-${{ github.run_id }}
+          restore-keys: fotmob-
+      - run: |
+          export FPL_TEAM_ADJ_ALL=0
+          python fpl_xpoints.py download >/dev/null 2>&1
+          FPL_ACC_GWS=6-33 python fpl_xpoints.py backtest --seasons ${{ matrix.s }} > bt.txt 2>&1 || tail -5 bt.txt
+          grep -A12 'Owned group, RMSE each gameweek' bt.txt | grep -E '^xPoints \(xMin\)|^At real minutes' | sed "s/^/BT E [${{ matrix.s }}] /"
