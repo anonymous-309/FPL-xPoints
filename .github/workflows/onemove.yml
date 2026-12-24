@@ -1,19 +1,12 @@
 name: Data check
 on: workflow_dispatch
-permissions:
-  contents: write
 jobs:
   b:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: |
-          curl -sSL https://anonymous-309.github.io/FPL-xPoints/data.json -o live.json
-          python3 - <<'PY'
-          import json
-          d=json.load(open('live.json')); g=str(d['gws'][0])
-          keys=('id','name','team','position','status','news','minUsual','pitch','places','pastMin','pastOpp','pastWhy','pastNote')
-          out={'gw':g,'players':[{k:p.get(k) for k in keys} | {'by':p['byGw'].get(g)} for p in d['players']]}
-          json.dump(out,open('live_start.json','w'))
-          PY
-          git config user.name bot; git config user.email bot@x; git add -f live_start.json; git commit -qm live; git push -qf origin HEAD:analysis-41
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: pip install -r requirements.txt
+      - run: python tools/role_dump.py
