@@ -12,7 +12,8 @@ jobs:
           python3 - <<'PY'
           import json
           d=json.load(open('live.json')); g=str(d['gws'][0])
-          out={'gw':g,'players':[{k:p.get(k) for k in ('id','name','team','position','status','news','minUsual','pitch','places')} | {'by':p['byGw'].get(g)} for p in d['players']]}
+          keys=('id','name','team','position','status','news','minUsual','pitch','places','pastMin','pastOpp','pastWhy','pastNote')
+          out={'gw':g,'players':[{k:p.get(k) for k in keys} | {'by':p['byGw'].get(g)} for p in d['players']]}
           json.dump(out,open('live_start.json','w'))
           PY
           git config user.name bot; git config user.email bot@x; git add -f live_start.json; git commit -qm live; git push -qf origin HEAD:analysis-41
