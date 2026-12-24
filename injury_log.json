@@ -5121,7 +5121,7 @@
   "startFrom": "matches",
   "firstSeen": "2026-12-21T11:08Z",
   "status": "back",
-  "returnedGw": 17,
+  "returnedGw": 15,
   "updates": [
    {
     "gw": 17,
@@ -6300,7 +6300,7 @@
   "startFrom": "matches",
   "firstSeen": "2026-11-29T15:08Z",
   "status": "back",
-  "returnedGw": 14,
+  "returnedGw": 12,
   "updates": [
    {
     "gw": 13,
@@ -6873,7 +6873,7 @@
   "startFrom": "matches",
   "firstSeen": "2026-11-27T09:45Z",
   "status": "back",
-  "returnedGw": 12,
+  "returnedGw": 11,
   "updates": [
    {
     "gw": 12,
@@ -7230,7 +7230,7 @@
   "startFrom": "matches",
   "firstSeen": "2026-12-14T01:40Z",
   "status": "back",
-  "returnedGw": 17,
+  "returnedGw": 11,
   "updates": [
    {
     "gw": 16,
@@ -8297,7 +8297,7 @@
   "startFrom": "matches",
   "firstSeen": "2026-11-19T16:24Z",
   "status": "back",
-  "returnedGw": 12,
+  "returnedGw": 10,
   "updates": [
    {
     "gw": 11,
@@ -8391,7 +8391,7 @@
   "startFrom": "matches",
   "firstSeen": "2026-11-19T20:36Z",
   "status": "back",
-  "returnedGw": 13,
+  "returnedGw": 10,
   "updates": [
    {
     "gw": 11,
@@ -8712,7 +8712,7 @@
   "startFrom": "matches",
   "firstSeen": "2026-11-21T18:25Z",
   "status": "back",
-  "returnedGw": 13,
+  "returnedGw": 9,
   "updates": [
    {
     "gw": 12,
@@ -8855,7 +8855,7 @@
   "startFrom": "news",
   "firstSeen": "2026-10-23T12:45Z",
   "status": "back",
-  "returnedGw": 12,
+  "returnedGw": 9,
   "updates": [
    {
     "gw": 8,
@@ -9087,7 +9087,7 @@
   "startFrom": "matches",
   "firstSeen": "2026-12-06T10:51Z",
   "status": "back",
-  "returnedGw": 15,
+  "returnedGw": 9,
   "updates": [
    {
     "gw": 15,
@@ -9977,7 +9977,7 @@
   "startFrom": "matches",
   "firstSeen": "2026-11-26T21:25Z",
   "status": "back",
-  "returnedGw": 13,
+  "returnedGw": 8,
   "updates": [
    {
     "gw": 12,
@@ -10201,7 +10201,7 @@
   "startFrom": "matches",
   "firstSeen": "2026-11-20T12:45Z",
   "status": "back",
-  "returnedGw": 17,
+  "returnedGw": 8,
   "updates": [
    {
     "gw": 11,
@@ -10394,7 +10394,7 @@
   "startFrom": "matches",
   "firstSeen": "2026-11-27T13:52Z",
   "status": "back",
-  "returnedGw": 15,
+  "returnedGw": 7,
   "updates": [
    {
     "gw": 12,
@@ -10457,7 +10457,7 @@
   "startFrom": "news",
   "firstSeen": "2026-10-10T02:35Z",
   "status": "back",
-  "returnedGw": 8,
+  "returnedGw": 7,
   "updates": [
    {
     "gw": 6,
@@ -10521,7 +10521,7 @@
   "startFrom": "matches",
   "firstSeen": "2026-11-11T03:52Z",
   "status": "back",
-  "returnedGw": 11,
+  "returnedGw": 7,
   "updates": [
    {
     "gw": 11,
@@ -10707,7 +10707,7 @@
   "startFrom": "matches",
   "firstSeen": "2026-10-17T01:26Z",
   "status": "back",
-  "returnedGw": 10,
+  "returnedGw": 8,
   "updates": [
    {
     "gw": 7,
@@ -11163,7 +11163,7 @@
   "startFrom": "matches",
   "firstSeen": "2026-11-27T17:32Z",
   "status": "back",
-  "returnedGw": 16,
+  "returnedGw": 7,
   "updates": [
    {
     "gw": 12,
@@ -11752,7 +11752,7 @@
   "startFrom": "matches",
   "firstSeen": "2026-10-17T01:26Z",
   "status": "back",
-  "returnedGw": 13,
+  "returnedGw": 8,
   "updates": [
    {
     "gw": 7,
@@ -12268,7 +12268,7 @@
   "startFrom": "news",
   "firstSeen": "2026-09-12T11:41Z",
   "status": "back",
-  "returnedGw": 10,
+  "returnedGw": 8,
   "updates": [
    {
     "gw": 4,
@@ -12792,7 +12792,7 @@
   "startFrom": "news",
   "firstSeen": "2026-09-12T11:41Z",
   "status": "back",
-  "returnedGw": 6,
+  "returnedGw": 5,
   "updates": [
    {
     "gw": 4,
@@ -14172,7 +14172,7 @@
   "startFrom": "news",
   "firstSeen": "2026-08-21T15:58Z",
   "status": "back",
-  "returnedGw": 5,
+  "returnedGw": 2,
   "updates": [
    {
     "gw": 1,
@@ -14309,7 +14309,7 @@
   "startFrom": "matches",
   "firstSeen": "2026-11-20T17:05Z",
   "status": "back",
-  "returnedGw": 12,
+  "returnedGw": 2,
   "updates": [
    {
     "gw": 11,
@@ -14340,7 +14340,7 @@
   "startFrom": "matches",
   "firstSeen": "2026-11-11T03:52Z",
   "status": "back",
-  "returnedGw": 13,
+  "returnedGw": 2,
   "updates": [
    {
     "gw": 11,
@@ -14421,7 +14421,7 @@
   "startFrom": "news",
   "firstSeen": "2026-08-21T15:58Z",
   "status": "back",
-  "returnedGw": 11,
+  "returnedGw": 7,
   "updates": [
    {
     "gw": 1,
@@ -14494,7 +14494,7 @@
   "startFrom": "matches",
   "firstSeen": "2026-09-12T11:41Z",
   "status": "back",
-  "returnedGw": 10,
+  "returnedGw": 9,
   "updates": [
    {
     "gw": 4,
@@ -14553,7 +14553,7 @@
   "startFrom": "matches",
   "firstSeen": "2026-08-28T07:01Z",
   "status": "back",
-  "returnedGw": 4,
+  "returnedGw": 3,
   "updates": [
    {
     "gw": 2,
@@ -14649,7 +14649,7 @@
   "startFrom": "news",
   "firstSeen": "2026-08-21T15:58Z",
   "status": "back",
-  "returnedGw": 5,
+  "returnedGw": 3,
   "updates": [
    {
     "gw": 1,
@@ -14681,7 +14681,7 @@
   "startFrom": "matches",
   "firstSeen": "2026-11-11T03:52Z",
   "status": "back",
-  "returnedGw": 14,
+  "returnedGw": 2,
   "updates": [
    {
     "gw": 11,
@@ -14794,7 +14794,7 @@
   "startFrom": "news",
   "firstSeen": "2026-08-21T15:58Z",
   "status": "back",
-  "returnedGw": 6,
+  "returnedGw": 5,
   "updates": [
    {
     "gw": 1,
@@ -14826,7 +14826,7 @@
   "startFrom": "news",
   "firstSeen": "2026-08-21T15:58Z",
   "status": "back",
-  "returnedGw": 10,
+  "returnedGw": 6,
   "updates": [
    {
     "gw": 1,
@@ -15198,7 +15198,7 @@
   "startFrom": "matches",
   "firstSeen": "2026-11-11T03:52Z",
   "status": "back",
-  "returnedGw": 14,
+  "returnedGw": 2,
   "updates": [
    {
     "gw": 11,
@@ -15566,7 +15566,7 @@
   "startFrom": "news",
   "firstSeen": "2026-08-21T15:58Z",
   "status": "back",
-  "returnedGw": 7,
+  "returnedGw": 4,
   "updates": [
    {
     "gw": 1,
@@ -15714,7 +15714,7 @@
   "startFrom": "news",
   "firstSeen": "2026-08-21T15:58Z",
   "status": "back",
-  "returnedGw": 10,
+  "returnedGw": 9,
   "updates": [
    {
     "gw": 1,
@@ -15778,7 +15778,7 @@
   "startFrom": "news",
   "firstSeen": "2026-08-21T15:58Z",
   "status": "back",
-  "returnedGw": 5,
+  "returnedGw": 4,
   "updates": [
    {
     "gw": 1,
@@ -16015,7 +16015,7 @@
   "startFrom": "news",
   "firstSeen": "2026-08-21T15:58Z",
   "status": "back",
-  "returnedGw": 13,
+  "returnedGw": 10,
   "updates": [
    {
     "gw": 1,
@@ -16079,7 +16079,7 @@
   "startFrom": "news",
   "firstSeen": "2026-08-21T15:58Z",
   "status": "back",
-  "returnedGw": 6,
+  "returnedGw": 3,
   "updates": [
    {
     "gw": 1,
@@ -16216,7 +16216,7 @@
   "startFrom": "news",
   "firstSeen": "2026-08-21T15:58Z",
   "status": "back",
-  "returnedGw": 3,
+  "returnedGw": 2,
   "updates": [
    {
     "gw": 1,
@@ -16248,7 +16248,7 @@
   "startFrom": "news",
   "firstSeen": "2026-08-21T15:58Z",
   "status": "back",
-  "returnedGw": 9,
+  "returnedGw": 3,
   "updates": [
    {
     "gw": 1,
