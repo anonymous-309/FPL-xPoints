@@ -44,7 +44,8 @@ for g in range(1, LAST + 1):
                 rec["updates"].append({"gw": g, "at": at, **now})
             rec.update(now, lastSeen=at)
         elif rec is not None:
-            back = next((gw for gw, mm in mins.get(pid, []) if gw >= rec["startGw"] and mm > 0), g)
+            # back from his first match with minutes or the first deadline with no flag, whichever comes first
+            back = min(next((gw for gw, mm in mins.get(pid, []) if gw >= rec["startGw"] and mm > 0), g), g)
             rec.update(status="back" if st == "a" else "left", returnedGw=back, closedAt=at)
             del open_[pid]
 # still flagged at GW10's deadline: the live log took them over if it has them from GW11 on; else closed at their next match

@@ -1066,7 +1066,9 @@ def update_injury_log(df: pd.DataFrame, first: int, path: Path = INJURY_LOG, now
                 changed += 1
             rec.update(now_state, team=r.team_short, lastSeen=now)
         elif rec is not None:
-            back_gw = next((gw for gw, mins in matches.get(r.pid, []) if gw >= rec["startGw"] and mins > 0), first)
+            # back from his first match with minutes or the first deadline with no flag, whichever comes first: a bench
+            # match once the flag is gone says how the coach sees him (Saliba GW11-12), so it is not part of the absence
+            back_gw = min(next((gw for gw, mins in matches.get(r.pid, []) if gw >= rec["startGw"] and mins > 0), first), first)
             rec.update(status="back" if status == "a" else "left", returnedGw=back_gw, closedAt=now)
             closed += 1
     # players with no upcoming fixture left in the data (left the league): close what is open
