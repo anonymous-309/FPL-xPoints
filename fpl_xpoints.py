@@ -5394,7 +5394,8 @@ NPXG_PEN = PEN_XG  # Opta's xG of a penalty (0.79), for non-penalty xG
 # counts as recovery time and a busy Christmas puts more matches inside it.
 RETURN_RULES = [(14, 0.80, 1.0, 1.0),    # out under 2 weeks: 80% in the first match back, then full
                 (28, 0.55, 0.90, 1.0),   # 2-4 weeks: 55%, 90% for 14 days, then full
-                (None, 0.40, 0.70, 0.85)]  # 4 weeks or more: 40%, 70% for 14 days, 85% to day 28, then full
+                (None, 0.40, 0.70, 1.0)]  # 4 weeks or more: 40%, 70% for 14 days, then full (the 85% to day 28 dropped, Dec 2026)
+RECOVERY_DAYS = 14  # the recovery is over 14 days after his first match back: later matches count in xMin as usual
 LONG_TERM_DAYS = 28  # from this long out, the slow ramp
 
 
@@ -5408,9 +5409,9 @@ def return_rule(days_out: float | None) -> tuple[float, float, float]:
 
 
 def return_window(days_out: float | None) -> int:
-    """Days after the first match back that still count as recovery (0: the first match only)."""
+    """Days after the first match back that still count as recovery (0: the first match only), at most RECOVERY_DAYS."""
     first, d14, d28 = return_rule(days_out)
-    return 28 if d28 < 1 else 14 if d14 < 1 else 0
+    return min(RECOVERY_DAYS, 28 if d28 < 1 else 14 if d14 < 1 else 0)
 
 
 def return_share(days_out: float | None, since: float, first_match: bool) -> float:
