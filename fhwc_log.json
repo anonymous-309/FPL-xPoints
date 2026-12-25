@@ -4262,43 +4262,46 @@
 "xi": [
 "c432720",
 "c465730",
-"c463981",
 "c483067",
+"c463981",
 "c222531",
-"c201658",
-"c201666",
 "c60307",
+"c201666",
+"c201658",
 "c223094",
-"c219168",
-"c586309"
+"c586309",
+"c219168"
 ],
 "bench": [
 "c433969",
+"c461102",
 "c480457",
-"c467779",
-"c461102"
+"c467779"
 ],
 "cap": "c223094",
-"vice": "c219168",
-"xpts": 57.29,
+"vice": "c465730",
+"xpts": 56.3,
 "xptsXi": 55.89,
 "xp": {
-"c432720": 3.47,
-"c433969": 3.33,
-"c465730": 4.51,
-"c463981": 4.32,
-"c483067": 4.26,
-"c467779": 3.8,
-"c461102": 3.71,
-"c201658": 4.59,
-"c222531": 4.59,
-"c201666": 4.29,
-"c60307": 4.22,
-"c480457": 4.07,
-"c223094": 5.85,
-"c219168": 5.23,
+"c432720": 3.46,
+"c433969": 3.3,
+"c465730": 4.85,
+"c463981": 4.3,
+"c483067": 4.33,
+"c467779": 1.68,
+"c461102": 3.55,
+"c201658": 3.59,
+"c222531": 4.6,
+"c201666": 4.46,
+"c60307": 4.55,
+"c480457": 3.18,
+"c223094": 5.88,
+"c219168": 4.49,
 "c586309": 4.73
-}
+},
+"xptsPlan": 57.29,
+"picked": "2026-12-25T05:46+00:00",
+"locked": false
 }
 ]
 },
@@ -4683,40 +4686,43 @@
 "c483067",
 "c463981",
 "c222531",
-"c201666",
-"c480457",
 "c60307",
+"c201666",
+"c514254",
 "c223094",
-"c219168",
-"c177815"
+"c177815",
+"c219168"
 ],
 "bench": [
 "c457569",
 "c522047",
 "c461102",
-"c514254"
+"c480457"
 ],
 "cap": "c223094",
-"vice": "c219168",
-"xpts": 57.11,
+"vice": "c465730",
+"xpts": 57.12,
 "xptsXi": 55.72,
 "xp": {
-"c154561": 3.83,
-"c457569": 3.31,
-"c465730": 4.51,
-"c483067": 4.4,
-"c463981": 4.4,
-"c522047": 4.01,
-"c461102": 3.75,
+"c154561": 3.71,
+"c457569": 3.25,
+"c465730": 4.85,
+"c483067": 4.33,
+"c463981": 4.3,
+"c522047": 3.97,
+"c461102": 3.55,
 "c201666": 4.46,
-"c222531": 4.71,
-"c60307": 4.24,
-"c480457": 4.28,
-"c514254": 3.77,
-"c223094": 5.81,
-"c219168": 5.12,
-"c177815": 4.16
-}
+"c222531": 4.6,
+"c60307": 4.55,
+"c480457": 3.18,
+"c514254": 4.2,
+"c223094": 5.88,
+"c219168": 4.49,
+"c177815": 4.5
+},
+"xptsPlan": 57.11,
+"picked": "2026-12-25T05:46+00:00",
+"locked": false
 },
 {
 "gw": 18,
@@ -7792,13 +7798,13 @@
 "gw": 17,
 "xi": [
 "c154561",
-"c226597",
 "c465730",
+"c226597",
 "c483067",
 "c424876",
 "c222531",
-"c201666",
 "c60307",
+"c201666",
 "c223094",
 "c502500",
 "c586309"
@@ -7806,30 +7812,33 @@
 "bench": [
 "c457569",
 "c696104",
-"c487676",
-"c167512"
+"c167512",
+"c487676"
 ],
 "cap": "c223094",
 "vice": "c502500",
-"xpts": 58.82,
+"xpts": 59.07,
 "xptsXi": 57.53,
 "xp": {
-"c154561": 3.8,
-"c457569": 3.3,
-"c465730": 4.6,
-"c226597": 4.79,
-"c483067": 4.3,
-"c487676": 3.56,
-"c167512": 3.33,
-"c424876": 4.75,
-"c60307": 4.28,
-"c222531": 4.66,
-"c201666": 4.5,
-"c696104": 3.73,
-"c223094": 5.77,
-"c502500": 5.42,
-"c586309": 4.88
-}
+"c154561": 3.71,
+"c457569": 3.25,
+"c465730": 4.85,
+"c226597": 4.6,
+"c483067": 4.33,
+"c487676": 3.53,
+"c167512": 3.56,
+"c424876": 4.81,
+"c60307": 4.55,
+"c222531": 4.6,
+"c201666": 4.46,
+"c696104": 3.91,
+"c223094": 5.88,
+"c502500": 5.33,
+"c586309": 4.73
+},
+"xptsPlan": 58.82,
+"picked": "2026-12-25T05:46+00:00",
+"locked": false
 },
 {
 "gw": 18,
@@ -8130,44 +8139,47 @@
 "gw": 17,
 "xi": [
 "c432720",
-"c226597",
 "c465730",
+"c226597",
 "c483067",
 "c424876",
 "c222531",
 "c60307",
 "c503139",
+"c514254",
 "c223094",
-"c475168",
 "c586309"
 ],
 "bench": [
 "c80201",
-"c514254",
 "c522047",
-"c167512"
+"c167512",
+"c475168"
 ],
 "cap": "c223094",
-"vice": "c475168",
-"xpts": 58.65,
+"vice": "c465730",
+"xpts": 57.59,
 "xptsXi": 57.26,
 "xp": {
-"c432720": 3.45,
-"c80201": 3.11,
-"c465730": 4.6,
-"c226597": 4.71,
-"c522047": 3.99,
-"c483067": 4.26,
-"c167512": 3.54,
-"c424876": 4.99,
-"c222531": 4.67,
-"c60307": 4.42,
-"c503139": 4.36,
-"c514254": 4.03,
-"c223094": 5.81,
-"c475168": 5.53,
-"c586309": 4.65
-}
+"c432720": 3.46,
+"c80201": 3.03,
+"c465730": 4.85,
+"c226597": 4.6,
+"c522047": 3.97,
+"c483067": 4.33,
+"c167512": 3.56,
+"c424876": 4.81,
+"c222531": 4.6,
+"c60307": 4.55,
+"c503139": 4.34,
+"c514254": 4.2,
+"c223094": 5.88,
+"c475168": 3.89,
+"c586309": 4.73
+},
+"xptsPlan": 58.65,
+"picked": "2026-12-25T05:46+00:00",
+"locked": false
 },
 {
 "gw": 18,
@@ -8305,7 +8317,7 @@
 },
 "17": {
 "gw": 17,
-"saved": "2026-12-24T18:28+00:00",
+"saved": "2026-12-25T05:46+00:00",
 "deadline": "2026-12-26T11:00:00Z",
 "fh": {
 "squad": [
@@ -8433,7 +8445,7 @@
 "c586309": 4.73
 },
 "xptsPlan": 57.49,
-"picked": "2026-12-24T18:28+00:00",
+"picked": "2026-12-25T05:46+00:00",
 "locked": false
 },
 {
@@ -8476,7 +8488,7 @@
 "c222683": 4.45,
 "c223094": 6.03,
 "c177815": 4.76,
-"c586309": 4.24
+"c586309": 4.23
 }
 },
 {
@@ -9374,7 +9386,7 @@
 "name": "Konsa",
 "team": "ARS",
 "pos": "DEF",
-"price": 4.6
+"price": 4.5
 },
 "c204480": {
 "name": "Rice",
@@ -10376,7 +10388,7 @@
 "name": "Dowell",
 "team": "HUL",
 "pos": "MID",
-"price": 4.3
+"price": 4.2
 },
 "c171287": {
 "name": "Gomez",
@@ -11852,7 +11864,7 @@
 "name": "Tonali",
 "team": "TOT",
 "pos": "MID",
-"price": 5.2
+"price": 5.1
 },
 "c436893": {
 "name": "J.Araujo",
@@ -12093,642 +12105,6 @@
 "team": "TOT",
 "pos": "GK",
 "price": 3.8
-},
-"c200641": {
-"name": "Nelson",
-"team": "ARS",
-"pos": "MID",
-"price": 5.5
-},
-"c205651": {
-"name": "G.Jesus",
-"team": "ARS",
-"pos": "FWD",
-"price": 5.9
-},
-"c436761": {
-"name": "Kitching",
-"team": "COV",
-"pos": "DEF",
-"price": 4.0
-},
-"c438098": {
-"name": "Fábio Vieira",
-"team": "ARS",
-"pos": "MID",
-"price": 5.5
-},
-"c444145": {
-"name": "Martinelli",
-"team": "ARS",
-"pos": "MID",
-"price": 6.3
-},
-"c484389": {
-"name": "Dovin",
-"team": "COV",
-"pos": "GK",
-"price": 4.0
-},
-"c492498": {
-"name": "Borges Rodrigues",
-"team": "COV",
-"pos": "MID",
-"price": 4.5
-},
-"c499175": {
-"name": "Nwaneri",
-"team": "ARS",
-"pos": "MID",
-"price": 5.4
-},
-"c577411": {
-"name": "Brau",
-"team": "COV",
-"pos": "DEF",
-"price": 4.0
-},
-"c629397": {
-"name": "Andrews",
-"team": "COV",
-"pos": "MID",
-"price": 4.5
-},
-"c212319": {
-"name": "Richarlison",
-"team": "TOT",
-"pos": "FWD",
-"price": 5.9
-},
-"c482442": {
-"name": "P.M.Sarr",
-"team": "TOT",
-"pos": "MID",
-"price": 4.9
-},
-"c490145": {
-"name": "Scarlett",
-"team": "TOT",
-"pos": "FWD",
-"price": 4.5
-},
-"c499721": {
-"name": "Moore",
-"team": "TOT",
-"pos": "MID",
-"price": 5.0
-},
-"c616221": {
-"name": "Souza",
-"team": "TOT",
-"pos": "DEF",
-"price": 4.0
-},
-"c218364": {
-"name": "Sosa",
-"team": "CRY",
-"pos": "DEF",
-"price": 4.5
-},
-"c243571": {
-"name": "Patterson",
-"team": "EVE",
-"pos": "DEF",
-"price": 4.5
-},
-"c450542": {
-"name": "J.Rak-Sakyi",
-"team": "CRY",
-"pos": "MID",
-"price": 4.9
-},
-"c486385": {
-"name": "Beto",
-"team": "EVE",
-"pos": "FWD",
-"price": 5.4
-},
-"c489706": {
-"name": "Devenny",
-"team": "CRY",
-"pos": "MID",
-"price": 5.0
-},
-"c499300": {
-"name": "Aznou",
-"team": "EVE",
-"pos": "DEF",
-"price": 4.0
-},
-"c536694": {
-"name": "M.França",
-"team": "CRY",
-"pos": "MID",
-"price": 4.9
-},
-"c606921": {
-"name": "Esse",
-"team": "CRY",
-"pos": "MID",
-"price": 5.0
-},
-"c213292": {
-"name": "Akintola",
-"team": "HUL",
-"pos": "MID",
-"price": 5.0
-},
-"c232905": {
-"name": "Millar",
-"team": "HUL",
-"pos": "MID",
-"price": 5.0
-},
-"c433590": {
-"name": "Drameh",
-"team": "HUL",
-"pos": "DEF",
-"price": 4.0
-},
-"c449428": {
-"name": "Jacob",
-"team": "HUL",
-"pos": "DEF",
-"price": 4.0
-},
-"c490881": {
-"name": "Collyer",
-"team": "MUN",
-"pos": "MID",
-"price": 5.0
-},
-"c596047": {
-"name": "Obi",
-"team": "MUN",
-"pos": "FWD",
-"price": 4.5
-},
-"c222018": {
-"name": "Johnson",
-"team": "IPS",
-"pos": "DEF",
-"price": 4.0
-},
-"c229164": {
-"name": "Ogbene",
-"team": "IPS",
-"pos": "MID",
-"price": 4.9
-},
-"c462387": {
-"name": "Al-Hamadi",
-"team": "IPS",
-"pos": "FWD",
-"price": 5.0
-},
-"c519634": {
-"name": "Seelt",
-"team": "SUN",
-"pos": "DEF",
-"price": 4.5
-},
-"c524180": {
-"name": "Humphreys",
-"team": "IPS",
-"pos": "MID",
-"price": 4.5
-},
-"c535818": {
-"name": "Adingra",
-"team": "SUN",
-"pos": "MID",
-"price": 4.9
-},
-"c546600": {
-"name": "Van Oevelen",
-"team": "IPS",
-"pos": "GK",
-"price": 4.5
-},
-"c201595": {
-"name": "Perri",
-"team": "LEE",
-"pos": "GK",
-"price": 4.5
-},
-"c476887": {
-"name": "Bakwa",
-"team": "NFO",
-"pos": "MID",
-"price": 5.5
-},
-"c485047": {
-"name": "Morato",
-"team": "NFO",
-"pos": "DEF",
-"price": 5.0
-},
-"c492859": {
-"name": "Gnonto",
-"team": "LEE",
-"pos": "MID",
-"price": 5.0
-},
-"c503301": {
-"name": "Hutchinson",
-"team": "NFO",
-"pos": "MID",
-"price": 5.4
-},
-"c538638": {
-"name": "Bindon",
-"team": "NFO",
-"pos": "DEF",
-"price": 4.0
-},
-"c549067": {
-"name": "Abbott",
-"team": "NFO",
-"pos": "DEF",
-"price": 4.0
-},
-"c178301": {
-"name": "Watkins",
-"team": "AVL",
-"pos": "FWD",
-"price": 7.8
-},
-"c215711": {
-"name": "Bailey",
-"team": "AVL",
-"pos": "MID",
-"price": 5.4
-},
-"c223434": {
-"name": "Igor",
-"team": "BHA",
-"pos": "DEF",
-"price": 4.5
-},
-"c519324": {
-"name": "Cozier-Duberry",
-"team": "BHA",
-"pos": "MID",
-"price": 5.0
-},
-"c571380": {
-"name": "Lynch",
-"team": "AVL",
-"pos": "MID",
-"price": 4.5
-},
-"c606798": {
-"name": "A.García",
-"team": "AVL",
-"pos": "DEF",
-"price": 4.0
-},
-"c444172": {
-"name": "Dennis",
-"team": "BOU",
-"pos": "GK",
-"price": 4.0
-},
-"c575204": {
-"name": "Echeverri",
-"team": "MCI",
-"pos": "MID",
-"price": 4.9
-},
-"c590039": {
-"name": "Mukasa",
-"team": "MCI",
-"pos": "MID",
-"price": 4.5
-},
-"c649208": {
-"name": "Monga",
-"team": "MCI",
-"pos": "MID",
-"price": 4.9
-},
-"c206915": {
-"name": "C.Jones",
-"team": "LIV",
-"pos": "MID",
-"price": 5.5
-},
-"c444884": {
-"name": "Elliott",
-"team": "LIV",
-"pos": "MID",
-"price": 5.4
-},
-"c470313": {
-"name": "Woltemade",
-"team": "NEW",
-"pos": "FWD",
-"price": 5.9
-},
-"c489580": {
-"name": "Ramsay",
-"team": "LIV",
-"pos": "DEF",
-"price": 4.0
-},
-"c535928": {
-"name": "Bajcetic",
-"team": "LIV",
-"pos": "MID",
-"price": 5.0
-},
-"c553746": {
-"name": "Shahar",
-"team": "NEW",
-"pos": "DEF",
-"price": 4.0
-},
-"c599303": {
-"name": "Neave",
-"team": "NEW",
-"pos": "FWD",
-"price": 4.5
-},
-"c215059": {
-"name": "Sánchez",
-"team": "CHE",
-"pos": "GK",
-"price": 4.9
-},
-"c242880": {
-"name": "B.Badiashile",
-"team": "CHE",
-"pos": "DEF",
-"price": 4.5
-},
-"c491007": {
-"name": "D.Essugo",
-"team": "CHE",
-"pos": "MID",
-"price": 4.5
-},
-"c499309": {
-"name": "Marc Guiu",
-"team": "CHE",
-"pos": "FWD",
-"price": 5.0
-},
-"c505079": {
-"name": "McNally",
-"team": "FUL",
-"pos": "GK",
-"price": 4.0
-},
-"c547686": {
-"name": "De Fougerolles",
-"team": "FUL",
-"pos": "DEF",
-"price": 4.0
-},
-"c574458": {
-"name": "M.Sarr",
-"team": "CHE",
-"pos": "DEF",
-"price": 4.5
-},
-"c101188": {
-"name": "Digne",
-"team": "AVL",
-"pos": "DEF",
-"price": 4.5
-},
-"c105717": {
-"name": "Masuaku",
-"team": "SUN",
-"pos": "DEF",
-"price": 4.0
-},
-"c232571": {
-"name": "Patterson",
-"team": "SUN",
-"pos": "GK",
-"price": 4.0
-},
-"c469247": {
-"name": "Iling Jr",
-"team": "AVL",
-"pos": "MID",
-"price": 5.0
-},
-"c477547": {
-"name": "Hjelde",
-"team": "SUN",
-"pos": "DEF",
-"price": 4.0
-},
-"c578545": {
-"name": "Nedeljkovic",
-"team": "AVL",
-"pos": "DEF",
-"price": 4.0
-},
-"c168636": {
-"name": "Enes Ünal",
-"team": "BOU",
-"pos": "FWD",
-"price": 5.5
-},
-"c180736": {
-"name": "Chalobah",
-"team": "CHE",
-"pos": "DEF",
-"price": 5.5
-},
-"c221399": {
-"name": "Harrison",
-"team": "LEE",
-"pos": "MID",
-"price": 5.0
-},
-"c235826": {
-"name": "Piroe",
-"team": "LEE",
-"pos": "FWD",
-"price": 5.0
-},
-"c437738": {
-"name": "Bornauw",
-"team": "LEE",
-"pos": "DEF",
-"price": 4.5
-},
-"c508479": {
-"name": "Jörgensen",
-"team": "CHE",
-"pos": "GK",
-"price": 5.0
-},
-"c549653": {
-"name": "Bassette",
-"team": "COV",
-"pos": "FWD",
-"price": 4.5
-},
-"c551262": {
-"name": "Markelo",
-"team": "COV",
-"pos": "FWD",
-"price": 5.0
-},
-"c590014": {
-"name": "Cardines",
-"team": "CRY",
-"pos": "DEF",
-"price": 4.5
-},
-"c660392": {
-"name": "Uche",
-"team": "CRY",
-"pos": "FWD",
-"price": 5.0
-},
-"c444307": {
-"name": "Lo-Tutala",
-"team": "HUL",
-"pos": "GK",
-"price": 4.0
-},
-"c490161": {
-"name": "Kamara",
-"team": "HUL",
-"pos": "MID",
-"price": 5.0
-},
-"c494950": {
-"name": "Cartwright",
-"team": "HUL",
-"pos": "GK",
-"price": 4.0
-},
-"c500957": {
-"name": "Destan",
-"team": "HUL",
-"pos": "FWD",
-"price": 4.5
-},
-"c534392": {
-"name": "Burstow",
-"team": "HUL",
-"pos": "FWD",
-"price": 4.5
-},
-"c536916": {
-"name": "Buonanotte",
-"team": "BHA",
-"pos": "MID",
-"price": 5.0
-},
-"c549074": {
-"name": "Watson",
-"team": "BHA",
-"pos": "MID",
-"price": 5.0
-},
-"c597320": {
-"name": "Howell",
-"team": "BHA",
-"pos": "MID",
-"price": 4.5
-},
-"c451302": {
-"name": "Bayindir",
-"team": "MUN",
-"pos": "GK",
-"price": 4.5
-},
-"c547676": {
-"name": "Fredricson",
-"team": "MUN",
-"pos": "DEF",
-"price": 4.0
-},
-"c586268": {
-"name": "Pecsi",
-"team": "LIV",
-"pos": "GK",
-"price": 4.0
-},
-"c155405": {
-"name": "Phillips",
-"team": "MCI",
-"pos": "MID",
-"price": 5.0
-},
-"c220566": {
-"name": "Rodrigo",
-"team": "MCI",
-"pos": "MID",
-"price": 6.5
-},
-"c433036": {
-"name": "Reijnders",
-"team": "MCI",
-"pos": "MID",
-"price": 6.0
-},
-"c494307": {
-"name": "Alleyne",
-"team": "MCI",
-"pos": "DEF",
-"price": 5.0
-},
-"c545477": {
-"name": "A.Murphy",
-"team": "NEW",
-"pos": "DEF",
-"price": 4.0
-},
-"c149929": {
-"name": "Burns",
-"team": "IPS",
-"pos": "MID",
-"price": 5.0
-},
-"c172453": {
-"name": "Szmodics",
-"team": "IPS",
-"pos": "MID",
-"price": 5.0
-},
-"c184254": {
-"name": "Vicario",
-"team": "TOT",
-"pos": "GK",
-"price": 4.5
-},
-"c221632": {
-"name": "Romero",
-"team": "TOT",
-"pos": "DEF",
-"price": 5.0
-},
-"c222625": {
-"name": "Hirst",
-"team": "IPS",
-"pos": "FWD",
-"price": 5.0
-},
-"c232859": {
-"name": "Spence",
-"team": "TOT",
-"pos": "DEF",
-"price": 4.5
-},
-"c548308": {
-"name": "Phillips",
-"team": "TOT",
-"pos": "DEF",
-"price": 4.5
 }
 }
 }
