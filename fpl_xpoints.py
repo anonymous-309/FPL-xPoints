@@ -5622,6 +5622,15 @@ def live_frames(cache: Path, offline: bool, horizon: int) -> tuple[pd.DataFrame,
         return max(past) if past else first
 
     outside = outside_matches(cache, offline)
+    # the gameweeks each player was out this season (the injury log): a run of 0 minutes is an absence only inside these
+    # (Mings unused on the bench GW9-14 was fit, so his return from GW15 is not a return from injury)
+    away_gws = {}
+    try:
+        for e in json.loads(Path("injury_log.json").read_text(encoding="utf-8")):
+            if e.get("season") == CURRENT_SEASON and e.get("startGw"):
+                away_gws.setdefault(e["pid"], set()).update(range(int(e["startGw"]), int(e.get("returnedGw") or 99)))
+    except (OSError, ValueError):
+        away_gws = None
     cleared = []
     for p in boot["elements"]:
         if pos.get(p["element_type"]) is None:
@@ -5674,7 +5683,8 @@ def live_frames(cache: Path, offline: bool, horizon: int) -> tuple[pd.DataFrame,
                 since += 1
             j = len(seq) - since
             zeros = 0
-            while j - 1 - zeros >= 0 and float(seq[j - 1 - zeros].get("minutes") or 0) == 0:
+            out_gws = None if away_gws is None else away_gws.get(f'c{p["code"]}', set())
+            while j - 1 - zeros >= 0 and float(seq[j - 1 - zeros].get("minutes") or 0) == 0 and (out_gws is None or seq[j - 1 - zeros].get("round") in out_gws):
                 zeros += 1
             if since and zeros and j < len(seq):
                 t0 = pd.Timestamp(seq[j]["kickoff_time"]).tz_convert("Europe/London").tz_localize(None)
