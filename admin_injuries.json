@@ -23,6 +23,18 @@
    "endGw": 16,
    "note": "",
    "at": "2026-12-23T02:09:22.111Z"
+  },
+  {
+   "id": "c220362-admin-GW13-my2v2bxl",
+   "pid": "c220362",
+   "name": "Disasi",
+   "team": "CRY",
+   "position": "DEF",
+   "type": "Manager discipline",
+   "startGw": 13,
+   "endGw": 13,
+   "note": "",
+   "at": "2026-12-25T10:41:58.761Z"
   }
  ],
  "startOverrides": {}
