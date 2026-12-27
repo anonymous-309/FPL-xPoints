@@ -30192,5 +30192,1103 @@
 "home": [],
 "away": []
 }
+},
+"pl2645358": {
+"round": 17,
+"home": "Everton",
+"away": "Sunderland",
+"src": "pl",
+"injured": [],
+"starters": {
+"home": [
+[
+"Jordan Pickford",
+11,
+0.5
+],
+[
+"Merlin Röhl",
+32,
+0.125
+],
+[
+"James Tarkowski",
+34,
+0.375
+],
+[
+"Jarrad Branthwaite",
+36,
+0.625
+],
+[
+"Vitalii Mykolenko",
+38,
+0.875
+],
+[
+"Harrison Armstrong",
+64,
+0.25
+],
+[
+"Hayden Hackney",
+66,
+0.75
+],
+[
+"Tyler Dibling",
+83,
+0.167
+],
+[
+"Kiernan Dewsbury-Hall",
+85,
+0.5
+],
+[
+"Jack Grealish",
+87,
+0.833
+],
+[
+"Thierno Barry",
+115,
+0.5
+]
+],
+"away": [
+[
+"Robin Roefs",
+11,
+0.5
+],
+[
+"Trai Hume",
+51,
+0.1
+],
+[
+"Nordi Mukiele",
+33,
+0.3
+],
+[
+"Kevin Danso",
+35,
+0.5
+],
+[
+"Luke O'Nien",
+37,
+0.7
+],
+[
+"Reinildo Mandava",
+59,
+0.9
+],
+[
+"Habib Diarra",
+73,
+0.167
+],
+[
+"Jules Ahoka",
+75,
+0.5
+],
+[
+"Noah Sadiki",
+77,
+0.833
+],
+[
+"Tymur Tutierov",
+104,
+0.25
+],
+[
+"Nilson Angulo",
+106,
+0.75
+]
+]
+},
+"reds": [],
+"subs": [
+{
+"in": "Jake O'Brien",
+"out": "Merlin Röhl",
+"home": true,
+"time": 45
+},
+{
+"in": "Tyrique George",
+"out": "Tyler Dibling",
+"home": true,
+"time": 45
+},
+{
+"in": "Charly Alcaraz",
+"out": "Hayden Hackney",
+"home": true,
+"time": 76
+},
+{
+"in": "Wilson Isidor",
+"out": "Tymur Tutierov",
+"home": false,
+"time": 71
+},
+{
+"in": "Dan Ballard",
+"out": "Habib Diarra",
+"home": false,
+"time": 82
+}
+],
+"bcc": {
+"home": [],
+"away": []
+}
+},
+"pl2645359": {
+"round": 17,
+"home": "Fulham",
+"away": "Brighton and Hove Albion",
+"src": "pl",
+"injured": [],
+"starters": {
+"home": [
+[
+"Bernd Leno",
+11,
+0.5
+],
+[
+"Kenny Tete",
+32,
+0.125
+],
+[
+"David Affengruber",
+34,
+0.375
+],
+[
+"Calvin Bassey",
+36,
+0.625
+],
+[
+"Timothy Castagne",
+38,
+0.875
+],
+[
+"Manuel Ángel",
+73,
+0.167
+],
+[
+"Sander Berge",
+75,
+0.5
+],
+[
+"Harrison Reed",
+77,
+0.833
+],
+[
+"Macaulay Zepa",
+103,
+0.167
+],
+[
+"Rodrigo Muniz",
+105,
+0.5
+],
+[
+"Alex Iwobi",
+107,
+0.833
+]
+],
+"away": [
+[
+"Bart Verbruggen",
+11,
+0.5
+],
+[
+"Ferdi Kadıoğlu",
+32,
+0.125
+],
+[
+"Luka Vuskovic",
+34,
+0.375
+],
+[
+"Pascal Struijk",
+36,
+0.625
+],
+[
+"Olivier Boscagli",
+38,
+0.875
+],
+[
+"Chema Andrés",
+64,
+0.25
+],
+[
+"Pascal Groß",
+66,
+0.75
+],
+[
+"Diego Gómez",
+83,
+0.167
+],
+[
+"Jack Hinshelwood",
+85,
+0.5
+],
+[
+"Maxim De Cuyper",
+87,
+0.833
+],
+[
+"Charalampos Kostoulas",
+115,
+0.5
+]
+]
+},
+"reds": [],
+"subs": [
+{
+"in": "Tom Cairney",
+"out": "Manuel Ángel",
+"home": true,
+"time": 45
+},
+{
+"in": "César Palacios",
+"out": "Harrison Reed",
+"home": true,
+"time": 45
+},
+{
+"in": "Gonzalo García",
+"out": "Macaulay Zepa",
+"home": true,
+"time": 62
+},
+{
+"in": "Hugo Larsson",
+"out": "Alex Iwobi",
+"home": true,
+"time": 77
+},
+{
+"in": "Jaouen Hadjam",
+"out": "Olivier Boscagli",
+"home": false,
+"time": 63
+},
+{
+"in": "Yasin Ayari",
+"out": "Charalampos Kostoulas",
+"home": false,
+"time": 71
+},
+{
+"in": "Costinha",
+"out": "Diego Gómez",
+"home": false,
+"time": 71
+},
+{
+"in": "Yankuba Minteh",
+"out": "Maxim De Cuyper",
+"home": false,
+"time": 81
+},
+{
+"in": "Mats Wieffer",
+"out": "Chema Andrés",
+"home": false,
+"time": 81
+}
+],
+"bcc": {
+"home": [],
+"away": []
+}
+},
+"pl2645360": {
+"round": 17,
+"home": "Hull City",
+"away": "Liverpool",
+"src": "pl",
+"injured": [
+{
+"name": "Nobel Mendy",
+"home": true,
+"time": 54
+}
+],
+"starters": {
+"home": [
+[
+"Konstantinos Tzolakis",
+11,
+0.5
+],
+[
+"Brooke Norton-Cuffy",
+32,
+0.125
+],
+[
+"Semi Ajayi",
+34,
+0.375
+],
+[
+"John Egan",
+36,
+0.625
+],
+[
+"Nobel Mendy",
+38,
+0.875
+],
+[
+"Matt Crooks",
+73,
+0.167
+],
+[
+"Lucas Gourna-Douath",
+75,
+0.5
+],
+[
+"Regan Slater",
+77,
+0.833
+],
+[
+"Mohamed Belloumi",
+103,
+0.167
+],
+[
+"Ilyas Ansah",
+105,
+0.5
+],
+[
+"Sorba Thomas",
+107,
+0.833
+]
+],
+"away": [
+[
+"Alisson Becker",
+11,
+0.5
+],
+[
+"Jeremie Frimpong",
+32,
+0.125
+],
+[
+"Joe Gomez",
+34,
+0.375
+],
+[
+"Jérémy Jacquet",
+36,
+0.625
+],
+[
+"Milos Kerkez",
+38,
+0.875
+],
+[
+"Dominik Szoboszlai",
+73,
+0.167
+],
+[
+"Trey Nyoni",
+75,
+0.5
+],
+[
+"Alexis Mac Allister",
+77,
+0.833
+],
+[
+"Rio Ngumoha",
+103,
+0.167
+],
+[
+"Alexander Isak",
+105,
+0.5
+],
+[
+"Víctor Muñoz",
+107,
+0.833
+]
+]
+},
+"reds": [],
+"subs": [
+{
+"in": "Paddy McNair",
+"out": "Nobel Mendy",
+"home": true,
+"time": 54
+},
+{
+"in": "Jens Hjertø-Dahl",
+"out": "Matt Crooks",
+"home": true,
+"time": 72
+},
+{
+"in": "Mohamed-Ali Cho",
+"out": "Ilyas Ansah",
+"home": true,
+"time": 72
+},
+{
+"in": "Christos Mouzakitis",
+"out": "Regan Slater",
+"home": true,
+"time": 87
+},
+{
+"in": "Joe Gelhardt",
+"out": "Mohamed Belloumi",
+"home": true,
+"time": 87
+},
+{
+"in": "Florian Wirtz",
+"out": "Jeremie Frimpong",
+"home": false,
+"time": 71
+},
+{
+"in": "Kostas Tsimikas",
+"out": "Milos Kerkez",
+"home": false,
+"time": 83
+},
+{
+"in": "Federico Chiesa",
+"out": "Rio Ngumoha",
+"home": false,
+"time": 82
+},
+{
+"in": "Lewis Koumas",
+"out": "Víctor Muñoz",
+"home": false,
+"time": 88
+}
+],
+"bcc": {
+"home": [],
+"away": []
+}
+},
+"pl2645361": {
+"round": 17,
+"home": "Ipswich Town",
+"away": "Brentford",
+"src": "pl",
+"injured": [],
+"starters": {
+"home": [
+[
+"Christian Walton",
+11,
+0.5
+],
+[
+"Abdoul Ouattara",
+32,
+0.125
+],
+[
+"Issa Diop",
+34,
+0.375
+],
+[
+"Dara O'Shea",
+36,
+0.625
+],
+[
+"Leif Davis",
+38,
+0.875
+],
+[
+"Azor Matusiwa",
+64,
+0.25
+],
+[
+"Sasa Lukic",
+66,
+0.75
+],
+[
+"Abdul Fatawu Issahaku",
+83,
+0.167
+],
+[
+"Florentino",
+85,
+0.5
+],
+[
+"Jack Clarke",
+87,
+0.833
+],
+[
+"Zian Flemming",
+115,
+0.5
+]
+],
+"away": [
+[
+"Ellery Balcombe",
+11,
+0.5
+],
+[
+"Michael Kayode",
+32,
+0.125
+],
+[
+"Kristoffer Ajer",
+34,
+0.375
+],
+[
+"Sepp van den Berg",
+36,
+0.625
+],
+[
+"Keane Lewis-Potter",
+38,
+0.875
+],
+[
+"Yehor Yarmoliuk",
+64,
+0.25
+],
+[
+"Vitaly Janelt",
+66,
+0.75
+],
+[
+"Dango Ouattara",
+83,
+0.167
+],
+[
+"Mikkel Damsgaard",
+85,
+0.5
+],
+[
+"Jaidon Anthony",
+87,
+0.833
+],
+[
+"Igor Thiago",
+115,
+0.5
+]
+]
+},
+"reds": [],
+"subs": [
+{
+"in": "Daizen Maeda",
+"out": "Abdul Fatawu Issahaku",
+"home": true,
+"time": 66
+},
+{
+"in": "Julio Enciso",
+"out": "Florentino",
+"home": true,
+"time": 67
+},
+{
+"in": "Chuba Akpom",
+"out": "Zian Flemming",
+"home": true,
+"time": 67
+},
+{
+"in": "Jaden Philogene",
+"out": "Jack Clarke",
+"home": true,
+"time": 78
+},
+{
+"in": "Jacob Greaves",
+"out": "Leif Davis",
+"home": true,
+"time": 87
+},
+{
+"in": "Mamadou Sangaré",
+"out": "Yehor Yarmoliuk",
+"home": false,
+"time": 59
+},
+{
+"in": "Kevin Schade",
+"out": "Dango Ouattara",
+"home": false,
+"time": 59
+},
+{
+"in": "Mathias Jensen",
+"out": "Mikkel Damsgaard",
+"home": false,
+"time": 72
+},
+{
+"in": "El Hadji Malick Diouf",
+"out": "Keane Lewis-Potter",
+"home": false,
+"time": 72
+},
+{
+"in": "Gustavo Nunes",
+"out": "Jaidon Anthony",
+"home": false,
+"time": 89
+}
+],
+"bcc": {
+"home": [],
+"away": []
+}
+},
+"pl2645363": {
+"round": 17,
+"home": "Newcastle United",
+"away": "Manchester City",
+"src": "pl",
+"injured": [
+{
+"name": "Malick Thiaw",
+"home": true,
+"time": 72
+}
+],
+"starters": {
+"home": [
+[
+"Lukás Hornícek",
+11,
+0.5
+],
+[
+"Lewis Miley",
+32,
+0.125
+],
+[
+"Malick Thiaw",
+34,
+0.375
+],
+[
+"Dan Burn",
+36,
+0.625
+],
+[
+"Lewis Hall",
+38,
+0.875
+],
+[
+"Nico González",
+65,
+0.5
+],
+[
+"Jacob Murphy",
+82,
+0.125
+],
+[
+"Joelinton",
+84,
+0.375
+],
+[
+"Jacob Ramsey",
+86,
+0.625
+],
+[
+"Harvey Barnes",
+88,
+0.875
+],
+[
+"Matias Fernandez-Pardo",
+115,
+0.5
+]
+],
+"away": [
+[
+"Gianluigi Donnarumma",
+11,
+0.5
+],
+[
+"Abdukodir Khusanov",
+32,
+0.125
+],
+[
+"Rúben Dias",
+34,
+0.375
+],
+[
+"Marc Guéhi",
+36,
+0.625
+],
+[
+"Josko Gvardiol",
+38,
+0.875
+],
+[
+"Ayyoub Bouaddi",
+64,
+0.25
+],
+[
+"Elliot Anderson",
+66,
+0.75
+],
+[
+"Antoine Semenyo",
+83,
+0.167
+],
+[
+"Enzo Fernández",
+85,
+0.5
+],
+[
+"Jérémy Doku",
+87,
+0.833
+],
+[
+"Erling Haaland",
+115,
+0.5
+]
+]
+},
+"reds": [],
+"subs": [
+{
+"in": "Fabian Schär",
+"out": "Malick Thiaw",
+"home": true,
+"time": 72
+},
+{
+"in": "Anthony Elanga",
+"out": "Jacob Murphy",
+"home": true,
+"time": 73
+},
+{
+"in": "Amar Dedic",
+"out": "Nico González",
+"home": true,
+"time": 73
+},
+{
+"in": "Joe Willock",
+"out": "Joelinton",
+"home": true,
+"time": 73
+},
+{
+"in": "William Osula",
+"out": "Harvey Barnes",
+"home": true,
+"time": 85
+},
+{
+"in": "Iliman Ndiaye",
+"out": "Antoine Semenyo",
+"home": false,
+"time": 63
+},
+{
+"in": "Nico O'Reilly",
+"out": "Enzo Fernández",
+"home": false,
+"time": 64
+},
+{
+"in": "Rayan Cherki",
+"out": "Jérémy Doku",
+"home": false,
+"time": 81
+}
+],
+"bcc": {
+"home": [],
+"away": []
+}
+},
+"pl2645364": {
+"round": 17,
+"home": "Tottenham Hotspur",
+"away": "Bournemouth",
+"src": "pl",
+"injured": [],
+"starters": {
+"home": [
+[
+"Antonín Kinsky",
+11,
+0.5
+],
+[
+"Pedro Porro",
+32,
+0.125
+],
+[
+"Jan Paul van Hecke",
+34,
+0.375
+],
+[
+"Micky van de Ven",
+36,
+0.625
+],
+[
+"Destiny Udogie",
+38,
+0.875
+],
+[
+"Sandro Tonali",
+64,
+0.25
+],
+[
+"Mateus Fernandes",
+66,
+0.75
+],
+[
+"Mohammed Kudus",
+83,
+0.167
+],
+[
+"James Maddison",
+85,
+0.5
+],
+[
+"Luca Williams-Barnett",
+87,
+0.833
+],
+[
+"Dominic Solanke",
+115,
+0.5
+]
+],
+"away": [
+[
+"Djordje Petrovic",
+11,
+0.5
+],
+[
+"Adam Smith",
+32,
+0.125
+],
+[
+"James Hill",
+34,
+0.375
+],
+[
+"António Silva",
+36,
+0.625
+],
+[
+"Adrien Truffert",
+38,
+0.875
+],
+[
+"Tyler Adams",
+64,
+0.25
+],
+[
+"Alex Scott",
+66,
+0.75
+],
+[
+"Marcus Tavernier",
+83,
+0.167
+],
+[
+"Rayan",
+85,
+0.5
+],
+[
+"Justin Kluivert",
+87,
+0.833
+],
+[
+"Junior Kroupi",
+115,
+0.5
+]
+]
+},
+"reds": [],
+"subs": [
+{
+"in": "Mathys Tel",
+"out": "Luca Williams-Barnett",
+"home": true,
+"time": 74
+},
+{
+"in": "Lucas Bergvall",
+"out": "James Maddison",
+"home": true,
+"time": 74
+},
+{
+"in": "Dejan Kulusevski",
+"out": "Mohammed Kudus",
+"home": true,
+"time": 81
+},
+{
+"in": "Conor Gallagher",
+"out": "Sandro Tonali",
+"home": true,
+"time": 93
+},
+{
+"in": "Archie Gray",
+"out": "Pedro Porro",
+"home": true,
+"time": 93
+},
+{
+"in": "Evanilson",
+"out": "Junior Kroupi",
+"home": false,
+"time": 63
+},
+{
+"in": "Amine Adli",
+"out": "Justin Kluivert",
+"home": false,
+"time": 62
+},
+{
+"in": "Ryan Christie",
+"out": "Alex Scott",
+"home": false,
+"time": 81
+},
+{
+"in": "Julio Soler",
+"out": "Adrien Truffert",
+"home": false,
+"time": 81
+},
+{
+"in": "Álvaro Rodríguez",
+"out": "Adam Smith",
+"home": false,
+"time": 86
+}
+],
+"bcc": {
+"home": [],
+"away": []
+}
 }
 }
