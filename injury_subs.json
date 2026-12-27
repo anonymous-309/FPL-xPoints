@@ -31290,5 +31290,195 @@
 "home": [],
 "away": []
 }
+},
+"pl2645356": {
+"round": 17,
+"home": "Coventry City",
+"away": "Chelsea",
+"src": "pl",
+"injured": [
+{
+"name": "João Pedro",
+"home": false,
+"time": 66
+}
+],
+"starters": {
+"home": [
+[
+"Carl Rushworth",
+11,
+0.5
+],
+[
+"Aurèle Amenda",
+33,
+0.167
+],
+[
+"Bobby Thomas",
+35,
+0.5
+],
+[
+"Ethan Pinnock",
+37,
+0.833
+],
+[
+"Milan van Ewijk",
+62,
+0.125
+],
+[
+"Victor Torp",
+64,
+0.375
+],
+[
+"Gustavo Hamer",
+66,
+0.625
+],
+[
+"Stephen Mfuni",
+68,
+0.875
+],
+[
+"Tatsuhiro Sakamoto",
+84,
+0.25
+],
+[
+"Yann Gboho",
+86,
+0.75
+],
+[
+"Sidiki Cherif",
+115,
+0.5
+]
+],
+"away": [
+[
+"Emiliano Martínez",
+11,
+0.5
+],
+[
+"Malo Gusto",
+32,
+0.125
+],
+[
+"Josh Acheampong",
+34,
+0.375
+],
+[
+"Maxence Lacroix",
+36,
+0.625
+],
+[
+"Pep Chavarría",
+38,
+0.875
+],
+[
+"Jordan Henderson",
+64,
+0.25
+],
+[
+"Moisés Caicedo",
+66,
+0.75
+],
+[
+"Cole Palmer",
+83,
+0.167
+],
+[
+"Morgan Rogers",
+85,
+0.5
+],
+[
+"Pedro Neto",
+87,
+0.833
+],
+[
+"João Pedro",
+115,
+0.5
+]
+]
+},
+"reds": [],
+"subs": [
+{
+"in": "Brandon Thomas-Asante",
+"out": "Sidiki Cherif",
+"home": true,
+"time": 57
+},
+{
+"in": "Caleb Yirenkyi",
+"out": "Victor Torp",
+"home": true,
+"time": 74
+},
+{
+"in": "Jay Dasilva",
+"out": "Aurèle Amenda",
+"home": true,
+"time": 74
+},
+{
+"in": "Ephron Mason-Clark",
+"out": "Yann Gboho",
+"home": true,
+"time": 75
+},
+{
+"in": "Danny Welbeck",
+"out": "João Pedro",
+"home": false,
+"time": 66
+},
+{
+"in": "Wesley Fofana",
+"out": "Malo Gusto",
+"home": false,
+"time": 75
+},
+{
+"in": "Roméo Lavia",
+"out": "Moisés Caicedo",
+"home": false,
+"time": 75
+},
+{
+"in": "Valentín Barco",
+"out": "Jordan Henderson",
+"home": false,
+"time": 93
+},
+{
+"in": "Geovany Quenda",
+"out": "Cole Palmer",
+"home": false,
+"time": 93
+}
+],
+"bcc": {
+"home": [],
+"away": []
+}
 }
 }
