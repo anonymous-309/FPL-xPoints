@@ -1,23 +1,1072 @@
 {
+"1002039": {
+"foot": "Both",
+"name": "Aaron Hickey",
+"others": [
+[
+"Left Back",
+"LB",
+4,
+"38"
+],
+[
+"Right Wing-Back",
+"RWB",
+1,
+"62"
+],
+[
+"Defensive Midfielder",
+"DM",
+1,
+"66"
+],
+[
+"Right Midfielder",
+"RM",
+1,
+"72"
+],
+[
+"Central Midfielder",
+"CM",
+1,
+"76"
+]
+],
+"primary": [
+"Right Back",
+"RB",
+7,
+"32"
+],
+"team": "brentford",
+"url": "https://www.fotmob.com/players/1002039/aaron-hickey"
+},
+"1010426": {
+"foot": "Right",
+"name": "Keane Lewis Potter",
+"others": [
+[
+"Right Back",
+"RB",
+1,
+"32"
+],
+[
+"Left Wing-Back",
+"LWB",
+1,
+"59"
+],
+[
+"Defensive Midfielder",
+"DM",
+1,
+"66"
+],
+[
+"Right Winger",
+"RW",
+2,
+"83"
+],
+[
+"Attacking Midfielder",
+"AM",
+2,
+"85"
+],
+[
+"Left Winger",
+"LW",
+3,
+"87"
+],
+[
+"Striker",
+"ST",
+1,
+"115"
+]
+],
+"primary": [
+"Left Back",
+"LB",
+26,
+"38"
+],
+"team": "brentford",
+"url": "https://www.fotmob.com/players/1010426/keane-lewis-potter"
+},
+"1021382": {
+"foot": "Right",
+"name": "Joao Pedro",
+"others": [
+[
+"Attacking Midfielder",
+"AM",
+2,
+"85"
+]
+],
+"primary": [
+"Striker",
+"ST",
+33,
+"105"
+],
+"team": "chelsea",
+"url": "https://www.fotmob.com/players/1021382/joao-pedro"
+},
+"1021929": {
+"foot": "Right",
+"name": "Jacob Ramsey",
+"others": [
+[
+"Central Midfielder",
+"CM",
+11,
+"73"
+],
+[
+"Attacking Midfielder",
+"AM",
+1,
+"84"
+],
+[
+"Left Winger",
+"LW",
+2,
+"87"
+]
+],
+"primary": [
+"Defensive Midfielder",
+"DM",
+18,
+"64"
+],
+"team": "newcastle-united",
+"url": "https://www.fotmob.com/players/1021929/jacob-ramsey"
+},
+"1022649": {
+"foot": "Right",
+"name": "Dan Ndoye",
+"others": [
+[
+"Left Wing-Back",
+"LWB",
+1,
+"68"
+],
+[
+"Right Midfielder",
+"RM",
+1,
+"72"
+],
+[
+"Left Midfielder",
+"LM",
+1,
+"78"
+],
+[
+"Right Winger",
+"RW",
+6,
+"83"
+],
+[
+"Left Winger",
+"LW",
+8,
+"87"
+],
+[
+"Striker",
+"ST",
+3,
+"104"
+]
+],
+"primary": [
+"Attacking Midfielder",
+"AM",
+17,
+"84"
+],
+"team": "nottingham-forest",
+"url": "https://www.fotmob.com/players/1022649/dan-ndoye"
+},
+"1025603": {
+"foot": "Left",
+"name": "Tatsuhiro Sakamoto",
+"others": [
+[
+"Attacking Midfielder",
+"AM",
+4,
+"84"
+]
+],
+"primary": [
+"Right Winger",
+"RW",
+23,
+"83"
+],
+"team": "coventry-city",
+"url": "https://www.fotmob.com/players/1025603/tatsuhiro-sakamoto"
+},
+"1030829": {
+"foot": "Left",
+"name": "Jarrad Branthwaite",
+"others": [
+[
+"Left Back",
+"LB",
+3,
+"38"
+]
+],
+"primary": [
+"Center Back",
+"CB",
+25,
+"36"
+],
+"team": "everton",
+"url": "https://www.fotmob.com/players/1030829/jarrad-branthwaite"
+},
 "1030830": {
 "foot": "Left",
 "name": "Jack Rudoni",
 "others": [
 [
 "Defensive Midfielder",
-"DM"
+"DM",
+3,
+"64"
 ],
 [
 "Right Winger",
-"RW"
+"RW",
+3,
+"103"
 ]
 ],
 "primary": [
 "Attacking Midfielder",
-"AM"
+"AM",
+23,
+"85"
 ],
 "team": "coventry-city",
 "url": "https://www.fotmob.com/players/1030830/jack-rudoni"
+},
+"1031220": {
+"foot": "Right",
+"name": "Gabriel Sonina",
+"others": [
+[
+"Keeper",
+"GK",
+1,
+"11"
+]
+],
+"primary": [
+"keeper",
+"",
+null,
+null
+],
+"team": "chelsea",
+"url": "https://www.fotmob.com/players/1031220/gabriel-sonina"
+},
+"1031325": {
+"foot": "Right",
+"name": "Martin Zubimendi",
+"others": [
+[
+"Right Back",
+"RB",
+2,
+"32"
+],
+[
+"Central Midfielder",
+"CM",
+10,
+"75"
+]
+],
+"primary": [
+"Defensive Midfielder",
+"DM",
+20,
+"64"
+],
+"team": "arsenal",
+"url": "https://www.fotmob.com/players/1031325/martin-zubimendi"
+},
+"1035614": {
+"foot": "Right",
+"name": "Manuel Ugarte",
+"others": [
+[
+"Central Midfielder",
+"CM",
+2,
+"76"
+]
+],
+"primary": [
+"Defensive Midfielder",
+"DM",
+8,
+"64"
+],
+"team": "manchester-united",
+"url": "https://www.fotmob.com/players/1035614/manuel-ugarte"
+},
+"1047676": {
+"foot": "Right",
+"name": "Yeremi Pino",
+"others": [
+[
+"Left Midfielder",
+"LM",
+1,
+"78"
+],
+[
+"Right Winger",
+"RW",
+2,
+"83"
+],
+[
+"Left Winger",
+"LW",
+5,
+"87"
+],
+[
+"Striker",
+"ST",
+1,
+"105"
+]
+],
+"primary": [
+"Attacking Midfielder",
+"AM",
+32,
+"84"
+],
+"team": "crystal-palace",
+"url": "https://www.fotmob.com/players/1047676/yeremi-pino"
+},
+"1049999": {
+"foot": "Right",
+"name": "Enzo Le Fee",
+"others": [
+[
+"Defensive Midfielder",
+"DM",
+1,
+"66"
+],
+[
+"Central Midfielder",
+"CM",
+4,
+"76"
+],
+[
+"Left Winger",
+"LW",
+6,
+"87"
+]
+],
+"primary": [
+"Attacking Midfielder",
+"AM",
+30,
+"84"
+],
+"team": "sunderland",
+"url": "https://www.fotmob.com/players/1049999/enzo-le-fee"
+},
+"1050166": {
+"foot": "Right",
+"name": "Anthony Elanga",
+"others": [
+[
+"Right Midfielder",
+"RM",
+2,
+"72"
+],
+[
+"Attacking Midfielder",
+"AM",
+2,
+"84"
+],
+[
+"Striker",
+"ST",
+1,
+"106"
+]
+],
+"primary": [
+"Right Winger",
+"RW",
+24,
+"82"
+],
+"team": "newcastle-united",
+"url": "https://www.fotmob.com/players/1050166/anthony-elanga"
+},
+"1051097": {
+"foot": "Left",
+"name": "Matteo Ruggeri",
+"others": [
+[
+"Left Wing-Back",
+"LWB",
+1,
+"68"
+]
+],
+"primary": [
+"Left Back",
+"LB",
+33,
+"38"
+],
+"team": "aston-villa",
+"url": "https://www.fotmob.com/players/1051097/matteo-ruggeri"
+},
+"1052898": {
+"foot": "Left",
+"name": "Destiny Udogie",
+"others": [
+[
+"Left Wing-Back",
+"LWB",
+1,
+"68"
+]
+],
+"primary": [
+"Left Back",
+"LB",
+17,
+"38"
+],
+"team": "tottenham-hotspur",
+"url": "https://www.fotmob.com/players/1052898/destiny-udogie"
+},
+"1053679": {
+"foot": "Right",
+"name": "Zion Suzuki",
+"others": [],
+"primary": [
+"Keeper",
+"GK",
+42,
+"11"
+],
+"team": "aston-villa",
+"url": "https://www.fotmob.com/players/1053679/zion-suzuki"
+},
+"1067256": {
+"foot": "Right",
+"name": "Djordje Petrovic",
+"others": [],
+"primary": [
+"Keeper",
+"GK",
+46,
+"11"
+],
+"team": "afc-bournemouth",
+"url": "https://www.fotmob.com/players/1067256/djordje-petrovic"
+},
+"1067763": {
+"foot": "Right",
+"name": "Trai Hume",
+"others": [
+[
+"Right Back",
+"RB",
+12,
+"32"
+],
+[
+"Center Back",
+"CB",
+4,
+"33"
+],
+[
+"Left Back",
+"LB",
+6,
+"38"
+],
+[
+"Right Wing-Back",
+"RWB",
+6,
+"51"
+],
+[
+"Defensive Midfielder",
+"DM",
+1,
+"64"
+],
+[
+"Right Midfielder",
+"RM",
+4,
+"71"
+],
+[
+"Central Midfielder",
+"CM",
+2,
+"74"
+],
+[
+"Attacking Midfielder",
+"AM",
+1,
+"84"
+]
+],
+"primary": [
+"Right Winger",
+"RW",
+19,
+"82"
+],
+"team": "sunderland",
+"url": "https://www.fotmob.com/players/1067763/trai-hume"
+},
+"1068482": {
+"foot": "Right",
+"name": "Evan Ferguson",
+"others": [],
+"primary": [
+"Striker",
+"ST",
+5,
+"105"
+],
+"team": "brighton-hove-albion",
+"url": "https://www.fotmob.com/players/1068482/evan-ferguson"
+},
+"1068920": {
+"foot": "Right",
+"name": "Vitezslav Jaros",
+"others": [],
+"primary": [
+"Keeper",
+"GK",
+9,
+"11"
+],
+"team": "liverpool",
+"url": "https://www.fotmob.com/players/1068920/vitezslav-jaros"
+},
+"1070052": {
+"foot": "Left",
+"name": "Amad Diallo",
+"others": [
+[
+"Central Midfielder",
+"CM",
+1,
+"73"
+],
+[
+"Left Winger",
+"LW",
+1,
+"87"
+]
+],
+"primary": [
+"Right Winger",
+"RW",
+31,
+"83"
+],
+"team": "manchester-united",
+"url": "https://www.fotmob.com/players/1070052/amad-diallo"
+},
+"1070712": {
+"foot": "Left",
+"name": "Josko Gvardiol",
+"others": [
+[
+"Center Back",
+"CB",
+8,
+"36"
+]
+],
+"primary": [
+"Left Back",
+"LB",
+27,
+"38"
+],
+"team": "manchester-city",
+"url": "https://www.fotmob.com/players/1070712/josko-gvardiol"
+},
+"1072068": {
+"foot": "Right",
+"name": "Konstantinos Tzolakis",
+"others": [],
+"primary": [
+"Keeper",
+"GK",
+50,
+"11"
+],
+"team": "hull-city",
+"url": "https://www.fotmob.com/players/1072068/konstantinos-tzolakis"
+},
+"1073742": {
+"foot": "Right",
+"name": "Julio Enciso",
+"others": [
+[
+"Striker",
+"ST",
+19,
+"104"
+]
+],
+"primary": [
+"Attacking Midfielder",
+"AM",
+32,
+"85"
+],
+"team": "ipswich-town",
+"url": "https://www.fotmob.com/players/1073742/julio-enciso"
+},
+"1073977": {
+"foot": "Right",
+"name": "Benjamin Sesko",
+"others": [],
+"primary": [
+"Striker",
+"ST",
+12,
+"105"
+],
+"team": "manchester-united",
+"url": "https://www.fotmob.com/players/1073977/benjamin-sesko"
+},
+"1073980": {
+"foot": "Right",
+"name": "David Affengruber",
+"others": [],
+"primary": [
+"Center Back",
+"CB",
+40,
+"33"
+],
+"team": "fulham",
+"url": "https://www.fotmob.com/players/1073980/david-affengruber"
+},
+"1074750": {
+"foot": "Right",
+"name": "Milan Van Ewijk",
+"others": [
+[
+"Right Wing-Back",
+"RWB",
+4,
+"62"
+],
+[
+"Right Midfielder",
+"RM",
+2,
+"72"
+],
+[
+"Right Winger",
+"RW",
+2,
+"82"
+]
+],
+"primary": [
+"Right Back",
+"RB",
+34,
+"32"
+],
+"team": "coventry-city",
+"url": "https://www.fotmob.com/players/1074750/milan-van-ewijk"
+},
+"1076756": {
+"foot": "Right",
+"name": "Brennan Johnson",
+"others": [
+[
+"Right Wing-Back",
+"RWB",
+2,
+"62"
+],
+[
+"Right Midfielder",
+"RM",
+1,
+"72"
+],
+[
+"Left Midfielder",
+"LM",
+1,
+"78"
+],
+[
+"Right Winger",
+"RW",
+8,
+"82"
+],
+[
+"Left Winger",
+"LW",
+4,
+"88"
+]
+],
+"primary": [
+"Attacking Midfielder",
+"AM",
+11,
+"84"
+],
+"team": "everton",
+"url": "https://www.fotmob.com/players/1076756/brennan-johnson"
+},
+"1078788": {
+"foot": "Right",
+"name": "Neco Williams",
+"others": [
+[
+"Right Back",
+"RB",
+10,
+"32"
+],
+[
+"Left Wing-Back",
+"LWB",
+18,
+"59"
+],
+[
+"Right Wing-Back",
+"RWB",
+1,
+"62"
+],
+[
+"Left Midfielder",
+"LM",
+3,
+"79"
+]
+],
+"primary": [
+"Left Back",
+"LB",
+22,
+"38"
+],
+"team": "nottingham-forest",
+"url": "https://www.fotmob.com/players/1078788/neco-williams"
+},
+"1079103": {
+"foot": "Left",
+"name": "Jacob Greaves",
+"others": [
+[
+"Left Back",
+"LB",
+4,
+"38"
+],
+[
+"Left Wing-Back",
+"LWB",
+1,
+"68"
+]
+],
+"primary": [
+"Center Back",
+"CB",
+24,
+"36"
+],
+"team": "ipswich-town",
+"url": "https://www.fotmob.com/players/1079103/jacob-greaves"
+},
+"107917": {
+"foot": "Right",
+"name": "Jason Steele",
+"others": [],
+"primary": [
+"Keeper",
+"GK",
+5,
+"11"
+],
+"team": "brighton-hove-albion",
+"url": "https://www.fotmob.com/players/107917/jason-steele"
+},
+"1079456": {
+"foot": "Right",
+"name": "Costinha",
+"others": [
+[
+"Right Wing-Back",
+"RWB",
+1,
+"62"
+],
+[
+"Attacking Midfielder",
+"AM",
+1,
+"85"
+]
+],
+"primary": [
+"Right Back",
+"RB",
+24,
+"32"
+],
+"team": "brighton-hove-albion",
+"url": "https://www.fotmob.com/players/1079456/costinha"
+},
+"1079557": {
+"foot": "Left",
+"name": "Amine Adli",
+"others": [
+[
+"Left Midfielder",
+"LM",
+2,
+"78"
+],
+[
+"Right Winger",
+"RW",
+3,
+"83"
+],
+[
+"Attacking Midfielder",
+"AM",
+1,
+"85"
+]
+],
+"primary": [
+"Left Winger",
+"LW",
+9,
+"87"
+],
+"team": "afc-bournemouth",
+"url": "https://www.fotmob.com/players/1079557/amine-adli"
+},
+"1080983": {
+"foot": "Left",
+"name": "Ilia Gruev",
+"others": [
+[
+"Defensive Midfielder",
+"DM",
+10,
+"64"
+]
+],
+"primary": [
+"Central Midfielder",
+"CM",
+10,
+"75"
+],
+"team": "leeds-united",
+"url": "https://www.fotmob.com/players/1080983/ilia-gruev"
+},
+"1082102": {
+"foot": "Right",
+"name": "Igor Jesus",
+"others": [
+[
+"Attacking Midfielder",
+"AM",
+5,
+"84"
+]
+],
+"primary": [
+"Striker",
+"ST",
+29,
+"104"
+],
+"team": "nottingham-forest",
+"url": "https://www.fotmob.com/players/1082102/igor-jesus"
+},
+"1083185": {
+"foot": "Left",
+"name": "Femi Azeez",
+"others": [
+[
+"Defensive Midfielder",
+"DM",
+1,
+"63"
+],
+[
+"Right Midfielder",
+"RM",
+2,
+"72"
+],
+[
+"Striker",
+"ST",
+2,
+"105"
+]
+],
+"primary": [
+"Right Winger",
+"RW",
+23,
+"83"
+],
+"team": "brighton-hove-albion",
+"url": "https://www.fotmob.com/players/1083185/femi-azeez"
+},
+"1083796": {
+"foot": "Right",
+"name": "Kevin Schade",
+"others": [
+[
+"Attacking Midfielder",
+"AM",
+1,
+"85"
+],
+[
+"Striker",
+"ST",
+3,
+"104"
+]
+],
+"primary": [
+"Left Winger",
+"LW",
+26,
+"87"
+],
+"team": "brentford",
+"url": "https://www.fotmob.com/players/1083796/kevin-schade"
+},
+"1084981": {
+"foot": "Left",
+"name": "Noni Madueke",
+"others": [
+[
+"Right Wing-Back",
+"RWB",
+1,
+"62"
+],
+[
+"Left Winger",
+"LW",
+3,
+"87"
+]
+],
+"primary": [
+"Right Winger",
+"RW",
+38,
+"83"
+],
+"team": "arsenal",
+"url": "https://www.fotmob.com/players/1084981/noni-madueke"
+},
+"1087966": {
+"foot": "Right",
+"name": "Evann Guessand",
+"others": [
+[
+"Left Winger",
+"LW",
+3,
+"87"
+],
+[
+"Striker",
+"ST",
+4,
+"104"
+]
+],
+"primary": [
+"Attacking Midfielder",
+"AM",
+7,
+"84"
+],
+"team": "crystal-palace",
+"url": "https://www.fotmob.com/players/1087966/evann-guessand"
+},
+"1089645": {
+"foot": "Right",
+"name": "Jaden Philogene Bidace",
+"others": [],
+"primary": [
+"Left Winger",
+"LW",
+14,
+"87"
+],
+"team": "ipswich-town",
+"url": "https://www.fotmob.com/players/1089645/jaden-philogene-bidace"
 },
 "1089686": {
 "foot": "Right",
@@ -25,16 +1074,11562 @@
 "others": [
 [
 "Right Back",
-"RB"
+"RB",
+1,
+"32"
 ],
 [
 "Left Winger",
-"LW"
+"LW",
+1,
+"88"
 ]
 ],
-"primary": null,
+"primary": [
+"forward",
+"",
+null,
+null
+],
 "team": "coventry-city",
 "url": "https://www.fotmob.com/players/1089686/kaine-kesler-hayden"
+},
+"1089691": {
+"foot": "Right",
+"name": "Elliot Anderson",
+"others": [
+[
+"Central Midfielder",
+"CM",
+8,
+"73"
+]
+],
+"primary": [
+"Defensive Midfielder",
+"DM",
+53,
+"64"
+],
+"team": "manchester-city",
+"url": "https://www.fotmob.com/players/1089691/elliot-anderson"
+},
+"1092403": {
+"foot": "Left",
+"name": "Melvin Bard",
+"others": [
+[
+"Center Back",
+"CB",
+1,
+"37"
+],
+[
+"Left Back",
+"LB",
+5,
+"38"
+],
+[
+"Left Midfielder",
+"LM",
+3,
+"78"
+],
+[
+"Left Winger",
+"LW",
+1,
+"87"
+]
+],
+"primary": [
+"Left Wing-Back",
+"LWB",
+15,
+"59"
+],
+"team": "leeds-united",
+"url": "https://www.fotmob.com/players/1092403/melvin-bard"
+},
+"1095445": {
+"foot": "Right",
+"name": "Arnaud Kalimuendo Muinga",
+"others": [
+[
+"Right Winger",
+"RW",
+4,
+"82"
+],
+[
+"Attacking Midfielder",
+"AM",
+2,
+"86"
+],
+[
+"Left Winger",
+"LW",
+3,
+"87"
+]
+],
+"primary": [
+"Striker",
+"ST",
+11,
+"104"
+],
+"team": "nottingham-forest",
+"url": "https://www.fotmob.com/players/1095445/arnaud-kalimuendo-muinga"
+},
+"1096353": {
+"foot": "Left",
+"name": "Cole Palmer",
+"others": [
+[
+"Right Winger",
+"RW",
+15,
+"83"
+],
+[
+"Left Winger",
+"LW",
+1,
+"87"
+]
+],
+"primary": [
+"Attacking Midfielder",
+"AM",
+27,
+"84"
+],
+"team": "chelsea",
+"url": "https://www.fotmob.com/players/1096353/cole-palmer"
+},
+"1096400": {
+"foot": "Left",
+"name": "Levi Colwill",
+"others": [],
+"primary": [
+"Center Back",
+"CB",
+20,
+"35"
+],
+"team": "chelsea",
+"url": "https://www.fotmob.com/players/1096400/levi-colwill"
+},
+"1097466": {
+"foot": "Left",
+"name": "Micky Van De Ven",
+"others": [
+[
+"Left Back",
+"LB",
+9,
+"38"
+],
+[
+"Left Wing-Back",
+"LWB",
+1,
+"68"
+]
+],
+"primary": [
+"Center Back",
+"CB",
+38,
+"36"
+],
+"team": "tottenham-hotspur",
+"url": "https://www.fotmob.com/players/1097466/micky-van-de-ven"
+},
+"1098096": {
+"foot": "Both",
+"name": "Evanilson",
+"others": [],
+"primary": [
+"Striker",
+"ST",
+43,
+"104"
+],
+"team": "afc-bournemouth",
+"url": "https://www.fotmob.com/players/1098096/evanilson"
+},
+"1098607": {
+"foot": "Right",
+"name": "Jake Obrien",
+"others": [
+[
+"Center Back",
+"CB",
+18,
+"33"
+]
+],
+"primary": [
+"Right Back",
+"RB",
+19,
+"32"
+],
+"team": "everton",
+"url": "https://www.fotmob.com/players/1098607/jake-obrien"
+},
+"1104053": {
+"foot": "Both",
+"name": "Rayan Cherki",
+"others": [
+[
+"Central Midfielder",
+"CM",
+2,
+"73"
+],
+[
+"Right Winger",
+"RW",
+8,
+"82"
+],
+[
+"Left Winger",
+"LW",
+2,
+"87"
+]
+],
+"primary": [
+"Attacking Midfielder",
+"AM",
+31,
+"84"
+],
+"team": "manchester-city",
+"url": "https://www.fotmob.com/players/1104053/rayan-cherki"
+},
+"1105912": {
+"foot": "Left",
+"name": "Riccardo Calafiori",
+"others": [
+[
+"Center Back",
+"CB",
+4,
+"36"
+]
+],
+"primary": [
+"Left Back",
+"LB",
+32,
+"38"
+],
+"team": "arsenal",
+"url": "https://www.fotmob.com/players/1105912/riccardo-calafiori"
+},
+"1107648": {
+"foot": "Left",
+"name": "James Mcatee",
+"others": [
+[
+"Right Midfielder",
+"RM",
+1,
+"72"
+],
+[
+"Central Midfielder",
+"CM",
+4,
+"73"
+],
+[
+"Left Midfielder",
+"LM",
+1,
+"78"
+],
+[
+"Right Winger",
+"RW",
+2,
+"83"
+],
+[
+"Attacking Midfielder",
+"AM",
+3,
+"84"
+],
+[
+"Left Winger",
+"LW",
+1,
+"87"
+]
+],
+"primary": [
+"Defensive Midfielder",
+"DM",
+12,
+"64"
+],
+"team": "nottingham-forest",
+"url": "https://www.fotmob.com/players/1107648/james-mcatee"
+},
+"1107910": {
+"foot": "Right",
+"name": "Valentino Livramento",
+"others": [
+[
+"Left Back",
+"LB",
+1,
+"38"
+]
+],
+"primary": [
+"Right Back",
+"RB",
+6,
+"32"
+],
+"team": "newcastle-united",
+"url": "https://www.fotmob.com/players/1107910/valentino-livramento"
+},
+"111027": {
+"foot": "Right",
+"name": "David Button",
+"others": [
+[
+"Keeper",
+"GK",
+1,
+"11"
+]
+],
+"primary": [
+"keeper",
+"",
+null,
+null
+],
+"team": "ipswich-town",
+"url": "https://www.fotmob.com/players/111027/david-button"
+},
+"1113690": {
+"foot": "Right",
+"name": "Conor Bradley",
+"others": [],
+"primary": [
+"Right Back",
+"RB",
+3,
+"32"
+],
+"team": "liverpool",
+"url": "https://www.fotmob.com/players/1113690/conor-bradley"
+},
+"1113692": {
+"foot": "Right",
+"name": "Jamie Gittens",
+"others": [
+[
+"Left Midfielder",
+"LM",
+2,
+"78"
+],
+[
+"Attacking Midfielder",
+"AM",
+1,
+"86"
+],
+[
+"Left Winger",
+"LW",
+1,
+"87"
+]
+],
+"primary": [
+"Right Winger",
+"RW",
+2,
+"83"
+],
+"team": "chelsea",
+"url": "https://www.fotmob.com/players/1113692/jamie-gittens"
+},
+"1113790": {
+"foot": "Left",
+"name": "Oscar Bobb",
+"others": [
+[
+"Right Midfielder",
+"RM",
+2,
+"72"
+],
+[
+"Left Winger",
+"LW",
+4,
+"87"
+]
+],
+"primary": [
+"Right Winger",
+"RW",
+23,
+"83"
+],
+"team": "fulham",
+"url": "https://www.fotmob.com/players/1113790/oscar-bobb"
+},
+"1113903": {
+"foot": "Right",
+"name": "Liam Delap",
+"others": [],
+"primary": [
+"Striker",
+"ST",
+27,
+"104"
+],
+"team": "nottingham-forest",
+"url": "https://www.fotmob.com/players/1113903/liam-delap"
+},
+"1113915": {
+"foot": "Right",
+"name": "Kasey Mcateer",
+"others": [
+[
+"Right Back",
+"RB",
+1,
+"32"
+],
+[
+"Right Wing-Back",
+"RWB",
+1,
+"62"
+]
+],
+"primary": [
+"Right Winger",
+"RW",
+8,
+"83"
+],
+"team": "ipswich-town",
+"url": "https://www.fotmob.com/players/1113915/kasey-mcateer"
+},
+"1117871": {
+"foot": "Right",
+"name": "Teddy Sharman Lowe",
+"others": [],
+"primary": [
+"Keeper",
+"GK",
+5,
+"11"
+],
+"team": "chelsea",
+"url": "https://www.fotmob.com/players/1117871/teddy-sharman-lowe"
+},
+"1120224": {
+"foot": "Left",
+"name": "Tyrick Mitchell",
+"others": [
+[
+"Left Back",
+"LB",
+2,
+"38"
+],
+[
+"Left Midfielder",
+"LM",
+8,
+"78"
+]
+],
+"primary": [
+"Left Wing-Back",
+"LWB",
+37,
+"68"
+],
+"team": "crystal-palace",
+"url": "https://www.fotmob.com/players/1120224/tyrick-mitchell"
+},
+"11238": {
+"foot": "",
+"name": "Thomas Frank",
+"others": [],
+"primary": [
+"Coach",
+"",
+null,
+null
+],
+"team": "crystal-palace",
+"url": "https://www.fotmob.com/players/11238/thomas-frank"
+},
+"1123947": {
+"foot": "Right",
+"name": "Romaine Mundle",
+"others": [
+[
+"Left Midfielder",
+"LM",
+1,
+"78"
+]
+],
+"primary": [
+"Left Winger",
+"LW",
+6,
+"87"
+],
+"team": "sunderland",
+"url": "https://www.fotmob.com/players/1123947/romaine-mundle"
+},
+"1125720": {
+"foot": "Left",
+"name": "Robin Roefs",
+"others": [],
+"primary": [
+"Keeper",
+"GK",
+46,
+"11"
+],
+"team": "sunderland",
+"url": "https://www.fotmob.com/players/1125720/robin-roefs"
+},
+"1125874": {
+"foot": "Right",
+"name": "Darko Gyabi",
+"others": [
+[
+"Defensive Midfielder",
+"DM",
+1,
+"66"
+],
+[
+"Central Midfielder",
+"CM",
+1,
+"77"
+]
+],
+"primary": [
+"Attacking Midfielder",
+"AM",
+2,
+"85"
+],
+"team": "hull-city",
+"url": "https://www.fotmob.com/players/1125874/darko-gyabi"
+},
+"1128945": {
+"foot": "Right",
+"name": "Rodrigo Muniz",
+"others": [
+[
+"Left Winger",
+"LW",
+1,
+"107"
+]
+],
+"primary": [
+"Striker",
+"ST",
+18,
+"105"
+],
+"team": "fulham",
+"url": "https://www.fotmob.com/players/1128945/rodrigo-muniz"
+},
+"1128965": {
+"foot": "Right",
+"name": "Charly Alcaraz",
+"others": [
+[
+"Left Midfielder",
+"LM",
+1,
+"78"
+],
+[
+"Striker",
+"ST",
+1,
+"106"
+]
+],
+"primary": [
+"midfielder",
+"",
+null,
+null
+],
+"team": "everton",
+"url": "https://www.fotmob.com/players/1128965/charly-alcaraz"
+},
+"1129081": {
+"foot": "Right",
+"name": "Marcelino Nunez",
+"others": [
+[
+"Defensive Midfielder",
+"DM",
+6,
+"64"
+]
+],
+"primary": [
+"Attacking Midfielder",
+"AM",
+16,
+"85"
+],
+"team": "ipswich-town",
+"url": "https://www.fotmob.com/players/1129081/marcelino-nunez"
+},
+"1131987": {
+"foot": "Right",
+"name": "Bart Verbruggen",
+"others": [],
+"primary": [
+"Keeper",
+"GK",
+59,
+"11"
+],
+"team": "brighton-hove-albion",
+"url": "https://www.fotmob.com/players/1131987/bart-verbruggen"
+},
+"1134871": {
+"foot": "Left",
+"name": "Maxim De Cuyper",
+"others": [
+[
+"Left Back",
+"LB",
+17,
+"38"
+],
+[
+"Left Wing-Back",
+"LWB",
+1,
+"68"
+],
+[
+"Left Midfielder",
+"LM",
+1,
+"78"
+]
+],
+"primary": [
+"Left Winger",
+"LW",
+21,
+"87"
+],
+"team": "brighton-hove-albion",
+"url": "https://www.fotmob.com/players/1134871/maxim-de-cuyper"
+},
+"1137106": {
+"foot": "Right",
+"name": "Lucas Gourna Douath",
+"others": [
+[
+"Central Midfielder",
+"CM",
+11,
+"74"
+],
+[
+"Right Winger",
+"RW",
+1,
+"83"
+]
+],
+"primary": [
+"Defensive Midfielder",
+"DM",
+12,
+"64"
+],
+"team": "hull-city",
+"url": "https://www.fotmob.com/players/1137106/lucas-gourna-douath"
+},
+"1137407": {
+"foot": "Right",
+"name": "Malick Thiaw",
+"others": [],
+"primary": [
+"Center Back",
+"CB",
+50,
+"33"
+],
+"team": "newcastle-united",
+"url": "https://www.fotmob.com/players/1137407/malick-thiaw"
+},
+"1137667": {
+"foot": "Left",
+"name": "Piero Hincapie",
+"others": [
+[
+"Center Back",
+"CB",
+4,
+"36"
+]
+],
+"primary": [
+"Left Back",
+"LB",
+33,
+"38"
+],
+"team": "arsenal",
+"url": "https://www.fotmob.com/players/1137667/piero-hincapie"
+},
+"1137668": {
+"foot": "Right",
+"name": "Moises Caicedo",
+"others": [
+[
+"Center Back",
+"CB",
+2,
+"34"
+],
+[
+"Central Midfielder",
+"CM",
+15,
+"73"
+]
+],
+"primary": [
+"Defensive Midfielder",
+"DM",
+35,
+"63"
+],
+"team": "chelsea",
+"url": "https://www.fotmob.com/players/1137668/moises-caicedo"
+},
+"1137705": {
+"foot": "Right",
+"name": "Enzo Fernandez",
+"others": [
+[
+"Defensive Midfielder",
+"DM",
+15,
+"64"
+],
+[
+"Central Midfielder",
+"CM",
+13,
+"73"
+],
+[
+"Left Winger",
+"LW",
+3,
+"87"
+]
+],
+"primary": [
+"Attacking Midfielder",
+"AM",
+29,
+"84"
+],
+"team": "manchester-city",
+"url": "https://www.fotmob.com/players/1137705/enzo-fernandez"
+},
+"113836": {
+"foot": "Right",
+"name": "Danny Welbeck",
+"others": [],
+"primary": [
+"Striker",
+"ST",
+25,
+"104"
+],
+"team": "chelsea",
+"url": "https://www.fotmob.com/players/113836/danny-welbeck"
+},
+"1152455": {
+"foot": "Right",
+"name": "Florian Wirtz",
+"others": [
+[
+"Right Winger",
+"RW",
+1,
+"83"
+],
+[
+"Left Winger",
+"LW",
+16,
+"87"
+],
+[
+"Striker",
+"ST",
+5,
+"104"
+]
+],
+"primary": [
+"Attacking Midfielder",
+"AM",
+35,
+"85"
+],
+"team": "liverpool",
+"url": "https://www.fotmob.com/players/1152455/florian-wirtz"
+},
+"1155130": {
+"foot": "Left",
+"name": "Luca Netz",
+"others": [
+[
+"Left Back",
+"LB",
+3,
+"38"
+],
+[
+"Left Midfielder",
+"LM",
+1,
+"79"
+]
+],
+"primary": [
+"Left Wing-Back",
+"LWB",
+7,
+"59"
+],
+"team": "nottingham-forest",
+"url": "https://www.fotmob.com/players/1155130/luca-netz"
+},
+"1157236": {
+"foot": "Right",
+"name": "Yehor Yarmoliuk",
+"others": [
+[
+"Right Midfielder",
+"RM",
+1,
+"72"
+],
+[
+"Central Midfielder",
+"CM",
+5,
+"73"
+],
+[
+"Attacking Midfielder",
+"AM",
+2,
+"84"
+]
+],
+"primary": [
+"Defensive Midfielder",
+"DM",
+21,
+"64"
+],
+"team": "brentford",
+"url": "https://www.fotmob.com/players/1157236/yehor-yarmoliuk"
+},
+"1157237": {
+"foot": "Right",
+"name": "Christos Tzolis",
+"others": [
+[
+"Defensive Midfielder",
+"DM",
+1,
+"66"
+],
+[
+"Central Midfielder",
+"CM",
+1,
+"77"
+],
+[
+"Left Midfielder",
+"LM",
+5,
+"78"
+],
+[
+"Right Winger",
+"RW",
+1,
+"83"
+],
+[
+"Attacking Midfielder",
+"AM",
+2,
+"85"
+],
+[
+"Striker",
+"ST",
+1,
+"115"
+]
+],
+"primary": [
+"Left Winger",
+"LW",
+36,
+"87"
+],
+"team": "arsenal",
+"url": "https://www.fotmob.com/players/1157237/christos-tzolis"
+},
+"1158512": {
+"foot": "Right",
+"name": "Juanlu Sanchez",
+"others": [
+[
+"Right Back",
+"RB",
+3,
+"32"
+],
+[
+"Right Midfielder",
+"RM",
+2,
+"71"
+],
+[
+"Central Midfielder",
+"CM",
+2,
+"73"
+],
+[
+"Right Winger",
+"RW",
+1,
+"83"
+],
+[
+"Attacking Midfielder",
+"AM",
+1,
+"84"
+]
+],
+"primary": [
+"Right Wing-Back",
+"RWB",
+6,
+"51"
+],
+"team": "afc-bournemouth",
+"url": "https://www.fotmob.com/players/1158512/juanlu-sanchez"
+},
+"1161885": {
+"foot": "Right",
+"name": "Bobby Thomas",
+"others": [],
+"primary": [
+"Center Back",
+"CB",
+33,
+"33"
+],
+"team": "coventry-city",
+"url": "https://www.fotmob.com/players/1161885/bobby-thomas"
+},
+"1168311": {
+"foot": "Right",
+"name": "Yasin Ayari",
+"others": [
+[
+"Central Midfielder",
+"CM",
+11,
+"73"
+],
+[
+"Right Winger",
+"RW",
+2,
+"83"
+],
+[
+"Attacking Midfielder",
+"AM",
+8,
+"85"
+],
+[
+"Striker",
+"ST",
+1,
+"106"
+]
+],
+"primary": [
+"Defensive Midfielder",
+"DM",
+16,
+"64"
+],
+"team": "brighton-hove-albion",
+"url": "https://www.fotmob.com/players/1168311/yasin-ayari"
+},
+"1171140": {
+"foot": "Right",
+"name": "Jaidon Anthony",
+"others": [
+[
+"Right Midfielder",
+"RM",
+1,
+"72"
+],
+[
+"Left Midfielder",
+"LM",
+3,
+"78"
+],
+[
+"Right Winger",
+"RW",
+7,
+"83"
+],
+[
+"Attacking Midfielder",
+"AM",
+5,
+"86"
+]
+],
+"primary": [
+"Left Winger",
+"LW",
+19,
+"87"
+],
+"team": "brentford",
+"url": "https://www.fotmob.com/players/1171140/jaidon-anthony"
+},
+"1173787": {
+"foot": "Right",
+"name": "Xavi Simons",
+"others": [
+[
+"Central Midfielder",
+"CM",
+1,
+"77"
+],
+[
+"Left Midfielder",
+"LM",
+1,
+"78"
+],
+[
+"Right Winger",
+"RW",
+2,
+"83"
+],
+[
+"Left Winger",
+"LW",
+4,
+"87"
+]
+],
+"primary": [
+"Attacking Midfielder",
+"AM",
+7,
+"84"
+],
+"team": "tottenham-hotspur",
+"url": "https://www.fotmob.com/players/1173787/xavi-simons"
+},
+"1174337": {
+"foot": "Left",
+"name": "Savio",
+"others": [
+[
+"Left Winger",
+"LW",
+4,
+"87"
+]
+],
+"primary": [
+"Right Winger",
+"RW",
+7,
+"83"
+],
+"team": "tottenham-hotspur",
+"url": "https://www.fotmob.com/players/1174337/savio"
+},
+"1174672": {
+"foot": "Right",
+"name": "Joao Gomes",
+"others": [
+[
+"Central Midfielder",
+"CM",
+12,
+"73"
+]
+],
+"primary": [
+"Defensive Midfielder",
+"DM",
+28,
+"64"
+],
+"team": "aston-villa",
+"url": "https://www.fotmob.com/players/1174672/joao-gomes"
+},
+"1177358": {
+"foot": "Left",
+"name": "Adrien Truffert",
+"others": [],
+"primary": [
+"Left Back",
+"LB",
+45,
+"38"
+],
+"team": "afc-bournemouth",
+"url": "https://www.fotmob.com/players/1177358/adrien-truffert"
+},
+"1178324": {
+"foot": "Left",
+"name": "Jaouen Hadjam",
+"others": [
+[
+"Left Midfielder",
+"LM",
+1,
+"78"
+]
+],
+"primary": [
+"Left Back",
+"LB",
+13,
+"38"
+],
+"team": "brighton-hove-albion",
+"url": "https://www.fotmob.com/players/1178324/jaouen-hadjam"
+},
+"1178514": {
+"foot": "Right",
+"name": "Eliot Matazo",
+"others": [
+[
+"Defensive Midfielder",
+"DM",
+1,
+"64"
+]
+],
+"primary": [
+"midfielder",
+"",
+null,
+null
+],
+"team": "hull-city",
+"url": "https://www.fotmob.com/players/1178514/eliot-matazo"
+},
+"1178602": {
+"foot": "Right",
+"name": "Senne Lammens",
+"others": [],
+"primary": [
+"Keeper",
+"GK",
+52,
+"11"
+],
+"team": "manchester-united",
+"url": "https://www.fotmob.com/players/1178602/senne-lammens"
+},
+"1180718": {
+"foot": "Left",
+"name": "Mohamed Ali Cho",
+"others": [
+[
+"Right Midfielder",
+"RM",
+1,
+"72"
+],
+[
+"Right Winger",
+"RW",
+7,
+"83"
+],
+[
+"Attacking Midfielder",
+"AM",
+2,
+"84"
+],
+[
+"Left Winger",
+"LW",
+2,
+"87"
+]
+],
+"primary": [
+"Striker",
+"ST",
+8,
+"104"
+],
+"team": "hull-city",
+"url": "https://www.fotmob.com/players/1180718/mohamed-ali-cho"
+},
+"1183148": {
+"foot": "Right",
+"name": "Emanuel Emegha",
+"others": [],
+"primary": [
+"Striker",
+"ST",
+5,
+"115"
+],
+"team": "chelsea",
+"url": "https://www.fotmob.com/players/1183148/emanuel-emegha"
+},
+"1185211": {
+"foot": "Left",
+"name": "Mamadou Sangare",
+"others": [
+[
+"Central Midfielder",
+"CM",
+6,
+"74"
+],
+[
+"Right Winger",
+"RW",
+3,
+"83"
+],
+[
+"Attacking Midfielder",
+"AM",
+1,
+"85"
+]
+],
+"primary": [
+"Defensive Midfielder",
+"DM",
+29,
+"64"
+],
+"team": "brentford",
+"url": "https://www.fotmob.com/players/1185211/mamadou-sangare"
+},
+"1185748": {
+"foot": "Right",
+"name": "Amadou Onana",
+"others": [
+[
+"Center Back",
+"CB",
+1,
+"35"
+]
+],
+"primary": [
+"Defensive Midfielder",
+"DM",
+22,
+"64"
+],
+"team": "aston-villa",
+"url": "https://www.fotmob.com/players/1185748/amadou-onana"
+},
+"1186615": {
+"foot": "Right",
+"name": "Melker Ellborg",
+"others": [],
+"primary": [
+"Keeper",
+"GK",
+12,
+"11"
+],
+"team": "sunderland",
+"url": "https://www.fotmob.com/players/1186615/melker-ellborg"
+},
+"1186978": {
+"foot": "Right",
+"name": "Lukas Hornicek",
+"others": [],
+"primary": [
+"Keeper",
+"GK",
+56,
+"11"
+],
+"team": "newcastle-united",
+"url": "https://www.fotmob.com/players/1186978/lukas-hornicek"
+},
+"1187213": {
+"foot": "Right",
+"name": "James Trafford",
+"others": [],
+"primary": [
+"Keeper",
+"GK",
+35,
+"11"
+],
+"team": "leeds-united",
+"url": "https://www.fotmob.com/players/1187213/james-trafford"
+},
+"1187225": {
+"foot": "Left",
+"name": "Josh Wilson Esbrand",
+"others": [],
+"primary": [
+"Left Back",
+"LB",
+7,
+"38"
+],
+"team": "manchester-city",
+"url": "https://www.fotmob.com/players/1187225/josh-wilson-esbrand"
+},
+"1187236": {
+"foot": "Left",
+"name": "Carl Rushworth",
+"others": [],
+"primary": [
+"Keeper",
+"GK",
+43,
+"11"
+],
+"team": "coventry-city",
+"url": "https://www.fotmob.com/players/1187236/carl-rushworth"
+},
+"1187506": {
+"foot": "Left",
+"name": "Chadi Riad",
+"others": [
+[
+"Right Back",
+"RB",
+1,
+"32"
+]
+],
+"primary": [
+"Center Back",
+"CB",
+16,
+"36"
+],
+"team": "crystal-palace",
+"url": "https://www.fotmob.com/players/1187506/chadi-riad"
+},
+"1190033": {
+"foot": "Right",
+"name": "Lamare Bogarde",
+"others": [
+[
+"Right Back",
+"RB",
+9,
+"32"
+],
+[
+"Left Back",
+"LB",
+1,
+"38"
+]
+],
+"primary": [
+"Defensive Midfielder",
+"DM",
+10,
+"64"
+],
+"team": "aston-villa",
+"url": "https://www.fotmob.com/players/1190033/lamare-bogarde"
+},
+"1190867": {
+"foot": "Right",
+"name": "Romeo Lavia",
+"others": [
+[
+"Central Midfielder",
+"CM",
+3,
+"74"
+]
+],
+"primary": [
+"Defensive Midfielder",
+"DM",
+21,
+"64"
+],
+"team": "chelsea",
+"url": "https://www.fotmob.com/players/1190867/romeo-lavia"
+},
+"1195281": {
+"foot": "Left",
+"name": "Milos Kerkez",
+"others": [
+[
+"Left Wing-Back",
+"LWB",
+1,
+"68"
+]
+],
+"primary": [
+"Left Back",
+"LB",
+48,
+"38"
+],
+"team": "liverpool",
+"url": "https://www.fotmob.com/players/1195281/milos-kerkez"
+},
+"1197030": {
+"foot": "Right",
+"name": "Hugo Ekitike",
+"others": [
+[
+"Left Winger",
+"LW",
+1,
+"87"
+]
+],
+"primary": [
+"Striker",
+"ST",
+16,
+"104"
+],
+"team": "liverpool",
+"url": "https://www.fotmob.com/players/1197030/hugo-ekitike"
+},
+"1197250": {
+"foot": "Right",
+"name": "Malo Gusto",
+"others": [
+[
+"Left Back",
+"LB",
+4,
+"38"
+],
+[
+"Right Wing-Back",
+"RWB",
+4,
+"62"
+],
+[
+"Defensive Midfielder",
+"DM",
+1,
+"64"
+],
+[
+"Right Midfielder",
+"RM",
+1,
+"71"
+]
+],
+"primary": [
+"Right Back",
+"RB",
+26,
+"32"
+],
+"team": "chelsea",
+"url": "https://www.fotmob.com/players/1197250/malo-gusto"
+},
+"1197347": {
+"foot": "Right",
+"name": "Nicolas Jackson",
+"others": [
+[
+"Left Winger",
+"LW",
+2,
+"87"
+]
+],
+"primary": [
+"Striker",
+"ST",
+42,
+"104"
+],
+"team": "aston-villa",
+"url": "https://www.fotmob.com/players/1197347/nicolas-jackson"
+},
+"1197655": {
+"foot": "Left",
+"name": "Lewis Hall",
+"others": [
+[
+"Right Back",
+"RB",
+1,
+"32"
+],
+[
+"Left Wing-Back",
+"LWB",
+1,
+"68"
+],
+[
+"Left Midfielder",
+"LM",
+2,
+"78"
+]
+],
+"primary": [
+"Left Back",
+"LB",
+51,
+"38"
+],
+"team": "newcastle-united",
+"url": "https://www.fotmob.com/players/1197655/lewis-hall"
+},
+"1198007": {
+"foot": "Right",
+"name": "Anis Mehmeti",
+"others": [
+[
+"Defensive Midfielder",
+"DM",
+1,
+"66"
+],
+[
+"Central Midfielder",
+"CM",
+1,
+"73"
+],
+[
+"Left Winger",
+"LW",
+4,
+"87"
+],
+[
+"Striker",
+"ST",
+1,
+"105"
+]
+],
+"primary": [
+"Attacking Midfielder",
+"AM",
+16,
+"84"
+],
+"team": "ipswich-town",
+"url": "https://www.fotmob.com/players/1198007/anis-mehmeti"
+},
+"1203512": {
+"foot": "Right",
+"name": "Tim Iroegbunam",
+"others": [
+[
+"Central Midfielder",
+"CM",
+6,
+"73"
+]
+],
+"primary": [
+"Defensive Midfielder",
+"DM",
+10,
+"64"
+],
+"team": "hull-city",
+"url": "https://www.fotmob.com/players/1203512/tim-iroegbunam"
+},
+"1203665": {
+"foot": "Right",
+"name": "Alejandro Garnacho",
+"others": [
+[
+"Attacking Midfielder",
+"AM",
+1,
+"86"
+]
+],
+"primary": [
+"Left Winger",
+"LW",
+11,
+"87"
+],
+"team": "aston-villa",
+"url": "https://www.fotmob.com/players/1203665/alejandro-garnacho"
+},
+"1210384": {
+"foot": "Right",
+"name": "Merlin Rohl",
+"others": [
+[
+"Right Wing-Back",
+"RWB",
+1,
+"51"
+],
+[
+"Defensive Midfielder",
+"DM",
+2,
+"64"
+],
+[
+"Right Winger",
+"RW",
+9,
+"83"
+],
+[
+"Attacking Midfielder",
+"AM",
+1,
+"85"
+]
+],
+"primary": [
+"Right Back",
+"RB",
+17,
+"32"
+],
+"team": "everton",
+"url": "https://www.fotmob.com/players/1210384/merlin-rohl"
+},
+"1214915": {
+"foot": "Right",
+"name": "Brooke Norton Cuffy",
+"others": [
+[
+"Right Back",
+"RB",
+1,
+"32"
+],
+[
+"Right Wing-Back",
+"RWB",
+5,
+"51"
+],
+[
+"Left Wing-Back",
+"LWB",
+3,
+"59"
+],
+[
+"Left Midfielder",
+"LM",
+1,
+"79"
+]
+],
+"primary": [
+"Right Midfielder",
+"RM",
+8,
+"71"
+],
+"team": "hull-city",
+"url": "https://www.fotmob.com/players/1214915/brooke-norton-cuffy"
+},
+"1215410": {
+"foot": "Right",
+"name": "Ibrahim Osman",
+"others": [
+[
+"Left Midfielder",
+"LM",
+2,
+"78"
+]
+],
+"primary": [
+"Left Winger",
+"LW",
+19,
+"87"
+],
+"team": "brighton-hove-albion",
+"url": "https://www.fotmob.com/players/1215410/ibrahim-osman"
+},
+"1231075": {
+"foot": "Right",
+"name": "James Mcconnell",
+"others": [
+[
+"Central Midfielder",
+"CM",
+1,
+"77"
+],
+[
+"Attacking Midfielder",
+"AM",
+4,
+"85"
+]
+],
+"primary": [
+"Defensive Midfielder",
+"DM",
+5,
+"66"
+],
+"team": "liverpool",
+"url": "https://www.fotmob.com/players/1231075/james-mcconnell"
+},
+"1231090": {
+"foot": "Left",
+"name": "Mohamed Belloumi",
+"others": [
+[
+"Right Midfielder",
+"RM",
+7,
+"72"
+],
+[
+"Left Midfielder",
+"LM",
+1,
+"78"
+],
+[
+"Attacking Midfielder",
+"AM",
+2,
+"84"
+],
+[
+"Striker",
+"ST",
+1,
+"104"
+]
+],
+"primary": [
+"Right Winger",
+"RW",
+15,
+"83"
+],
+"team": "hull-city",
+"url": "https://www.fotmob.com/players/1231090/mohamed-belloumi"
+},
+"1233655": {
+"foot": "Right",
+"name": "Alex Scott",
+"others": [
+[
+"Central Midfielder",
+"CM",
+2,
+"74"
+]
+],
+"primary": [
+"Defensive Midfielder",
+"DM",
+35,
+"64"
+],
+"team": "afc-bournemouth",
+"url": "https://www.fotmob.com/players/1233655/alex-scott"
+},
+"1236818": {
+"foot": "Right",
+"name": "Harvey Davies",
+"others": [],
+"primary": [
+"Keeper",
+"GK",
+9,
+"11"
+],
+"team": "liverpool",
+"url": "https://www.fotmob.com/players/1236818/harvey-davies"
+},
+"1239583": {
+"foot": "Right",
+"name": "Abdoullah Ba",
+"others": [
+[
+"Attacking Midfielder",
+"AM",
+1,
+"85"
+]
+],
+"primary": [
+"Right Winger",
+"RW",
+2,
+"83"
+],
+"team": "sunderland",
+"url": "https://www.fotmob.com/players/1239583/abdoullah-ba"
+},
+"1249634": {
+"foot": "Left",
+"name": "Luke Chambers",
+"others": [
+[
+"Center Back",
+"CB",
+4,
+"36"
+],
+[
+"Left Back",
+"LB",
+7,
+"38"
+],
+[
+"Left Wing-Back",
+"LWB",
+5,
+"68"
+]
+],
+"primary": [
+"Left Midfielder",
+"LM",
+11,
+"78"
+],
+"team": "liverpool",
+"url": "https://www.fotmob.com/players/1249634/luke-chambers"
+},
+"1250253": {
+"foot": "Left",
+"name": "Dango Ouattara",
+"others": [
+[
+"Right Midfielder",
+"RM",
+2,
+"72"
+],
+[
+"Left Winger",
+"LW",
+3,
+"87"
+],
+[
+"Striker",
+"ST",
+2,
+"104"
+]
+],
+"primary": [
+"Right Winger",
+"RW",
+30,
+"82"
+],
+"team": "brentford",
+"url": "https://www.fotmob.com/players/1250253/dango-ouattara"
+},
+"1250485": {
+"foot": "Left",
+"name": "Tarik Muharemovic",
+"others": [
+[
+"Central Midfielder",
+"CM",
+1,
+"74"
+]
+],
+"primary": [
+"Center Back",
+"CB",
+53,
+"35"
+],
+"team": "leeds-united",
+"url": "https://www.fotmob.com/players/1250485/tarik-muharemovic"
+},
+"1251334": {
+"foot": "Right",
+"name": "Jack Hinshelwood",
+"others": [
+[
+"Right Back",
+"RB",
+1,
+"32"
+],
+[
+"Defensive Midfielder",
+"DM",
+3,
+"64"
+],
+[
+"Central Midfielder",
+"CM",
+4,
+"73"
+]
+],
+"primary": [
+"Attacking Midfielder",
+"AM",
+23,
+"85"
+],
+"team": "brighton-hove-albion",
+"url": "https://www.fotmob.com/players/1251334/jack-hinshelwood"
+},
+"1252132": {
+"foot": "Right",
+"name": "Promise David",
+"others": [
+[
+"Attacking Midfielder",
+"AM",
+1,
+"86"
+]
+],
+"primary": [
+"Striker",
+"ST",
+11,
+"104"
+],
+"team": "brighton-hove-albion",
+"url": "https://www.fotmob.com/players/1252132/promise-david"
+},
+"1253827": {
+"foot": "Right",
+"name": "Daniel Jebbison",
+"others": [],
+"primary": [
+"Striker",
+"ST",
+14,
+"104"
+],
+"team": "afc-bournemouth",
+"url": "https://www.fotmob.com/players/1253827/daniel-jebbison"
+},
+"1257648": {
+"foot": "Right",
+"name": "Aurele Amenda",
+"others": [
+[
+"Right Back",
+"RB",
+3,
+"32"
+]
+],
+"primary": [
+"Center Back",
+"CB",
+24,
+"33"
+],
+"team": "coventry-city",
+"url": "https://www.fotmob.com/players/1257648/aurele-amenda"
+},
+"1258092": {
+"foot": "Right",
+"name": "William Osula",
+"others": [
+[
+"Attacking Midfielder",
+"AM",
+1,
+"85"
+],
+[
+"Right Winger",
+"RW",
+1,
+"103"
+]
+],
+"primary": [
+"Striker",
+"ST",
+22,
+"104"
+],
+"team": "newcastle-united",
+"url": "https://www.fotmob.com/players/1258092/william-osula"
+},
+"1265626": {
+"foot": "Left",
+"name": "Abdul Fatawu",
+"others": [
+[
+"Right Midfielder",
+"RM",
+2,
+"72"
+],
+[
+"Attacking Midfielder",
+"AM",
+2,
+"84"
+],
+[
+"Left Winger",
+"LW",
+2,
+"87"
+],
+[
+"Striker",
+"ST",
+1,
+"106"
+]
+],
+"primary": [
+"Right Winger",
+"RW",
+35,
+"83"
+],
+"team": "ipswich-town",
+"url": "https://www.fotmob.com/players/1265626/abdul-fatawu"
+},
+"1272349": {
+"foot": "Left",
+"name": "Elliot Stroud",
+"others": [
+[
+"Left Back",
+"LB",
+3,
+"38"
+],
+[
+"Left Wing-Back",
+"LWB",
+4,
+"59"
+],
+[
+"Left Winger",
+"LW",
+5,
+"87"
+],
+[
+"Right Winger",
+"RW",
+1,
+"103"
+]
+],
+"primary": [
+"Left Midfielder",
+"LM",
+17,
+"78"
+],
+"team": "hull-city",
+"url": "https://www.fotmob.com/players/1272349/elliot-stroud"
+},
+"1272440": {
+"foot": "Left",
+"name": "Valentin Barco",
+"others": [
+[
+"Central Midfielder",
+"CM",
+3,
+"74"
+],
+[
+"Left Midfielder",
+"LM",
+1,
+"78"
+],
+[
+"Attacking Midfielder",
+"AM",
+1,
+"84"
+]
+],
+"primary": [
+"Defensive Midfielder",
+"DM",
+19,
+"64"
+],
+"team": "chelsea",
+"url": "https://www.fotmob.com/players/1272440/valentin-barco"
+},
+"1276312": {
+"foot": "Right",
+"name": "Antoni Milambo",
+"others": [
+[
+"Defensive Midfielder",
+"DM",
+2,
+"64"
+]
+],
+"primary": [
+"Attacking Midfielder",
+"AM",
+3,
+"85"
+],
+"team": "brentford",
+"url": "https://www.fotmob.com/players/1276312/antoni-milambo"
+},
+"1280132": {
+"foot": "Right",
+"name": "Nico Gonzalez",
+"others": [
+[
+"Central Midfielder",
+"CM",
+1,
+"75"
+]
+],
+"primary": [
+"Defensive Midfielder",
+"DM",
+21,
+"64"
+],
+"team": "newcastle-united",
+"url": "https://www.fotmob.com/players/1280132/nico-gonzalez"
+},
+"1281452": {
+"foot": "Right",
+"name": "Shea Charles",
+"others": [
+[
+"Right Back",
+"RB",
+1,
+"32"
+],
+[
+"Central Midfielder",
+"CM",
+4,
+"74"
+],
+[
+"Attacking Midfielder",
+"AM",
+1,
+"86"
+]
+],
+"primary": [
+"Defensive Midfielder",
+"DM",
+29,
+"64"
+],
+"team": "fulham",
+"url": "https://www.fotmob.com/players/1281452/shea-charles"
+},
+"1283034": {
+"foot": "Left",
+"name": "Loum Tchaouna",
+"others": [
+[
+"Right Midfielder",
+"RM",
+1,
+"72"
+],
+[
+"Attacking Midfielder",
+"AM",
+1,
+"85"
+],
+[
+"Left Winger",
+"LW",
+1,
+"107"
+]
+],
+"primary": [
+"Right Winger",
+"RW",
+10,
+"83"
+],
+"team": "coventry-city",
+"url": "https://www.fotmob.com/players/1283034/loum-tchaouna"
+},
+"1285866": {
+"foot": "Right",
+"name": "Habib Diarra",
+"others": [
+[
+"Defensive Midfielder",
+"DM",
+3,
+"64"
+],
+[
+"Right Midfielder",
+"RM",
+2,
+"72"
+],
+[
+"Central Midfielder",
+"CM",
+8,
+"73"
+],
+[
+"Right Winger",
+"RW",
+1,
+"103"
+]
+],
+"primary": [
+"Attacking Midfielder",
+"AM",
+11,
+"84"
+],
+"team": "sunderland",
+"url": "https://www.fotmob.com/players/1285866/habib-diarra"
+},
+"1287010": {
+"foot": "Right",
+"name": "Nilson Angulo",
+"others": [
+[
+"Left Midfielder",
+"LM",
+4,
+"78"
+],
+[
+"Right Winger",
+"RW",
+7,
+"83"
+],
+[
+"Attacking Midfielder",
+"AM",
+1,
+"84"
+],
+[
+"Striker",
+"ST",
+2,
+"106"
+]
+],
+"primary": [
+"Left Winger",
+"LW",
+18,
+"87"
+],
+"team": "sunderland",
+"url": "https://www.fotmob.com/players/1287010/nilson-angulo"
+},
+"1288111": {
+"foot": "Right",
+"name": "Mathys Tel",
+"others": [
+[
+"Left Midfielder",
+"LM",
+2,
+"78"
+],
+[
+"Attacking Midfielder",
+"AM",
+1,
+"86"
+],
+[
+"Striker",
+"ST",
+2,
+"105"
+]
+],
+"primary": [
+"Left Winger",
+"LW",
+23,
+"87"
+],
+"team": "tottenham-hotspur",
+"url": "https://www.fotmob.com/players/1288111/mathys-tel"
+},
+"1288450": {
+"foot": "Right",
+"name": "Rico Lewis",
+"others": [
+[
+"Left Back",
+"LB",
+1,
+"38"
+],
+[
+"Defensive Midfielder",
+"DM",
+1,
+"64"
+],
+[
+"Central Midfielder",
+"CM",
+1,
+"73"
+]
+],
+"primary": [
+"Right Back",
+"RB",
+12,
+"32"
+],
+"team": "manchester-city",
+"url": "https://www.fotmob.com/players/1288450/rico-lewis"
+},
+"1292092": {
+"foot": "Right",
+"name": "Antonio Silva",
+"others": [],
+"primary": [
+"Center Back",
+"CB",
+42,
+"34"
+],
+"team": "afc-bournemouth",
+"url": "https://www.fotmob.com/players/1292092/antonio-silva"
+},
+"1292810": {
+"foot": "Right",
+"name": "Kobbie Mainoo",
+"others": [],
+"primary": [
+"Defensive Midfielder",
+"DM",
+34,
+"64"
+],
+"team": "manchester-united",
+"url": "https://www.fotmob.com/players/1292810/kobbie-mainoo"
+},
+"1292833": {
+"foot": "Left",
+"name": "Tyler Dibling",
+"others": [
+[
+"Right Midfielder",
+"RM",
+1,
+"72"
+]
+],
+"primary": [
+"Right Winger",
+"RW",
+16,
+"83"
+],
+"team": "everton",
+"url": "https://www.fotmob.com/players/1292833/tyler-dibling"
+},
+"1296650": {
+"foot": "Left",
+"name": "Adam Wharton",
+"others": [
+[
+"Central Midfielder",
+"CM",
+6,
+"74"
+]
+],
+"primary": [
+"Defensive Midfielder",
+"DM",
+41,
+"64"
+],
+"team": "crystal-palace",
+"url": "https://www.fotmob.com/players/1296650/adam-wharton"
+},
+"1296763": {
+"foot": "Right",
+"name": "Lewis Miley",
+"others": [
+[
+"Defensive Midfielder",
+"DM",
+9,
+"64"
+],
+[
+"Right Midfielder",
+"RM",
+1,
+"72"
+],
+[
+"Central Midfielder",
+"CM",
+3,
+"73"
+]
+],
+"primary": [
+"Right Back",
+"RB",
+12,
+"32"
+],
+"team": "newcastle-united",
+"url": "https://www.fotmob.com/players/1296763/lewis-miley"
+},
+"1297165": {
+"foot": "Right",
+"name": "Bradley Barcola",
+"others": [
+[
+"Right Winger",
+"RW",
+8,
+"83"
+],
+[
+"Striker",
+"ST",
+4,
+"105"
+]
+],
+"primary": [
+"Left Winger",
+"LW",
+32,
+"87"
+],
+"team": "liverpool",
+"url": "https://www.fotmob.com/players/1297165/bradley-barcola"
+},
+"1298907": {
+"foot": "Right",
+"name": "Cristhian Mosquera",
+"others": [
+[
+"Right Back",
+"RB",
+4,
+"32"
+]
+],
+"primary": [
+"Center Back",
+"CB",
+16,
+"34"
+],
+"team": "arsenal",
+"url": "https://www.fotmob.com/players/1298907/cristhian-mosquera"
+},
+"1300526": {
+"foot": "Left",
+"name": "Nico Oreilly",
+"others": [
+[
+"Defensive Midfielder",
+"DM",
+6,
+"64"
+],
+[
+"Central Midfielder",
+"CM",
+1,
+"77"
+],
+[
+"Attacking Midfielder",
+"AM",
+2,
+"85"
+],
+[
+"Left Winger",
+"LW",
+4,
+"87"
+]
+],
+"primary": [
+"Left Back",
+"LB",
+31,
+"38"
+],
+"team": "manchester-city",
+"url": "https://www.fotmob.com/players/1300526/nico-oreilly"
+},
+"1302005": {
+"foot": "Right",
+"name": "Igor Thiago",
+"others": [],
+"primary": [
+"Striker",
+"ST",
+41,
+"104"
+],
+"team": "brentford",
+"url": "https://www.fotmob.com/players/1302005/igor-thiago"
+},
+"1307961": {
+"foot": "Left",
+"name": "Sindre Walle Egeli",
+"others": [
+[
+"Attacking Midfielder",
+"AM",
+1,
+"85"
+],
+[
+"Striker",
+"ST",
+5,
+"105"
+]
+],
+"primary": [
+"Right Winger",
+"RW",
+8,
+"83"
+],
+"team": "ipswich-town",
+"url": "https://www.fotmob.com/players/1307961/sindre-walle-egeli"
+},
+"1318400": {
+"foot": "Right",
+"name": "Kevin",
+"others": [
+[
+"Right Winger",
+"RW",
+1,
+"83"
+]
+],
+"primary": [
+"Left Winger",
+"LW",
+9,
+"87"
+],
+"team": "fulham",
+"url": "https://www.fotmob.com/players/1318400/kevin"
+},
+"1319972": {
+"foot": "Left",
+"name": "Mike Penders",
+"others": [],
+"primary": [
+"Keeper",
+"GK",
+35,
+"11"
+],
+"team": "chelsea",
+"url": "https://www.fotmob.com/players/1319972/mike-penders"
+},
+"1320949": {
+"foot": "Right",
+"name": "Emersonn",
+"others": [
+[
+"Attacking Midfielder",
+"AM",
+1,
+"84"
+]
+],
+"primary": [
+"Striker",
+"ST",
+31,
+"105"
+],
+"team": "ipswich-town",
+"url": "https://www.fotmob.com/players/1320949/emersonn"
+},
+"1323305": {
+"foot": "Right",
+"name": "Archie Gray",
+"others": [
+[
+"Left Back",
+"LB",
+1,
+"38"
+],
+[
+"Right Wing-Back",
+"RWB",
+2,
+"62"
+],
+[
+"Defensive Midfielder",
+"DM",
+11,
+"64"
+],
+[
+"Right Midfielder",
+"RM",
+1,
+"71"
+],
+[
+"Central Midfielder",
+"CM",
+8,
+"73"
+]
+],
+"primary": [
+"Right Back",
+"RB",
+16,
+"32"
+],
+"team": "tottenham-hotspur",
+"url": "https://www.fotmob.com/players/1323305/archie-gray"
+},
+"1324871": {
+"foot": "Right",
+"name": "Ben Gannon Doak",
+"others": [
+[
+"Right Wing-Back",
+"RWB",
+2,
+"62"
+],
+[
+"Right Winger",
+"RW",
+3,
+"82"
+],
+[
+"Left Winger",
+"LW",
+1,
+"87"
+]
+],
+"primary": [
+"Right Midfielder",
+"RM",
+6,
+"71"
+],
+"team": "afc-bournemouth",
+"url": "https://www.fotmob.com/players/1324871/ben-gannon-doak"
+},
+"1327319": {
+"foot": "Left",
+"name": "Chris Rigg",
+"others": [
+[
+"Defensive Midfielder",
+"DM",
+7,
+"64"
+],
+[
+"Attacking Midfielder",
+"AM",
+7,
+"85"
+]
+],
+"primary": [
+"Right Winger",
+"RW",
+9,
+"83"
+],
+"team": "sunderland",
+"url": "https://www.fotmob.com/players/1327319/chris-rigg"
+},
+"1327406": {
+"foot": "Left",
+"name": "Alvaro Rodriguez",
+"others": [],
+"primary": [
+"Striker",
+"ST",
+22,
+"104"
+],
+"team": "afc-bournemouth",
+"url": "https://www.fotmob.com/players/1327406/alvaro-rodriguez"
+},
+"1329007": {
+"foot": "Left",
+"name": "Dario Osorio",
+"others": [
+[
+"Right Wing-Back",
+"RWB",
+10,
+"62"
+],
+[
+"Left Midfielder",
+"LM",
+1,
+"78"
+],
+[
+"Right Winger",
+"RW",
+4,
+"83"
+],
+[
+"Attacking Midfielder",
+"AM",
+10,
+"84"
+],
+[
+"Left Winger",
+"LW",
+3,
+"87"
+]
+],
+"primary": [
+"Right Midfielder",
+"RM",
+12,
+"71"
+],
+"team": "crystal-palace",
+"url": "https://www.fotmob.com/players/1329007/dario-osorio"
+},
+"1331703": {
+"foot": "Right",
+"name": "Charlie Hughes",
+"others": [
+[
+"Left Back",
+"LB",
+1,
+"38"
+]
+],
+"primary": [
+"Center Back",
+"CB",
+20,
+"33"
+],
+"team": "hull-city",
+"url": "https://www.fotmob.com/players/1331703/charlie-hughes"
+},
+"1339269": {
+"foot": "Right",
+"name": "Hugo Larsson",
+"others": [
+[
+"Central Midfielder",
+"CM",
+9,
+"74"
+],
+[
+"Attacking Midfielder",
+"AM",
+1,
+"85"
+]
+],
+"primary": [
+"Defensive Midfielder",
+"DM",
+14,
+"64"
+],
+"team": "fulham",
+"url": "https://www.fotmob.com/players/1339269/hugo-larsson"
+},
+"1341387": {
+"foot": "Right",
+"name": "Wilson Odobert",
+"others": [
+[
+"Attacking Midfielder",
+"AM",
+2,
+"84"
+],
+[
+"Left Winger",
+"LW",
+2,
+"87"
+]
+],
+"primary": [
+"Right Winger",
+"RW",
+5,
+"83"
+],
+"team": "tottenham-hotspur",
+"url": "https://www.fotmob.com/players/1341387/wilson-odobert"
+},
+"1341475": {
+"foot": "Right",
+"name": "Antonin Kinsky",
+"others": [],
+"primary": [
+"Keeper",
+"GK",
+32,
+"11"
+],
+"team": "tottenham-hotspur",
+"url": "https://www.fotmob.com/players/1341475/antonin-kinsky"
+},
+"1341538": {
+"foot": "Both",
+"name": "Ji Soo Kim",
+"others": [],
+"primary": [
+"Center Back",
+"CB",
+9,
+"33"
+],
+"team": "brentford",
+"url": "https://www.fotmob.com/players/1341538/ji-soo-kim"
+},
+"1343053": {
+"foot": "Right",
+"name": "Abdoul Ouattara",
+"others": [
+[
+"Left Back",
+"LB",
+8,
+"38"
+],
+[
+"Right Wing-Back",
+"RWB",
+4,
+"62"
+],
+[
+"Defensive Midfielder",
+"DM",
+4,
+"64"
+],
+[
+"Right Winger",
+"RW",
+1,
+"83"
+],
+[
+"Attacking Midfielder",
+"AM",
+1,
+"86"
+]
+],
+"primary": [
+"Right Back",
+"RB",
+14,
+"32"
+],
+"team": "ipswich-town",
+"url": "https://www.fotmob.com/players/1343053/abdoul-ouattara"
+},
+"1344677": {
+"foot": "Right",
+"name": "Mateo Joseph",
+"others": [
+[
+"Left Winger",
+"LW",
+1,
+"87"
+],
+[
+"Striker",
+"ST",
+2,
+"104"
+]
+],
+"primary": [
+"Right Winger",
+"RW",
+4,
+"83"
+],
+"team": "leeds-united",
+"url": "https://www.fotmob.com/players/1344677/mateo-joseph"
+},
+"1352713": {
+"foot": "Left",
+"name": "Carlos Baleba",
+"others": [
+[
+"Central Midfielder",
+"CM",
+6,
+"75"
+]
+],
+"primary": [
+"Defensive Midfielder",
+"DM",
+13,
+"64"
+],
+"team": "manchester-united",
+"url": "https://www.fotmob.com/players/1352713/carlos-baleba"
+},
+"1354561": {
+"foot": "Right",
+"name": "Diego Gomez",
+"others": [
+[
+"Defensive Midfielder",
+"DM",
+1,
+"66"
+],
+[
+"Right Midfielder",
+"RM",
+3,
+"72"
+],
+[
+"Central Midfielder",
+"CM",
+7,
+"73"
+],
+[
+"Attacking Midfielder",
+"AM",
+3,
+"85"
+],
+[
+"Left Winger",
+"LW",
+2,
+"87"
+]
+],
+"primary": [
+"Right Winger",
+"RW",
+31,
+"83"
+],
+"team": "brighton-hove-albion",
+"url": "https://www.fotmob.com/players/1354561/diego-gomez"
+},
+"1356264": {
+"foot": "Right",
+"name": "Oscar Zambrano",
+"others": [
+[
+"Defensive Midfielder",
+"DM",
+1,
+"64"
+]
+],
+"primary": [
+"midfielder",
+"",
+null,
+null
+],
+"team": "hull-city",
+"url": "https://www.fotmob.com/players/1356264/oscar-zambrano"
+},
+"1356312": {
+"foot": "Right",
+"name": "Mateus Fernandes",
+"others": [
+[
+"Defensive Midfielder",
+"DM",
+13,
+"64"
+],
+[
+"Attacking Midfielder",
+"AM",
+7,
+"85"
+]
+],
+"primary": [
+"Central Midfielder",
+"CM",
+17,
+"73"
+],
+"team": "tottenham-hotspur",
+"url": "https://www.fotmob.com/players/1356312/mateus-fernandes"
+},
+"1358581": {
+"foot": "Right",
+"name": "Leny Yoro",
+"others": [
+[
+"Right Back",
+"RB",
+9,
+"32"
+]
+],
+"primary": [
+"Center Back",
+"CB",
+19,
+"33"
+],
+"team": "manchester-united",
+"url": "https://www.fotmob.com/players/1358581/leny-yoro"
+},
+"1358655": {
+"foot": "Left",
+"name": "Julio Soler",
+"others": [],
+"primary": [
+"Left Back",
+"LB",
+9,
+"38"
+],
+"team": "afc-bournemouth",
+"url": "https://www.fotmob.com/players/1358655/julio-soler"
+},
+"1359649": {
+"foot": "Right",
+"name": "Noah Sadiki",
+"others": [
+[
+"Central Midfielder",
+"CM",
+10,
+"74"
+],
+[
+"Attacking Midfielder",
+"AM",
+1,
+"86"
+],
+[
+"Striker",
+"ST",
+2,
+"106"
+],
+[
+"Left Winger",
+"LW",
+1,
+"107"
+]
+],
+"primary": [
+"Defensive Midfielder",
+"DM",
+35,
+"64"
+],
+"team": "sunderland",
+"url": "https://www.fotmob.com/players/1359649/noah-sadiki"
+},
+"1362998": {
+"foot": "Right",
+"name": "Abdukodir Khusanov",
+"others": [
+[
+"Right Back",
+"RB",
+11,
+"32"
+]
+],
+"primary": [
+"Center Back",
+"CB",
+40,
+"33"
+],
+"team": "manchester-city",
+"url": "https://www.fotmob.com/players/1362998/abdukodir-khusanov"
+},
+"1364042": {
+"foot": "Right",
+"name": "Lewis Koumas",
+"others": [
+[
+"Right Winger",
+"RW",
+2,
+"83"
+],
+[
+"Attacking Midfielder",
+"AM",
+2,
+"86"
+],
+[
+"Left Winger",
+"LW",
+5,
+"87"
+]
+],
+"primary": [
+"Striker",
+"ST",
+13,
+"105"
+],
+"team": "liverpool",
+"url": "https://www.fotmob.com/players/1364042/lewis-koumas"
+},
+"1364069": {
+"foot": "Right",
+"name": "Malick Fofana",
+"others": [
+[
+"Attacking Midfielder",
+"AM",
+1,
+"86"
+]
+],
+"primary": [
+"Left Winger",
+"LW",
+11,
+"87"
+],
+"team": "sunderland",
+"url": "https://www.fotmob.com/players/1364069/malick-fofana"
+},
+"1367699": {
+"foot": "Right",
+"name": "Dermot Mee",
+"others": [],
+"primary": [
+"Keeper",
+"GK",
+2,
+"11"
+],
+"team": "manchester-united",
+"url": "https://www.fotmob.com/players/1367699/dermot-mee"
+},
+"1368654": {
+"foot": "Right",
+"name": "Chemsdine Talbi",
+"others": [
+[
+"Defensive Midfielder",
+"DM",
+1,
+"64"
+],
+[
+"Left Midfielder",
+"LM",
+2,
+"78"
+],
+[
+"Right Winger",
+"RW",
+3,
+"82"
+],
+[
+"Attacking Midfielder",
+"AM",
+3,
+"85"
+]
+],
+"primary": [
+"Left Winger",
+"LW",
+11,
+"87"
+],
+"team": "sunderland",
+"url": "https://www.fotmob.com/players/1368654/chemsdine-talbi"
+},
+"1372921": {
+"foot": "Right",
+"name": "Andrey Santos",
+"others": [
+[
+"Central Midfielder",
+"CM",
+4,
+"75"
+]
+],
+"primary": [
+"Defensive Midfielder",
+"DM",
+33,
+"64"
+],
+"team": "manchester-united",
+"url": "https://www.fotmob.com/players/1372921/andrey-santos"
+},
+"1377949": {
+"foot": "Both",
+"name": "Jens Hjerto Dahl",
+"others": [
+[
+"Right Winger",
+"RW",
+1,
+"83"
+],
+[
+"Attacking Midfielder",
+"AM",
+3,
+"85"
+]
+],
+"primary": [
+"Central Midfielder",
+"CM",
+17,
+"73"
+],
+"team": "hull-city",
+"url": "https://www.fotmob.com/players/1377949/jens-hjerto-dahl"
+},
+"1381583": {
+"foot": "",
+"name": "Regis Le Bris",
+"others": [],
+"primary": [
+"Coach",
+"",
+null,
+null
+],
+"team": "sunderland",
+"url": "https://www.fotmob.com/players/1381583/regis-le-bris"
+},
+"1386775": {
+"foot": "Right",
+"name": "Lucas Bergvall",
+"others": [
+[
+"Defensive Midfielder",
+"DM",
+6,
+"64"
+],
+[
+"Attacking Midfielder",
+"AM",
+2,
+"84"
+]
+],
+"primary": [
+"Central Midfielder",
+"CM",
+7,
+"73"
+],
+"team": "tottenham-hotspur",
+"url": "https://www.fotmob.com/players/1386775/lucas-bergvall"
+},
+"1391209": {
+"foot": "Both",
+"name": "Jair Cunha",
+"others": [
+[
+"Right Back",
+"RB",
+2,
+"32"
+],
+[
+"Defensive Midfielder",
+"DM",
+1,
+"64"
+]
+],
+"primary": [
+"Center Back",
+"CB",
+31,
+"33"
+],
+"team": "nottingham-forest",
+"url": "https://www.fotmob.com/players/1391209/jair-cunha"
+},
+"1393672": {
+"foot": "Right",
+"name": "Jean Matteo Bahoya",
+"others": [
+[
+"Attacking Midfielder",
+"AM",
+2,
+"86"
+]
+],
+"primary": [
+"Left Winger",
+"LW",
+7,
+"88"
+],
+"team": "leeds-united",
+"url": "https://www.fotmob.com/players/1393672/jean-matteo-bahoya"
+},
+"1398392": {
+"foot": "Right",
+"name": "Thierno Barry",
+"others": [],
+"primary": [
+"Striker",
+"ST",
+37,
+"105"
+],
+"team": "everton",
+"url": "https://www.fotmob.com/players/1398392/thierno-barry"
+},
+"1400216": {
+"foot": "Right",
+"name": "Josh Acheampong",
+"others": [
+[
+"Right Back",
+"RB",
+13,
+"32"
+],
+[
+"Right Wing-Back",
+"RWB",
+1,
+"62"
+]
+],
+"primary": [
+"Center Back",
+"CB",
+13,
+"33"
+],
+"team": "chelsea",
+"url": "https://www.fotmob.com/players/1400216/josh-acheampong"
+},
+"1400227": {
+"foot": "Left",
+"name": "Yankuba Minteh",
+"others": [
+[
+"Right Midfielder",
+"RM",
+1,
+"72"
+],
+[
+"Right Winger",
+"RW",
+4,
+"83"
+]
+],
+"primary": [
+"Left Winger",
+"LW",
+7,
+"87"
+],
+"team": "brighton-hove-albion",
+"url": "https://www.fotmob.com/players/1400227/yankuba-minteh"
+},
+"1403691": {
+"foot": "Right",
+"name": "Cesar Palacios",
+"others": [
+[
+"Attacking Midfielder",
+"AM",
+1,
+"85"
+]
+],
+"primary": [
+"Left Winger",
+"LW",
+7,
+"87"
+],
+"team": "fulham",
+"url": "https://www.fotmob.com/players/1403691/cesar-palacios"
+},
+"1406436": {
+"foot": "Left",
+"name": "Myles Lewis Skelly",
+"others": [
+[
+"Left Back",
+"LB",
+11,
+"38"
+],
+[
+"Central Midfielder",
+"CM",
+3,
+"73"
+]
+],
+"primary": [
+"Defensive Midfielder",
+"DM",
+18,
+"64"
+],
+"team": "arsenal",
+"url": "https://www.fotmob.com/players/1406436/myles-lewis-skelly"
+},
+"1413846": {
+"foot": "Left",
+"name": "Jorrel Hato",
+"others": [
+[
+"Center Back",
+"CB",
+9,
+"36"
+],
+[
+"Left Wing-Back",
+"LWB",
+5,
+"68"
+]
+],
+"primary": [
+"Left Back",
+"LB",
+13,
+"38"
+],
+"team": "chelsea",
+"url": "https://www.fotmob.com/players/1413846/jorrel-hato"
+},
+"1413847": {
+"foot": "Both",
+"name": "Gonzalo Garcia",
+"others": [
+[
+"Right Winger",
+"RW",
+3,
+"83"
+]
+],
+"primary": [
+"Striker",
+"ST",
+24,
+"104"
+],
+"team": "fulham",
+"url": "https://www.fotmob.com/players/1413847/gonzalo-garcia"
+},
+"1413996": {
+"foot": "Right",
+"name": "Luka Vuskovic",
+"others": [],
+"primary": [
+"Center Back",
+"CB",
+48,
+"34"
+],
+"team": "brighton-hove-albion",
+"url": "https://www.fotmob.com/players/1413996/luka-vuskovic"
+},
+"1421003": {
+"foot": "Right",
+"name": "Timur Tuterov",
+"others": [
+[
+"Left Midfielder",
+"LM",
+1,
+"78"
+],
+[
+"Attacking Midfielder",
+"AM",
+4,
+"86"
+],
+[
+"Left Winger",
+"LW",
+5,
+"87"
+]
+],
+"primary": [
+"Striker",
+"ST",
+8,
+"104"
+],
+"team": "sunderland",
+"url": "https://www.fotmob.com/players/1421003/timur-tuterov"
+},
+"1422593": {
+"foot": "Right",
+"name": "Joshua King",
+"others": [
+[
+"Central Midfielder",
+"CM",
+2,
+"73"
+],
+[
+"Striker",
+"ST",
+1,
+"105"
+]
+],
+"primary": [
+"Attacking Midfielder",
+"AM",
+18,
+"85"
+],
+"team": "fulham",
+"url": "https://www.fotmob.com/players/1422593/joshua-king"
+},
+"1423616": {
+"foot": "Both",
+"name": "Stefanos Tzimas",
+"others": [
+[
+"Striker",
+"ST",
+1,
+"115"
+]
+],
+"primary": [
+"forward",
+"",
+null,
+null
+],
+"team": "brighton-hove-albion",
+"url": "https://www.fotmob.com/players/1423616/stefanos-tzimas"
+},
+"1424875": {
+"foot": "Right",
+"name": "Tyrique George",
+"others": [],
+"primary": [
+"Left Winger",
+"LW",
+16,
+"87"
+],
+"team": "everton",
+"url": "https://www.fotmob.com/players/1424875/tyrique-george"
+},
+"1425182": {
+"foot": "Right",
+"name": "Ousmane Diomande",
+"others": [],
+"primary": [
+"Center Back",
+"CB",
+32,
+"33"
+],
+"team": "nottingham-forest",
+"url": "https://www.fotmob.com/players/1425182/ousmane-diomande"
+},
+"1428427": {
+"foot": "Left",
+"name": "Nobel Mendy",
+"others": [
+[
+"Left Back",
+"LB",
+1,
+"38"
+]
+],
+"primary": [
+"Center Back",
+"CB",
+29,
+"36"
+],
+"team": "hull-city",
+"url": "https://www.fotmob.com/players/1428427/nobel-mendy"
+},
+"1429912": {
+"foot": "Right",
+"name": "Michael Kayode",
+"others": [
+[
+"Right Wing-Back",
+"RWB",
+1,
+"51"
+]
+],
+"primary": [
+"Right Back",
+"RB",
+44,
+"32"
+],
+"team": "brentford",
+"url": "https://www.fotmob.com/players/1429912/michael-kayode"
+},
+"1430832": {
+"foot": "Left",
+"name": "Harry Amass",
+"others": [
+[
+"Left Wing-Back",
+"LWB",
+2,
+"68"
+],
+[
+"Left Midfielder",
+"LM",
+1,
+"79"
+]
+],
+"primary": [
+"Left Back",
+"LB",
+5,
+"38"
+],
+"team": "manchester-united",
+"url": "https://www.fotmob.com/players/1430832/harry-amass"
+},
+"1436258": {
+"foot": "Right",
+"name": "Trey Nyoni",
+"others": [
+[
+"Central Midfielder",
+"CM",
+3,
+"75"
+]
+],
+"primary": [
+"Defensive Midfielder",
+"DM",
+19,
+"64"
+],
+"team": "liverpool",
+"url": "https://www.fotmob.com/players/1436258/trey-nyoni"
+},
+"1436260": {
+"foot": "Left",
+"name": "Shea Lacey",
+"others": [
+[
+"Right Midfielder",
+"RM",
+1,
+"72"
+],
+[
+"Left Midfielder",
+"LM",
+1,
+"78"
+],
+[
+"Attacking Midfielder",
+"AM",
+2,
+"85"
+]
+],
+"primary": [
+"Right Winger",
+"RW",
+9,
+"83"
+],
+"team": "manchester-united",
+"url": "https://www.fotmob.com/players/1436260/shea-lacey"
+},
+"1438570": {
+"foot": "Right",
+"name": "Ewen Jaouen",
+"others": [],
+"primary": [
+"Keeper",
+"GK",
+21,
+"11"
+],
+"team": "newcastle-united",
+"url": "https://www.fotmob.com/players/1438570/ewen-jaouen"
+},
+"1444231": {
+"foot": "Right",
+"name": "Matias Fernandez Pardo",
+"others": [
+[
+"Left Midfielder",
+"LM",
+1,
+"78"
+],
+[
+"Right Winger",
+"RW",
+2,
+"83"
+],
+[
+"Attacking Midfielder",
+"AM",
+1,
+"85"
+],
+[
+"Left Winger",
+"LW",
+3,
+"87"
+]
+],
+"primary": [
+"Striker",
+"ST",
+21,
+"105"
+],
+"team": "newcastle-united",
+"url": "https://www.fotmob.com/players/1444231/matias-fernandez-pardo"
+},
+"1449690": {
+"foot": "Right",
+"name": "Alex Toth",
+"others": [
+[
+"Defensive Midfielder",
+"DM",
+3,
+"66"
+],
+[
+"Right Winger",
+"RW",
+1,
+"83"
+],
+[
+"Left Winger",
+"LW",
+1,
+"87"
+]
+],
+"primary": [
+"Attacking Midfielder",
+"AM",
+4,
+"85"
+],
+"team": "afc-bournemouth",
+"url": "https://www.fotmob.com/players/1449690/alex-toth"
+},
+"1451265": {
+"foot": "Left",
+"name": "Malick Diouf",
+"others": [
+[
+"Left Wing-Back",
+"LWB",
+4,
+"68"
+],
+[
+"Left Midfielder",
+"LM",
+2,
+"78"
+]
+],
+"primary": [
+"Left Back",
+"LB",
+26,
+"38"
+],
+"team": "brentford",
+"url": "https://www.fotmob.com/players/1451265/malick-diouf"
+},
+"1455818": {
+"foot": "Right",
+"name": "Zavier Gozo",
+"others": [
+[
+"Right Midfielder",
+"RM",
+6,
+"72"
+],
+[
+"Left Midfielder",
+"LM",
+1,
+"78"
+],
+[
+"Attacking Midfielder",
+"AM",
+2,
+"84"
+],
+[
+"Right Winger",
+"RW",
+2,
+"103"
+],
+[
+"Striker",
+"ST",
+1,
+"106"
+]
+],
+"primary": [
+"Right Wing-Back",
+"RWB",
+7,
+"51"
+],
+"team": "crystal-palace",
+"url": "https://www.fotmob.com/players/1455818/zavier-gozo"
+},
+"1458711": {
+"foot": "Left",
+"name": "Murillo",
+"others": [
+[
+"Left Back",
+"LB",
+1,
+"38"
+]
+],
+"primary": [
+"Center Back",
+"CB",
+35,
+"33"
+],
+"team": "nottingham-forest",
+"url": "https://www.fotmob.com/players/1458711/murillo"
+},
+"1460534": {
+"foot": "Right",
+"name": "Junior Kroupi",
+"others": [
+[
+"Left Winger",
+"LW",
+1,
+"87"
+],
+[
+"Striker",
+"ST",
+2,
+"104"
+]
+],
+"primary": [
+"Attacking Midfielder",
+"AM",
+19,
+"85"
+],
+"team": "afc-bournemouth",
+"url": "https://www.fotmob.com/players/1460534/junior-kroupi"
+},
+"1473534": {
+"foot": "Right",
+"name": "Jeremy Jacquet",
+"others": [],
+"primary": [
+"Center Back",
+"CB",
+34,
+"33"
+],
+"team": "liverpool",
+"url": "https://www.fotmob.com/players/1473534/jeremy-jacquet"
+},
+"1473806": {
+"foot": "Both",
+"name": "Marco Palestra",
+"others": [
+[
+"Right Back",
+"RB",
+6,
+"32"
+],
+[
+"Left Back",
+"LB",
+1,
+"38"
+],
+[
+"Right Wing-Back",
+"RWB",
+1,
+"51"
+],
+[
+"Left Wing-Back",
+"LWB",
+1,
+"68"
+],
+[
+"Left Midfielder",
+"LM",
+1,
+"78"
+],
+[
+"Right Winger",
+"RW",
+1,
+"103"
+]
+],
+"primary": [
+"Right Midfielder",
+"RM",
+16,
+"71"
+],
+"team": "chelsea",
+"url": "https://www.fotmob.com/players/1473806/marco-palestra"
+},
+"1477878": {
+"foot": "Right",
+"name": "Anan Khalaili",
+"others": [
+[
+"Right Back",
+"RB",
+1,
+"32"
+],
+[
+"Right Midfielder",
+"RM",
+15,
+"71"
+],
+[
+"Right Winger",
+"RW",
+1,
+"83"
+],
+[
+"Striker",
+"ST",
+1,
+"104"
+]
+],
+"primary": [
+"Right Wing-Back",
+"RWB",
+27,
+"62"
+],
+"team": "crystal-palace",
+"url": "https://www.fotmob.com/players/1477878/anan-khalaili"
+},
+"1478295": {
+"foot": "Left",
+"name": "Rayan",
+"others": [
+[
+"Right Midfielder",
+"RM",
+1,
+"72"
+],
+[
+"Central Midfielder",
+"CM",
+1,
+"75"
+],
+[
+"Attacking Midfielder",
+"AM",
+1,
+"85"
+],
+[
+"Left Winger",
+"LW",
+4,
+"87"
+],
+[
+"Striker",
+"ST",
+2,
+"115"
+]
+],
+"primary": [
+"Right Winger",
+"RW",
+31,
+"83"
+],
+"team": "afc-bournemouth",
+"url": "https://www.fotmob.com/players/1478295/rayan"
+},
+"1478706": {
+"foot": "Right",
+"name": "Benjamin Fredrick",
+"others": [
+[
+"Right Back",
+"RB",
+2,
+"32"
+]
+],
+"primary": [
+"Center Back",
+"CB",
+4,
+"34"
+],
+"team": "brentford",
+"url": "https://www.fotmob.com/players/1478706/benjamin-fredrick"
+},
+"1494947": {
+"foot": "Right",
+"name": "Aaron Anselmino",
+"others": [
+[
+"Center Back",
+"CB",
+1,
+"37"
+]
+],
+"primary": [
+"defender",
+"",
+null,
+null
+],
+"team": "chelsea",
+"url": "https://www.fotmob.com/players/1494947/aaron-anselmino"
+},
+"1508427": {
+"foot": "Right",
+"name": "Manuel Angel",
+"others": [
+[
+"Right Midfielder",
+"RM",
+1,
+"72"
+]
+],
+"primary": [
+"Attacking Midfielder",
+"AM",
+2,
+"85"
+],
+"team": "fulham",
+"url": "https://www.fotmob.com/players/1508427/manuel-angel"
+},
+"1515977": {
+"foot": "Right",
+"name": "Ilyas Ansah",
+"others": [
+[
+"Striker",
+"ST",
+6,
+"105"
+]
+],
+"primary": [
+"Attacking Midfielder",
+"AM",
+7,
+"85"
+],
+"team": "hull-city",
+"url": "https://www.fotmob.com/players/1515977/ilyas-ansah"
+},
+"1516030": {
+"foot": "Right",
+"name": "Gustavo Nunes",
+"others": [
+[
+"Right Midfielder",
+"RM",
+1,
+"72"
+],
+[
+"Left Midfielder",
+"LM",
+1,
+"78"
+]
+],
+"primary": [
+"Left Winger",
+"LW",
+9,
+"87"
+],
+"team": "brentford",
+"url": "https://www.fotmob.com/players/1516030/gustavo-nunes"
+},
+"1520063": {
+"foot": "Right",
+"name": "Johan Manzambi",
+"others": [
+[
+"Right Midfielder",
+"RM",
+1,
+"72"
+],
+[
+"Attacking Midfielder",
+"AM",
+14,
+"85"
+],
+[
+"Left Winger",
+"LW",
+14,
+"87"
+],
+[
+"Striker",
+"ST",
+1,
+"104"
+]
+],
+"primary": [
+"Defensive Midfielder",
+"DM",
+18,
+"66"
+],
+"team": "aston-villa",
+"url": "https://www.fotmob.com/players/1520063/johan-manzambi"
+},
+"1524069": {
+"foot": "Right",
+"name": "Sidiki Cherif",
+"others": [],
+"primary": [
+"Striker",
+"ST",
+19,
+"104"
+],
+"team": "coventry-city",
+"url": "https://www.fotmob.com/players/1524069/sidiki-cherif"
+},
+"1526560": {
+"foot": "Left",
+"name": "Patrick Dorgu",
+"others": [
+[
+"Left Back",
+"LB",
+5,
+"38"
+],
+[
+"Left Wing-Back",
+"LWB",
+1,
+"68"
+],
+[
+"Right Winger",
+"RW",
+1,
+"83"
+],
+[
+"Attacking Midfielder",
+"AM",
+1,
+"84"
+]
+],
+"primary": [
+"Left Winger",
+"LW",
+17,
+"87"
+],
+"team": "manchester-united",
+"url": "https://www.fotmob.com/players/1526560/patrick-dorgu"
+},
+"1530314": {
+"foot": "Left",
+"name": "Geovany Quenda",
+"others": [
+[
+"Right Midfielder",
+"RM",
+2,
+"72"
+],
+[
+"Left Midfielder",
+"LM",
+1,
+"78"
+],
+[
+"Right Winger",
+"RW",
+1,
+"83"
+]
+],
+"primary": [
+"Left Winger",
+"LW",
+4,
+"87"
+],
+"team": "chelsea",
+"url": "https://www.fotmob.com/players/1530314/geovany-quenda"
+},
+"1532672": {
+"foot": "Right",
+"name": "Jonah Kusi Asare",
+"others": [],
+"primary": [
+"Striker",
+"ST",
+13,
+"104"
+],
+"team": "fulham",
+"url": "https://www.fotmob.com/players/1532672/jonah-kusi-asare"
+},
+"1553105": {
+"foot": "Right",
+"name": "Victor Munoz",
+"others": [
+[
+"Right Winger",
+"RW",
+12,
+"83"
+],
+[
+"Attacking Midfielder",
+"AM",
+1,
+"85"
+],
+[
+"Striker",
+"ST",
+1,
+"105"
+]
+],
+"primary": [
+"Left Winger",
+"LW",
+16,
+"87"
+],
+"team": "liverpool",
+"url": "https://www.fotmob.com/players/1553105/victor-munoz"
+},
+"1559637": {
+"foot": "Right",
+"name": "Harrison Armstrong",
+"others": [
+[
+"Central Midfielder",
+"CM",
+4,
+"73"
+],
+[
+"Right Winger",
+"RW",
+2,
+"83"
+],
+[
+"Attacking Midfielder",
+"AM",
+5,
+"84"
+],
+[
+"Left Winger",
+"LW",
+1,
+"87"
+]
+],
+"primary": [
+"Defensive Midfielder",
+"DM",
+17,
+"64"
+],
+"team": "everton",
+"url": "https://www.fotmob.com/players/1559637/harrison-armstrong"
+},
+"1559639": {
+"foot": "Left",
+"name": "Ayden Heaven",
+"others": [
+[
+"Left Back",
+"LB",
+1,
+"38"
+]
+],
+"primary": [
+"Center Back",
+"CB",
+18,
+"34"
+],
+"team": "manchester-united",
+"url": "https://www.fotmob.com/players/1559639/ayden-heaven"
+},
+"156008": {
+"foot": "Right",
+"name": "Jordan Henderson",
+"others": [
+[
+"Central Midfielder",
+"CM",
+3,
+"73"
+]
+],
+"primary": [
+"Defensive Midfielder",
+"DM",
+19,
+"64"
+],
+"team": "chelsea",
+"url": "https://www.fotmob.com/players/156008/jordan-henderson"
+},
+"1561249": {
+"foot": "Right",
+"name": "Charalampos Kostoulas",
+"others": [
+[
+"Attacking Midfielder",
+"AM",
+1,
+"85"
+],
+[
+"Left Winger",
+"LW",
+2,
+"107"
+]
+],
+"primary": [
+"Striker",
+"ST",
+20,
+"104"
+],
+"team": "brighton-hove-albion",
+"url": "https://www.fotmob.com/players/1561249/charalampos-kostoulas"
+},
+"1561552": {
+"foot": "Right",
+"name": "Ayyoub Bouaddi",
+"others": [
+[
+"Right Back",
+"RB",
+3,
+"32"
+],
+[
+"Central Midfielder",
+"CM",
+6,
+"73"
+],
+[
+"Attacking Midfielder",
+"AM",
+1,
+"86"
+]
+],
+"primary": [
+"Defensive Midfielder",
+"DM",
+36,
+"63"
+],
+"team": "manchester-city",
+"url": "https://www.fotmob.com/players/1561552/ayyoub-bouaddi"
+},
+"1572340": {
+"foot": "Right",
+"name": "Jannik Schuster",
+"others": [],
+"primary": [
+"Center Back",
+"CB",
+24,
+"34"
+],
+"team": "brentford",
+"url": "https://www.fotmob.com/players/1572340/jannik-schuster"
+},
+"1574198": {
+"foot": "Left",
+"name": "Christos Mouzakitis",
+"others": [
+[
+"Central Midfielder",
+"CM",
+1,
+"75"
+]
+],
+"primary": [
+"Defensive Midfielder",
+"DM",
+12,
+"64"
+],
+"team": "hull-city",
+"url": "https://www.fotmob.com/players/1574198/christos-mouzakitis"
+},
+"1575707": {
+"foot": "Left",
+"name": "Jack Fletcher",
+"others": [
+[
+"Defensive Midfielder",
+"DM",
+5,
+"66"
+],
+[
+"Right Midfielder",
+"RM",
+1,
+"72"
+],
+[
+"Central Midfielder",
+"CM",
+5,
+"75"
+],
+[
+"Striker",
+"ST",
+2,
+"104"
+]
+],
+"primary": [
+"Attacking Midfielder",
+"AM",
+9,
+"85"
+],
+"team": "manchester-united",
+"url": "https://www.fotmob.com/players/1575707/jack-fletcher"
+},
+"1580774": {
+"foot": "Left",
+"name": "Estevao",
+"others": [
+[
+"Attacking Midfielder",
+"AM",
+1,
+"84"
+],
+[
+"Left Winger",
+"LW",
+1,
+"87"
+]
+],
+"primary": [
+"Right Winger",
+"RW",
+19,
+"83"
+],
+"team": "chelsea",
+"url": "https://www.fotmob.com/players/1580774/estevao"
+},
+"1580952": {
+"foot": "Right",
+"name": "Vitor Reis",
+"others": [],
+"primary": [
+"Center Back",
+"CB",
+25,
+"34"
+],
+"team": "manchester-city",
+"url": "https://www.fotmob.com/players/1580952/vitor-reis"
+},
+"1586552": {
+"foot": "Right",
+"name": "Chema Andres",
+"others": [
+[
+"Central Midfielder",
+"CM",
+5,
+"73"
+]
+],
+"primary": [
+"Defensive Midfielder",
+"DM",
+25,
+"64"
+],
+"team": "brighton-hove-albion",
+"url": "https://www.fotmob.com/players/1586552/chema-andres"
+},
+"1593857": {
+"foot": "Right",
+"name": "Ibrahim Mbaye",
+"others": [
+[
+"Left Wing-Back",
+"LWB",
+1,
+"68"
+],
+[
+"Right Midfielder",
+"RM",
+2,
+"72"
+],
+[
+"Central Midfielder",
+"CM",
+1,
+"73"
+],
+[
+"Left Winger",
+"LW",
+1,
+"87"
+],
+[
+"Striker",
+"ST",
+1,
+"105"
+]
+],
+"primary": [
+"Right Winger",
+"RW",
+9,
+"83"
+],
+"team": "aston-villa",
+"url": "https://www.fotmob.com/players/1593857/ibrahim-mbaye"
+},
+"1597668": {
+"foot": "Right",
+"name": "Rio Ngumoha",
+"others": [
+[
+"Right Winger",
+"RW",
+8,
+"83"
+]
+],
+"primary": [
+"Left Winger",
+"LW",
+17,
+"87"
+],
+"team": "liverpool",
+"url": "https://www.fotmob.com/players/1597668/rio-ngumoha"
+},
+"1602352": {
+"foot": "Right",
+"name": "Malick Junior Yalcouye",
+"others": [
+[
+"Defensive Midfielder",
+"DM",
+5,
+"64"
+],
+[
+"Central Midfielder",
+"CM",
+1,
+"77"
+],
+[
+"Left Winger",
+"LW",
+2,
+"87"
+],
+[
+"Striker",
+"ST",
+1,
+"106"
+]
+],
+"primary": [
+"Attacking Midfielder",
+"AM",
+9,
+"84"
+],
+"team": "brighton-hove-albion",
+"url": "https://www.fotmob.com/players/1602352/malick-junior-yalcouye"
+},
+"160447": {
+"foot": "Right",
+"name": "Adam Smith",
+"others": [],
+"primary": [
+"Right Back",
+"RB",
+33,
+"32"
+],
+"team": "afc-bournemouth",
+"url": "https://www.fotmob.com/players/160447/adam-smith"
+},
+"1607333": {
+"foot": "Both",
+"name": "George Hemmings",
+"others": [
+[
+"Defensive Midfielder",
+"DM",
+6,
+"64"
+],
+[
+"Right Midfielder",
+"RM",
+1,
+"72"
+],
+[
+"Central Midfielder",
+"CM",
+1,
+"74"
+],
+[
+"Left Midfielder",
+"LM",
+1,
+"78"
+],
+[
+"Attacking Midfielder",
+"AM",
+1,
+"86"
+]
+],
+"primary": [
+"Left Winger",
+"LW",
+8,
+"87"
+],
+"team": "aston-villa",
+"url": "https://www.fotmob.com/players/1607333/george-hemmings"
+},
+"1609209": {
+"foot": "Right",
+"name": "Giovanni Leoni",
+"others": [
+[
+"Center Back",
+"CB",
+1,
+"34"
+]
+],
+"primary": [
+"defender",
+"",
+null,
+null
+],
+"team": "liverpool",
+"url": "https://www.fotmob.com/players/1609209/giovanni-leoni"
+},
+"1613300": {
+"foot": "Left",
+"name": "Stephen Mfuni",
+"others": [
+[
+"Center Back",
+"CB",
+10,
+"33"
+],
+[
+"Left Wing-Back",
+"LWB",
+2,
+"68"
+]
+],
+"primary": [
+"Left Back",
+"LB",
+11,
+"38"
+],
+"team": "coventry-city",
+"url": "https://www.fotmob.com/players/1613300/stephen-mfuni"
+},
+"1615927": {
+"foot": "Right",
+"name": "Caleb Yirenkyi",
+"others": [
+[
+"Right Wing-Back",
+"RWB",
+1,
+"51"
+],
+[
+"Defensive Midfielder",
+"DM",
+9,
+"64"
+],
+[
+"Right Midfielder",
+"RM",
+1,
+"72"
+],
+[
+"Central Midfielder",
+"CM",
+10,
+"73"
+],
+[
+"Attacking Midfielder",
+"AM",
+2,
+"84"
+]
+],
+"primary": [
+"Center Back",
+"CB",
+14,
+"35"
+],
+"team": "coventry-city",
+"url": "https://www.fotmob.com/players/1615927/caleb-yirenkyi"
+},
+"1622290": {
+"foot": "Right",
+"name": "Nicolo Savona",
+"others": [],
+"primary": [
+"Right Back",
+"RB",
+2,
+"32"
+],
+"team": "nottingham-forest",
+"url": "https://www.fotmob.com/players/1622290/nicolo-savona"
+},
+"1624586": {
+"foot": "Left",
+"name": "Bazoumana Toure",
+"others": [
+[
+"Left Wing-Back",
+"LWB",
+1,
+"68"
+],
+[
+"Left Midfielder",
+"LM",
+5,
+"78"
+],
+[
+"Striker",
+"ST",
+1,
+"106"
+]
+],
+"primary": [
+"Left Winger",
+"LW",
+13,
+"87"
+],
+"team": "newcastle-united",
+"url": "https://www.fotmob.com/players/1624586/bazoumana-toure"
+},
+"1635773": {
+"foot": "Left",
+"name": "Max Dowman",
+"others": [
+[
+"Central Midfielder",
+"CM",
+1,
+"73"
+],
+[
+"Attacking Midfielder",
+"AM",
+5,
+"84"
+],
+[
+"Striker",
+"ST",
+1,
+"115"
+]
+],
+"primary": [
+"Right Winger",
+"RW",
+7,
+"83"
+],
+"team": "arsenal",
+"url": "https://www.fotmob.com/players/1635773/max-dowman"
+},
+"163604": {
+"foot": "Right",
+"name": "Karl Darlow",
+"others": [],
+"primary": [
+"Keeper",
+"GK",
+23,
+"11"
+],
+"team": "manchester-united",
+"url": "https://www.fotmob.com/players/163604/karl-darlow"
+},
+"1636112": {
+"foot": "Both",
+"name": "Luca Williams Barnett",
+"others": [
+[
+"Central Midfielder",
+"CM",
+1,
+"73"
+],
+[
+"Attacking Midfielder",
+"AM",
+5,
+"85"
+]
+],
+"primary": [
+"Left Winger",
+"LW",
+6,
+"87"
+],
+"team": "tottenham-hotspur",
+"url": "https://www.fotmob.com/players/1636112/luca-williams-barnett"
+},
+"1643770": {
+"foot": "Both",
+"name": "Sean Steur",
+"others": [
+[
+"Defensive Midfielder",
+"DM",
+10,
+"64"
+]
+],
+"primary": [
+"Central Midfielder",
+"CM",
+15,
+"73"
+],
+"team": "newcastle-united",
+"url": "https://www.fotmob.com/players/1643770/sean-steur"
+},
+"1656860": {
+"foot": "Left",
+"name": "Alysson Edward",
+"others": [
+[
+"Right Wing-Back",
+"RWB",
+1,
+"62"
+]
+],
+"primary": [
+"Right Winger",
+"RW",
+11,
+"83"
+],
+"team": "aston-villa",
+"url": "https://www.fotmob.com/players/1656860/alysson-edward"
+},
+"1664716": {
+"foot": "Left",
+"name": "Dayann Methalie",
+"others": [
+[
+"Left Back",
+"LB",
+9,
+"38"
+]
+],
+"primary": [
+"Left Wing-Back",
+"LWB",
+12,
+"59"
+],
+"team": "sunderland",
+"url": "https://www.fotmob.com/players/1664716/dayann-methalie"
+},
+"1664722": {
+"foot": "Right",
+"name": "Jaydee Canvot",
+"others": [
+[
+"Right Back",
+"RB",
+3,
+"32"
+]
+],
+"primary": [
+"Center Back",
+"CB",
+39,
+"33"
+],
+"team": "crystal-palace",
+"url": "https://www.fotmob.com/players/1664722/jaydee-canvot"
+},
+"1666977": {
+"foot": "Right",
+"name": "Veljko Milosavljevic",
+"others": [],
+"primary": [
+"Center Back",
+"CB",
+4,
+"33"
+],
+"team": "afc-bournemouth",
+"url": "https://www.fotmob.com/players/1666977/veljko-milosavljevic"
+},
+"1669629": {
+"foot": "Left",
+"name": "Honest Ahanor",
+"others": [
+[
+"Right Back",
+"RB",
+1,
+"32"
+]
+],
+"primary": [
+"Center Back",
+"CB",
+21,
+"33"
+],
+"team": "crystal-palace",
+"url": "https://www.fotmob.com/players/1669629/honest-ahanor"
+},
+"167008": {
+"foot": "Right",
+"name": "Pascal Gross",
+"others": [
+[
+"Central Midfielder",
+"CM",
+9,
+"73"
+],
+[
+"Attacking Midfielder",
+"AM",
+2,
+"85"
+]
+],
+"primary": [
+"Defensive Midfielder",
+"DM",
+40,
+"64"
+],
+"team": "brighton-hove-albion",
+"url": "https://www.fotmob.com/players/167008/pascal-gross"
+},
+"1676985": {
+"foot": "Right",
+"name": "Tyler Fletcher",
+"others": [
+[
+"Central Midfielder",
+"CM",
+6,
+"73"
+]
+],
+"primary": [
+"Defensive Midfielder",
+"DM",
+16,
+"64"
+],
+"team": "manchester-united",
+"url": "https://www.fotmob.com/players/1676985/tyler-fletcher"
+},
+"1680328": {
+"foot": "Right",
+"name": "Ryan Mcaidoo",
+"others": [],
+"primary": [
+"Right Winger",
+"RW",
+15,
+"82"
+],
+"team": "manchester-city",
+"url": "https://www.fotmob.com/players/1680328/ryan-mcaidoo"
+},
+"1686118": {
+"foot": "Right",
+"name": "Lucas Herrington",
+"others": [],
+"primary": [
+"Center Back",
+"CB",
+37,
+"33"
+],
+"team": "hull-city",
+"url": "https://www.fotmob.com/players/1686118/lucas-herrington"
+},
+"1690655": {
+"foot": "Left",
+"name": "Jocelin Ta Bi",
+"others": [
+[
+"Attacking Midfielder",
+"AM",
+1,
+"84"
+]
+],
+"primary": [
+"Right Winger",
+"RW",
+4,
+"82"
+],
+"team": "sunderland",
+"url": "https://www.fotmob.com/players/1690655/jocelin-ta-bi"
+},
+"1695681": {
+"foot": "Right",
+"name": "Aladji Bamba",
+"others": [
+[
+"Central Midfielder",
+"CM",
+5,
+"74"
+],
+[
+"Attacking Midfielder",
+"AM",
+1,
+"85"
+]
+],
+"primary": [
+"Defensive Midfielder",
+"DM",
+7,
+"64"
+],
+"team": "newcastle-united",
+"url": "https://www.fotmob.com/players/1695681/aladji-bamba"
+},
+"169719": {
+"foot": "Right",
+"name": "Chris Wood",
+"others": [],
+"primary": [
+"Striker",
+"ST",
+16,
+"104"
+],
+"team": "nottingham-forest",
+"url": "https://www.fotmob.com/players/169719/chris-wood"
+},
+"1697214": {
+"foot": "Right",
+"name": "Ben Winterburn",
+"others": [
+[
+"Defensive Midfielder",
+"DM",
+2,
+"64"
+]
+],
+"primary": [
+"Central Midfielder",
+"CM",
+8,
+"73"
+],
+"team": "afc-bournemouth",
+"url": "https://www.fotmob.com/players/1697214/ben-winterburn"
+},
+"1705134": {
+"foot": "Right",
+"name": "Robinio Vaz",
+"others": [
+[
+"Striker",
+"ST",
+1,
+"115"
+]
+],
+"primary": [
+"forward",
+"",
+null,
+null
+],
+"team": "hull-city",
+"url": "https://www.fotmob.com/players/1705134/robinio-vaz"
+},
+"1714552": {
+"foot": "Right",
+"name": "Modou Keba Cisse",
+"others": [
+[
+"Defensive Midfielder",
+"DM",
+1,
+"64"
+],
+[
+"Central Midfielder",
+"CM",
+1,
+"75"
+]
+],
+"primary": [
+"Center Back",
+"CB",
+13,
+"33"
+],
+"team": "aston-villa",
+"url": "https://www.fotmob.com/players/1714552/modou-keba-cisse"
+},
+"1721789": {
+"foot": "Left",
+"name": "Allan",
+"others": [
+[
+"Right Wing-Back",
+"RWB",
+5,
+"62"
+],
+[
+"Right Midfielder",
+"RM",
+8,
+"72"
+],
+[
+"Left Winger",
+"LW",
+5,
+"87"
+]
+],
+"primary": [
+"Right Winger",
+"RW",
+23,
+"82"
+],
+"team": "manchester-city",
+"url": "https://www.fotmob.com/players/1721789/allan"
+},
+"1727943": {
+"foot": "",
+"name": "Tate Ferdinand",
+"others": [],
+"primary": [
+"Center Back",
+"CB",
+10,
+"36"
+],
+"team": "brighton-hove-albion",
+"url": "https://www.fotmob.com/players/1727943/tate-ferdinand"
+},
+"1729841": {
+"foot": "Right",
+"name": "Brian Madjo",
+"others": [],
+"primary": [
+"Striker",
+"ST",
+4,
+"106"
+],
+"team": "aston-villa",
+"url": "https://www.fotmob.com/players/1729841/brian-madjo"
+},
+"1782648": {
+"foot": "Left",
+"name": "Zadok Yohanna",
+"others": [
+[
+"Left Winger",
+"LW",
+1,
+"87"
+]
+],
+"primary": [
+"Right Winger",
+"RW",
+7,
+"83"
+],
+"team": "brighton-hove-albion",
+"url": "https://www.fotmob.com/players/1782648/zadok-yohanna"
+},
+"180646": {
+"foot": "Right",
+"name": "Simon Moore",
+"others": [
+[
+"Keeper",
+"GK",
+1,
+"11"
+]
+],
+"primary": [
+"keeper",
+"",
+null,
+null
+],
+"team": "sunderland",
+"url": "https://www.fotmob.com/players/180646/simon-moore"
+},
+"181069": {
+"foot": "Right",
+"name": "Matz Sels",
+"others": [],
+"primary": [
+"Keeper",
+"GK",
+44,
+"11"
+],
+"team": "nottingham-forest",
+"url": "https://www.fotmob.com/players/181069/matz-sels"
+},
+"1811265": {
+"foot": "Right",
+"name": "Jules Ahoka",
+"others": [
+[
+"Center Back",
+"CB",
+1,
+"35"
+],
+[
+"Central Midfielder",
+"CM",
+2,
+"75"
+]
+],
+"primary": [
+"Defensive Midfielder",
+"DM",
+15,
+"64"
+],
+"team": "sunderland",
+"url": "https://www.fotmob.com/players/1811265/jules-ahoka"
+},
+"1829355": {
+"foot": "Right",
+"name": "Juan Riquelme Angulo",
+"others": [
+[
+"Right Winger",
+"RW",
+3,
+"82"
+],
+[
+"Left Winger",
+"LW",
+1,
+"88"
+]
+],
+"primary": [
+"Striker",
+"ST",
+6,
+"104"
+],
+"team": "sunderland",
+"url": "https://www.fotmob.com/players/1829355/juan-riquelme-angulo"
+},
+"182962": {
+"foot": "Left",
+"name": "Tom Cairney",
+"others": [
+[
+"Attacking Midfielder",
+"AM",
+1,
+"84"
+]
+],
+"primary": [
+"Defensive Midfielder",
+"DM",
+6,
+"66"
+],
+"team": "fulham",
+"url": "https://www.fotmob.com/players/182962/tom-cairney"
+},
+"184321": {
+"foot": "Both",
+"name": "Callum Wilson",
+"others": [
+[
+"Left Winger",
+"LW",
+1,
+"87"
+],
+[
+"Attacking Midfielder",
+"AM",
+1,
+"95"
+]
+],
+"primary": [
+"Striker",
+"ST",
+9,
+"105"
+],
+"team": "brentford",
+"url": "https://www.fotmob.com/players/184321/callum-wilson"
+},
+"188058": {
+"foot": "Left",
+"name": "Daniel Burn",
+"others": [
+[
+"Left Back",
+"LB",
+4,
+"38"
+]
+],
+"primary": [
+"Center Back",
+"CB",
+27,
+"36"
+],
+"team": "newcastle-united",
+"url": "https://www.fotmob.com/players/188058/daniel-burn"
+},
+"189103": {
+"foot": "Right",
+"name": "Daniel Bentley",
+"others": [],
+"primary": [
+"Keeper",
+"GK",
+7,
+"11"
+],
+"team": "coventry-city",
+"url": "https://www.fotmob.com/players/189103/daniel-bentley"
+},
+"189982": {
+"foot": "Right",
+"name": "Fabian Schar",
+"others": [],
+"primary": [
+"Center Back",
+"CB",
+9,
+"34"
+],
+"team": "newcastle-united",
+"url": "https://www.fotmob.com/players/189982/fabian-schar"
+},
+"191174": {
+"foot": "Left",
+"name": "Jake Bidwell",
+"others": [
+[
+"Left Wing-Back",
+"LWB",
+1,
+"68"
+]
+],
+"primary": [
+"Left Back",
+"LB",
+3,
+"38"
+],
+"team": "coventry-city",
+"url": "https://www.fotmob.com/players/191174/jake-bidwell"
+},
+"195668": {
+"foot": "Right",
+"name": "Mark Gillespie",
+"others": [
+[
+"Keeper",
+"GK",
+1,
+"11"
+]
+],
+"primary": [
+"keeper",
+"",
+null,
+null
+],
+"team": "newcastle-united",
+"url": "https://www.fotmob.com/players/195668/mark-gillespie"
+},
+"195782": {
+"foot": "Right",
+"name": "Marco Bizot",
+"others": [],
+"primary": [
+"Keeper",
+"GK",
+15,
+"11"
+],
+"team": "aston-villa",
+"url": "https://www.fotmob.com/players/195782/marco-bizot"
+},
+"201690": {
+"foot": "Right",
+"name": "Lewis Dunk",
+"others": [],
+"primary": [
+"Center Back",
+"CB",
+28,
+"34"
+],
+"team": "brighton-hove-albion",
+"url": "https://www.fotmob.com/players/201690/lewis-dunk"
+},
+"202643": {
+"foot": "Right",
+"name": "Wataru Endo",
+"others": [
+[
+"Right Back",
+"RB",
+1,
+"32"
+],
+[
+"Center Back",
+"CB",
+1,
+"34"
+],
+[
+"Defensive Midfielder",
+"DM",
+1,
+"64"
+]
+],
+"primary": [
+"defender",
+"",
+null,
+null
+],
+"team": "liverpool",
+"url": "https://www.fotmob.com/players/202643/wataru-endo"
+},
+"207236": {
+"foot": "Left",
+"name": "Granit Xhaka",
+"others": [
+[
+"Central Midfielder",
+"CM",
+6,
+"74"
+]
+],
+"primary": [
+"Defensive Midfielder",
+"DM",
+34,
+"64"
+],
+"team": "sunderland",
+"url": "https://www.fotmob.com/players/207236/granit-xhaka"
+},
+"208516": {
+"foot": "Right",
+"name": "Fabian Hurzeler",
+"others": [],
+"primary": [
+"Coach",
+"",
+null,
+null
+],
+"team": "brighton-hove-albion",
+"url": "https://www.fotmob.com/players/208516/fabian-hurzeler"
+},
+"209405": {
+"foot": "Right",
+"name": "Virgil Van Dijk",
+"others": [],
+"primary": [
+"Center Back",
+"CB",
+62,
+"34"
+],
+"team": "liverpool",
+"url": "https://www.fotmob.com/players/209405/virgil-van-dijk"
+},
+"210114": {
+"foot": "Left",
+"name": "Benjamin Lecomte",
+"others": [],
+"primary": [
+"Keeper",
+"GK",
+6,
+"11"
+],
+"team": "fulham",
+"url": "https://www.fotmob.com/players/210114/benjamin-lecomte"
+},
+"215168": {
+"foot": "Right",
+"name": "Bernd Leno",
+"others": [],
+"primary": [
+"Keeper",
+"GK",
+40,
+"11"
+],
+"team": "fulham",
+"url": "https://www.fotmob.com/players/215168/bernd-leno"
+},
+"215384": {
+"foot": "Right",
+"name": "Ross Barkley",
+"others": [
+[
+"Attacking Midfielder",
+"AM",
+7,
+"85"
+]
+],
+"primary": [
+"Defensive Midfielder",
+"DM",
+13,
+"64"
+],
+"team": "aston-villa",
+"url": "https://www.fotmob.com/players/215384/ross-barkley"
+},
+"2251528": {
+"foot": "Left",
+"name": "Mack Allan",
+"others": [],
+"primary": [
+"Keeper",
+"GK",
+5,
+"11"
+],
+"team": "afc-bournemouth",
+"url": "https://www.fotmob.com/players/2251528/mack-allan"
+},
+"23839": {
+"foot": "Left",
+"name": "Sone Aluko",
+"others": [],
+"primary": [
+"Coach",
+"",
+null,
+null
+],
+"team": "ipswich-town",
+"url": "https://www.fotmob.com/players/23839/sone-aluko"
+},
+"239219": {
+"foot": "Right",
+"name": "Mateo Kovacic",
+"others": [
+[
+"Central Midfielder",
+"CM",
+1,
+"77"
+],
+[
+"Attacking Midfielder",
+"AM",
+2,
+"86"
+]
+],
+"primary": [
+"Defensive Midfielder",
+"DM",
+18,
+"64"
+],
+"team": "manchester-city",
+"url": "https://www.fotmob.com/players/239219/mateo-kovacic"
+},
+"24011": {
+"foot": "Right",
+"name": "Mikel Arteta",
+"others": [],
+"primary": [
+"Coach",
+"",
+null,
+null
+],
+"team": "arsenal",
+"url": "https://www.fotmob.com/players/24011/mikel-arteta"
+},
+"24155": {
+"foot": "Right",
+"name": "Tom Heaton",
+"others": [],
+"primary": [
+"Keeper",
+"GK",
+3,
+"11"
+],
+"team": "manchester-united",
+"url": "https://www.fotmob.com/players/24155/tom-heaton"
+},
+"243138": {
+"foot": "Right",
+"name": "James Tarkowski",
+"others": [],
+"primary": [
+"Center Back",
+"CB",
+42,
+"34"
+],
+"team": "everton",
+"url": "https://www.fotmob.com/players/243138/james-tarkowski"
+},
+"245555": {
+"foot": "Right",
+"name": "Geronimo Rulli",
+"others": [],
+"primary": [
+"Keeper",
+"GK",
+25,
+"11"
+],
+"team": "manchester-city",
+"url": "https://www.fotmob.com/players/245555/geronimo-rulli"
+},
+"255610": {
+"foot": "Right",
+"name": "Harry Maguire",
+"others": [],
+"primary": [
+"Center Back",
+"CB",
+40,
+"34"
+],
+"team": "manchester-united",
+"url": "https://www.fotmob.com/players/255610/harry-maguire"
+},
+"258269": {
+"foot": "Right",
+"name": "Victor Nilsson Lindelof",
+"others": [
+[
+"Defensive Midfielder",
+"DM",
+4,
+"64"
+],
+[
+"Central Midfielder",
+"CM",
+1,
+"74"
+]
+],
+"primary": [
+"Center Back",
+"CB",
+43,
+"33"
+],
+"team": "aston-villa",
+"url": "https://www.fotmob.com/players/258269/victor-nilsson-lindelof"
+},
+"266520": {
+"foot": "Right",
+"name": "Christian Norgaard",
+"others": [
+[
+"Center Back",
+"CB",
+2,
+"34"
+]
+],
+"primary": [
+"Defensive Midfielder",
+"DM",
+5,
+"64"
+],
+"team": "everton",
+"url": "https://www.fotmob.com/players/266520/christian-norgaard"
+},
+"268375": {
+"foot": "Right",
+"name": "Emiliano Martinez",
+"others": [],
+"primary": [
+"Keeper",
+"GK",
+53,
+"11"
+],
+"team": "chelsea",
+"url": "https://www.fotmob.com/players/268375/emiliano-martinez"
+},
+"27493": {
+"foot": "Left",
+"name": "Marco Rose",
+"others": [],
+"primary": [
+"Coach",
+"",
+null,
+null
+],
+"team": "afc-bournemouth",
+"url": "https://www.fotmob.com/players/27493/marco-rose"
+},
+"276121": {
+"foot": "Left",
+"name": "Ben Davies",
+"others": [
+[
+"Left Back",
+"LB",
+3,
+"38"
+]
+],
+"primary": [
+"Center Back",
+"CB",
+10,
+"36"
+],
+"team": "tottenham-hotspur",
+"url": "https://www.fotmob.com/players/276121/ben-davies"
+},
+"277771": {
+"foot": "Right",
+"name": "Thomas Meunier",
+"others": [
+[
+"Right Wing-Back",
+"RWB",
+3,
+"62"
+],
+[
+"Right Winger",
+"RW",
+4,
+"83"
+]
+],
+"primary": [
+"Right Back",
+"RB",
+22,
+"32"
+],
+"team": "sunderland",
+"url": "https://www.fotmob.com/players/277771/thomas-meunier"
+},
+"279481": {
+"foot": "Right",
+"name": "Alex Cairns",
+"others": [],
+"primary": [
+"Keeper",
+"GK",
+4,
+"11"
+],
+"team": "leeds-united",
+"url": "https://www.fotmob.com/players/279481/alex-cairns"
+},
+"280484": {
+"foot": "Right",
+"name": "Nick Pope",
+"others": [],
+"primary": [
+"Keeper",
+"GK",
+20,
+"11"
+],
+"team": "newcastle-united",
+"url": "https://www.fotmob.com/players/280484/nick-pope"
+},
+"280507": {
+"foot": "Right",
+"name": "Matt Crooks",
+"others": [
+[
+"Right Midfielder",
+"RM",
+2,
+"72"
+],
+[
+"Central Midfielder",
+"CM",
+12,
+"73"
+],
+[
+"Attacking Midfielder",
+"AM",
+4,
+"85"
+]
+],
+"primary": [
+"Defensive Midfielder",
+"DM",
+16,
+"64"
+],
+"team": "hull-city",
+"url": "https://www.fotmob.com/players/280507/matt-crooks"
+},
+"288880": {
+"foot": "Right",
+"name": "Jack Butland",
+"others": [],
+"primary": [
+"Keeper",
+"GK",
+26,
+"11"
+],
+"team": "hull-city",
+"url": "https://www.fotmob.com/players/288880/jack-butland"
+},
+"290410": {
+"foot": "Right",
+"name": "Michael Keane",
+"others": [],
+"primary": [
+"Center Back",
+"CB",
+21,
+"34"
+],
+"team": "everton",
+"url": "https://www.fotmob.com/players/290410/michael-keane"
+},
+"295062": {
+"foot": "Right",
+"name": "John Egan",
+"others": [],
+"primary": [
+"Center Back",
+"CB",
+48,
+"33"
+],
+"team": "hull-city",
+"url": "https://www.fotmob.com/players/295062/john-egan"
+},
+"295067": {
+"foot": "Left",
+"name": "Will Hughes",
+"others": [
+[
+"Central Midfielder",
+"CM",
+6,
+"74"
+]
+],
+"primary": [
+"Defensive Midfielder",
+"DM",
+14,
+"64"
+],
+"team": "crystal-palace",
+"url": "https://www.fotmob.com/players/295067/will-hughes"
+},
+"302783": {
+"foot": "Right",
+"name": "Ben Wilson",
+"others": [],
+"primary": [
+"Keeper",
+"GK",
+2,
+"11"
+],
+"team": "coventry-city",
+"url": "https://www.fotmob.com/players/302783/ben-wilson"
+},
+"303919": {
+"foot": "Left",
+"name": "Jordan Pickford",
+"others": [],
+"primary": [
+"Keeper",
+"GK",
+56,
+"11"
+],
+"team": "everton",
+"url": "https://www.fotmob.com/players/303919/jordan-pickford"
+},
+"30631": {
+"foot": "Both",
+"name": "Frank Lampard",
+"others": [],
+"primary": [
+"Coach",
+"",
+null,
+null
+],
+"team": "coventry-city",
+"url": "https://www.fotmob.com/players/30631/frank-lampard"
+},
+"30889": {
+"foot": "Both",
+"name": "Xabi Alonso",
+"others": [],
+"primary": [
+"Coach",
+"",
+null,
+null
+],
+"team": "chelsea",
+"url": "https://www.fotmob.com/players/30889/xabi-alonso"
+},
+"312765": {
+"foot": "Right",
+"name": "Jack Grealish",
+"others": [],
+"primary": [
+"Left Winger",
+"LW",
+13,
+"87"
+],
+"team": "everton",
+"url": "https://www.fotmob.com/players/312765/jack-grealish"
+},
+"317564": {
+"foot": "Right",
+"name": "Kepa Arrizabalaga",
+"others": [],
+"primary": [
+"Keeper",
+"GK",
+15,
+"11"
+],
+"team": "arsenal",
+"url": "https://www.fotmob.com/players/317564/kepa-arrizabalaga"
+},
+"319784": {
+"foot": "Right",
+"name": "Alisson Becker",
+"others": [],
+"primary": [
+"Keeper",
+"GK",
+51,
+"11"
+],
+"team": "liverpool",
+"url": "https://www.fotmob.com/players/319784/alisson-becker"
+},
+"33025": {
+"foot": "",
+"name": "Andoni Iraola",
+"others": [],
+"primary": [
+"Coach",
+"",
+null,
+null
+],
+"team": "liverpool",
+"url": "https://www.fotmob.com/players/33025/andoni-iraola"
+},
+"34000": {
+"foot": "Right",
+"name": "Enzo Maresca",
+"others": [],
+"primary": [
+"Coach",
+"",
+null,
+null
+],
+"team": "manchester-city",
+"url": "https://www.fotmob.com/players/34000/enzo-maresca"
+},
+"343748": {
+"foot": "Right",
+"name": "Leon Goretzka",
+"others": [
+[
+"Attacking Midfielder",
+"AM",
+2,
+"85"
+]
+],
+"primary": [
+"Defensive Midfielder",
+"DM",
+20,
+"64"
+],
+"team": "aston-villa",
+"url": "https://www.fotmob.com/players/343748/leon-goretzka"
+},
+"356406": {
+"foot": "Left",
+"name": "John Mcginn",
+"others": [
+[
+"Central Midfielder",
+"CM",
+1,
+"73"
+],
+[
+"Left Midfielder",
+"LM",
+1,
+"78"
+],
+[
+"Attacking Midfielder",
+"AM",
+18,
+"84"
+],
+[
+"Left Winger",
+"LW",
+2,
+"87"
+]
+],
+"primary": [
+"Right Winger",
+"RW",
+29,
+"82"
+],
+"team": "aston-villa",
+"url": "https://www.fotmob.com/players/356406/john-mcginn"
+},
+"357880": {
+"foot": "Left",
+"name": "Andrew Robertson",
+"others": [
+[
+"Left Wing-Back",
+"LWB",
+4,
+"68"
+],
+[
+"Left Midfielder",
+"LM",
+3,
+"78"
+]
+],
+"primary": [
+"Left Back",
+"LB",
+31,
+"38"
+],
+"team": "tottenham-hotspur",
+"url": "https://www.fotmob.com/players/357880/andrew-robertson"
+},
+"362694": {
+"foot": "Left",
+"name": "Luke Shaw",
+"others": [
+[
+"Center Back",
+"CB",
+3,
+"36"
+],
+[
+"Left Wing-Back",
+"LWB",
+1,
+"68"
+]
+],
+"primary": [
+"Left Back",
+"LB",
+33,
+"38"
+],
+"team": "manchester-united",
+"url": "https://www.fotmob.com/players/362694/luke-shaw"
+},
+"363357": {
+"foot": "Right",
+"name": "Marcus Bettinelli",
+"others": [
+[
+"Keeper",
+"GK",
+1,
+"11"
+]
+],
+"primary": [
+"keeper",
+"",
+null,
+null
+],
+"team": "manchester-city",
+"url": "https://www.fotmob.com/players/363357/marcus-bettinelli"
+},
+"37442": {
+"foot": "Right",
+"name": "Alvaro Arbeloa",
+"others": [],
+"primary": [
+"Coach",
+"",
+null,
+null
+],
+"team": "fulham",
+"url": "https://www.fotmob.com/players/37442/alvaro-arbeloa"
+},
+"37915": {
+"foot": "",
+"name": "Mauricio Pochettino",
+"others": [],
+"primary": [
+"Coach",
+"",
+null,
+null
+],
+"team": "manchester-united",
+"url": "https://www.fotmob.com/players/37915/mauricio-pochettino"
+},
+"38711": {
+"foot": "Right",
+"name": "Keith Andrews",
+"others": [],
+"primary": [
+"Coach",
+"",
+null,
+null
+],
+"team": "brentford",
+"url": "https://www.fotmob.com/players/38711/keith-andrews"
+},
+"410836": {
+"foot": "Right",
+"name": "Semi Ajayi",
+"others": [],
+"primary": [
+"Center Back",
+"CB",
+41,
+"33"
+],
+"team": "hull-city",
+"url": "https://www.fotmob.com/players/410836/semi-ajayi"
+},
+"413158": {
+"foot": "Right",
+"name": "Chuba Akpom",
+"others": [
+[
+"Left Winger",
+"LW",
+1,
+"87"
+]
+],
+"primary": [
+"Striker",
+"ST",
+3,
+"115"
+],
+"team": "ipswich-town",
+"url": "https://www.fotmob.com/players/413158/chuba-akpom"
+},
+"419664": {
+"foot": "Left",
+"name": "Tyrone Mings",
+"others": [],
+"primary": [
+"Center Back",
+"CB",
+26,
+"34"
+],
+"team": "aston-villa",
+"url": "https://www.fotmob.com/players/419664/tyrone-mings"
+},
+"42044": {
+"foot": "",
+"name": "Roberto De Zerbi",
+"others": [],
+"primary": [
+"Coach",
+"",
+null,
+null
+],
+"team": "tottenham-hotspur",
+"url": "https://www.fotmob.com/players/42044/roberto-de-zerbi"
+},
+"422685": {
+"foot": "Right",
+"name": "Bruno Fernandes",
+"others": [
+[
+"Right Winger",
+"RW",
+1,
+"83"
+],
+[
+"Left Winger",
+"LW",
+5,
+"87"
+],
+[
+"Striker",
+"ST",
+1,
+"115"
+]
+],
+"primary": [
+"Attacking Midfielder",
+"AM",
+50,
+"85"
+],
+"team": "manchester-united",
+"url": "https://www.fotmob.com/players/422685/bruno-fernandes"
+},
+"43009": {
+"foot": "",
+"name": "Oliver Glasner",
+"others": [],
+"primary": [
+"Coach",
+"",
+null,
+null
+],
+"team": "nottingham-forest",
+"url": "https://www.fotmob.com/players/43009/oliver-glasner"
+},
+"432435": {
+"foot": "Both",
+"name": "Michael Zetterer",
+"others": [],
+"primary": [
+"Keeper",
+"GK",
+11,
+"11"
+],
+"team": "leeds-united",
+"url": "https://www.fotmob.com/players/432435/michael-zetterer"
+},
+"434498": {
+"foot": "Right",
+"name": "Alan Browne",
+"others": [
+[
+"Right Back",
+"RB",
+4,
+"32"
+],
+[
+"Right Midfielder",
+"RM",
+2,
+"72"
+],
+[
+"Central Midfielder",
+"CM",
+3,
+"73"
+],
+[
+"Right Winger",
+"RW",
+1,
+"82"
+],
+[
+"Attacking Midfielder",
+"AM",
+4,
+"84"
+]
+],
+"primary": [
+"Defensive Midfielder",
+"DM",
+9,
+"64"
+],
+"team": "sunderland",
+"url": "https://www.fotmob.com/players/434498/alan-browne"
+},
+"439369": {
+"foot": "Left",
+"name": "Ryan Christie",
+"others": [
+[
+"Central Midfielder",
+"CM",
+3,
+"73"
+],
+[
+"Left Midfielder",
+"LM",
+2,
+"78"
+],
+[
+"Attacking Midfielder",
+"AM",
+6,
+"84"
+]
+],
+"primary": [
+"Defensive Midfielder",
+"DM",
+17,
+"64"
+],
+"team": "afc-bournemouth",
+"url": "https://www.fotmob.com/players/439369/ryan-christie"
+},
+"448897": {
+"foot": "Right",
+"name": "Walter Benitez",
+"others": [],
+"primary": [
+"Keeper",
+"GK",
+14,
+"11"
+],
+"team": "crystal-palace",
+"url": "https://www.fotmob.com/players/448897/walter-benitez"
+},
+"465750": {
+"foot": "Right",
+"name": "Timothy Castagne",
+"others": [
+[
+"Left Back",
+"LB",
+4,
+"38"
+],
+[
+"Right Wing-Back",
+"RWB",
+3,
+"62"
+]
+],
+"primary": [
+"Right Back",
+"RB",
+39,
+"32"
+],
+"team": "fulham",
+"url": "https://www.fotmob.com/players/465750/timothy-castagne"
+},
+"465960": {
+"foot": "Right",
+"name": "Youri Tielemans",
+"others": [
+[
+"Central Midfielder",
+"CM",
+2,
+"75"
+],
+[
+"Attacking Midfielder",
+"AM",
+6,
+"85"
+]
+],
+"primary": [
+"Defensive Midfielder",
+"DM",
+44,
+"64"
+],
+"team": "manchester-united",
+"url": "https://www.fotmob.com/players/465960/youri-tielemans"
+},
+"466672": {
+"foot": "Right",
+"name": "Jefferson Lerma",
+"others": [
+[
+"Defensive Midfielder",
+"DM",
+8,
+"64"
+],
+[
+"Central Midfielder",
+"CM",
+10,
+"74"
+]
+],
+"primary": [
+"Center Back",
+"CB",
+13,
+"33"
+],
+"team": "crystal-palace",
+"url": "https://www.fotmob.com/players/466672/jefferson-lerma"
+},
+"469804": {
+"foot": "Right",
+"name": "Kenny Tete",
+"others": [
+[
+"Center Back",
+"CB",
+1,
+"33"
+]
+],
+"primary": [
+"Right Back",
+"RB",
+15,
+"32"
+],
+"team": "fulham",
+"url": "https://www.fotmob.com/players/469804/kenny-tete"
+},
+"478357": {
+"foot": "Left",
+"name": "Matt Grimes",
+"others": [
+[
+"Central Midfielder",
+"CM",
+5,
+"75"
+]
+],
+"primary": [
+"Defensive Midfielder",
+"DM",
+32,
+"64"
+],
+"team": "coventry-city",
+"url": "https://www.fotmob.com/players/478357/matt-grimes"
+},
+"480253": {
+"foot": "Right",
+"name": "Luke Onien",
+"others": [
+[
+"Right Back",
+"RB",
+1,
+"32"
+],
+[
+"Left Back",
+"LB",
+1,
+"38"
+]
+],
+"primary": [
+"Center Back",
+"CB",
+29,
+"34"
+],
+"team": "sunderland",
+"url": "https://www.fotmob.com/players/480253/luke-onien"
+},
+"493165": {
+"foot": "Right",
+"name": "James Maddison",
+"others": [],
+"primary": [
+"Attacking Midfielder",
+"AM",
+9,
+"85"
+],
+"team": "tottenham-hotspur",
+"url": "https://www.fotmob.com/players/493165/james-maddison"
+},
+"494417": {
+"foot": "Left",
+"name": "Harry Wilson",
+"others": [
+[
+"Right Midfielder",
+"RM",
+1,
+"72"
+],
+[
+"Attacking Midfielder",
+"AM",
+12,
+"84"
+],
+[
+"Left Winger",
+"LW",
+2,
+"87"
+],
+[
+"Striker",
+"ST",
+2,
+"104"
+]
+],
+"primary": [
+"Right Winger",
+"RW",
+15,
+"83"
+],
+"team": "leeds-united",
+"url": "https://www.fotmob.com/players/494417/harry-wilson"
+},
+"502420": {
+"foot": "Right",
+"name": "Harrison Reed",
+"others": [],
+"primary": [
+"Defensive Midfielder",
+"DM",
+8,
+"64"
+],
+"team": "fulham",
+"url": "https://www.fotmob.com/players/502420/harrison-reed"
+},
+"503659": {
+"foot": "Right",
+"name": "Joachim Andersen",
+"others": [],
+"primary": [
+"Center Back",
+"CB",
+31,
+"34"
+],
+"team": "fulham",
+"url": "https://www.fotmob.com/players/503659/joachim-andersen"
+},
+"509151": {
+"foot": "Right",
+"name": "Oli Mcburnie",
+"others": [
+[
+"Attacking Midfielder",
+"AM",
+1,
+"86"
+],
+[
+"Left Winger",
+"LW",
+1,
+"87"
+]
+],
+"primary": [
+"Striker",
+"ST",
+46,
+"104"
+],
+"team": "hull-city",
+"url": "https://www.fotmob.com/players/509151/oli-mcburnie"
+},
+"512013": {
+"foot": "Left",
+"name": "Christian Walton",
+"others": [],
+"primary": [
+"Keeper",
+"GK",
+39,
+"11"
+],
+"team": "ipswich-town",
+"url": "https://www.fotmob.com/players/512013/christian-walton"
+},
+"517346": {
+"foot": "Right",
+"name": "Nico Elvedi",
+"others": [],
+"primary": [
+"Center Back",
+"CB",
+50,
+"34"
+],
+"team": "leeds-united",
+"url": "https://www.fotmob.com/players/517346/nico-elvedi"
+},
+"518500": {
+"foot": "Right",
+"name": "Dillon Phillips",
+"others": [],
+"primary": [
+"Keeper",
+"GK",
+5,
+"11"
+],
+"team": "hull-city",
+"url": "https://www.fotmob.com/players/518500/dillon-phillips"
+},
+"521148": {
+"foot": "Right",
+"name": "Jacob Murphy",
+"others": [
+[
+"Right Back",
+"RB",
+1,
+"32"
+],
+[
+"Right Midfielder",
+"RM",
+2,
+"71"
+]
+],
+"primary": [
+"Right Winger",
+"RW",
+24,
+"82"
+],
+"team": "newcastle-united",
+"url": "https://www.fotmob.com/players/521148/jacob-murphy"
+},
+"534670": {
+"foot": "Left",
+"name": "Martin Odegaard",
+"others": [
+[
+"Defensive Midfielder",
+"DM",
+1,
+"64"
+],
+[
+"Central Midfielder",
+"CM",
+23,
+"73"
+]
+],
+"primary": [
+"Attacking Midfielder",
+"AM",
+25,
+"84"
+],
+"team": "arsenal",
+"url": "https://www.fotmob.com/players/534670/martin-odegaard"
+},
+"535936": {
+"foot": "Right",
+"name": "Joelinton",
+"others": [
+[
+"Defensive Midfielder",
+"DM",
+5,
+"64"
+],
+[
+"Attacking Midfielder",
+"AM",
+3,
+"84"
+],
+[
+"Left Winger",
+"LW",
+3,
+"87"
+]
+],
+"primary": [
+"Central Midfielder",
+"CM",
+12,
+"73"
+],
+"team": "newcastle-united",
+"url": "https://www.fotmob.com/players/535936/joelinton"
+},
+"538112": {
+"foot": "Left",
+"name": "Matt Targett",
+"others": [
+[
+"Center Back",
+"CB",
+3,
+"36"
+],
+[
+"Left Wing-Back",
+"LWB",
+7,
+"68"
+],
+[
+"Left Midfielder",
+"LM",
+1,
+"78"
+],
+[
+"Attacking Midfielder",
+"AM",
+1,
+"84"
+]
+],
+"primary": [
+"Left Back",
+"LB",
+15,
+"38"
+],
+"team": "hull-city",
+"url": "https://www.fotmob.com/players/538112/matt-targett"
+},
+"540963": {
+"foot": "Right",
+"name": "Sander Berge",
+"others": [
+[
+"Central Midfielder",
+"CM",
+12,
+"73"
+]
+],
+"primary": [
+"Defensive Midfielder",
+"DM",
+38,
+"64"
+],
+"team": "fulham",
+"url": "https://www.fotmob.com/players/540963/sander-berge"
+},
+"552718": {
+"foot": "Right",
+"name": "Kristoffer Ajer",
+"others": [],
+"primary": [
+"Center Back",
+"CB",
+47,
+"34"
+],
+"team": "brentford",
+"url": "https://www.fotmob.com/players/552718/kristoffer-ajer"
+},
+"556972": {
+"foot": "Right",
+"name": "Sasa Lukic",
+"others": [
+[
+"Central Midfielder",
+"CM",
+5,
+"75"
+]
+],
+"primary": [
+"Defensive Midfielder",
+"DM",
+21,
+"64"
+],
+"team": "ipswich-town",
+"url": "https://www.fotmob.com/players/556972/sasa-lukic"
+},
+"562724": {
+"foot": "Right",
+"name": "Lewis Cook",
+"others": [
+[
+"Center Back",
+"CB",
+1,
+"34"
+],
+[
+"Central Midfielder",
+"CM",
+3,
+"74"
+],
+[
+"Attacking Midfielder",
+"AM",
+1,
+"85"
+]
+],
+"primary": [
+"Defensive Midfielder",
+"DM",
+14,
+"64"
+],
+"team": "afc-bournemouth",
+"url": "https://www.fotmob.com/players/562724/lewis-cook"
+},
+"562726": {
+"foot": "Right",
+"name": "Remi Matthews",
+"others": [
+[
+"Keeper",
+"GK",
+1,
+"11"
+]
+],
+"primary": [
+"keeper",
+"",
+null,
+null
+],
+"team": "crystal-palace",
+"url": "https://www.fotmob.com/players/562726/remi-matthews"
+},
+"562727": {
+"foot": "Right",
+"name": "David Raya",
+"others": [],
+"primary": [
+"Keeper",
+"GK",
+52,
+"11"
+],
+"team": "arsenal",
+"url": "https://www.fotmob.com/players/562727/david-raya"
+},
+"562892": {
+"foot": "Left",
+"name": "Rico Henry",
+"others": [
+[
+"Center Back",
+"CB",
+1,
+"36"
+]
+],
+"primary": [
+"Left Back",
+"LB",
+12,
+"38"
+],
+"team": "brentford",
+"url": "https://www.fotmob.com/players/562892/rico-henry"
+},
+"568571": {
+"foot": "Right",
+"name": "Joseph Gomez",
+"others": [
+[
+"Right Back",
+"RB",
+8,
+"32"
+]
+],
+"primary": [
+"Center Back",
+"CB",
+11,
+"34"
+],
+"team": "liverpool",
+"url": "https://www.fotmob.com/players/568571/joseph-gomez"
+},
+"574645": {
+"foot": "Left",
+"name": "Mikel Merino",
+"others": [
+[
+"Defensive Midfielder",
+"DM",
+5,
+"64"
+],
+[
+"Attacking Midfielder",
+"AM",
+3,
+"85"
+]
+],
+"primary": [
+"Central Midfielder",
+"CM",
+6,
+"73"
+],
+"team": "arsenal",
+"url": "https://www.fotmob.com/players/574645/mikel-merino"
+},
+"575780": {
+"foot": "Right",
+"name": "Paddy Mcnair",
+"others": [
+[
+"Left Back",
+"LB",
+2,
+"38"
+]
+],
+"primary": [
+"Center Back",
+"CB",
+9,
+"33"
+],
+"team": "hull-city",
+"url": "https://www.fotmob.com/players/575780/paddy-mcnair"
+},
+"581530": {
+"foot": "Right",
+"name": "Tom King",
+"others": [
+[
+"Keeper",
+"GK",
+1,
+"11"
+]
+],
+"primary": [
+"keeper",
+"",
+null,
+null
+],
+"team": "everton",
+"url": "https://www.fotmob.com/players/581530/tom-king"
+},
+"582276": {
+"foot": "Right",
+"name": "Freddie Woodman",
+"others": [],
+"primary": [
+"Keeper",
+"GK",
+2,
+"11"
+],
+"team": "liverpool",
+"url": "https://www.fotmob.com/players/582276/freddie-woodman"
+},
+"591734": {
+"foot": "Right",
+"name": "Dominic Solanke",
+"others": [],
+"primary": [
+"Striker",
+"ST",
+28,
+"105"
+],
+"team": "tottenham-hotspur",
+"url": "https://www.fotmob.com/players/591734/dominic-solanke"
+},
+"59582": {
+"foot": "Right",
+"name": "Matthias Jaissle",
+"others": [],
+"primary": [
+"Coach",
+"",
+null,
+null
+],
+"team": "newcastle-united",
+"url": "https://www.fotmob.com/players/59582/matthias-jaissle"
+},
+"600524": {
+"foot": "Left",
+"name": "Reinildo",
+"others": [
+[
+"Center Back",
+"CB",
+1,
+"36"
+],
+[
+"Left Wing-Back",
+"LWB",
+4,
+"59"
+],
+[
+"Left Midfielder",
+"LM",
+2,
+"79"
+]
+],
+"primary": [
+"Left Back",
+"LB",
+30,
+"38"
+],
+"team": "sunderland",
+"url": "https://www.fotmob.com/players/600524/reinildo"
+},
+"602304": {
+"foot": "Right",
+"name": "Nordi Mukiele",
+"others": [
+[
+"Right Back",
+"RB",
+20,
+"32"
+]
+],
+"primary": [
+"Center Back",
+"CB",
+22,
+"33"
+],
+"team": "sunderland",
+"url": "https://www.fotmob.com/players/602304/nordi-mukiele"
+},
+"604089": {
+"foot": "Right",
+"name": "Ainsley Maitland Niles",
+"others": [
+[
+"Right Wing-Back",
+"RWB",
+3,
+"51"
+],
+[
+"Right Midfielder",
+"RM",
+1,
+"72"
+],
+[
+"Attacking Midfielder",
+"AM",
+1,
+"84"
+]
+],
+"primary": [
+"Right Back",
+"RB",
+24,
+"32"
+],
+"team": "everton",
+"url": "https://www.fotmob.com/players/604089/ainsley-maitland-niles"
+},
+"604785": {
+"foot": "Right",
+"name": "Alex Iwobi",
+"others": [
+[
+"Central Midfielder",
+"CM",
+3,
+"74"
+],
+[
+"Right Winger",
+"RW",
+1,
+"83"
+],
+[
+"Attacking Midfielder",
+"AM",
+4,
+"85"
+],
+[
+"Left Winger",
+"LW",
+14,
+"87"
+]
+],
+"primary": [
+"Defensive Midfielder",
+"DM",
+19,
+"64"
+],
+"team": "fulham",
+"url": "https://www.fotmob.com/players/604785/alex-iwobi"
+},
+"605262": {
+"foot": "Left",
+"name": "Kieran Dowell",
+"others": [],
+"primary": [
+"Attacking Midfielder",
+"AM",
+3,
+"84"
+],
+"team": "hull-city",
+"url": "https://www.fotmob.com/players/605262/kieran-dowell"
+},
+"609733": {
+"foot": "Right",
+"name": "Darnell Furlong",
+"others": [
+[
+"Center Back",
+"CB",
+1,
+"33"
+]
+],
+"primary": [
+"Right Back",
+"RB",
+26,
+"32"
+],
+"team": "ipswich-town",
+"url": "https://www.fotmob.com/players/609733/darnell-furlong"
+},
+"610184": {
+"foot": "Right",
+"name": "Emiliano Buendia",
+"others": [
+[
+"Left Midfielder",
+"LM",
+1,
+"78"
+],
+[
+"Attacking Midfielder",
+"AM",
+15,
+"85"
+],
+[
+"Striker",
+"ST",
+1,
+"115"
+]
+],
+"primary": [
+"Left Winger",
+"LW",
+26,
+"87"
+],
+"team": "aston-villa",
+"url": "https://www.fotmob.com/players/610184/emiliano-buendia"
+},
+"612150": {
+"foot": "Right",
+"name": "Dominic Calvert Lewin",
+"others": [],
+"primary": [
+"Striker",
+"ST",
+39,
+"104"
+],
+"team": "leeds-united",
+"url": "https://www.fotmob.com/players/612150/dominic-calvert-lewin"
+},
+"613715": {
+"foot": "Left",
+"name": "Olivier Boscagli",
+"others": [
+[
+"Center Back",
+"CB",
+14,
+"34"
+],
+[
+"Defensive Midfielder",
+"DM",
+1,
+"66"
+],
+[
+"Central Midfielder",
+"CM",
+1,
+"77"
+]
+],
+"primary": [
+"Left Back",
+"LB",
+19,
+"38"
+],
+"team": "brighton-hove-albion",
+"url": "https://www.fotmob.com/players/613715/olivier-boscagli"
+},
+"614006": {
+"foot": "Right",
+"name": "Ruben Dias",
+"others": [],
+"primary": [
+"Center Back",
+"CB",
+43,
+"34"
+],
+"team": "manchester-city",
+"url": "https://www.fotmob.com/players/614006/ruben-dias"
+},
+"618878": {
+"foot": "Right",
+"name": "Gianluigi Donnarumma",
+"others": [],
+"primary": [
+"Keeper",
+"GK",
+61,
+"11"
+],
+"team": "manchester-city",
+"url": "https://www.fotmob.com/players/618878/gianluigi-donnarumma"
+},
+"620027": {
+"foot": "Left",
+"name": "Xaver Schlager",
+"others": [
+[
+"Central Midfielder",
+"CM",
+15,
+"73"
+]
+],
+"primary": [
+"Defensive Midfielder",
+"DM",
+30,
+"64"
+],
+"team": "nottingham-forest",
+"url": "https://www.fotmob.com/players/620027/xaver-schlager"
+},
+"620618": {
+"foot": "Right",
+"name": "Rodrigo Bentancur",
+"others": [
+[
+"Central Midfielder",
+"CM",
+7,
+"75"
+],
+[
+"Attacking Midfielder",
+"AM",
+2,
+"84"
+]
+],
+"primary": [
+"Defensive Midfielder",
+"DM",
+19,
+"64"
+],
+"team": "tottenham-hotspur",
+"url": "https://www.fotmob.com/players/620618/rodrigo-bentancur"
+},
+"621515": {
+"foot": "Right",
+"name": "Daichi Kamada",
+"others": [
+[
+"Central Midfielder",
+"CM",
+6,
+"76"
+],
+[
+"Attacking Midfielder",
+"AM",
+10,
+"84"
+],
+[
+"Right Winger",
+"RW",
+1,
+"103"
+]
+],
+"primary": [
+"Defensive Midfielder",
+"DM",
+29,
+"64"
+],
+"team": "crystal-palace",
+"url": "https://www.fotmob.com/players/621515/daichi-kamada"
+},
+"643228": {
+"foot": "Right",
+"name": "Alex Palmer",
+"others": [],
+"primary": [
+"Keeper",
+"GK",
+5,
+"11"
+],
+"team": "ipswich-town",
+"url": "https://www.fotmob.com/players/643228/alex-palmer"
+},
+"643717": {
+"foot": "Right",
+"name": "Taiwo Awoniyi",
+"others": [],
+"primary": [
+"Striker",
+"ST",
+11,
+"104"
+],
+"team": "coventry-city",
+"url": "https://www.fotmob.com/players/643717/taiwo-awoniyi"
+},
+"650616": {
+"foot": "Right",
+"name": "Mathias Jensen",
+"others": [
+[
+"Defensive Midfielder",
+"DM",
+7,
+"64"
+],
+[
+"Central Midfielder",
+"CM",
+5,
+"73"
+],
+[
+"Right Winger",
+"RW",
+4,
+"83"
+]
+],
+"primary": [
+"Attacking Midfielder",
+"AM",
+12,
+"84"
+],
+"team": "brentford",
+"url": "https://www.fotmob.com/players/650616/mathias-jensen"
+},
+"654096": {
+"foot": "Right",
+"name": "Declan Rice",
+"others": [
+[
+"Central Midfielder",
+"CM",
+12,
+"75"
+]
+],
+"primary": [
+"Defensive Midfielder",
+"DM",
+48,
+"64"
+],
+"team": "arsenal",
+"url": "https://www.fotmob.com/players/654096/declan-rice"
+},
+"662428": {
+"foot": "Left",
+"name": "Antonee Robinson",
+"others": [
+[
+"Left Wing-Back",
+"LWB",
+3,
+"68"
+],
+[
+"Left Midfielder",
+"LM",
+2,
+"78"
+]
+],
+"primary": [
+"Left Back",
+"LB",
+38,
+"38"
+],
+"team": "fulham",
+"url": "https://www.fotmob.com/players/662428/antonee-robinson"
+},
+"664444": {
+"foot": "Right",
+"name": "Takehiro Tomiyasu",
+"others": [
+[
+"Left Back",
+"LB",
+2,
+"38"
+]
+],
+"primary": [
+"Center Back",
+"CB",
+7,
+"33"
+],
+"team": "crystal-palace",
+"url": "https://www.fotmob.com/players/664444/takehiro-tomiyasu"
+},
+"664500": {
+"foot": "Right",
+"name": "Viktor Gyokeres",
+"others": [],
+"primary": [
+"Striker",
+"ST",
+48,
+"104"
+],
+"team": "arsenal",
+"url": "https://www.fotmob.com/players/664500/viktor-gyokeres"
+},
+"666857": {
+"foot": "Right",
+"name": "Yoane Wissa",
+"others": [
+[
+"Attacking Midfielder",
+"AM",
+6,
+"84"
+]
+],
+"primary": [
+"Striker",
+"ST",
+22,
+"104"
+],
+"team": "newcastle-united",
+"url": "https://www.fotmob.com/players/666857/yoane-wissa"
+},
+"671529": {
+"foot": "Left",
+"name": "Konstantinos Tsimikas",
+"others": [
+[
+"Left Wing-Back",
+"LWB",
+4,
+"68"
+],
+[
+"Left Midfielder",
+"LM",
+2,
+"79"
+]
+],
+"primary": [
+"Left Back",
+"LB",
+18,
+"38"
+],
+"team": "liverpool",
+"url": "https://www.fotmob.com/players/671529/konstantinos-tsimikas"
+},
+"672469": {
+"foot": "Left",
+"name": "Ben Chilwell",
+"others": [
+[
+"Left Wing-Back",
+"LWB",
+6,
+"59"
+],
+[
+"Left Midfielder",
+"LM",
+1,
+"78"
+]
+],
+"primary": [
+"Left Back",
+"LB",
+17,
+"38"
+],
+"team": "crystal-palace",
+"url": "https://www.fotmob.com/players/672469/ben-chilwell"
+},
+"674014": {
+"foot": "Left",
+"name": "David Brooks",
+"others": [
+[
+"Right Midfielder",
+"RM",
+2,
+"72"
+],
+[
+"Attacking Midfielder",
+"AM",
+2,
+"85"
+],
+[
+"Left Winger",
+"LW",
+2,
+"87"
+],
+[
+"Striker",
+"ST",
+2,
+"104"
+]
+],
+"primary": [
+"Right Winger",
+"RW",
+7,
+"83"
+],
+"team": "afc-bournemouth",
+"url": "https://www.fotmob.com/players/674014/david-brooks"
+},
+"682548": {
+"foot": "Right",
+"name": "Ola Aina",
+"others": [
+[
+"Center Back",
+"CB",
+2,
+"33"
+],
+[
+"Left Back",
+"LB",
+3,
+"38"
+],
+[
+"Right Wing-Back",
+"RWB",
+8,
+"51"
+],
+[
+"Right Midfielder",
+"RM",
+3,
+"71"
+]
+],
+"primary": [
+"Right Back",
+"RB",
+18,
+"32"
+],
+"team": "nottingham-forest",
+"url": "https://www.fotmob.com/players/682548/ola-aina"
+},
+"683402": {
+"foot": "Right",
+"name": "Tosin Adarabioyo",
+"others": [],
+"primary": [
+"Center Back",
+"CB",
+13,
+"34"
+],
+"team": "tottenham-hotspur",
+"url": "https://www.fotmob.com/players/683402/tosin-adarabioyo"
+},
+"688273": {
+"foot": "Left",
+"name": "Vitaly Janelt",
+"others": [
+[
+"Center Back",
+"CB",
+1,
+"36"
+],
+[
+"Central Midfielder",
+"CM",
+4,
+"73"
+]
+],
+"primary": [
+"Defensive Midfielder",
+"DM",
+28,
+"64"
+],
+"team": "brentford",
+"url": "https://www.fotmob.com/players/688273/vitaly-janelt"
+},
+"690107": {
+"foot": "Right",
+"name": "Alexander Isak",
+"others": [
+[
+"Left Winger",
+"LW",
+1,
+"107"
+]
+],
+"primary": [
+"Striker",
+"ST",
+31,
+"104"
+],
+"team": "liverpool",
+"url": "https://www.fotmob.com/players/690107/alexander-isak"
+},
+"693599": {
+"foot": "Right",
+"name": "Exequiel Palacios",
+"others": [
+[
+"Right Back",
+"RB",
+1,
+"32"
+],
+[
+"Central Midfielder",
+"CM",
+4,
+"75"
+]
+],
+"primary": [
+"Defensive Midfielder",
+"DM",
+27,
+"64"
+],
+"team": "ipswich-town",
+"url": "https://www.fotmob.com/players/693599/exequiel-palacios"
+},
+"696365": {
+"foot": "Right",
+"name": "Marcus Rashford",
+"others": [
+[
+"Right Winger",
+"RW",
+1,
+"83"
+],
+[
+"Striker",
+"ST",
+3,
+"115"
+]
+],
+"primary": [
+"Left Winger",
+"LW",
+20,
+"87"
+],
+"team": "manchester-united",
+"url": "https://www.fotmob.com/players/696365/marcus-rashford"
+},
+"696443": {
+"foot": "Right",
+"name": "Issa Diop",
+"others": [],
+"primary": [
+"Center Back",
+"CB",
+38,
+"33"
+],
+"team": "ipswich-town",
+"url": "https://www.fotmob.com/players/696443/issa-diop"
+},
+"696646": {
+"foot": "Right",
+"name": "Axel Disasi",
+"others": [],
+"primary": [
+"Center Back",
+"CB",
+35,
+"33"
+],
+"team": "crystal-palace",
+"url": "https://www.fotmob.com/players/696646/axel-disasi"
+},
+"704138": {
+"foot": "Left",
+"name": "Abdulkadir Omur",
+"others": [
+[
+"Central Midfielder",
+"CM",
+1,
+"76"
+],
+[
+"Attacking Midfielder",
+"AM",
+1,
+"85"
+]
+],
+"primary": [
+"Right Winger",
+"RW",
+5,
+"82"
+],
+"team": "hull-city",
+"url": "https://www.fotmob.com/players/704138/abdulkadir-omur"
+},
+"706297": {
+"foot": "Right",
+"name": "Jean Philippe Mateta",
+"others": [],
+"primary": [
+"Striker",
+"ST",
+23,
+"104"
+],
+"team": "crystal-palace",
+"url": "https://www.fotmob.com/players/706297/jean-philippe-mateta"
+},
+"709148": {
+"foot": "Right",
+"name": "Lewie Coyle",
+"others": [
+[
+"Left Back",
+"LB",
+5,
+"38"
+],
+[
+"Right Wing-Back",
+"RWB",
+14,
+"51"
+],
+[
+"Left Wing-Back",
+"LWB",
+1,
+"59"
+],
+[
+"Right Midfielder",
+"RM",
+4,
+"71"
+],
+[
+"Left Midfielder",
+"LM",
+1,
+"79"
+]
+],
+"primary": [
+"Right Back",
+"RB",
+19,
+"32"
+],
+"team": "hull-city",
+"url": "https://www.fotmob.com/players/709148/lewie-coyle"
+},
+"710158": {
+"foot": "Both",
+"name": "James Justin",
+"others": [
+[
+"Right Back",
+"RB",
+1,
+"32"
+],
+[
+"Right Wing-Back",
+"RWB",
+4,
+"51"
+],
+[
+"Left Wing-Back",
+"LWB",
+8,
+"68"
+],
+[
+"Right Midfielder",
+"RM",
+2,
+"71"
+],
+[
+"Left Midfielder",
+"LM",
+3,
+"78"
+]
+],
+"primary": [
+"Center Back",
+"CB",
+29,
+"33"
+],
+"team": "leeds-united",
+"url": "https://www.fotmob.com/players/710158/james-justin"
+},
+"710159": {
+"foot": "Right",
+"name": "Ezri Konsa",
+"others": [
+[
+"Right Back",
+"RB",
+1,
+"32"
+]
+],
+"primary": [
+"Center Back",
+"CB",
+53,
+"34"
+],
+"team": "arsenal",
+"url": "https://www.fotmob.com/players/710159/ezri-konsa"
+},
+"711357": {
+"foot": "Left",
+"name": "Ethan Pinnock",
+"others": [],
+"primary": [
+"Center Back",
+"CB",
+22,
+"34"
+],
+"team": "coventry-city",
+"url": "https://www.fotmob.com/players/711357/ethan-pinnock"
+},
+"717174": {
+"foot": "Right",
+"name": "Joe Rodon",
+"others": [],
+"primary": [
+"Center Back",
+"CB",
+31,
+"33"
+],
+"team": "leeds-united",
+"url": "https://www.fotmob.com/players/717174/joe-rodon"
+},
+"717176": {
+"foot": "Right",
+"name": "Daniel James",
+"others": [
+[
+"Right Wing-Back",
+"RWB",
+4,
+"51"
+],
+[
+"Right Midfielder",
+"RM",
+3,
+"72"
+],
+[
+"Attacking Midfielder",
+"AM",
+2,
+"86"
+]
+],
+"primary": [
+"Right Winger",
+"RW",
+8,
+"82"
+],
+"team": "leeds-united",
+"url": "https://www.fotmob.com/players/717176/daniel-james"
+},
+"719330": {
+"foot": "Right",
+"name": "Dean Henderson",
+"others": [],
+"primary": [
+"Keeper",
+"GK",
+47,
+"11"
+],
+"team": "crystal-palace",
+"url": "https://www.fotmob.com/players/719330/dean-henderson"
+},
+"72241": {
+"foot": "Right",
+"name": "Martin Dubravka",
+"others": [],
+"primary": [
+"Keeper",
+"GK",
+20,
+"11"
+],
+"team": "tottenham-hotspur",
+"url": "https://www.fotmob.com/players/72241/martin-dubravka"
+},
+"728765": {
+"foot": "Right",
+"name": "Daizen Maeda",
+"others": [
+[
+"Left Wing-Back",
+"LWB",
+1,
+"68"
+],
+[
+"Left Midfielder",
+"LM",
+1,
+"78"
+],
+[
+"Right Winger",
+"RW",
+5,
+"83"
+],
+[
+"Attacking Midfielder",
+"AM",
+7,
+"84"
+],
+[
+"Left Winger",
+"LW",
+14,
+"87"
+]
+],
+"primary": [
+"Striker",
+"ST",
+14,
+"104"
+],
+"team": "ipswich-town",
+"url": "https://www.fotmob.com/players/728765/daizen-maeda"
+},
+"729731": {
+"foot": "Right",
+"name": "Matty Cash",
+"others": [
+[
+"Center Back",
+"CB",
+1,
+"35"
+],
+[
+"Right Wing-Back",
+"RWB",
+1,
+"62"
+],
+[
+"Right Midfielder",
+"RM",
+2,
+"72"
+]
+],
+"primary": [
+"Right Back",
+"RB",
+45,
+"32"
+],
+"team": "aston-villa",
+"url": "https://www.fotmob.com/players/729731/matty-cash"
+},
+"729769": {
+"foot": "Right",
+"name": "Tyler Adams",
+"others": [
+[
+"Central Midfielder",
+"CM",
+6,
+"75"
+]
+],
+"primary": [
+"Defensive Midfielder",
+"DM",
+30,
+"64"
+],
+"team": "afc-bournemouth",
+"url": "https://www.fotmob.com/players/729769/tyler-adams"
+},
+"731855": {
+"foot": "Right",
+"name": "Mark Travers",
+"others": [],
+"primary": [
+"Keeper",
+"GK",
+7,
+"11"
+],
+"team": "everton",
+"url": "https://www.fotmob.com/players/731855/mark-travers"
+},
+"737066": {
+"foot": "Left",
+"name": "Erling Haaland",
+"others": [],
+"primary": [
+"Striker",
+"ST",
+62,
+"104"
+],
+"team": "manchester-city",
+"url": "https://www.fotmob.com/players/737066/erling-haaland"
+},
+"744494": {
+"foot": "Left",
+"name": "Gabriel Gudmundsson",
+"others": [
+[
+"Center Back",
+"CB",
+1,
+"37"
+],
+[
+"Left Back",
+"LB",
+7,
+"38"
+],
+[
+"Left Midfielder",
+"LM",
+10,
+"78"
+]
+],
+"primary": [
+"Left Wing-Back",
+"LWB",
+25,
+"59"
+],
+"team": "leeds-united",
+"url": "https://www.fotmob.com/players/744494/gabriel-gudmundsson"
+},
+"749661": {
+"foot": "Right",
+"name": "Tammy Abraham",
+"others": [],
+"primary": [
+"Striker",
+"ST",
+8,
+"115"
+],
+"team": "aston-villa",
+"url": "https://www.fotmob.com/players/749661/tammy-abraham"
+},
+"749736": {
+"foot": "Left",
+"name": "Kai Havertz",
+"others": [
+[
+"Defensive Midfielder",
+"DM",
+1,
+"66"
+],
+[
+"Central Midfielder",
+"CM",
+3,
+"77"
+],
+[
+"Right Winger",
+"RW",
+1,
+"83"
+],
+[
+"Attacking Midfielder",
+"AM",
+8,
+"84"
+]
+],
+"primary": [
+"Striker",
+"ST",
+31,
+"105"
+],
+"team": "arsenal",
+"url": "https://www.fotmob.com/players/749736/kai-havertz"
+},
+"749834": {
+"foot": "Right",
+"name": "John Victor",
+"others": [],
+"primary": [
+"Keeper",
+"GK",
+3,
+"11"
+],
+"team": "nottingham-forest",
+"url": "https://www.fotmob.com/players/749834/john-victor"
+},
+"750032": {
+"foot": "Right",
+"name": "Mason Mount",
+"others": [
+[
+"Right Winger",
+"RW",
+1,
+"83"
+],
+[
+"Attacking Midfielder",
+"AM",
+1,
+"85"
+],
+[
+"Left Winger",
+"LW",
+6,
+"87"
+]
+],
+"primary": [
+"Defensive Midfielder",
+"DM",
+8,
+"64"
+],
+"team": "manchester-united",
+"url": "https://www.fotmob.com/players/750032/mason-mount"
+},
+"751550": {
+"foot": "Right",
+"name": "Diogo Dalot",
+"others": [
+[
+"Left Back",
+"LB",
+9,
+"38"
+],
+[
+"Right Wing-Back",
+"RWB",
+2,
+"62"
+]
+],
+"primary": [
+"Right Back",
+"RB",
+28,
+"32"
+],
+"team": "manchester-united",
+"url": "https://www.fotmob.com/players/751550/diogo-dalot"
+},
+"751998": {
+"foot": "Left",
+"name": "Omar Alderete",
+"others": [],
+"primary": [
+"Center Back",
+"CB",
+39,
+"36"
+],
+"team": "sunderland",
+"url": "https://www.fotmob.com/players/751998/omar-alderete"
+},
+"754126": {
+"foot": "Right",
+"name": "Kevin Danso",
+"others": [],
+"primary": [
+"Center Back",
+"CB",
+40,
+"33"
+],
+"team": "sunderland",
+"url": "https://www.fotmob.com/players/754126/kevin-danso"
+},
+"759566": {
+"foot": "Left",
+"name": "Joshua Dasilva",
+"others": [
+[
+"Attacking Midfielder",
+"AM",
+1,
+"85"
+],
+[
+"Right Winger",
+"RW",
+1,
+"103"
+]
+],
+"primary": [
+"forward",
+"",
+null,
+null
+],
+"team": "brentford",
+"url": "https://www.fotmob.com/players/759566/joshua-dasilva"
+},
+"759814": {
+"foot": "Left",
+"name": "Jay Dasilva",
+"others": [
+[
+"Left Wing-Back",
+"LWB",
+1,
+"68"
+],
+[
+"Left Midfielder",
+"LM",
+3,
+"78"
+],
+[
+"Left Winger",
+"LW",
+1,
+"87"
+]
+],
+"primary": [
+"Left Back",
+"LB",
+37,
+"38"
+],
+"team": "coventry-city",
+"url": "https://www.fotmob.com/players/759814/jay-dasilva"
+},
+"760320": {
+"foot": "Right",
+"name": "Aaron Wan Bissaka",
+"others": [
+[
+"Left Back",
+"LB",
+2,
+"38"
+],
+[
+"Right Wing-Back",
+"RWB",
+5,
+"51"
+],
+[
+"Right Midfielder",
+"RM",
+1,
+"72"
+]
+],
+"primary": [
+"Right Back",
+"RB",
+21,
+"32"
+],
+"team": "aston-villa",
+"url": "https://www.fotmob.com/players/760320/aaron-wan-bissaka"
+},
+"760359": {
+"foot": "Right",
+"name": "Harvey Barnes",
+"others": [
+[
+"Right Winger",
+"RW",
+6,
+"83"
+]
+],
+"primary": [
+"Left Winger",
+"LW",
+38,
+"87"
+],
+"team": "newcastle-united",
+"url": "https://www.fotmob.com/players/760359/harvey-barnes"
+},
+"760398": {
+"foot": "Right",
+"name": "Cedric Kipre",
+"others": [
+[
+"Left Back",
+"LB",
+1,
+"38"
+]
+],
+"primary": [
+"Center Back",
+"CB",
+19,
+"34"
+],
+"team": "ipswich-town",
+"url": "https://www.fotmob.com/players/760398/cedric-kipre"
+},
+"766062": {
+"foot": "Right",
+"name": "Michele Di Gregorio",
+"others": [],
+"primary": [
+"Keeper",
+"GK",
+28,
+"11"
+],
+"team": "afc-bournemouth",
+"url": "https://www.fotmob.com/players/766062/michele-di-gregorio"
+},
+"766611": {
+"foot": "Right",
+"name": "Nikola Milenkovic",
+"others": [],
+"primary": [
+"Center Back",
+"CB",
+43,
+"34"
+],
+"team": "nottingham-forest",
+"url": "https://www.fotmob.com/players/766611/nikola-milenkovic"
+},
+"769895": {
+"foot": "Right",
+"name": "Matthijs De Ligt",
+"others": [],
+"primary": [
+"Center Back",
+"CB",
+4,
+"34"
+],
+"team": "manchester-united",
+"url": "https://www.fotmob.com/players/769895/matthijs-de-ligt"
+},
+"771294": {
+"foot": "Right",
+"name": "Ismaila Sarr",
+"others": [
+[
+"Right Winger",
+"RW",
+11,
+"83"
+],
+[
+"Striker",
+"ST",
+2,
+"105"
+],
+[
+"Left Winger",
+"LW",
+2,
+"107"
+]
+],
+"primary": [
+"Attacking Midfielder",
+"AM",
+14,
+"84"
+],
+"team": "crystal-palace",
+"url": "https://www.fotmob.com/players/771294/ismaila-sarr"
+},
+"773991": {
+"foot": "Left",
+"name": "Ryan Sessegnon",
+"others": [
+[
+"Right Winger",
+"RW",
+3,
+"83"
+]
+],
+"primary": [
+"Left Back",
+"LB",
+13,
+"38"
+],
+"team": "fulham",
+"url": "https://www.fotmob.com/players/773991/ryan-sessegnon"
+},
+"774448": {
+"foot": "Right",
+"name": "Ferdi Kadoglu",
+"others": [
+[
+"Right Back",
+"RB",
+17,
+"32"
+],
+[
+"Right Wing-Back",
+"RWB",
+1,
+"62"
+],
+[
+"Left Wing-Back",
+"LWB",
+1,
+"68"
+],
+[
+"Right Winger",
+"RW",
+2,
+"83"
+]
+],
+"primary": [
+"Left Back",
+"LB",
+28,
+"38"
+],
+"team": "brighton-hove-albion",
+"url": "https://www.fotmob.com/players/774448/ferdi-kadoglu"
+},
+"775355": {
+"foot": "Right",
+"name": "Gustavo Hamer",
+"others": [
+[
+"Defensive Midfielder",
+"DM",
+5,
+"66"
+],
+[
+"Right Midfielder",
+"RM",
+1,
+"72"
+],
+[
+"Left Midfielder",
+"LM",
+2,
+"78"
+],
+[
+"Attacking Midfielder",
+"AM",
+2,
+"85"
+]
+],
+"primary": [
+"Left Winger",
+"LW",
+13,
+"87"
+],
+"team": "coventry-city",
+"url": "https://www.fotmob.com/players/775355/gustavo-hamer"
+},
+"775539": {
+"foot": "Right",
+"name": "Noussair Mazraoui",
+"others": [
+[
+"Right Back",
+"RB",
+14,
+"32"
+],
+[
+"Center Back",
+"CB",
+2,
+"34"
+]
+],
+"primary": [
+"Left Back",
+"LB",
+15,
+"38"
+],
+"team": "manchester-united",
+"url": "https://www.fotmob.com/players/775539/noussair-mazraoui"
+},
+"775614": {
+"foot": "Right",
+"name": "Ryan Yates",
+"others": [
+[
+"Central Midfielder",
+"CM",
+4,
+"74"
+]
+],
+"primary": [
+"Defensive Midfielder",
+"DM",
+10,
+"64"
+],
+"team": "nottingham-forest",
+"url": "https://www.fotmob.com/players/775614/ryan-yates"
+},
+"776151": {
+"foot": "Right",
+"name": "Ben White",
+"others": [],
+"primary": [
+"Right Back",
+"RB",
+36,
+"32"
+],
+"team": "arsenal",
+"url": "https://www.fotmob.com/players/776151/ben-white"
+},
+"776184": {
+"foot": "Right",
+"name": "Brandon Thomas Asante",
+"others": [
+[
+"Right Winger",
+"RW",
+4,
+"83"
+],
+[
+"Attacking Midfielder",
+"AM",
+3,
+"85"
+],
+[
+"Left Winger",
+"LW",
+5,
+"87"
+]
+],
+"primary": [
+"Striker",
+"ST",
+8,
+"104"
+],
+"team": "coventry-city",
+"url": "https://www.fotmob.com/players/776184/brandon-thomas-asante"
+},
+"776689": {
+"foot": "Right",
+"name": "Caoimhin Kelleher",
+"others": [],
+"primary": [
+"Keeper",
+"GK",
+47,
+"11"
+],
+"team": "brentford",
+"url": "https://www.fotmob.com/players/776689/caoimhin-kelleher"
+},
+"780432": {
+"foot": "Right",
+"name": "Ethan Ampadu",
+"others": [
+[
+"Center Back",
+"CB",
+2,
+"36"
+],
+[
+"Central Midfielder",
+"CM",
+21,
+"74"
+]
+],
+"primary": [
+"Defensive Midfielder",
+"DM",
+30,
+"64"
+],
+"team": "leeds-united",
+"url": "https://www.fotmob.com/players/780432/ethan-ampadu"
+},
+"784510": {
+"foot": "Right",
+"name": "Federico Chiesa",
+"others": [
+[
+"Right Winger",
+"RW",
+1,
+"83"
+]
+],
+"primary": [
+"Striker",
+"ST",
+2,
+"115"
+],
+"team": "liverpool",
+"url": "https://www.fotmob.com/players/784510/federico-chiesa"
+},
+"785411": {
+"foot": "Left",
+"name": "Marcos Senesi",
+"others": [],
+"primary": [
+"Center Back",
+"CB",
+27,
+"36"
+],
+"team": "tottenham-hotspur",
+"url": "https://www.fotmob.com/players/785411/marcos-senesi"
+},
+"78626": {
+"foot": "",
+"name": "David Moyes",
+"others": [],
+"primary": [
+"Coach",
+"",
+null,
+null
+],
+"team": "everton",
+"url": "https://www.fotmob.com/players/78626/david-moyes"
+},
+"789502": {
+"foot": "Right",
+"name": "Morgan Gibbs White",
+"others": [
+[
+"Central Midfielder",
+"CM",
+3,
+"73"
+],
+[
+"Left Midfielder",
+"LM",
+4,
+"78"
+],
+[
+"Left Winger",
+"LW",
+2,
+"87"
+],
+[
+"Striker",
+"ST",
+2,
+"104"
+]
+],
+"primary": [
+"Attacking Midfielder",
+"AM",
+34,
+"84"
+],
+"team": "nottingham-forest",
+"url": "https://www.fotmob.com/players/789502/morgan-gibbs-white"
+},
+"789507": {
+"foot": "Right",
+"name": "Jack Taylor",
+"others": [],
+"primary": [
+"Defensive Midfielder",
+"DM",
+16,
+"64"
+],
+"team": "ipswich-town",
+"url": "https://www.fotmob.com/players/789507/jack-taylor"
+},
+"789578": {
+"foot": "Right",
+"name": "Dara Oshea",
+"others": [
+[
+"Right Back",
+"RB",
+6,
+"32"
+]
+],
+"primary": [
+"Center Back",
+"CB",
+50,
+"33"
+],
+"team": "ipswich-town",
+"url": "https://www.fotmob.com/players/789578/dara-oshea"
+},
+"789630": {
+"foot": "Left",
+"name": "Marcus Tavernier",
+"others": [
+[
+"Defensive Midfielder",
+"DM",
+2,
+"64"
+],
+[
+"Left Midfielder",
+"LM",
+3,
+"78"
+],
+[
+"Right Winger",
+"RW",
+6,
+"83"
+],
+[
+"Attacking Midfielder",
+"AM",
+4,
+"84"
+]
+],
+"primary": [
+"Left Winger",
+"LW",
+25,
+"87"
+],
+"team": "afc-bournemouth",
+"url": "https://www.fotmob.com/players/789630/marcus-tavernier"
+},
+"789646": {
+"foot": "Right",
+"name": "Jayden Bogle",
+"others": [
+[
+"Right Midfielder",
+"RM",
+12,
+"71"
+],
+[
+"Right Winger",
+"RW",
+1,
+"83"
+]
+],
+"primary": [
+"Right Wing-Back",
+"RWB",
+25,
+"51"
+],
+"team": "leeds-united",
+"url": "https://www.fotmob.com/players/789646/jayden-bogle"
+},
+"792645": {
+"foot": "Left",
+"name": "Pau Torres",
+"others": [],
+"primary": [
+"Center Back",
+"CB",
+35,
+"35"
+],
+"team": "aston-villa",
+"url": "https://www.fotmob.com/players/792645/pau-torres"
+},
+"793255": {
+"foot": "Right",
+"name": "Florentino",
+"others": [
+[
+"Central Midfielder",
+"CM",
+8,
+"73"
+]
+],
+"primary": [
+"Defensive Midfielder",
+"DM",
+18,
+"64"
+],
+"team": "ipswich-town",
+"url": "https://www.fotmob.com/players/793255/florentino"
+},
+"794253": {
+"foot": "Both",
+"name": "Justin Kluivert",
+"others": [
+[
+"Left Winger",
+"LW",
+2,
+"87"
+],
+[
+"Striker",
+"ST",
+3,
+"104"
+]
+],
+"primary": [
+"Attacking Midfielder",
+"AM",
+17,
+"85"
+],
+"team": "afc-bournemouth",
+"url": "https://www.fotmob.com/players/794253/justin-kluivert"
+},
+"795179": {
+"foot": "Left",
+"name": "Gabriel",
+"others": [],
+"primary": [
+"Center Back",
+"CB",
+67,
+"36"
+],
+"team": "arsenal",
+"url": "https://www.fotmob.com/players/795179/gabriel"
+},
+"795371": {
+"foot": "Right",
+"name": "Ibrahim Sangare",
+"others": [
+[
+"Central Midfielder",
+"CM",
+11,
+"74"
+]
+],
+"primary": [
+"Defensive Midfielder",
+"DM",
+20,
+"64"
+],
+"team": "nottingham-forest",
+"url": "https://www.fotmob.com/players/795371/ibrahim-sangare"
+},
+"796398": {
+"foot": "Right",
+"name": "Kjell Scherpen",
+"others": [],
+"primary": [
+"Keeper",
+"GK",
+26,
+"11"
+],
+"team": "ipswich-town",
+"url": "https://www.fotmob.com/players/796398/kjell-scherpen"
+},
+"796974": {
+"foot": "Left",
+"name": "Pascal Struijk",
+"others": [],
+"primary": [
+"Center Back",
+"CB",
+30,
+"36"
+],
+"team": "brighton-hove-albion",
+"url": "https://www.fotmob.com/players/796974/pascal-struijk"
+},
+"797594": {
+"foot": "Right",
+"name": "Azor Matusiwa",
+"others": [
+[
+"Central Midfielder",
+"CM",
+2,
+"75"
+]
+],
+"primary": [
+"Defensive Midfielder",
+"DM",
+25,
+"64"
+],
+"team": "ipswich-town",
+"url": "https://www.fotmob.com/players/797594/azor-matusiwa"
+},
+"798654": {
+"foot": "Right",
+"name": "Ephron Mason Clark",
+"others": [
+[
+"Central Midfielder",
+"CM",
+1,
+"73"
+]
+],
+"primary": [
+"Left Winger",
+"LW",
+25,
+"87"
+],
+"team": "coventry-city",
+"url": "https://www.fotmob.com/players/798654/ephron-mason-clark"
+},
+"806552": {
+"foot": "Right",
+"name": "Cody Gakpo",
+"others": [
+[
+"Left Midfielder",
+"LM",
+1,
+"78"
+],
+[
+"Right Winger",
+"RW",
+4,
+"83"
+],
+[
+"Attacking Midfielder",
+"AM",
+1,
+"86"
+],
+[
+"Striker",
+"ST",
+11,
+"104"
+]
+],
+"primary": [
+"Left Winger",
+"LW",
+32,
+"87"
+],
+"team": "liverpool",
+"url": "https://www.fotmob.com/players/806552/cody-gakpo"
+},
+"806579": {
+"foot": "Right",
+"name": "Ellery Balcombe",
+"others": [],
+"primary": [
+"Keeper",
+"GK",
+3,
+"11"
+],
+"team": "brentford",
+"url": "https://www.fotmob.com/players/806579/ellery-balcombe"
+},
+"807729": {
+"foot": "Right",
+"name": "Reece James",
+"others": [
+[
+"Right Back",
+"RB",
+9,
+"32"
+],
+[
+"Center Back",
+"CB",
+1,
+"34"
+],
+[
+"Central Midfielder",
+"CM",
+1,
+"74"
+]
+],
+"primary": [
+"Defensive Midfielder",
+"DM",
+10,
+"64"
+],
+"team": "chelsea",
+"url": "https://www.fotmob.com/players/807729/reece-james"
+},
+"807930": {
+"foot": "Right",
+"name": "Regan Slater",
+"others": [
+[
+"Central Midfielder",
+"CM",
+20,
+"74"
+]
+],
+"primary": [
+"Defensive Midfielder",
+"DM",
+23,
+"64"
+],
+"team": "hull-city",
+"url": "https://www.fotmob.com/players/807930/regan-slater"
+},
+"812982": {
+"foot": "Right",
+"name": "Sorba Thomas",
+"others": [
+[
+"Right Back",
+"RB",
+3,
+"32"
+],
+[
+"Right Wing-Back",
+"RWB",
+2,
+"62"
+],
+[
+"Left Midfielder",
+"LM",
+6,
+"78"
+],
+[
+"Right Winger",
+"RW",
+1,
+"83"
+],
+[
+"Striker",
+"ST",
+2,
+"106"
+]
+],
+"primary": [
+"Left Winger",
+"LW",
+32,
+"87"
+],
+"team": "hull-city",
+"url": "https://www.fotmob.com/players/812982/sorba-thomas"
+},
+"815006": {
+"foot": "Left",
+"name": "Phil Foden",
+"others": [
+[
+"Right Winger",
+"RW",
+10,
+"82"
+],
+[
+"Left Winger",
+"LW",
+2,
+"87"
+],
+[
+"Striker",
+"ST",
+3,
+"115"
+]
+],
+"primary": [
+"Attacking Midfielder",
+"AM",
+14,
+"84"
+],
+"team": "manchester-city",
+"url": "https://www.fotmob.com/players/815006/phil-foden"
+},
+"816325": {
+"foot": "Right",
+"name": "Boubacar Kamara",
+"others": [
+[
+"Central Midfielder",
+"CM",
+1,
+"74"
+]
+],
+"primary": [
+"Defensive Midfielder",
+"DM",
+27,
+"64"
+],
+"team": "aston-villa",
+"url": "https://www.fotmob.com/players/816325/boubacar-kamara"
+},
+"818975": {
+"foot": "Right",
+"name": "Eberechi Eze",
+"others": [
+[
+"Defensive Midfielder",
+"DM",
+2,
+"66"
+],
+[
+"Central Midfielder",
+"CM",
+4,
+"73"
+],
+[
+"Left Winger",
+"LW",
+12,
+"87"
+]
+],
+"primary": [
+"Attacking Midfielder",
+"AM",
+13,
+"85"
+],
+"team": "arsenal",
+"url": "https://www.fotmob.com/players/818975/eberechi-eze"
+},
+"820024": {
+"foot": "Right",
+"name": "Sean Longstaff",
+"others": [
+[
+"Defensive Midfielder",
+"DM",
+4,
+"64"
+],
+[
+"Central Midfielder",
+"CM",
+3,
+"76"
+]
+],
+"primary": [
+"Attacking Midfielder",
+"AM",
+10,
+"84"
+],
+"team": "leeds-united",
+"url": "https://www.fotmob.com/players/820024/sean-longstaff"
+},
+"821100": {
+"foot": "Right",
+"name": "Jorgen Strand Larsen",
+"others": [],
+"primary": [
+"Striker",
+"ST",
+34,
+"105"
+],
+"team": "crystal-palace",
+"url": "https://www.fotmob.com/players/821100/jorgen-strand-larsen"
+},
+"821728": {
+"foot": "Left",
+"name": "Jorge Cuenca",
+"others": [],
+"primary": [
+"Center Back",
+"CB",
+14,
+"36"
+],
+"team": "fulham",
+"url": "https://www.fotmob.com/players/821728/jorge-cuenca"
+},
+"827315": {
+"foot": "Right",
+"name": "Nicolas Dominguez",
+"others": [
+[
+"Defensive Midfielder",
+"DM",
+7,
+"64"
+],
+[
+"Right Winger",
+"RW",
+1,
+"83"
+],
+[
+"Attacking Midfielder",
+"AM",
+4,
+"85"
+],
+[
+"Left Winger",
+"LW",
+4,
+"87"
+]
+],
+"primary": [
+"Central Midfielder",
+"CM",
+9,
+"73"
+],
+"team": "nottingham-forest",
+"url": "https://www.fotmob.com/players/827315/nicolas-dominguez"
+},
+"831489": {
+"foot": "Right",
+"name": "Alexis Mac Allister",
+"others": [
+[
+"Central Midfielder",
+"CM",
+15,
+"73"
+],
+[
+"Left Midfielder",
+"LM",
+1,
+"78"
+],
+[
+"Right Winger",
+"RW",
+1,
+"82"
+]
+],
+"primary": [
+"Defensive Midfielder",
+"DM",
+43,
+"64"
+],
+"team": "liverpool",
+"url": "https://www.fotmob.com/players/831489/alexis-mac-allister"
+},
+"839204": {
+"foot": "Right",
+"name": "Omar Marmoush",
+"others": [
+[
+"Left Midfielder",
+"LM",
+1,
+"78"
+],
+[
+"Attacking Midfielder",
+"AM",
+2,
+"85"
+],
+[
+"Left Winger",
+"LW",
+3,
+"87"
+]
+],
+"primary": [
+"Striker",
+"ST",
+32,
+"104"
+],
+"team": "tottenham-hotspur",
+"url": "https://www.fotmob.com/players/839204/omar-marmoush"
+},
+"843040": {
+"foot": "Left",
+"name": "Pedro Neto",
+"others": [
+[
+"Right Wing-Back",
+"RWB",
+6,
+"62"
+],
+[
+"Right Midfielder",
+"RM",
+2,
+"72"
+],
+[
+"Right Winger",
+"RW",
+19,
+"83"
+],
+[
+"Attacking Midfielder",
+"AM",
+3,
+"84"
+],
+[
+"Striker",
+"ST",
+2,
+"115"
+]
+],
+"primary": [
+"Left Winger",
+"LW",
+21,
+"87"
+],
+"team": "chelsea",
+"url": "https://www.fotmob.com/players/843040/pedro-neto"
+},
+"844425": {
+"foot": "Right",
+"name": "Marc Guehi",
+"others": [
+[
+"Defensive Midfielder",
+"DM",
+1,
+"66"
+]
+],
+"primary": [
+"Center Back",
+"CB",
+57,
+"34"
+],
+"team": "manchester-city",
+"url": "https://www.fotmob.com/players/844425/marc-guehi"
+},
+"845985": {
+"foot": "Right",
+"name": "Victor Torp",
+"others": [
+[
+"Attacking Midfielder",
+"AM",
+2,
+"85"
+]
+],
+"primary": [
+"Defensive Midfielder",
+"DM",
+17,
+"64"
+],
+"team": "coventry-city",
+"url": "https://www.fotmob.com/players/845985/victor-torp"
+},
+"846005": {
+"foot": "Right",
+"name": "Dominik Szoboszlai",
+"others": [
+[
+"Right Back",
+"RB",
+6,
+"32"
+],
+[
+"Right Winger",
+"RW",
+6,
+"82"
+],
+[
+"Attacking Midfielder",
+"AM",
+15,
+"85"
+],
+[
+"Left Winger",
+"LW",
+5,
+"87"
+],
+[
+"Striker",
+"ST",
+1,
+"104"
+]
+],
+"primary": [
+"Defensive Midfielder",
+"DM",
+28,
+"64"
+],
+"team": "liverpool",
+"url": "https://www.fotmob.com/players/846005/dominik-szoboszlai"
+},
+"846383": {
+"foot": "Right",
+"name": "Callum Hudson Odoi",
+"others": [
+[
+"Left Wing-Back",
+"LWB",
+1,
+"68"
+],
+[
+"Central Midfielder",
+"CM",
+1,
+"77"
+],
+[
+"Right Winger",
+"RW",
+4,
+"83"
+]
+],
+"primary": [
+"Left Winger",
+"LW",
+9,
+"87"
+],
+"team": "nottingham-forest",
+"url": "https://www.fotmob.com/players/846383/callum-hudson-odoi"
+},
+"847983": {
+"foot": "Left",
+"name": "Lisandro Martinez",
+"others": [
+[
+"Left Back",
+"LB",
+2,
+"38"
+]
+],
+"primary": [
+"Center Back",
+"CB",
+37,
+"36"
+],
+"team": "manchester-united",
+"url": "https://www.fotmob.com/players/847983/lisandro-martinez"
+},
+"848268": {
+"foot": "Right",
+"name": "Haji Wright",
+"others": [],
+"primary": [
+"Striker",
+"ST",
+16,
+"104"
+],
+"team": "coventry-city",
+"url": "https://www.fotmob.com/players/848268/haji-wright"
+},
+"849545": {
+"foot": "",
+"name": "Daniel Farke",
+"others": [],
+"primary": [
+"Coach",
+"",
+null,
+null
+],
+"team": "leeds-united",
+"url": "https://www.fotmob.com/players/849545/daniel-farke"
+},
+"850354": {
+"foot": "Right",
+"name": "Bruno Guimaraes",
+"others": [
+[
+"Central Midfielder",
+"CM",
+17,
+"73"
+],
+[
+"Attacking Midfielder",
+"AM",
+1,
+"86"
+]
+],
+"primary": [
+"Defensive Midfielder",
+"DM",
+20,
+"64"
+],
+"team": "arsenal",
+"url": "https://www.fotmob.com/players/850354/bruno-guimaraes"
+},
+"850962": {
+"foot": "Right",
+"name": "Hakon Rafn Valdimarsson",
+"others": [],
+"primary": [
+"Keeper",
+"GK",
+13,
+"11"
+],
+"team": "brentford",
+"url": "https://www.fotmob.com/players/850962/hakon-rafn-valdimarsson"
+},
+"856685": {
+"foot": "Right",
+"name": "Frank Onyeka",
+"others": [
+[
+"Central Midfielder",
+"CM",
+6,
+"73"
+]
+],
+"primary": [
+"Defensive Midfielder",
+"DM",
+19,
+"63"
+],
+"team": "coventry-city",
+"url": "https://www.fotmob.com/players/856685/frank-onyeka"
+},
+"859282": {
+"foot": "Right",
+"name": "Daniel Munoz",
+"others": [
+[
+"Right Back",
+"RB",
+11,
+"32"
+],
+[
+"Right Midfielder",
+"RM",
+8,
+"72"
+]
+],
+"primary": [
+"Right Wing-Back",
+"RWB",
+28,
+"51"
+],
+"team": "nottingham-forest",
+"url": "https://www.fotmob.com/players/859282/daniel-munoz"
+},
+"860920": {
+"foot": "Right",
+"name": "Edward Nketiah",
+"others": [
+[
+"Attacking Midfielder",
+"AM",
+3,
+"86"
+],
+[
+"Left Winger",
+"LW",
+2,
+"107"
+]
+],
+"primary": [
+"Striker",
+"ST",
+5,
+"105"
+],
+"team": "crystal-palace",
+"url": "https://www.fotmob.com/players/860920/edward-nketiah"
+},
+"860975": {
+"foot": "Right",
+"name": "Joseph Willock",
+"others": [
+[
+"Defensive Midfielder",
+"DM",
+3,
+"64"
+],
+[
+"Central Midfielder",
+"CM",
+5,
+"73"
+],
+[
+"Right Winger",
+"RW",
+1,
+"83"
+],
+[
+"Left Winger",
+"LW",
+2,
+"88"
+]
+],
+"primary": [
+"Attacking Midfielder",
+"AM",
+19,
+"84"
+],
+"team": "newcastle-united",
+"url": "https://www.fotmob.com/players/860975/joseph-willock"
+},
+"861197": {
+"foot": "Right",
+"name": "Lukas Nmecha",
+"others": [
+[
+"Attacking Midfielder",
+"AM",
+1,
+"86"
+]
+],
+"primary": [
+"Striker",
+"ST",
+14,
+"104"
+],
+"team": "leeds-united",
+"url": "https://www.fotmob.com/players/861197/lukas-nmecha"
+},
+"861805": {
+"foot": "Right",
+"name": "Jaka Bijol",
+"others": [],
+"primary": [
+"Center Back",
+"CB",
+33,
+"34"
+],
+"team": "leeds-united",
+"url": "https://www.fotmob.com/players/861805/jaka-bijol"
+},
+"862608": {
+"foot": "Right",
+"name": "Kaoru Mitoma",
+"others": [
+[
+"Attacking Midfielder",
+"AM",
+1,
+"86"
+]
+],
+"primary": [
+"Left Winger",
+"LW",
+13,
+"87"
+],
+"team": "brighton-hove-albion",
+"url": "https://www.fotmob.com/players/862608/kaoru-mitoma"
+},
+"862993": {
+"foot": "Right",
+"name": "Brandon Austin",
+"others": [],
+"primary": [
+"Keeper",
+"GK",
+2,
+"11"
+],
+"team": "tottenham-hotspur",
+"url": "https://www.fotmob.com/players/862993/brandon-austin"
+},
+"863098": {
+"foot": "Right",
+"name": "Matheus Cunha",
+"others": [
+[
+"Central Midfielder",
+"CM",
+1,
+"77"
+],
+[
+"Right Winger",
+"RW",
+1,
+"83"
+],
+[
+"Attacking Midfielder",
+"AM",
+2,
+"85"
+],
+[
+"Striker",
+"ST",
+16,
+"104"
+]
+],
+"primary": [
+"Left Winger",
+"LW",
+19,
+"87"
+],
+"team": "manchester-united",
+"url": "https://www.fotmob.com/players/863098/matheus-cunha"
+},
+"863822": {
+"foot": "Right",
+"name": "Joel Latibeaudiere",
+"others": [
+[
+"Right Back",
+"RB",
+4,
+"32"
+],
+[
+"Right Midfielder",
+"RM",
+1,
+"72"
+]
+],
+"primary": [
+"Center Back",
+"CB",
+19,
+"33"
+],
+"team": "coventry-city",
+"url": "https://www.fotmob.com/players/863822/joel-latibeaudiere"
+},
+"866686": {
+"foot": "Left",
+"name": "Matthew Oriley",
+"others": [
+[
+"Central Midfielder",
+"CM",
+1,
+"73"
+],
+[
+"Attacking Midfielder",
+"AM",
+1,
+"85"
+]
+],
+"primary": [
+"Right Winger",
+"RW",
+4,
+"83"
+],
+"team": "brighton-hove-albion",
+"url": "https://www.fotmob.com/players/866686/matthew-oriley"
+},
+"866688": {
+"foot": "Right",
+"name": "Luke Woolfenden",
+"others": [],
+"primary": [
+"Center Back",
+"CB",
+7,
+"33"
+],
+"team": "coventry-city",
+"url": "https://www.fotmob.com/players/866688/luke-woolfenden"
+},
+"867414": {
+"foot": "Right",
+"name": "Sandro Tonali",
+"others": [
+[
+"Central Midfielder",
+"CM",
+22,
+"73"
+]
+],
+"primary": [
+"Defensive Midfielder",
+"DM",
+29,
+"64"
+],
+"team": "tottenham-hotspur",
+"url": "https://www.fotmob.com/players/867414/sandro-tonali"
+},
+"873559": {
+"foot": "Right",
+"name": "Zian Flemming",
+"others": [],
+"primary": [
+"Striker",
+"ST",
+21,
+"105"
+],
+"team": "ipswich-town",
+"url": "https://www.fotmob.com/players/873559/zian-flemming"
+},
+"874025": {
+"foot": "Left",
+"name": "Vitaliy Mykolenko",
+"others": [],
+"primary": [
+"Left Back",
+"LB",
+50,
+"38"
+],
+"team": "everton",
+"url": "https://www.fotmob.com/players/874025/vitaliy-mykolenko"
+},
+"877401": {
+"foot": "Left",
+"name": "Calvin Bassey",
+"others": [],
+"primary": [
+"Center Back",
+"CB",
+42,
+"34"
+],
+"team": "fulham",
+"url": "https://www.fotmob.com/players/877401/calvin-bassey"
+},
+"881735": {
+"foot": "Right",
+"name": "Anton Stach",
+"others": [
+[
+"Defensive Midfielder",
+"DM",
+5,
+"64"
+],
+[
+"Right Midfielder",
+"RM",
+2,
+"72"
+],
+[
+"Attacking Midfielder",
+"AM",
+7,
+"84"
+],
+[
+"Right Winger",
+"RW",
+1,
+"103"
+],
+[
+"Left Winger",
+"LW",
+1,
+"107"
+]
+],
+"primary": [
+"Central Midfielder",
+"CM",
+7,
+"73"
+],
+"team": "leeds-united",
+"url": "https://www.fotmob.com/players/881735/anton-stach"
+},
+"883080": {
+"foot": "Right",
+"name": "Morgan Rogers",
+"others": [
+[
+"Right Winger",
+"RW",
+7,
+"83"
+],
+[
+"Left Winger",
+"LW",
+17,
+"87"
+],
+[
+"Striker",
+"ST",
+1,
+"105"
+]
+],
+"primary": [
+"Attacking Midfielder",
+"AM",
+34,
+"84"
+],
+"team": "chelsea",
+"url": "https://www.fotmob.com/players/883080/morgan-rogers"
+},
+"886016": {
+"foot": "Left",
+"name": "Kiernan Dewsbury Hall",
+"others": [
+[
+"Central Midfielder",
+"CM",
+1,
+"77"
+],
+[
+"Left Winger",
+"LW",
+1,
+"87"
+]
+],
+"primary": [
+"Attacking Midfielder",
+"AM",
+40,
+"85"
+],
+"team": "everton",
+"url": "https://www.fotmob.com/players/886016/kiernan-dewsbury-hall"
+},
+"887703": {
+"foot": "Right",
+"name": "Wilson Isidor",
+"others": [
+[
+"Attacking Midfielder",
+"AM",
+3,
+"85"
+],
+[
+"Right Winger",
+"RW",
+1,
+"103"
+]
+],
+"primary": [
+"Striker",
+"ST",
+18,
+"105"
+],
+"team": "sunderland",
+"url": "https://www.fotmob.com/players/887703/wilson-isidor"
+},
+"887969": {
+"foot": "Right",
+"name": "Steven Benda",
+"others": [],
+"primary": [
+"Keeper",
+"GK",
+2,
+"11"
+],
+"team": "nottingham-forest",
+"url": "https://www.fotmob.com/players/887969/steven-benda"
+},
+"888912": {
+"foot": "Right",
+"name": "Mikkel Damsgaard",
+"others": [
+[
+"Left Midfielder",
+"LM",
+2,
+"78"
+],
+[
+"Left Winger",
+"LW",
+4,
+"87"
+]
+],
+"primary": [
+"Attacking Midfielder",
+"AM",
+29,
+"85"
+],
+"team": "brentford",
+"url": "https://www.fotmob.com/players/888912/mikkel-damsgaard"
+},
+"889534": {
+"foot": "Right",
+"name": "Emile Smith Rowe",
+"others": [
+[
+"Defensive Midfielder",
+"DM",
+1,
+"64"
+],
+[
+"Left Winger",
+"LW",
+1,
+"87"
+]
+],
+"primary": [
+"Attacking Midfielder",
+"AM",
+19,
+"85"
+],
+"team": "fulham",
+"url": "https://www.fotmob.com/players/889534/emile-smith-rowe"
+},
+"891743": {
+"foot": "Left",
+"name": "Mohammed Kudus",
+"others": [
+[
+"Attacking Midfielder",
+"AM",
+1,
+"85"
+]
+],
+"primary": [
+"Right Winger",
+"RW",
+16,
+"83"
+],
+"team": "tottenham-hotspur",
+"url": "https://www.fotmob.com/players/891743/mohammed-kudus"
+},
+"9012": {
+"foot": "",
+"name": "Sergej Jakirovic",
+"others": [],
+"primary": [
+"Coach",
+"",
+null,
+null
+],
+"team": "hull-city",
+"url": "https://www.fotmob.com/players/9012/sergej-jakirovic"
+},
+"914402": {
+"foot": "Right",
+"name": "Jack Clarke",
+"others": [
+[
+"Attacking Midfielder",
+"AM",
+2,
+"85"
+]
+],
+"primary": [
+"Left Winger",
+"LW",
+21,
+"87"
+],
+"team": "ipswich-town",
+"url": "https://www.fotmob.com/players/914402/jack-clarke"
+},
+"915102": {
+"foot": "Right",
+"name": "Hidemasa Morita",
+"others": [
+[
+"Central Midfielder",
+"CM",
+1,
+"76"
+]
+],
+"primary": [
+"Defensive Midfielder",
+"DM",
+22,
+"64"
+],
+"team": "hull-city",
+"url": "https://www.fotmob.com/players/915102/hidemasa-morita"
+},
+"915797": {
+"foot": "Right",
+"name": "Noah Okafor",
+"others": [
+[
+"Striker",
+"ST",
+7,
+"106"
+]
+],
+"primary": [
+"Attacking Midfielder",
+"AM",
+16,
+"86"
+],
+"team": "leeds-united",
+"url": "https://www.fotmob.com/players/915797/noah-okafor"
+},
+"917802": {
+"foot": "Right",
+"name": "Wesley Fofana",
+"others": [],
+"primary": [
+"Center Back",
+"CB",
+33,
+"33"
+],
+"team": "chelsea",
+"url": "https://www.fotmob.com/players/917802/wesley-fofana"
+},
+"919435": {
+"foot": "Right",
+"name": "Sepp Van Den Berg",
+"others": [],
+"primary": [
+"Center Back",
+"CB",
+26,
+"33"
+],
+"team": "brentford",
+"url": "https://www.fotmob.com/players/919435/sepp-van-den-berg"
+},
+"921253": {
+"foot": "Right",
+"name": "Ronald Araujo",
+"others": [
+[
+"Center Back",
+"CB",
+15,
+"34"
+]
+],
+"primary": [
+"Right Back",
+"RB",
+17,
+"32"
+],
+"team": "liverpool",
+"url": "https://www.fotmob.com/players/921253/ronald-araujo"
+},
+"923312": {
+"foot": "Left",
+"name": "Bryan Mbeumo",
+"others": [
+[
+"Right Wing-Back",
+"RWB",
+1,
+"62"
+],
+[
+"Attacking Midfielder",
+"AM",
+4,
+"84"
+],
+[
+"Left Winger",
+"LW",
+2,
+"87"
+],
+[
+"Striker",
+"ST",
+21,
+"106"
+]
+],
+"primary": [
+"Right Winger",
+"RW",
+22,
+"82"
+],
+"team": "manchester-united",
+"url": "https://www.fotmob.com/players/923312/bryan-mbeumo"
+},
+"933576": {
+"foot": "Right",
+"name": "Antoine Semenyo",
+"others": [
+[
+"Right Midfielder",
+"RM",
+2,
+"72"
+],
+[
+"Left Midfielder",
+"LM",
+1,
+"78"
+],
+[
+"Left Winger",
+"LW",
+14,
+"87"
+],
+[
+"Striker",
+"ST",
+5,
+"104"
+]
+],
+"primary": [
+"Right Winger",
+"RW",
+26,
+"82"
+],
+"team": "manchester-city",
+"url": "https://www.fotmob.com/players/933576/antoine-semenyo"
+},
+"933635": {
+"foot": "Left",
+"name": "Ryan Giles",
+"others": [
+[
+"Left Back",
+"LB",
+10,
+"38"
+],
+[
+"Left Midfielder",
+"LM",
+3,
+"78"
+]
+],
+"primary": [
+"Left Wing-Back",
+"LWB",
+12,
+"59"
+],
+"team": "hull-city",
+"url": "https://www.fotmob.com/players/933635/ryan-giles"
+},
+"933845": {
+"foot": "Left",
+"name": "Rayan Ait Nouri",
+"others": [
+[
+"Right Back",
+"RB",
+1,
+"32"
+],
+[
+"Left Wing-Back",
+"LWB",
+1,
+"68"
+],
+[
+"Left Winger",
+"LW",
+3,
+"87"
+]
+],
+"primary": [
+"Left Back",
+"LB",
+22,
+"38"
+],
+"team": "manchester-city",
+"url": "https://www.fotmob.com/players/933845/rayan-ait-nouri"
+},
+"935379": {
+"foot": "Left",
+"name": "Dejan Kulusevski",
+"others": [
+[
+"Striker",
+"ST",
+1,
+"105"
+]
+],
+"primary": [
+"midfielder",
+"",
+null,
+null
+],
+"team": "tottenham-hotspur",
+"url": "https://www.fotmob.com/players/935379/dejan-kulusevski"
+},
+"935728": {
+"foot": "Right",
+"name": "Ao Tanaka",
+"others": [
+[
+"Central Midfielder",
+"CM",
+6,
+"76"
+]
+],
+"primary": [
+"Defensive Midfielder",
+"DM",
+31,
+"64"
+],
+"team": "leeds-united",
+"url": "https://www.fotmob.com/players/935728/ao-tanaka"
+},
+"939542": {
+"foot": "Left",
+"name": "Dwight Mcneil",
+"others": [
+[
+"Left Wing-Back",
+"LWB",
+1,
+"68"
+],
+[
+"Right Midfielder",
+"RM",
+1,
+"72"
+],
+[
+"Left Midfielder",
+"LM",
+1,
+"78"
+],
+[
+"Attacking Midfielder",
+"AM",
+6,
+"84"
+],
+[
+"Left Winger",
+"LW",
+2,
+"87"
+]
+],
+"primary": [
+"Right Winger",
+"RW",
+12,
+"83"
+],
+"team": "crystal-palace",
+"url": "https://www.fotmob.com/players/939542/dwight-mcneil"
+},
+"940446": {
+"foot": "Right",
+"name": "Brian Brobbey",
+"others": [],
+"primary": [
+"Striker",
+"ST",
+35,
+"105"
+],
+"team": "sunderland",
+"url": "https://www.fotmob.com/players/940446/brian-brobbey"
+},
+"941573": {
+"foot": "Right",
+"name": "Pedro Porro",
+"others": [
+[
+"Center Back",
+"CB",
+1,
+"33"
+],
+[
+"Right Wing-Back",
+"RWB",
+1,
+"62"
+],
+[
+"Right Midfielder",
+"RM",
+3,
+"72"
+],
+[
+"Right Winger",
+"RW",
+2,
+"83"
+]
+],
+"primary": [
+"Right Back",
+"RB",
+33,
+"32"
+],
+"team": "tottenham-hotspur",
+"url": "https://www.fotmob.com/players/941573/pedro-porro"
+},
+"942368": {
+"foot": "Right",
+"name": "Jeremy Doku",
+"others": [
+[
+"Left Midfielder",
+"LM",
+1,
+"78"
+],
+[
+"Right Winger",
+"RW",
+1,
+"83"
+],
+[
+"Attacking Midfielder",
+"AM",
+1,
+"86"
+]
+],
+"primary": [
+"Left Winger",
+"LW",
+36,
+"87"
+],
+"team": "manchester-city",
+"url": "https://www.fotmob.com/players/942368/jeremy-doku"
+},
+"942381": {
+"foot": "Right",
+"name": "Jurrien Timber",
+"others": [
+[
+"Center Back",
+"CB",
+1,
+"34"
+],
+[
+"Left Back",
+"LB",
+4,
+"38"
+]
+],
+"primary": [
+"Right Back",
+"RB",
+25,
+"32"
+],
+"team": "arsenal",
+"url": "https://www.fotmob.com/players/942381/jurrien-timber"
+},
+"948800": {
+"foot": "Left",
+"name": "Giorgi Mamardashvili",
+"others": [],
+"primary": [
+"Keeper",
+"GK",
+26,
+"11"
+],
+"team": "liverpool",
+"url": "https://www.fotmob.com/players/948800/giorgi-mamardashvili"
+},
+"950474": {
+"foot": "Right",
+"name": "James Garner",
+"others": [
+[
+"Right Back",
+"RB",
+2,
+"32"
+],
+[
+"Central Midfielder",
+"CM",
+2,
+"75"
+],
+[
+"Attacking Midfielder",
+"AM",
+1,
+"86"
+]
+],
+"primary": [
+"Defensive Midfielder",
+"DM",
+36,
+"64"
+],
+"team": "everton",
+"url": "https://www.fotmob.com/players/950474/james-garner"
+},
+"950485": {
+"foot": "Right",
+"name": "Maxence Lacroix",
+"others": [],
+"primary": [
+"Center Back",
+"CB",
+45,
+"34"
+],
+"team": "chelsea",
+"url": "https://www.fotmob.com/players/950485/maxence-lacroix"
+},
+"950829": {
+"foot": "Right",
+"name": "Chris Richards",
+"others": [],
+"primary": [
+"Center Back",
+"CB",
+57,
+"33"
+],
+"team": "crystal-palace",
+"url": "https://www.fotmob.com/players/950829/chris-richards"
+},
+"950830": {
+"foot": "Right",
+"name": "Joshua Zirkzee",
+"others": [
+[
+"Right Winger",
+"RW",
+1,
+"83"
+],
+[
+"Attacking Midfielder",
+"AM",
+2,
+"85"
+]
+],
+"primary": [
+"Striker",
+"ST",
+7,
+"115"
+],
+"team": "manchester-united",
+"url": "https://www.fotmob.com/players/950830/joshua-zirkzee"
+},
+"951921": {
+"foot": "Right",
+"name": "Michael Svoboda",
+"others": [],
+"primary": [
+"Center Back",
+"CB",
+26,
+"33"
+],
+"team": "brighton-hove-albion",
+"url": "https://www.fotmob.com/players/951921/michael-svoboda"
+},
+"951954": {
+"foot": "Right",
+"name": "Cheick Oumar Doucoure",
+"others": [],
+"primary": [
+"Defensive Midfielder",
+"DM",
+6,
+"64"
+],
+"team": "crystal-palace",
+"url": "https://www.fotmob.com/players/951954/cheick-oumar-doucoure"
+},
+"952029": {
+"foot": "Left",
+"name": "Illan Meslier",
+"others": [],
+"primary": [
+"Keeper",
+"GK",
+3,
+"11"
+],
+"team": "arsenal",
+"url": "https://www.fotmob.com/players/952029/illan-meslier"
+},
+"952095": {
+"foot": "Right",
+"name": "Oscar Mingueza",
+"others": [
+[
+"Right Back",
+"RB",
+1,
+"32"
+],
+[
+"Center Back",
+"CB",
+1,
+"37"
+],
+[
+"Left Back",
+"LB",
+2,
+"38"
+],
+[
+"Right Wing-Back",
+"RWB",
+8,
+"51"
+],
+[
+"Left Wing-Back",
+"LWB",
+3,
+"68"
+],
+[
+"Central Midfielder",
+"CM",
+1,
+"76"
+],
+[
+"Left Midfielder",
+"LM",
+3,
+"78"
+]
+],
+"primary": [
+"Right Midfielder",
+"RM",
+8,
+"72"
+],
+"team": "crystal-palace",
+"url": "https://www.fotmob.com/players/952095/oscar-mingueza"
+},
+"952322": {
+"foot": "Right",
+"name": "Brenden Aaronson",
+"others": [
+[
+"Central Midfielder",
+"CM",
+2,
+"73"
+],
+[
+"Left Midfielder",
+"LM",
+4,
+"78"
+],
+[
+"Right Winger",
+"RW",
+2,
+"103"
+],
+[
+"Striker",
+"ST",
+2,
+"106"
+],
+[
+"Left Winger",
+"LW",
+2,
+"107"
+]
+],
+"primary": [
+"Attacking Midfielder",
+"AM",
+15,
+"84"
+],
+"team": "leeds-united",
+"url": "https://www.fotmob.com/players/952322/brenden-aaronson"
+},
+"95336": {
+"foot": "Right",
+"name": "Fraser Forster",
+"others": [
+[
+"Keeper",
+"GK",
+1,
+"11"
+]
+],
+"primary": [
+"keeper",
+"",
+null,
+null
+],
+"team": "afc-bournemouth",
+"url": "https://www.fotmob.com/players/95336/fraser-forster"
+},
+"955406": {
+"foot": "Right",
+"name": "William Saliba",
+"others": [],
+"primary": [
+"Center Back",
+"CB",
+40,
+"34"
+],
+"team": "arsenal",
+"url": "https://www.fotmob.com/players/955406/william-saliba"
+},
+"955411": {
+"foot": "Right",
+"name": "Yann Gboho",
+"others": [
+[
+"Attacking Midfielder",
+"AM",
+8,
+"86"
+]
+],
+"primary": [
+"Left Winger",
+"LW",
+21,
+"87"
+],
+"team": "coventry-city",
+"url": "https://www.fotmob.com/players/955411/yann-gboho"
+},
+"955529": {
+"foot": "Right",
+"name": "Matheus Nunes",
+"others": [
+[
+"Left Back",
+"LB",
+1,
+"38"
+]
+],
+"primary": [
+"Right Back",
+"RB",
+41,
+"32"
+],
+"team": "manchester-city",
+"url": "https://www.fotmob.com/players/955529/matheus-nunes"
+},
+"956161": {
+"foot": "Left",
+"name": "Joe Gelhardt",
+"others": [
+[
+"Right Midfielder",
+"RM",
+1,
+"72"
+],
+[
+"Right Winger",
+"RW",
+4,
+"83"
+],
+[
+"Striker",
+"ST",
+1,
+"104"
+]
+],
+"primary": [
+"Attacking Midfielder",
+"AM",
+14,
+"84"
+],
+"team": "hull-city",
+"url": "https://www.fotmob.com/players/956161/joe-gelhardt"
+},
+"956621": {
+"foot": "Right",
+"name": "Max Aarons",
+"others": [
+[
+"Right Midfielder",
+"RM",
+1,
+"72"
+]
+],
+"primary": [
+"Right Back",
+"RB",
+2,
+"32"
+],
+"team": "afc-bournemouth",
+"url": "https://www.fotmob.com/players/956621/max-aarons"
+},
+"956682": {
+"foot": "Left",
+"name": "Sven Botman",
+"others": [],
+"primary": [
+"Center Back",
+"CB",
+34,
+"34"
+],
+"team": "newcastle-united",
+"url": "https://www.fotmob.com/players/956682/sven-botman"
+},
+"956683": {
+"foot": "Right",
+"name": "Ryan Gravenberch",
+"others": [
+[
+"Center Back",
+"CB",
+1,
+"34"
+],
+[
+"Central Midfielder",
+"CM",
+8,
+"73"
+],
+[
+"Attacking Midfielder",
+"AM",
+1,
+"85"
+]
+],
+"primary": [
+"Defensive Midfielder",
+"DM",
+35,
+"64"
+],
+"team": "liverpool",
+"url": "https://www.fotmob.com/players/956683/ryan-gravenberch"
+},
+"956925": {
+"foot": "Left",
+"name": "Georginio Rutter",
+"others": [
+[
+"Attacking Midfielder",
+"AM",
+2,
+"85"
+],
+[
+"Left Winger",
+"LW",
+1,
+"87"
+],
+[
+"Right Winger",
+"RW",
+1,
+"103"
+]
+],
+"primary": [
+"Striker",
+"ST",
+16,
+"105"
+],
+"team": "brighton-hove-albion",
+"url": "https://www.fotmob.com/players/956925/georginio-rutter"
+},
+"958010": {
+"foot": "Right",
+"name": "Amar Dedic",
+"others": [
+[
+"Left Back",
+"LB",
+2,
+"38"
+],
+[
+"Right Wing-Back",
+"RWB",
+1,
+"51"
+]
+],
+"primary": [
+"Right Back",
+"RB",
+34,
+"32"
+],
+"team": "newcastle-united",
+"url": "https://www.fotmob.com/players/958010/amar-dedic"
+},
+"959407": {
+"foot": "Right",
+"name": "James Hill",
+"others": [
+[
+"Right Back",
+"RB",
+2,
+"32"
+]
+],
+"primary": [
+"Center Back",
+"CB",
+46,
+"34"
+],
+"team": "afc-bournemouth",
+"url": "https://www.fotmob.com/players/959407/james-hill"
+},
+"961306": {
+"foot": "Right",
+"name": "Nathan Collins",
+"others": [],
+"primary": [
+"Center Back",
+"CB",
+29,
+"34"
+],
+"team": "brentford",
+"url": "https://www.fotmob.com/players/961306/nathan-collins"
 },
 "961995": {
 "foot": "Left",
@@ -42,14 +12637,447 @@
 "others": [
 [
 "Attacking Midfielder",
-"AM"
+"AM",
+2,
+"85"
 ]
 ],
 "primary": [
 "Right Winger",
-"RW"
+"RW",
+32,
+"82"
 ],
 "team": "arsenal",
 "url": "https://www.fotmob.com/players/961995/bukayo-saka"
+},
+"962000": {
+"foot": "Right",
+"name": "Josh Eccles",
+"others": [
+[
+"Center Back",
+"CB",
+1,
+"35"
+],
+[
+"Defensive Midfielder",
+"DM",
+2,
+"64"
+]
+],
+"primary": [
+"Attacking Midfielder",
+"AM",
+9,
+"85"
+],
+"team": "coventry-city",
+"url": "https://www.fotmob.com/players/962000/josh-eccles"
+},
+"963940": {
+"foot": "Left",
+"name": "Ajibola Alese",
+"others": [],
+"primary": [
+"Center Back",
+"CB",
+6,
+"36"
+],
+"team": "sunderland",
+"url": "https://www.fotmob.com/players/963940/ajibola-alese"
+},
+"963965": {
+"foot": "Right",
+"name": "Fabio Carvalho",
+"others": [
+[
+"Central Midfielder",
+"CM",
+1,
+"73"
+]
+],
+"primary": [
+"Attacking Midfielder",
+"AM",
+4,
+"85"
+],
+"team": "brentford",
+"url": "https://www.fotmob.com/players/963965/fabio-carvalho"
+},
+"965764": {
+"foot": "Right",
+"name": "Iliman Ndiaye",
+"others": [
+[
+"Right Midfielder",
+"RM",
+1,
+"72"
+],
+[
+"Attacking Midfielder",
+"AM",
+1,
+"85"
+],
+[
+"Left Winger",
+"LW",
+19,
+"87"
+]
+],
+"primary": [
+"Right Winger",
+"RW",
+23,
+"82"
+],
+"team": "manchester-city",
+"url": "https://www.fotmob.com/players/965764/iliman-ndiaye"
+},
+"966018": {
+"foot": "Right",
+"name": "Jeremie Frimpong",
+"others": [
+[
+"Right Wing-Back",
+"RWB",
+1,
+"62"
+],
+[
+"Right Midfielder",
+"RM",
+1,
+"72"
+],
+[
+"Right Winger",
+"RW",
+4,
+"83"
+]
+],
+"primary": [
+"Right Back",
+"RB",
+23,
+"32"
+],
+"team": "liverpool",
+"url": "https://www.fotmob.com/players/966018/jeremie-frimpong"
+},
+"966021": {
+"foot": "Right",
+"name": "Taylor Harwood Bellis",
+"others": [
+[
+"Right Back",
+"RB",
+5,
+"32"
+],
+[
+"Defensive Midfielder",
+"DM",
+1,
+"64"
+]
+],
+"primary": [
+"Center Back",
+"CB",
+38,
+"33"
+],
+"team": "aston-villa",
+"url": "https://www.fotmob.com/players/966021/taylor-harwood-bellis"
+},
+"966026": {
+"foot": "Left",
+"name": "Ian Maatsen",
+"others": [],
+"primary": [
+"Left Back",
+"LB",
+37,
+"38"
+],
+"team": "aston-villa",
+"url": "https://www.fotmob.com/players/966026/ian-maatsen"
+},
+"966027": {
+"foot": "Right",
+"name": "Conor Gallagher",
+"others": [
+[
+"Defensive Midfielder",
+"DM",
+4,
+"63"
+],
+[
+"Right Midfielder",
+"RM",
+1,
+"72"
+],
+[
+"Central Midfielder",
+"CM",
+6,
+"73"
+]
+],
+"primary": [
+"Attacking Midfielder",
+"AM",
+14,
+"84"
+],
+"team": "tottenham-hotspur",
+"url": "https://www.fotmob.com/players/966027/conor-gallagher"
+},
+"96940": {
+"foot": "",
+"name": "Unai Emery",
+"others": [],
+"primary": [
+"Coach",
+"",
+null,
+null
+],
+"team": "aston-villa",
+"url": "https://www.fotmob.com/players/96940/unai-emery"
+},
+"970243": {
+"foot": "Right",
+"name": "Mats Wieffer",
+"others": [
+[
+"Defensive Midfielder",
+"DM",
+1,
+"64"
+]
+],
+"primary": [
+"Right Back",
+"RB",
+17,
+"32"
+],
+"team": "brighton-hove-albion",
+"url": "https://www.fotmob.com/players/970243/mats-wieffer"
+},
+"970563": {
+"foot": "Right",
+"name": "Quinten Timber",
+"others": [
+[
+"Right Midfielder",
+"RM",
+1,
+"72"
+],
+[
+"Central Midfielder",
+"CM",
+7,
+"74"
+],
+[
+"Attacking Midfielder",
+"AM",
+8,
+"85"
+],
+[
+"Left Winger",
+"LW",
+1,
+"87"
+]
+],
+"primary": [
+"Defensive Midfielder",
+"DM",
+18,
+"64"
+],
+"team": "crystal-palace",
+"url": "https://www.fotmob.com/players/970563/quinten-timber"
+},
+"974268": {
+"foot": "Right",
+"name": "Daniel Ballard",
+"others": [],
+"primary": [
+"Center Back",
+"CB",
+24,
+"34"
+],
+"team": "sunderland",
+"url": "https://www.fotmob.com/players/974268/daniel-ballard"
+},
+"974618": {
+"foot": "Right",
+"name": "Jan Paul Van Hecke",
+"others": [
+[
+"Right Back",
+"RB",
+1,
+"32"
+]
+],
+"primary": [
+"Center Back",
+"CB",
+50,
+"33"
+],
+"team": "tottenham-hotspur",
+"url": "https://www.fotmob.com/players/974618/jan-paul-van-hecke"
+},
+"976506": {
+"foot": "Right",
+"name": "Mykhaylo Mudryk",
+"others": [
+[
+"Left Winger",
+"LW",
+1,
+"87"
+]
+],
+"primary": [
+"forward",
+"",
+null,
+null
+],
+"team": "tottenham-hotspur",
+"url": "https://www.fotmob.com/players/976506/mykhaylo-mudryk"
+},
+"979752": {
+"foot": "Right",
+"name": "Bafode Diakite",
+"others": [
+[
+"Right Back",
+"RB",
+1,
+"32"
+]
+],
+"primary": [
+"Center Back",
+"CB",
+9,
+"34"
+],
+"team": "afc-bournemouth",
+"url": "https://www.fotmob.com/players/979752/bafode-diakite"
+},
+"980381": {
+"foot": "Left",
+"name": "Leif Davis",
+"others": [
+[
+"Left Wing-Back",
+"LWB",
+4,
+"68"
+]
+],
+"primary": [
+"Left Back",
+"LB",
+32,
+"38"
+],
+"team": "ipswich-town",
+"url": "https://www.fotmob.com/players/980381/leif-davis"
+},
+"982284": {
+"foot": "Right",
+"name": "Ellis Simms",
+"others": [],
+"primary": [
+"Striker",
+"ST",
+13,
+"104"
+],
+"team": "coventry-city",
+"url": "https://www.fotmob.com/players/982284/ellis-simms"
+},
+"982394": {
+"foot": "Right",
+"name": "Hayden Hackney",
+"others": [
+[
+"Central Midfielder",
+"CM",
+8,
+"74"
+],
+[
+"Left Midfielder",
+"LM",
+1,
+"78"
+],
+[
+"Attacking Midfielder",
+"AM",
+2,
+"84"
+],
+[
+"Left Winger",
+"LW",
+2,
+"88"
+]
+],
+"primary": [
+"Defensive Midfielder",
+"DM",
+18,
+"64"
+],
+"team": "everton",
+"url": "https://www.fotmob.com/players/982394/hayden-hackney"
+},
+"988805": {
+"foot": "Left",
+"name": "Pep Chavarria",
+"others": [
+[
+"Left Wing-Back",
+"LWB",
+3,
+"68"
+]
+],
+"primary": [
+"Left Back",
+"LB",
+30,
+"38"
+],
+"team": "chelsea",
+"url": "https://www.fotmob.com/players/988805/pep-chavarria"
 }
 }

@@ -20,9 +20,20 @@ fulham players: 26
 ipswich-town players: 29
 brentford players: 29
 players to read: 565
-first page 1030830 jack-rudoni next_data: False positionDescription: False parsed: (['Attacking Midfielder', 'AM'], [['Defensive Midfielder', 'DM'], ['Right Winger', 'RW']])
+first page 1002039 aaron-hickey next_data: True positionDescription: True parsed: (['Right Back', 'RB', 7, '32'], [['Left Back', 'LB', 4, '38'], ['Right Wing-Back', 'RWB', 1, '62'], ['Defensive Midfielder', 'DM', 1, '66'], ['Right Midfielder', 'RM', 1, '72'], ['Central Midfielder', 'CM', 1, '76']])
 0 read
-kept: 3
+50 read
+100 read
+150 read
+200 read
+250 read
+300 read
+350 read
+400 read
+450 read
+500 read
+550 read
+kept: 565
 ...
 teams found: 20
 nottingham-forest players: 25
@@ -46,6 +57,17 @@ fulham players: 26
 ipswich-town players: 29
 brentford players: 29
 players to read: 565
-first page 1030830 jack-rudoni next_data: False positionDescription: False parsed: (['Attacking Midfielder', 'AM'], [['Defensive Midfielder', 'DM'], ['Right Winger', 'RW']])
+first page 1002039 aaron-hickey next_data: True positionDescription: True parsed: (['Right Back', 'RB', 7, '32'], [['Left Back', 'LB', 4, '38'], ['Right Wing-Back', 'RWB', 1, '62'], ['Defensive Midfielder', 'DM', 1, '66'], ['Right Midfielder', 'RM', 1, '72'], ['Central Midfielder', 'CM', 1, '76']])
 0 read
-kept: 3
+50 read
+100 read
+150 read
+200 read
+250 read
+300 read
+350 read
+400 read
+450 read
+500 read
+550 read
+kept: 565
