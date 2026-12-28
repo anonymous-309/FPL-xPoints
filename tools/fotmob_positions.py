@@ -60,14 +60,32 @@ def positions(t: str):
     """(primary, others) from a player page, or None"""
     # the page's data may sit in streamed script chunks with escaped quotes: read the position objects from the raw text
     t2 = t.replace('\\"', '"')
-    obj = re.findall(r'"strPos":\{"label":"([^"]*)"[^}]*\}(?:(?!"strPos":).)*?"strPosShort":\{"label":"([^"]*)"[^}]*\}(?:(?!"strPos":).)*?"isMainPosition":(true|false)', t2, re.S)
-    if obj:
-        seen = set(); prim = None; oth = []
-        for a, b, m in obj:
-            if (a, b) in seen: continue
-            seen.add((a, b))
-            if m == "true" and not prim: prim = [a, b]
-            else: oth.append([a, b])
+    prim, oth, seen = None, [], set()
+    for m in re.finditer(r'"isMainPosition":(true|false)', t2):
+        # the object around this flag: walk back to its opening brace, forward to its closing one
+        d, a = 0, m.start()
+        while a > 0:
+            a -= 1
+            if t2[a] == "}": d += 1
+            elif t2[a] == "{":
+                if d == 0: break
+                d -= 1
+        d, b = 0, m.end()
+        while b < len(t2):
+            if t2[b] == "{": d += 1
+            elif t2[b] == "}":
+                if d == 0: break
+                d -= 1
+            b += 1
+        try: o = json.loads(t2[a:b + 1])
+        except Exception: continue
+        e = [lab(o.get("strPos")), lab(o.get("strPosShort"))]
+        if not e[1] or tuple(e) in seen: continue
+        seen.add(tuple(e))
+        if o.get("isMainPosition") and not prim: prim = e
+        else: oth.append(e)
+    if prim or oth:
+        if prim: oth = [x for x in oth if x != prim]
         return prim, oth
     nd = next_data(t)
     for pd in (walk(nd, "positionDescription") if nd else []):
@@ -107,7 +125,7 @@ def main():
     res = dict(old)
     try:
         t = get("/leagues/47/table/premier-league")
-        teams = sorted(set(re.findall(r'/teams/(\d+)/overview/([a-z0-9\-]+)', t)))
+        teams = sorted(set(x for x in re.findall(r'/teams/(\d+)/overview/([a-z0-9\-]+)', t) if x[1] != "england"))
         log("teams found:", len(teams))
         if not teams: raise Stop("no clubs on the league page")
         players = {}
@@ -125,7 +143,7 @@ def main():
             pt = get(f"/players/{pid}/{ps}")
             r = positions(pt)
             if first:
-                Path("archive/fotmob/positions_sample.html").write_text(pt[:400000])
+                k_ = pt.find("isMainPosition"); Path("archive/fotmob/positions_sample.html").write_text(pt[max(0, k_ - 3000):k_ + 3000])
                 nd = next_data(pt)
                 log("first page", pid, ps, "next_data:", bool(nd), "positionDescription:", bool(nd and list(walk(nd, "positionDescription"))), "parsed:", r)
                 first = False
