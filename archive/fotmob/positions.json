@@ -1,1 +1,55 @@
-{}
+{
+"1030830": {
+"foot": "Left",
+"name": "Jack Rudoni",
+"others": [
+[
+"Defensive Midfielder",
+"DM"
+],
+[
+"Right Winger",
+"RW"
+]
+],
+"primary": [
+"Attacking Midfielder",
+"AM"
+],
+"team": "coventry-city",
+"url": "https://www.fotmob.com/players/1030830/jack-rudoni"
+},
+"1089686": {
+"foot": "Right",
+"name": "Kaine Kesler Hayden",
+"others": [
+[
+"Right Back",
+"RB"
+],
+[
+"Left Winger",
+"LW"
+]
+],
+"primary": null,
+"team": "coventry-city",
+"url": "https://www.fotmob.com/players/1089686/kaine-kesler-hayden"
+},
+"961995": {
+"foot": "Left",
+"name": "Bukayo Saka",
+"others": [
+[
+"Attacking Midfielder",
+"AM"
+]
+],
+"primary": [
+"Right Winger",
+"RW"
+],
+"team": "arsenal",
+"url": "https://www.fotmob.com/players/961995/bukayo-saka"
+}
+}

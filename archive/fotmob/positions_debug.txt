@@ -1,400 +1,53 @@
-no positions: 1362998 abdukodir-khusanov
-no positions: 1364042 lewis-koumas
-no positions: 1364069 malick-fofana
-no positions: 1367699 dermot-mee
-no positions: 1368654 chemsdine-talbi
-no positions: 1372921 andrey-santos
-no positions: 1377949 jens-hjerto-dahl
-no positions: 1381583 regis-le-bris
-no positions: 1386775 lucas-bergvall
-no positions: 1391209 jair-cunha
-no positions: 1393672 jean-matteo-bahoya
-no positions: 1398392 thierno-barry
-no positions: 1400216 josh-acheampong
-no positions: 1400227 yankuba-minteh
-no positions: 1403691 cesar-palacios
-no positions: 1406436 myles-lewis-skelly
-no positions: 1413846 jorrel-hato
-no positions: 1413847 gonzalo-garcia
-no positions: 1413996 luka-vuskovic
-no positions: 1421003 timur-tuterov
-no positions: 1422593 joshua-king
-no positions: 1423616 stefanos-tzimas
-no positions: 1424875 tyrique-george
-no positions: 1425182 ousmane-diomande
-no positions: 1428427 nobel-mendy
-no positions: 1429912 michael-kayode
-no positions: 1430832 harry-amass
-no positions: 1436258 trey-nyoni
-no positions: 1436260 shea-lacey
-no positions: 1438570 ewen-jaouen
-no positions: 1444231 matias-fernandez-pardo
-no positions: 1449690 alex-toth
-no positions: 1451265 malick-diouf
-no positions: 1455818 zavier-gozo
-no positions: 1458711 murillo
-no positions: 1460534 junior-kroupi
-no positions: 1473534 jeremy-jacquet
-no positions: 1473806 marco-palestra
-no positions: 1477878 anan-khalaili
-no positions: 1478295 rayan
-no positions: 1478706 benjamin-fredrick
-no positions: 1494947 aaron-anselmino
-no positions: 1508427 manuel-angel
-no positions: 1515977 ilyas-ansah
-no positions: 1516030 gustavo-nunes
-no positions: 1520063 johan-manzambi
-no positions: 1524069 sidiki-cherif
-no positions: 1526560 patrick-dorgu
-no positions: 1530314 geovany-quenda
-no positions: 1532672 jonah-kusi-asare
-no positions: 1553105 victor-munoz
-no positions: 1559637 harrison-armstrong
-no positions: 1559639 ayden-heaven
-no positions: 156008 jordan-henderson
-no positions: 1561249 charalampos-kostoulas
-no positions: 1561552 ayyoub-bouaddi
-no positions: 1572340 jannik-schuster
-no positions: 1574198 christos-mouzakitis
-no positions: 1575707 jack-fletcher
-no positions: 1580774 estevao
-no positions: 1580952 vitor-reis
-no positions: 1586552 chema-andres
-no positions: 1593857 ibrahim-mbaye
-no positions: 1597668 rio-ngumoha
-no positions: 1602352 malick-junior-yalcouye
-no positions: 160447 adam-smith
-no positions: 1607333 george-hemmings
-no positions: 1609209 giovanni-leoni
-no positions: 1613300 stephen-mfuni
-no positions: 1615927 caleb-yirenkyi
-no positions: 1622290 nicolo-savona
-no positions: 1624586 bazoumana-toure
-no positions: 1635773 max-dowman
-no positions: 163604 karl-darlow
-no positions: 1636112 luca-williams-barnett
-no positions: 1643770 sean-steur
-no positions: 1656860 alysson-edward
-no positions: 1664716 dayann-methalie
-no positions: 1664722 jaydee-canvot
-no positions: 1666977 veljko-milosavljevic
-no positions: 1669629 honest-ahanor
-no positions: 167008 pascal-gross
-no positions: 1676985 tyler-fletcher
-no positions: 1680328 ryan-mcaidoo
-no positions: 1686118 lucas-herrington
-no positions: 1690655 jocelin-ta-bi
-no positions: 1695681 aladji-bamba
-no positions: 169719 chris-wood
-no positions: 1697214 ben-winterburn
-no positions: 1705134 robinio-vaz
-no positions: 1714552 modou-keba-cisse
-no positions: 1721789 allan
-no positions: 1727943 tate-ferdinand
-no positions: 1729841 brian-madjo
-no positions: 1782648 zadok-yohanna
-no positions: 179347 thomas-tuchel
-no positions: 180646 simon-moore
-no positions: 181069 matz-sels
-no positions: 1811265 jules-ahoka
-no positions: 1829355 juan-riquelme-angulo
-no positions: 182962 tom-cairney
-no positions: 184321 callum-wilson
-no positions: 188058 daniel-burn
-no positions: 189103 daniel-bentley
-no positions: 189982 fabian-schar
-no positions: 191174 jake-bidwell
-no positions: 194165 harry-kane
-no positions: 195668 mark-gillespie
-no positions: 195782 marco-bizot
-no positions: 201690 lewis-dunk
-no positions: 202643 wataru-endo
-no positions: 207236 granit-xhaka
-no positions: 208516 fabian-hurzeler
-no positions: 209405 virgil-van-dijk
-no positions: 210114 benjamin-lecomte
-no positions: 215168 bernd-leno
-no positions: 215384 ross-barkley
-no positions: 2251528 mack-allan
-no positions: 23839 sone-aluko
-no positions: 239219 mateo-kovacic
-no positions: 24011 mikel-arteta
-no positions: 24155 tom-heaton
-no positions: 243138 james-tarkowski
-no positions: 245555 geronimo-rulli
-no positions: 255610 harry-maguire
-no positions: 258269 victor-nilsson-lindelof
-no positions: 266520 christian-norgaard
-no positions: 268375 emiliano-martinez
-no positions: 27493 marco-rose
-no positions: 276121 ben-davies
-no positions: 277771 thomas-meunier
-no positions: 279481 alex-cairns
-no positions: 280484 nick-pope
-no positions: 280507 matt-crooks
-no positions: 288880 jack-butland
-no positions: 290410 michael-keane
-no positions: 295062 john-egan
-no positions: 295067 will-hughes
-no positions: 302783 ben-wilson
-no positions: 303919 jordan-pickford
-no positions: 30631 frank-lampard
-no positions: 30889 xabi-alonso
-no positions: 312765 jack-grealish
-no positions: 317564 kepa-arrizabalaga
-no positions: 319784 alisson-becker
-no positions: 33025 andoni-iraola
-no positions: 34000 enzo-maresca
-no positions: 343748 leon-goretzka
-no positions: 356406 john-mcginn
-no positions: 357880 andrew-robertson
-no positions: 362694 luke-shaw
-no positions: 363357 marcus-bettinelli
-no positions: 37442 alvaro-arbeloa
-no positions: 37915 mauricio-pochettino
-no positions: 38711 keith-andrews
-no positions: 410836 semi-ajayi
-no positions: 413158 chuba-akpom
-no positions: 419664 tyrone-mings
-no positions: 42044 roberto-de-zerbi
-no positions: 422685 bruno-fernandes
-no positions: 43009 oliver-glasner
-no positions: 432435 michael-zetterer
-no positions: 434498 alan-browne
-no positions: 439369 ryan-christie
-no positions: 448897 walter-benitez
-no positions: 465750 timothy-castagne
-no positions: 465960 youri-tielemans
-no positions: 466672 jefferson-lerma
-no positions: 469804 kenny-tete
-no positions: 478357 matt-grimes
-no positions: 480253 luke-onien
-no positions: 493165 james-maddison
-no positions: 494417 harry-wilson
-no positions: 502420 harrison-reed
-no positions: 503659 joachim-andersen
-no positions: 509151 oli-mcburnie
-no positions: 512013 christian-walton
-no positions: 517346 nico-elvedi
-no positions: 518500 dillon-phillips
-no positions: 521148 jacob-murphy
-no positions: 534670 martin-odegaard
-no positions: 535936 joelinton
-no positions: 538112 matt-targett
-no positions: 540963 sander-berge
-no positions: 552718 kristoffer-ajer
-no positions: 556972 sasa-lukic
-no positions: 562724 lewis-cook
-no positions: 562726 remi-matthews
-no positions: 562727 david-raya
-no positions: 562892 rico-henry
-no positions: 568571 joseph-gomez
-no positions: 574645 mikel-merino
-no positions: 575780 paddy-mcnair
-no positions: 581530 tom-king
-no positions: 582276 freddie-woodman
-no positions: 591734 dominic-solanke
-no positions: 59582 matthias-jaissle
-no positions: 600524 reinildo
-no positions: 602304 nordi-mukiele
-no positions: 604089 ainsley-maitland-niles
-no positions: 604785 alex-iwobi
-no positions: 605262 kieran-dowell
-no positions: 609733 darnell-furlong
-no positions: 610184 emiliano-buendia
-no positions: 612150 dominic-calvert-lewin
-no positions: 613715 olivier-boscagli
-no positions: 614006 ruben-dias
-no positions: 618878 gianluigi-donnarumma
-no positions: 620027 xaver-schlager
-no positions: 620618 rodrigo-bentancur
-no positions: 621515 daichi-kamada
-no positions: 643228 alex-palmer
-no positions: 643717 taiwo-awoniyi
-no positions: 650616 mathias-jensen
-no positions: 654096 declan-rice
-no positions: 662428 antonee-robinson
-no positions: 664444 takehiro-tomiyasu
-no positions: 664500 viktor-gyokeres
-no positions: 666857 yoane-wissa
-no positions: 671529 konstantinos-tsimikas
-no positions: 672469 ben-chilwell
-no positions: 674014 david-brooks
-no positions: 682548 ola-aina
-no positions: 683402 tosin-adarabioyo
-no positions: 688273 vitaly-janelt
-no positions: 690107 alexander-isak
-no positions: 693599 exequiel-palacios
-no positions: 696365 marcus-rashford
-no positions: 696443 issa-diop
-no positions: 696646 axel-disasi
-no positions: 704138 abdulkadir-omur
-no positions: 706297 jean-philippe-mateta
-no positions: 709148 lewie-coyle
-no positions: 710158 james-justin
-no positions: 710159 ezri-konsa
-no positions: 711357 ethan-pinnock
-no positions: 717174 joe-rodon
-no positions: 717176 daniel-james
-no positions: 719330 dean-henderson
-no positions: 72241 martin-dubravka
-no positions: 728765 daizen-maeda
-no positions: 729731 matty-cash
-no positions: 729769 tyler-adams
-no positions: 731855 mark-travers
-no positions: 737066 erling-haaland
-no positions: 744494 gabriel-gudmundsson
-no positions: 749661 tammy-abraham
-no positions: 749736 kai-havertz
-no positions: 749834 john-victor
-no positions: 750032 mason-mount
-no positions: 751550 diogo-dalot
-no positions: 751998 omar-alderete
-no positions: 754126 kevin-danso
-no positions: 759566 joshua-dasilva
-no positions: 759814 jay-dasilva
-no positions: 760320 aaron-wan-bissaka
-no positions: 760359 harvey-barnes
-no positions: 760398 cedric-kipre
-no positions: 760712 trent-alexander-arnold
-no positions: 766062 michele-di-gregorio
-no positions: 766611 nikola-milenkovic
-no positions: 769895 matthijs-de-ligt
-no positions: 771294 ismaila-sarr
-no positions: 773991 ryan-sessegnon
-no positions: 774448 ferdi-kadoglu
-no positions: 775355 gustavo-hamer
-no positions: 775539 noussair-mazraoui
-no positions: 775614 ryan-yates
-no positions: 776151 ben-white
-no positions: 776184 brandon-thomas-asante
-no positions: 776689 caoimhin-kelleher
-no positions: 780432 ethan-ampadu
-no positions: 784510 federico-chiesa
-no positions: 785411 marcos-senesi
-no positions: 78626 david-moyes
-no positions: 789502 morgan-gibbs-white
-no positions: 789507 jack-taylor
-no positions: 789578 dara-oshea
-no positions: 789630 marcus-tavernier
-no positions: 789646 jayden-bogle
-no positions: 792645 pau-torres
-no positions: 793255 florentino
-no positions: 794253 justin-kluivert
-no positions: 795179 gabriel
-no positions: 795371 ibrahim-sangare
-no positions: 796398 kjell-scherpen
-no positions: 796974 pascal-struijk
-no positions: 797594 azor-matusiwa
-no positions: 798654 ephron-mason-clark
-no positions: 806552 cody-gakpo
-no positions: 806579 ellery-balcombe
-no positions: 807729 reece-james
-no positions: 807930 regan-slater
-no positions: 812982 sorba-thomas
-no positions: 815006 phil-foden
-no positions: 816325 boubacar-kamara
-no positions: 818975 eberechi-eze
-no positions: 820024 sean-longstaff
-no positions: 821100 jorgen-strand-larsen
-no positions: 821728 jorge-cuenca
-no positions: 827315 nicolas-dominguez
-no positions: 831489 alexis-mac-allister
-no positions: 839204 omar-marmoush
-no positions: 843040 pedro-neto
-no positions: 844425 marc-guehi
-no positions: 845985 victor-torp
-no positions: 846005 dominik-szoboszlai
-no positions: 846383 callum-hudson-odoi
-no positions: 847983 lisandro-martinez
-no positions: 848268 haji-wright
-no positions: 849545 daniel-farke
-no positions: 850354 bruno-guimaraes
-no positions: 850962 hakon-rafn-valdimarsson
-no positions: 856685 frank-onyeka
-no positions: 859282 daniel-munoz
-no positions: 860920 edward-nketiah
-no positions: 860975 joseph-willock
-no positions: 861197 lukas-nmecha
-no positions: 861805 jaka-bijol
-no positions: 862608 kaoru-mitoma
-no positions: 862993 brandon-austin
-no positions: 863098 matheus-cunha
-no positions: 863822 joel-latibeaudiere
-no positions: 866686 matthew-oriley
-no positions: 866688 luke-woolfenden
-no positions: 867414 sandro-tonali
-no positions: 873559 zian-flemming
-no positions: 874025 vitaliy-mykolenko
-no positions: 877401 calvin-bassey
-no positions: 881735 anton-stach
-no positions: 883080 morgan-rogers
-no positions: 886016 kiernan-dewsbury-hall
-no positions: 887703 wilson-isidor
-no positions: 887969 steven-benda
-no positions: 888912 mikkel-damsgaard
-no positions: 889534 emile-smith-rowe
-no positions: 891743 mohammed-kudus
-no positions: 894803 djed-spence
-no positions: 9012 sergej-jakirovic
-no positions: 906937 anthony-gordon
-no positions: 914402 jack-clarke
-no positions: 915102 hidemasa-morita
-no positions: 915797 noah-okafor
-no positions: 917802 wesley-fofana
-no positions: 919435 sepp-van-den-berg
-no positions: 921253 ronald-araujo
-no positions: 923312 bryan-mbeumo
-no positions: 933576 antoine-semenyo
-no positions: 933635 ryan-giles
-no positions: 933845 rayan-ait-nouri
-no positions: 935379 dejan-kulusevski
-no positions: 935728 ao-tanaka
-no positions: 939542 dwight-mcneil
-no positions: 940446 brian-brobbey
-no positions: 941573 pedro-porro
-no positions: 942368 jeremy-doku
-no positions: 942381 jurrien-timber
-no positions: 948800 giorgi-mamardashvili
-no positions: 950474 james-garner
-no positions: 950485 maxence-lacroix
-no positions: 950829 chris-richards
-no positions: 950830 joshua-zirkzee
-no positions: 951921 michael-svoboda
-no positions: 951954 cheick-oumar-doucoure
-no positions: 952029 illan-meslier
-no positions: 952095 oscar-mingueza
-no positions: 952322 brenden-aaronson
-no positions: 95336 fraser-forster
-no positions: 955406 william-saliba
-no positions: 955411 yann-gboho
-no positions: 955529 matheus-nunes
-no positions: 956161 joe-gelhardt
-no positions: 956621 max-aarons
-no positions: 956682 sven-botman
-no positions: 956683 ryan-gravenberch
-no positions: 956925 georginio-rutter
-no positions: 958010 amar-dedic
-no positions: 959407 james-hill
-no positions: 961306 nathan-collins
-no positions: 961995 bukayo-saka
-no positions: 962000 josh-eccles
-no positions: 963940 ajibola-alese
-no positions: 963965 fabio-carvalho
-no positions: 965764 iliman-ndiaye
-no positions: 966018 jeremie-frimpong
-no positions: 966021 taylor-harwood-bellis
-no positions: 966026 ian-maatsen
-no positions: 966027 conor-gallagher
-no positions: 96940 unai-emery
-no positions: 970243 mats-wieffer
-no positions: 970563 quinten-timber
-no positions: 974268 daniel-ballard
-no positions: 974618 jan-paul-van-hecke
-no positions: 976506 mykhaylo-mudryk
-no positions: 979752 bafode-diakite
-no positions: 980381 leif-davis
-no positions: 982284 ellis-simms
-no positions: 982394 hayden-hackney
-no positions: 988805 pep-chavarria
-kept: 0
+teams found: 21
+nottingham-forest players: 25
+brighton-hove-albion players: 31
+aston-villa players: 28
+manchester-united players: 31
+newcastle-united players: 26
+chelsea players: 28
+manchester-city players: 26
+leeds-united players: 25
+sunderland players: 31
+england players: 28
+tottenham-hotspur players: 29
+liverpool players: 31
+hull-city players: 34
+everton players: 22
+coventry-city players: 30
+afc-bournemouth players: 30
+arsenal players: 25
+crystal-palace players: 29
+fulham players: 26
+ipswich-town players: 29
+brentford players: 29
+players to read: 573
+first page 1030830 jack-rudoni next_data: False positionDescription: False parsed: (['Attacking Midfielder', 'AM'], [['Defensive Midfielder', 'DM'], ['Right Winger', 'RW']])
+0 read
+kept: 3
+...
+teams found: 21
+nottingham-forest players: 25
+brighton-hove-albion players: 31
+aston-villa players: 28
+manchester-united players: 31
+newcastle-united players: 26
+chelsea players: 28
+manchester-city players: 26
+leeds-united players: 25
+sunderland players: 31
+england players: 28
+tottenham-hotspur players: 29
+liverpool players: 31
+hull-city players: 34
+everton players: 22
+coventry-city players: 30
+afc-bournemouth players: 30
+arsenal players: 25
+crystal-palace players: 29
+fulham players: 26
+ipswich-town players: 29
+brentford players: 29
+players to read: 573
+first page 1030830 jack-rudoni next_data: False positionDescription: False parsed: (['Attacking Midfielder', 'AM'], [['Defensive Midfielder', 'DM'], ['Right Winger', 'RW']])
+0 read
+kept: 3
