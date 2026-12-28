@@ -1,4 +1,4 @@
-teams found: 21
+teams found: 20
 nottingham-forest players: 25
 brighton-hove-albion players: 31
 aston-villa players: 28
@@ -8,7 +8,6 @@ chelsea players: 28
 manchester-city players: 26
 leeds-united players: 25
 sunderland players: 31
-england players: 28
 tottenham-hotspur players: 29
 liverpool players: 31
 hull-city players: 34
@@ -20,12 +19,12 @@ crystal-palace players: 29
 fulham players: 26
 ipswich-town players: 29
 brentford players: 29
-players to read: 573
+players to read: 565
 first page 1030830 jack-rudoni next_data: False positionDescription: False parsed: (['Attacking Midfielder', 'AM'], [['Defensive Midfielder', 'DM'], ['Right Winger', 'RW']])
 0 read
 kept: 3
 ...
-teams found: 21
+teams found: 20
 nottingham-forest players: 25
 brighton-hove-albion players: 31
 aston-villa players: 28
@@ -35,7 +34,6 @@ chelsea players: 28
 manchester-city players: 26
 leeds-united players: 25
 sunderland players: 31
-england players: 28
 tottenham-hotspur players: 29
 liverpool players: 31
 hull-city players: 34
@@ -47,7 +45,7 @@ crystal-palace players: 29
 fulham players: 26
 ipswich-town players: 29
 brentford players: 29
-players to read: 573
+players to read: 565
 first page 1030830 jack-rudoni next_data: False positionDescription: False parsed: (['Attacking Midfielder', 'AM'], [['Defensive Midfielder', 'DM'], ['Right Winger', 'RW']])
 0 read
 kept: 3
