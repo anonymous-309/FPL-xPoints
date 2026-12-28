@@ -58,6 +58,17 @@ def lab(x):
 
 def positions(t: str):
     """(primary, others) from a player page, or None"""
+    # the page's data may sit in streamed script chunks with escaped quotes: read the position objects from the raw text
+    t2 = t.replace('\\"', '"')
+    obj = re.findall(r'"strPos":\{"label":"([^"]*)"[^}]*\}(?:(?!"strPos":).)*?"strPosShort":\{"label":"([^"]*)"[^}]*\}(?:(?!"strPos":).)*?"isMainPosition":(true|false)', t2, re.S)
+    if obj:
+        seen = set(); prim = None; oth = []
+        for a, b, m in obj:
+            if (a, b) in seen: continue
+            seen.add((a, b))
+            if m == "true" and not prim: prim = [a, b]
+            else: oth.append([a, b])
+        return prim, oth
     nd = next_data(t)
     for pd in (walk(nd, "positionDescription") if nd else []):
         ps = (pd or {}).get("positions") or []
@@ -78,6 +89,9 @@ def positions(t: str):
 
 def foot(t: str):
     """preferred foot from the page, or "" """
+    t2 = t.replace('\\"', '"')
+    m = re.search(r'"title":"Preferred foot","value":\{"key":"(\w+)"', t2)
+    if m: return m.group(1).title()
     nd = next_data(t)
     for info in (walk(nd, "playerInformation") if nd else []):
         for it in info or []:
@@ -104,10 +118,14 @@ def main():
             for pid, ps in ids: players.setdefault(pid, (ps, slug))
         log("players to read:", len(players))
         first = True
-        for n, (pid, (ps, slug)) in enumerate(sorted(players.items())):
+        import os
+        items = sorted(players.items())
+        if os.environ.get("SAMPLE"): items = [x for x in items if x[1][0] in ("jack-rudoni", "kaine-kesler-hayden", "bukayo-saka")] or items[:3]
+        for n, (pid, (ps, slug)) in enumerate(items):
             pt = get(f"/players/{pid}/{ps}")
             r = positions(pt)
             if first:
+                Path("archive/fotmob/positions_sample.html").write_text(pt[:400000])
                 nd = next_data(pt)
                 log("first page", pid, ps, "next_data:", bool(nd), "positionDescription:", bool(nd and list(walk(nd, "positionDescription"))), "parsed:", r)
                 first = False
@@ -121,7 +139,7 @@ def main():
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(json.dumps(res, ensure_ascii=False, indent=0, sort_keys=True))
     log("kept:", len(res))
-    DBG.write_text("\n".join(LOG[-400:]) + "\n")
+    DBG.write_text("\n".join(LOG[:60] + ["..."] + LOG[-300:]) + "\n")
 
 
 if __name__ == "__main__":
