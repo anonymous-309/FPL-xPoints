@@ -4845,7 +4845,7 @@
 "c586309": 4.31
 },
 "xptsPlan": 57.97,
-"picked": "2026-12-28T20:45+00:00",
+"picked": "2026-12-29T03:10+00:00",
 "locked": false
 }
 ]
@@ -8001,7 +8001,7 @@
 "c586309": 4.31
 },
 "xptsPlan": 57.73,
-"picked": "2026-12-28T20:45+00:00",
+"picked": "2026-12-29T03:10+00:00",
 "locked": false
 },
 {
@@ -8382,7 +8382,7 @@
 "c586309": 4.31
 },
 "xptsPlan": 59.23,
-"picked": "2026-12-28T20:45+00:00",
+"picked": "2026-12-29T03:10+00:00",
 "locked": false
 },
 {
@@ -8726,7 +8726,7 @@
 "c586309": 4.31
 },
 "xptsPlan": 58.78,
-"picked": "2026-12-28T20:45+00:00",
+"picked": "2026-12-29T03:10+00:00",
 "locked": false
 },
 {
@@ -8864,7 +8864,7 @@
 },
 "18": {
 "gw": 18,
-"saved": "2026-12-28T20:45+00:00",
+"saved": "2026-12-29T03:10+00:00",
 "deadline": "2026-12-29T18:00:00Z",
 "fh": {
 "squad": [
@@ -8992,7 +8992,7 @@
 "c177815": 4.81
 },
 "xptsPlan": 58.49,
-"picked": "2026-12-28T20:45+00:00",
+"picked": "2026-12-29T03:10+00:00",
 "locked": false
 },
 {
@@ -9459,7 +9459,7 @@
 "name": "Rowe",
 "team": "AVL",
 "pos": "DEF",
-"price": 4.0
+"price": 3.9
 },
 "c577285": {
 "name": "George Hemmings",
@@ -9855,7 +9855,7 @@
 "name": "Kayode",
 "team": "BRE",
 "pos": "DEF",
-"price": 4.5
+"price": 4.6
 },
 "c612534": {
 "name": "Fredrick",
@@ -9915,7 +9915,7 @@
 "name": "Hughes",
 "team": "CRY",
 "pos": "MID",
-"price": 4.2
+"price": 4.1
 },
 "c111317": {
 "name": "Brooks",
@@ -10479,7 +10479,7 @@
 "name": "George",
 "team": "EVE",
 "pos": "MID",
-"price": 5.5
+"price": 5.4
 },
 "c554054": {
 "name": "Braithwaite",
@@ -10743,7 +10743,7 @@
 "name": "Saliba",
 "team": "ARS",
 "pos": "DEF",
-"price": 5.9
+"price": 6.0
 },
 "c463210": {
 "name": "Charles",
@@ -10797,7 +10797,7 @@
 "name": "Gonzalo",
 "team": "FUL",
 "pos": "FWD",
-"price": 5.6
+"price": 5.5
 },
 "c560552": {
 "name": "Kevin",
@@ -11043,7 +11043,7 @@
 "name": "Bijol",
 "team": "LEE",
 "pos": "DEF",
-"price": 4.9
+"price": 4.8
 },
 "c435997": {
 "name": "Okafor",
@@ -11361,7 +11361,7 @@
 "name": "Clarke",
 "team": "IPS",
 "pos": "MID",
-"price": 5.2
+"price": 5.1
 },
 "c444463": {
 "name": "Fofana",
@@ -11637,7 +11637,7 @@
 "name": "Alderete",
 "team": "SUN",
 "pos": "DEF",
-"price": 4.8
+"price": 4.7
 },
 "c209365": {
 "name": "De Ligt",
