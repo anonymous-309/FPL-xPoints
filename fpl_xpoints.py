@@ -3351,6 +3351,48 @@ def team_goal_scale(df: pd.DataFrame, conc: np.ndarray, player_goals: np.ndarray
     return f.to_numpy(float)
 
 
+# xMin Final (the position model's minutes, each club's 11 places x 90) for one gameweek, made outside the run and
+# kept in xmin_final.json: {"gw": 18, "players": {"c<code>": minutes}}. Only for clean sheets and goals conceded: each
+# side's expected goals = the sum over its players of goals per 90 x xMin Final / 90 (owned 1%+ GKs and defenders,
+# GW6-16 of 2026-27: clean sheet log loss 0.5653 -> 0.5556, goals conceded RMSE 1.088 -> 1.076). Players' own xMin,
+# goals, assists and bonus are left as they are. Off: FPL_XMIN_FINAL_CS=0, or no file, or another gameweek.
+XMIN_FINAL_FILE = Path(__file__).resolve().parent / "xmin_final.json"
+XMIN_FINAL_CS = os.environ.get("FPL_XMIN_FINAL_CS", "1") != "0"
+
+
+def conc_from_xmin_final(df: pd.DataFrame, conc: np.ndarray, g90: np.ndarray) -> np.ndarray:
+    """Goals each row's side is expected to concede, from the other side's players (xMin Final) where the file covers
+    the match; the team model's figure elsewhere."""
+    if not XMIN_FINAL_CS or not XMIN_FINAL_FILE.exists() or not {"fixture", "team", "opp", "GW", "pid"} <= set(df.columns):
+        return conc
+    try:
+        d = json.loads(XMIN_FINAL_FILE.read_text())
+        gw, mins = int(d["gw"]), {str(k): float(v) for k, v in d["players"].items()}
+    except Exception as e:
+        print(f"xMin Final: file not read ({e})")
+        return conc
+    m = (df["GW"].astype(float) == gw).to_numpy().copy()
+    if "future" in df:
+        m = m & df["future"].to_numpy(bool)
+    if "season" in df:
+        m = m & (df["season"].astype(str) == CURRENT_SEASON).to_numpy()
+    if not m.any():
+        return conc
+    key = df["fixture"].astype(str)
+    tkey, okey = key + "|" + df["team"].astype(str), key + "|" + df["opp"].astype(str)
+    fm = df["pid"].astype(str).map(mins).fillna(0.0).to_numpy(float)
+    contrib = pd.Series(np.where(m, np.nan_to_num(g90) * fm / 90, 0.0), index=df.index)
+    side = contrib[m].groupby(tkey[m]).sum()
+    covered = pd.Series(fm, index=df.index)[m].groupby(tkey[m]).sum()   # minutes the file gives the side
+    side = side[covered >= 900]   # only sides the file covers (11 x 90 = 990)
+    lam = okey.map(side).to_numpy(float)
+    ok = m & np.isfinite(lam)
+    out = np.where(ok, lam, conc)
+    if ok.any():
+        print(f"xMin Final clean sheets GW{gw}: {int((~tkey[ok].duplicated()).sum())} sides, conceded {np.mean(conc[ok]):.3f} -> {np.mean(out[ok]):.3f}")
+    return out
+
+
 class XPointsModel:
     def fit(self, train: pd.DataFrame) -> "XPointsModel":
         train = train[~train["future"] & train["minutes"].notna()]
@@ -3551,6 +3593,7 @@ class XPointsModel:
         conc_goals = conc  # goals, bonus and penalties keep the plain figure; the shot-stopping factor is for clean sheets alone
         if GK_W and "team_gk" in df:
             conc = conc * df["team_gk"].fillna(1.0).to_numpy(float) ** GK_W
+        conc = conc_from_xmin_final(df, conc, rate90["goals"])   # xMin Final, clean sheets and conceded only
         pcs = cs_prob(conc)
         is_gkdef = pos.isin(["GK", "DEF"]).to_numpy()
 
