@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FPL xPoints (xMin Final)</title>
+<link rel="stylesheet" href="app.css?v=20261209">
+</head>
+<body>
+<header class="pitch">
+  <div class="brand">
+    <h1>xPoints · xMin Final</h1>
+    <p id="status" role="status">Loading points</p>
+  </div>
+  <nav class="sitenav" aria-label="Pages"></nav>
+</header>
+<div id="error" class="error" role="alert" hidden></div>
+<div class="seg view-seg" role="group" aria-label="View" id="viewSeg">
+  <button type="button" data-view="table" aria-pressed="true">Table</button><button type="button" data-view="accuracy" aria-pressed="false">Accuracy</button><button type="button" data-view="steps" aria-pressed="false">Step by step</button>
+</div>
+<div id="accBox" class="acc" hidden></div>
+<section id="stepBox" class="acc acc-card" hidden>
+    <h2>One player, step by step</h2>
+    <p>Type a few letters of a player's name (or his club, e.g. ARS), tap him in the list, then pick an upcoming match to see how his predicted non-penalty goals, FPL assists and DefCon actions over 90 minutes are worked out, with his real numbers.</p>
+    <form class="filters" autocomplete="off" onsubmit="return false">
+      <label>Player <input id="stepPlayer" type="search" list="stepPlayers" placeholder="e.g. Saka"></label>
+      <datalist id="stepPlayers"></datalist>
+      <label>Match <select id="stepMatch"></select></label>
+    </form>
+    <div id="stepHits" class="step-hits"></div>
+    <div id="stepOut" class="step-prose"></div>
+</section>
+<form id="filters" class="filters" autocomplete="off">
+  <div class="seg" role="group" aria-label="Position">
+    <button type="button" data-pos="" aria-pressed="true">All</button>
+    <button type="button" data-pos="GK" aria-pressed="false">GK</button>
+    <button type="button" data-pos="DEF" aria-pressed="false">DEF</button>
+    <button type="button" data-pos="MID" aria-pressed="false">MID</button>
+    <button type="button" data-pos="FWD" aria-pressed="false">FWD</button>
+  </div>
+  <label>Search player <input id="search" type="search"></label>
+  <label>Team <select id="team"><option value="">All</option></select></label>
+  <label>Max price <input id="price" type="text" inputmode="decimal" placeholder="e.g. 5.5" autocomplete="off"></label>
+  <label>Gameweeks
+    <select id="horizon"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option selected>8</option><option>9</option><option>10</option><option>11</option><option>12</option></select>
+  </label>
+  <a id="edited" class="edited-link" href="minutes.html" hidden></a>
+</form>
+<main>
+  <div id="empty" class="empty"><p>Points appear here once the GitHub update has run.</p></div>
+  <div id="wrap" class="wrap" hidden tabindex="0" aria-label="Expected points">
+    <table id="table"><thead></thead><tbody></tbody></table>
+  </div>
+</main>
+<aside id="detail" hidden aria-live="polite">
+  <p id="detail-text"></p>
+  <button id="close" type="button" aria-label="Close">×</button>
+</aside>
+<footer>
+  <p><strong>Test page.</strong> The same table as xPoints, with each player's minutes from the position model (xMin Final: each club's expected XI and bench, 11 places × 90 minutes) instead of xMin. Every component but appearance moves in proportion to the minutes; appearance points follow the model's own link between minutes and appearances that week. Minutes you set on the Minutes page are not used here.</p>
+  <p id="warnings"></p>
+  <p>Opponents in capitals are home matches, lower case are away. Expected minutes for every gameweek, including injuries and bans, are on the <a href="minutes.html">Minutes</a> page; minutes you set there are used here, and those cells are outlined. Avg xMin is the average expected minutes per match over the gameweeks shown (3, 5, 8 or 12; blanks left out); it can only be changed on the Minutes page. Total decay adds the gameweeks with each later one counting 0.85 times the one before, as the Planner does. Tap or click a cell to see the minutes, Chance 90min (the same figures as the Chance 90min page) and the points from each component. Appearance points follow FPL rules: 1 point for 1+ minutes and another for 60+. Clean sheet and goals conceded need 60+ minutes, so they are scaled by the chance he plays 60+; every other component is scaled by minutes/90. These are statistical estimates, for reference only. Not affiliated with the Premier League.</p>
+</footer>
+<script src="backup.js"></script>
+<script src="minutes-core.js?v=20261203"></script>
+<script>window.XPOINTS_FINAL = true;</script>
+<script src="app.js?v=20261209"></script>
+<script src="xpacc.js?v=20261223"></script>
+<script src="explain-steps.js?v=20261223"></script>
+<script src="tips.js"></script>
+<script src="nav.js?v=20261202b"></script>
+</body>
+</html>

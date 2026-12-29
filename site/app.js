@@ -3,16 +3,61 @@ function foldName(x) { return String(x || '').replace(/ß/g, 'ss').replace(/[ø�
 (function () {
   'use strict';
   const $ = (id) => document.getElementById(id);
-  const state = { data: null, pos: '', sort: 'decay', dir: -1, overrides: XMin.load() };
+  // xPoints (xMin Final) page: the same table with each player's minutes from the position model (xmin_final.json)
+  // in place of xMin; the viewer's own minute edits are not used there.
+  const FINAL = !!window.XPOINTS_FINAL;
+  const state = { data: null, pos: '', sort: 'decay', dir: -1, overrides: FINAL ? {} : XMin.load() };
+  const FIN = {};   // gameweek -> player id -> xMin Final per match
+  const APP = {};   // gameweek -> [minutes, appearance points] curve of the model that week
+  const finMin = (p, g) => (FIN[g] ? (FIN[g][p.id] || 0) : null);
+  // appearance points the model gives for m minutes that week (5-minute bins of its own players, never lower for more)
+  function appAt(g, m) {
+    const c = APP[g];
+    if (!c) return Math.min(2, m / 45);
+    if (m <= c[0][0]) return c[0][1] * m / Math.max(1, c[0][0]);
+    for (let i = 1; i < c.length; i++) if (m <= c[i][0]) { const [x0, y0] = c[i - 1], [x1, y1] = c[i]; return y0 + (y1 - y0) * (m - x0) / (x1 - x0); }
+    return c[c.length - 1][1];
+  }
+  function buildFinal(data, fin) {
+    const per = fin.gws || { [fin.gw]: fin.players };
+    Object.entries(per).forEach(([g, pl]) => { FIN[g] = pl; });
+    data.gws.forEach((g) => {
+      const bins = {};
+      data.players.forEach((p) => { const d = p.byGw[g]; if (d && d.parts && d.opp.length === 1) (bins[Math.min(18, Math.floor(d.xmin / 5))] = bins[Math.min(18, Math.floor(d.xmin / 5))] || []).push(d.parts.app); });
+      let top = 0;
+      const c = [[0, 0]].concat(Object.keys(bins).map(Number).sort((a, b) => a - b).map((k) => { top = Math.max(top, bins[k].reduce((a, b) => a + b, 0) / bins[k].length); return [k * 5 + 2.5, top]; }), [[90, Math.max(top, 2)]]);
+      APP[g] = c;
+    });
+  }
+  // his points that week at xMin Final: every part but appearance in proportion to the minutes, appearance by the
+  // model's own curve (the clean sheet part already uses xMin Final, from the model run)
+  function finalView(p, g) {
+    const d = p.byGw[g];
+    if (!d) return null;
+    const F = finMin(p, g);
+    if (F === null) return d;
+    const n = d.opp.length, X = d.xmin / Math.max(1, n);
+    const parts = {};
+    Object.entries(d.parts).forEach(([k, v]) => {
+      if (k === 'app') return;
+      parts[k] = X >= 5 ? v * F / X : ((d.full || {})[k] || 0) * n * Math.min(1, F / 90);
+    });
+    parts.app = d.parts.app + n * (appAt(g, F) - appAt(g, X));
+    return { ...d, parts, xpts: Object.values(parts).reduce((a, b) => a + b, 0), xmin: F * n, mins: Array(n).fill(F), xg: d.xg * (X > 0 ? F / X : 0), xa: d.xa * (X > 0 ? F / X : 0) };
+  }
   const PARTS = { app: 'Appearance', goal: 'Goals', assist: 'Assists', bonus: 'Bonus', cs: 'Clean sheet', conceded: 'Goals conceded', saves: 'Saves', pensave: 'Penalty saves', penmiss: 'Penalty misses', own: 'Own goals', defcon: 'DefCon', cards: 'Cards' };
   const el = (tag, props, ...kids) => { const n = Object.assign(document.createElement(tag), props); n.append(...kids); return n; };
   const f1 = (x) => x.toFixed(1);
 
   // Points for a gameweek, rescaled to the minutes set on the Minutes page.
-  const view = (p, g) => XMin.view(state.overrides, p, g);
-  const minutesText = (p, g) => XMin.join(XMin.minutes(state.overrides, p, g).mins);
+  const view = (p, g) => (FINAL ? finalView(p, g) : XMin.view(state.overrides, p, g));
+  const minutesText = (p, g) => (FINAL && finMin(p, g) !== null ? XMin.join(Array(p.byGw[g].opp.length).fill(finMin(p, g))) : XMin.join(XMin.minutes(state.overrides, p, g).mins));
   // Average minutes per match over the gameweeks shown, blanks left out (read-only here; edited on the Minutes page).
   function avgMins(p, gws) {
+    if (FINAL) {
+      const ms = gws.filter((g) => p.byGw[g]).flatMap((g) => (finMin(p, g) === null ? XMin.minutes({}, p, g).mins : Array(p.byGw[g].opp.length).fill(finMin(p, g))));
+      return { avg: ms.length ? ms.reduce((a, b) => a + b, 0) / ms.length : null, edited: false };
+    }
     const all = gws.map((g) => XMin.minutes(state.overrides, p, g)).filter(Boolean);
     const mins = all.flatMap((m) => m.mins);
     return { avg: mins.length ? mins.reduce((a, b) => a + b, 0) / mins.length : null, edited: all.some((m) => m.source !== 'model') };
@@ -53,6 +98,7 @@ function foldName(x) { return String(x || '').replace(/ß/g, 'ss').replace(/[ø�
   }
   const findPlayer = (id) => state.data.players.find((p) => p.id === id);
   function updateEdited() {
+    if (FINAL) { $('edited').hidden = true; return; }
     const n = Object.keys(state.overrides).length;
     $('edited').hidden = n === 0;
     $('edited').textContent = `Your minutes for ${n} player${n === 1 ? '' : 's'}`;
@@ -105,7 +151,7 @@ function foldName(x) { return String(x || '').replace(/ß/g, 'ss').replace(/[ø�
     }[state.sort] || ((p) => (p.byGw[state.sort] ? view(p, state.sort).xpts : -99));
     const sorted = [...state.data.players].sort((a, b) => { const x = value(a), y = value(b); return (x < y ? -1 : x > y ? 1 : 0) * state.dir; });
     // The Minutes page lists players in this same order.
-    try { localStorage.setItem('xpoints-order', JSON.stringify({ updatedAt: state.data.updatedAt, ids: sorted.map((p) => p.id) })); } catch (e) { /* the Minutes page falls back to total xPts */ }
+    if (!FINAL) try { localStorage.setItem('xpoints-order', JSON.stringify({ updatedAt: state.data.updatedAt, ids: sorted.map((p) => p.id) })); } catch (e) { /* the Minutes page falls back to total xPts */ }
     return sorted
       .filter((p) => (!state.pos || p.position === state.pos) && (!team || p.team === team) && (!(max > 0) || p.price <= max)
         && (!q || foldName(p.name).includes(q) || foldName(p.fullName).includes(q)));
@@ -192,10 +238,10 @@ function foldName(x) { return String(x || '').replace(/ß/g, 'ss').replace(/[ø�
   });
   $('close').addEventListener('click', () => { $('detail').hidden = true; });
   // Minutes edited on the Minutes page in another tab.
-  window.addEventListener('storage', (e) => { if (e.key === null || e.key === 'xmin-overrides') { state.overrides = XMin.load(); updateEdited(); render(); } });
+  window.addEventListener('storage', (e) => { if (!FINAL && (e.key === null || e.key === 'xmin-overrides')) { state.overrides = XMin.load(); updateEdited(); render(); } });
 
-  window.siteFetch('data.json', { cache: 'no-cache' })
-    .then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); })
+  const getJson = (f) => window.siteFetch(f, { cache: 'no-cache' }).then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); });
+  (FINAL ? Promise.all([getJson('data.json'), getJson('xmin_final.json')]).then(([d, fin]) => { buildFinal(d, fin); return d; }) : getJson('data.json'))
     .then(show)
     .catch(() => {
       $('error').textContent = 'Could not load the points. Check the latest run in the GitHub Actions tab, then reload this page.';
