@@ -684,7 +684,10 @@ REAL_FEATS = ["l_xa", "creat_r", "l_team_att", "l_opp_def", "gap_opp_def", "was_
 REAL_FEATS = [f for f in REAL_FEATS if f not in os.environ.get("FPL_REAL_DROP", "").split(",")]  # experiments
 # Experiment (Dec 2026, user): real assists modelled step for step like goals: one baseline (xA x real assists against xA,
 # padded with 15) damped against his position's average, then his team's attack, the opponent's defence, home or away.
-AST_LIKE_GOALS = os.environ.get("FPL_AST_LIKE_GOALS", "0") != "0"
+# On since 30 Dec 2026 (user's choice): about level with the older inputs on 2025-26 (assist log loss 0.25201 -> 0.25205,
+# xPoints RMSE 1.88349 -> 1.88347), read the same way as goals. FPL_AST_LIKE_GOALS=0: xA, Real assists against xA (padded
+# with K_XGA 90s, weight learnt), team, opponent, opponent's goals against xG, home.
+AST_LIKE_GOALS = os.environ.get("FPL_AST_LIKE_GOALS", "1") != "0"
 if AST_LIKE_GOALS:
     REAL_FEATS = ["blend_a50", "l_team_att", "l_opp_def", "was_home"]
 FASSIST = os.environ.get("FPL_FASSIST", "0") != "0"  # fantasy assists that are not real assists, by kind (predict); 2025-26: a little worse (0.036 -> 0.035), off
@@ -3439,7 +3442,7 @@ class XPointsModel:
             gb = GLMS["goals"][1][0]
             GLM_POS_MEAN["g"] = {k_: float(v_) for k_, v_ in train.groupby("position")[gb].mean().items()}
             if self.rate_real is not None:
-                GLM_POS_MEAN["r"] = {k_: float(v_) for k_, v_ in rt.groupby("position")["l_xa"].mean().items()}
+                GLM_POS_MEAN["r"] = {k_: float(v_) for k_, v_ in rt.groupby("position")[REAL_FEATS[0]].mean().items()}
         except Exception as e:
             print(f"Position baselines not worked out ({e})")
         for k in ("goals", "assists"):
@@ -6588,7 +6591,8 @@ def player_steps(res: pd.DataFrame) -> dict:
                   "prior": v(r.get("p_xg")), "club": v(r.get("team_pad_xg"), 3), "clubRole": bool(r.get("club_direct", False)), "chainN": v(r.get("chain_n"), 3), "chainX": v(r.get("chain_xg"), 3), "shrunk": v(r.get("r_xg")), "start": v(r.get("g_int"), 4), "f": factors(r, "g", gfe),
                   "glm": v(r.get("g90_glm")), "ts": v(r.get("tscale")), "final": v(float(r.get("g90_glm", np.nan)) * float(r.get("tscale", 1.0)))},
             "r": None if r.get("real90") is None or not np.isfinite(float(r.get("real90", np.nan))) else {
-                "ownRa": v(float(r.get("L_ra", np.nan)) / n90) if n90 > 0 else None, "start": v(r.get("r_int"), 4), "f": factors(r, "r", REAL_FEATS + PDUM),
+                "ownRa": v(float(r.get("L_ra", np.nan)) / n90) if n90 > 0 else None, "start": v(r.get("r_int"), 4),
+                "fin": [v(r.get("F_ra"), 2), v(r.get("F_xa"), 2)] if AST_LIKE_GOALS else None, "f": factors(r, "r", REAL_FEATS + PDUM),
                 "glm": v(r.get("real_glm")), "final": v(r.get("real90")),
                 "fa": {k: v(r.get(k), 4) for k in ("fa_pass", "fa_pen", "fa_shot", "fa_rpass", "fa_rpen", "fa_rshot", "fa_xa", "fa_xalg", "fa_box", "fa_boxlg", "fa_unc", "fa_unclg", "fa_ctx")},
                 "faFinal": v(r.get("fa90"))},

@@ -8,6 +8,7 @@
     blend_g50: 'his baseline (step 3) with his finishing: goals (50%) and xG on target (25%) against his xG',
     form_xg: 'recent form: his xG in the latest matches against his usual',
     l_xa: 'his baseline (step 3)',
+    blend_a50: 'his baseline (step 3) with his Real assists (50%) against his xA',
     form_xa: 'recent form: his xA in the latest matches against his usual',
     creat: 'his Real assists against his xA',
     l_team_att: "his team's attack (xG per match against the league)",
@@ -33,8 +34,8 @@
     switch (c) {
       case 'l_xa': case 'l_xg':
         return `His baseline. ` + ratio(f(R), f(Ra), 'Baseline (step 3), per 90') + pw + `. With this weight a baseline twice as high gives ${f(Math.pow(2, w), 2)} times the prediction.`;
-      case 'blend_g50':
-        return `His baseline with finishing (step 4). ` + ratio(f(R), f(Ra), 'Per 90') + pw + `. With this weight a figure twice as high gives ${f(Math.pow(2, w), 2)} times the prediction.`;
+      case 'blend_g50': case 'blend_a50':
+        return `His baseline with ${c === 'blend_a50' ? 'Real assists' : 'finishing'} (step 4). ` + ratio(f(R), f(Ra), 'Per 90') + pw + `. With this weight a figure twice as high gives ${f(Math.pow(2, w), 2)} times the prediction.`;
       case 'form_xa': case 'form_xg':
         return `Recent form. ` + ratio(`${f(R, 2)}×`, `${f(Ra, 2)}×`, `${c === 'form_xa' ? 'xA' : 'xG'} per 90 in the latest matches against the usual`) + pw + '.';
       case 'creat_r':
@@ -81,7 +82,7 @@
         el('b', { textContent: `Against the average ${pos}, damped. ` }),
         el('ul', {},
           el('li', { textContent: `The average ${pos} (a ${pos} with a ${pos}'s average baseline, ${f(Math.exp(m))}) in the data the model learnt from (all matches of the past seasons): ${f(posStart)} ${what} over 90.` }),
-          el('li', { textContent: `His baseline ${bName === 'blend_g50' ? 'with finishing (step 4)' : '(step 3)'}: ${f(Math.exp(base.val))} against that ${f(Math.exp(m))}, ${f(rel, 3)} times as much. The model does not take that in full: it takes it to the power ${f(bw, 2)} (learnt from past seasons: players far above or below their position's average move part of the way back towards it in the next matches), so ${f(rel, 3)}^${f(bw, 2)} = ×${f(facP, 2)}. A baseline twice as high gives ${f(Math.pow(2, bw), 2)} times the prediction, not 2.` })),
+          el('li', { textContent: `His baseline ${bName === 'blend_g50' ? 'with finishing (step 4)' : bName === 'blend_a50' ? 'with Real assists (step 4)' : '(step 3)'}: ${f(Math.exp(base.val))} against that ${f(Math.exp(m))}, ${f(rel, 3)} times as much. The model does not take that in full: it takes it to the power ${f(bw, 2)} (learnt from past seasons: players far above or below their position's average move part of the way back towards it in the next matches), so ${f(rel, 3)}^${f(bw, 2)} = ×${f(facP, 2)}. A baseline twice as high gives ${f(Math.pow(2, bw), 2)} times the prediction, not 2.` })),
         el('p', {}, `${f(posStart)} × ${f(facP, 2)} = `, el('b', { textContent: f(sub) }), ` ${what} over 90 against an average match.`),
         el('p', { className: 'meta', textContent: `(How the model writes it: the average player of all positions ${f(x.start)} × his baseline against theirs, ${f(Math.exp(base.val - base.mu), 2)}^${f(bw, 2)} = ×${f(base.fac, 2)}, × a ${pos} correction ×${f(posFac, 2)}; the same ${f(sub)}.)` }));
     } else {
@@ -89,7 +90,7 @@
       el('b', { textContent: 'Against the average player, damped. ' }),
       `The model starts from the average player in the data it learnt from (all matches of the past seasons): ${f(x.start)} ${what} over 90.`,
       el('ul', {},
-        base ? el('li', { textContent: `His baseline ${bName === 'blend_g50' ? 'with finishing (step 4)' : '(step 3)'}: ${f(Math.exp(base.val))} against the average player's ${f(Math.exp(base.mu))}, ${f(Math.exp(base.val - base.mu), 3)} times as much. The model does not take that in full: it takes it to the power ${f(bw, 2)}, so ×${f(base.fac, 2)}. A baseline twice as high gives ${f(Math.pow(2, bw), 2)} times the prediction, not 2.` }) : null,
+        base ? el('li', { textContent: `His baseline ${bName === 'blend_g50' ? 'with finishing (step 4)' : bName === 'blend_a50' ? 'with Real assists (step 4)' : '(step 3)'}: ${f(Math.exp(base.val))} against the average player's ${f(Math.exp(base.mu))}, ${f(Math.exp(base.val - base.mu), 3)} times as much. The model does not take that in full: it takes it to the power ${f(bw, 2)}, so ×${f(base.fac, 2)}. A baseline twice as high gives ${f(Math.pow(2, bw), 2)} times the prediction, not 2.` }) : null,
         el('li', { textContent: `His FPL position (${pos}): a correction that puts each position back on its own average. For a ${pos}: ×${f(posFac, 2)}.` })),
       el('p', {}, `${f(x.start)} × ${base ? f(base.fac, 2) + ' × ' : ''}${f(posFac, 2)} = `, el('b', { textContent: f(sub) }), ` ${what} over 90 against an average match.`));
     }
@@ -134,10 +135,14 @@
       const pos = p.position;
       const part = (rate, his, lg, rel, label, what) => el('li', { textContent: `${label}: ${pos}s got ${f(rate, 4)} per 90 last season; × (${f(mix, 2)} + ${f(1 - mix, 2)} × ${what} ${f(his, 3)} ÷ the ${pos} average ${f(lg, 3)}) = ${f(rate * rel, 4)}. ${f(mix * 100, 0)}% of it is the same for every ${pos}, ${f((1 - mix) * 100, 0)}% follows ${what}.` });
       const faSum = fa.fa_pass * fa.fa_rpass + fa.fa_pen * fa.fa_rpen + fa.fa_shot * fa.fa_rshot;
+      // Real assists built like goals: his xA baseline x (Real assists against xA, each side padded with kf xA)^0.5
+      const rFin = r.fin && r.fin[0] != null && r.fin[1] != null ? r.fin : null;
+      const ra = rFin ? (rFin[0] + kf) / (rFin[1] + kf) : null, aFin = rFin ? a.shrunk * Math.pow(ra, 0.5) : null;
       out.push(el('h4', { textContent: 'Predicted FPL assists' }),
         el('p', { textContent: 'FPL assists = Real assists (Opta: the last pass before a goal) + Fantasy assists (the other assists FPL gives: a deflected pass or cross, an earned penalty, a shot saved, blocked or turned into an own goal and scored on the rebound).' }),
         el('h5', { textContent: 'Part 1: Real assists' }),
-        el('p', { className: 'meta', textContent: 'A. His baseline (steps 1–3); B. the model: against the average player of his position, damped (step 4), then this match (step 5).' }), el('ol', {},
+        el('p', { className: 'meta', textContent: rFin ? 'A. His baseline (steps 1–4); B. the model: against the average player of his position, damped (step 5), then this match (step 6). Over 90 minutes.' : 'A. His baseline (steps 1–3); B. the model: against the average player of his position, damped (step 4), then this match (step 5).' }),
+        rFin ? el('h5', { textContent: 'A. His baseline' }) : null, el('ol', {},
           el('li', { textContent: `His own xA per 90: ${f(a.ownXa)}, over ${f(a.n90, 1)} weighted 90s (his latest ${steps.hist || 76} matches; a match counts half as much ${steps.hl || 24} gameweeks later). His Real assists per 90 over the same matches: ${f(r.ownRa)} (FPL assists: ${f(a.ownA)}).` }),
           a.chainN != null ? el('li', { textContent: `Then ${p.team}'s latest ${steps.chainClub || 38} matches in his roles${m.role6 ? ` (${mixText(m.role6)})` : ''} (every ${p.team} player who started there), then ${steps.chainLeague || 38} matches at the league's average for those roles, each counted as ${steps.chainMin || 10} minutes, placed after his own matches and weighted the same way: together ${f(a.chainN, 2)} 90s with ${f(a.chainX, 3)} xA.` }) : el('li', { textContent: a.clubRole
             ? `${p.team}'s own xA per 90 in his roles${m.role6 ? ` (${mixText(m.role6)})` : ''}: the club's latest ${steps.clubRoleN || 76} gameweeks, padded with ${steps.clubRoleK || 10} 90s at the league's average for the role: ${f(a.prior)}.`
@@ -145,6 +150,8 @@
             ? `: ${f(a.prior / a.club)} × his club's factor ${f(a.club, 2)} (xA per 90 of every ${p.team} ${p.position}, against the league's) = ${f(a.prior)}.`
             : `: ${f(a.prior)}.`) }),
           a.chainN != null ? el('li', {}, `Baseline: (his xA ${f(a.ownXa * a.n90, 2)} + ${f(a.chainX, 3)}) ÷ (his 90s ${f(a.n90, 1)} + ${f(a.chainN, 2)}) = `, el('b', { textContent: f(a.shrunk) }), '.') : el('li', {}, `Baseline: his xA padded with ${ka} 90s at that average${ka > steps.ka ? ' (new to the league: padded up to ' + fill + ' 90s)' : ''}: (${f(a.ownXa)} × ${f(a.n90, 1)} + ${f(a.prior)} × ${ka}) ÷ (${f(a.n90, 1)} + ${ka}) = `, el('b', { textContent: f(a.shrunk) }), '.'),
+          rFin ? el('li', {}, `His Real assists against his xA, each side padded with ${kf} xA so a few lucky or unlucky passes move it little: (${f(rFin[0], 2)} + ${kf}) ÷ (${f(rFin[1], 2)} + ${kf}) = ${f(ra, 3)}. ${f(a.shrunk)} × ${f(ra, 3)}^0.5 = `, el('b', { textContent: f(aFin) }), '.') : null),
+        rFin ? el('h5', { textContent: 'B. The model' }) : null, el('ol', { start: rFin ? 5 : 4 },
           ...model(r, steps.rf, steps.rm || {}, 'Real assists', p.position, steps.rpm),
           (Math.abs((a.ts ?? 1) - 1) < 1e-6 ? null : el('li', {}, `His team's expected goals in this match against the sum of its players' figures: × ${f(a.ts, 2)} = `, el('b', { textContent: f(r.final) }), ' Real assists over 90.'))),
         el('h5', { textContent: 'Part 2: Fantasy assists' }), el('ol', {},
