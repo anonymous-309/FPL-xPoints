@@ -554,7 +554,9 @@ def ai_minute_on_return(history: list[float]) -> tuple[float, float, float]:
 
 # "Rotate" (user's rule, 30 Dec 2026): after ROTATE_STREAK starts in a row among the matches the formula counts, the
 # next match he is on the bench for (on as a sub or not) is a rest, not a drop: red, left out of the minutes formula.
-ROTATE_STREAK = int(os.environ.get("FPL_ROTATE", "10"))  # 0 = off
+# Off since 30 Dec 2026: worse on both tests (2026-27 GW7-17 owned 1%+ xPoints RMSE 2.9420 -> 2.9567, 2025-26 minutes
+# RMSE 24.77 -> 24.92): a first bench match after a long run of starts is often a real drop (new keeper, new manager).
+ROTATE_STREAK = int(os.environ.get("FPL_ROTATE", "0"))  # 10 = the rule; 0 = off
 
 
 def rotate_skip(df: pd.DataFrame) -> pd.DataFrame:
