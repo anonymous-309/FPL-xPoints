@@ -55,7 +55,9 @@ def main():
           [(f"{p} {a:.2f}-{b:.2f}", sel & (d.position == p) & (d.share >= a) & (d.share < b)) for p in ("MID", "FWD") for a, b in ((0, 0.5), (0.5, 0.65), (0.65, 1.01))])
     lv = [0, 0.15, 0.3, 0.45, 0.6, 0.8, 9]
     table("By predicted npG + A per 90", "inv", [(f"{a}-{b}", (d.inv >= a) & (d.inv < b)) for a, b in zip(lv, lv[1:])])
-    g = d.groupby("web_name").agg(n=("minutes", "size"), mins=("minutes", "sum"), ag=("ag", "sum"), pg=("pg", "sum"), aa=("aa", "sum"), pa=("pa", "sum"),
+    nc = next(c for c in ("web_name", "name", "player_name", "player", "pid") if c in d)
+    print("\n".join(out), flush=True)
+    g = d.groupby(nc).agg(n=("minutes", "size"), mins=("minutes", "sum"), ag=("ag", "sum"), pg=("pg", "sum"), aa=("aa", "sum"), pa=("pa", "sum"),
                                   rg=("rg", "mean"), ra=("ra", "mean"))
     g = g[g.mins >= 900]
     g["dG"], g["dA"] = g.ag - g.pg, g.aa - g.pa
