@@ -49,6 +49,39 @@ def ndcg(pred, act, k=15):
     return float(dcg / idcg) if idcg > 0 else None
 
 
+def providers_from_page(bench, html, season=2026):
+    """Every model's RMSE, MAE, NDCG@15, Top 15 and Free Hit points per gameweek, as FPL Bench's page carries them."""
+    import re
+    s = html.replace('\\"', '"')
+    names = dict(re.findall(r'"slug":"([^"]+)","name":"([^"]+)"', s))
+    recs = [json.loads(m) for m in re.findall(r'\{"provider_slug":"[^"]+","season":\d+,"gameweek":\d+,"name":"[^"]+","value":[^}]*\}', s)]
+    i = s.find('"leaderboard_squads":[')
+    squads = json.JSONDecoder().raw_decode(s[i + len('"leaderboard_squads":'):])[0] if i >= 0 else []
+    recs = [r for r in recs if r["season"] == season]
+    squads = [q for q in squads if q.get("season") == season]
+    if not recs:
+        print("FPL Bench: no numbers found on the page")
+        return
+    n = max(r["gameweek"] for r in recs)  # a gameweek still being played has a squad but no measures yet: left out
+    squads = [q for q in squads if q["gameweek"] <= n]
+    key = {"rmse": "rmse", "mae": "mae", "ndcg_15": "ndcg", "top_15_accuracy": "top"}
+    out = {}
+    for slug, name in names.items():
+        out[slug] = {"name": name, **{k: [None] * n for k in ("fh", "rmse", "mae", "ndcg", "top")}}
+    for r in recs:
+        if r["name"] in key and r["provider_slug"] in out and r["value"] is not None:
+            out[r["provider_slug"]][key[r["name"]]][r["gameweek"] - 1] = round(r["value"], 4)
+    for q in squads:
+        if q["provider_slug"] in out:
+            out[q["provider_slug"]]["fh"][q["gameweek"] - 1] = q["total_points"]
+    order = [p["name"] for p in bench["providers"]]
+    bench["providers"] = sorted(out.values(), key=lambda p: order.index(p["name"]) if p["name"] in order else len(order))
+    bench["fetched"] = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+    bench["exact"] = True
+    bench["gws"] = max(len(bench["ours"].get("rmse") or []), n)
+    print(f"FPL Bench: {len(out)} models, GW1-{n}")
+
+
 def main():
     gws = parse_gws(sys.argv[1])
     season = next(l.split('"')[1] for l in open("fpl_xpoints.py") if l.startswith("CURRENT_SEASON"))
@@ -119,12 +152,14 @@ def main():
     bench["gws"] = max(bench.get("gws") or 0, n)
     json.dump(bench, open("site/bench.json", "w"), separators=(",", ":"))
 
-    # FPL Bench's front page, kept for reading the other models' new gameweeks (one request per button press)
+    # FPL Bench's front page (one request per button press): it carries every model's numbers for every gameweek
     try:
         html = urllib.request.urlopen(urllib.request.Request("https://www.fplbench.com/", headers=UA), timeout=40).read()
         Path("archive/bench").mkdir(parents=True, exist_ok=True)
         Path("archive/bench/fplbench.html").write_bytes(html)
         print("FPL Bench page kept:", len(html), "bytes")
+        providers_from_page(bench, html.decode("utf-8", "replace"))
+        json.dump(bench, open("site/bench.json", "w"), separators=(",", ":"))
     except Exception as ex:
         print("FPL Bench not read:", ex)
 
