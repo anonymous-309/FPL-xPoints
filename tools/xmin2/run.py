@@ -30,10 +30,22 @@ def main():
 
 
 LOG = []
+WORK = HERE
 
 
 def _main():
-    src = Path(sys.argv[1])
+    # the model writes its files where it runs: run it in a copy, so the repo stays clean for the workflow's commits
+    import shutil
+    import tempfile
+    global WORK
+    WORK = Path(tempfile.mkdtemp(prefix="xmin2_")) / "tools" / "xmin2"
+    shutil.copytree(HERE, WORK)
+    for name in ("archive", "injury_log.json", "injury_subs.json", "tools"):
+        if name != "tools" and (ROOT / name).exists():
+            os.symlink(ROOT / name, WORK.parents[1] / name)
+    for f in (ROOT / "tools").glob("*.py"):  # pl_archive and friends, imported from ".."
+        os.symlink(f, WORK.parent / f.name)
+    src = Path(sys.argv[1]).resolve()
     n = int(sys.argv[2]) if len(sys.argv) > 2 else 12
     d = json.load(gzip.open(src, "rt") if src.suffix == ".gz" else open(src))
     gws = [int(g) for g in d["gws"]][:n]
@@ -50,15 +62,15 @@ def _main():
             if g != first and by and (p.get("minUsual") or 0) > 0 and (by.get("xmin") or 0) >= 0.95 * p["minUsual"] * max(1, len(by.get("opp") or [1])):
                 q["status"], q["news"] = "a", ""  # fit that week (a flag counts for the next gameweek only)
             players.append(q)
-        (HERE / "live_start.json").write_text(json.dumps({"gw": g, "upto": first, "players": players}))
-        r = subprocess.run([sys.executable, "basic_pos.py"], cwd=HERE, capture_output=True, text=True, timeout=900)
+        (WORK / "live_start.json").write_text(json.dumps({"gw": g, "upto": first, "players": players}))
+        r = subprocess.run([sys.executable, "basic_pos.py"], cwd=WORK, capture_output=True, text=True, timeout=900)
         if r.returncode != 0:
             LOG.append(f"GW{g}: the model stopped\n{r.stdout[-1500:]}\n{r.stderr[-3000:]}")
             print(LOG[-1])
             if g == first:
                 sys.exit(1)
             continue
-        fin = json.load(open(HERE / "fin_dump.json"))
+        fin = json.load(open(WORK / "fin_dump.json"))
         out[str(g)] = {q: round(sum(v.values()), 1) for q, v in fin.items() if sum(v.values()) >= 0.05}
         LOG.append(f"GW{g}: {len(out[str(g)])} players, {sum(out[str(g)].values()):.0f} minutes, {time.time() - t0:.0f}s")
         print(LOG[-1], flush=True)
