@@ -5804,6 +5804,45 @@ def live_frames(cache: Path, offline: bool, horizon: int) -> tuple[pd.DataFrame,
     return pd.DataFrame(hist), pd.DataFrame(fut), first
 
 
+ROLL_MIN = os.environ.get("FPL_ROLL_MIN", "1") != "0"  # later gameweeks built up one at a time (30 Dec 2026); 0 = the same usual minutes for every gameweek
+
+
+def rolling_minutes(target: pd.DataFrame, first: int) -> pd.DataFrame:
+    """Later gameweeks built up one at a time (user's rule, 30 Dec 2026): each gameweek's predicted minutes (his usual
+    minutes x his availability then) join his matches as if played, and the next gameweek's usual minutes are worked
+    out again with MINUTE_WEIGHTS (a 0 = out of the squad, not counted). For the Planner; the next gameweek is as
+    before. With weights falling by a ratio r per match back, adding a match x to a weighted average U of total weight
+    T gives (w0 x + r T U) / (w0 + r T) (the 12-match cut-off left aside)."""
+    if not ROLL_MIN or "w5_min" not in target:
+        return target
+    t = target.copy()
+    for c in ("w5_min", "ret_min"):
+        if c in t:
+            t[c] = t[c].astype(float)
+    w0 = float(MINUTE_WEIGHTS[0])
+    r = float(MINUTE_WEIGHTS[1] / MINUTE_WEIGHTS[0]) if len(MINUTE_WEIGHTS) > 1 else 0.0
+    T = float(MINUTE_WEIGHTS.sum())
+    base = pd.Series(usual_minutes(t)["min"], index=t.index)
+    av = t["avail"].fillna(1.0)
+    sel = t[t["GW"] >= first].sort_values(["pid", "kickoff_time", "GW"])
+    changed = 0
+    for pid, g in sel.groupby("pid", sort=False):
+        u = base.loc[g.index[0]]
+        if pd.isna(u):
+            continue
+        for k, i in enumerate(g.index):
+            if k:
+                t.at[i, "w5_min"] = u
+                if "ret_min" in t:
+                    t.at[i, "ret_min"] = u
+                changed += 1
+            x = float(np.clip(u * av.loc[i], 0, 90))
+            if x >= 0.5:
+                u = (w0 * x + r * T * u) / (w0 + r * T)
+    print(f"Rolling minutes: {changed} later-gameweek rows built up from the ones before")
+    return t
+
+
 def goalkeeper_cover(target: pd.DataFrame) -> pd.DataFrame:
     """Only one goalkeeper plays. When a team's first-choice goalkeeper is out or flagged and expected back (60+
     usual minutes when fit), the stand-in's share of a match is cut by the starter's: 0 once the starter is fully
@@ -6439,6 +6478,7 @@ def predict_frame(data_dir: Path, seasons: list[str], horizon: int, offline: boo
         print(f"European weeks not flagged ({e})")
     target = admin_pen_order(target, load_admin_pens() if not REPLAY_GW else {"teams": {}, "dismissed": [], "approved": []})
     target["pen_cond"] = penalty_shares(target, pattern_history(df[df["season"].isin([CURRENT_SEASON, seasons[-1] if seasons else CURRENT_SEASON])]), fixed_order=True)
+    target = rolling_minutes(target, first)
     pred = model.predict(target, target["avail"].where(target["GW"] >= first))
     if YELLOW_RISK and not REPLAY_GW:
         # one yellow from a ban: his chance of missing each later match through it, from his yellow-card chances
