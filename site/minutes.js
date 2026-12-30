@@ -119,7 +119,7 @@ function foldName(x) { return String(x || '').replace(/ß/g, 'ss').replace(/[ø�
     return [
       ['name', 'Player'],
       ...past.map((s) => [slotSortKey(s), s]),
-      ['usual', 'Usual EPL min', 'last 12, ×0.7'], ['adjust', 'Adjust min', 'all GWs'],
+      ['usual', 'Usual EPL min', 'last 12, 0.7 decay'],
       ...fut.map((s) => [slotSortKey(s), s]),
       ['note', 'Injury / ban'],
     ];
@@ -130,7 +130,6 @@ function foldName(x) { return String(x || '').replace(/ß/g, 'ss').replace(/[ø�
     if (key === 'order') return xpointsOrder();
     if (key === 'name') return (p) => p.name.toLowerCase();
     if (key === 'usual') return (p) => p.minUsual;
-    if (key === 'adjust') return (p) => { const o = state.overrides[p.id]; return o && o.all !== undefined ? o.all : -1; };
     if (key === 'note') return (p) => p.minNote || '';
     if (key[0] === 'p') { const g = key.slice(1); return (p) => { const m = pastMins(p, g); return m ? sum(m) : -1; }; }
     const g = key.slice(1);
@@ -152,7 +151,7 @@ function foldName(x) { return String(x || '').replace(/ß/g, 'ss').replace(/[ø�
     const head = el('tr', {}, ...columns().map(([key, label, sub]) => {
       const slot = typeof label === 'object' ? label : null;
       const kids = slot ? slotHead(slot) : [label, ...(sub ? [el('small', { textContent: sub })] : [])];
-      const th = el('th', { scope: 'col', className: slot ? slotClass(slot) : (key === 'usual' || key === 'adjust' ? 'keycol' : ''), title: slot ? slotDates(slot) : '' },
+      const th = el('th', { scope: 'col', className: slot ? slotClass(slot) : (key === 'usual' ? 'keycol' : ''), title: slot ? slotDates(slot) : '' },
         key ? el('button', { type: 'button', onclick: () => {
           if (state.sort === key) state.dir *= -1; else { state.sort = key; state.dir = key === 'name' || key === 'note' ? 1 : -1; }
           render();
@@ -175,7 +174,6 @@ function foldName(x) { return String(x || '').replace(/ß/g, 'ss').replace(/[ø�
     const name = el('td', { className: 'player', title: p.news || p.fullName }, el('b', { textContent: p.name }), meta);
     if (p.status && p.status !== 'a') meta.append(' ', el('span', { className: 'flag', textContent: 'Flagged' }));
     const o = state.overrides[p.id] || {};
-    const adjust = el('td', { className: 'xmin keycol' }, input(o.all, String(Math.round(p.minUsual)), `Minutes per match for ${p.name} in every gameweek`, { all: '1' }));
     const usual = p.adminMin !== null && p.adminMin !== undefined
       ? el('td', { className: 'usual keycol admin-set', textContent: Math.round(p.minUsual), title: `Set by admin (formula ${Math.round(p.minModel ?? p.minUsual)})\n${minSplit(p)}` })
       : el('td', { className: 'usual keycol', textContent: Math.round(p.minUsual), title: [
@@ -276,12 +274,12 @@ function foldName(x) { return String(x || '').replace(/ß/g, 'ss').replace(/[ø�
       const model = XMin.model(p, g);
       const own = o.gw && o.gw[g] !== undefined;
       const td = el('td', { className: `fut ${m.source !== 'model' ? 'edited' : ''} ${sum(m.mins) === 0 ? 'zero' : ''}` },
-        input(own ? o.gw[g] : undefined, XMin.join(m.source === 'all' ? m.mins : model.mins), `Minutes per match for ${p.name} in gameweek ${g}`, { gw: String(g) }),
+        input(own ? o.gw[g] : undefined, XMin.join(m.source === 'roll' ? m.mins : model.mins), `Minutes per match for ${p.name} in gameweek ${g}`, { gw: String(g) }),
         el('small', { textContent: p.byGw[g].opp.join(', ') }));
       return td;
     }
     const note = el('td', { className: 'note', textContent: p.minNote || '', title: p.news || '' });
-    const tr = el('tr', {}, name, ...past, usual, adjust, ...future, note);
+    const tr = el('tr', {}, name, ...past, usual, ...future, note);
     tr.dataset.pid = p.id;
     return tr;
   }
@@ -421,15 +419,9 @@ function foldName(x) { return String(x || '').replace(/ß/g, 'ss').replace(/[ø�
     const v = XMin.parse(e.target.value);
     if (v === undefined) { e.target.value = ''; return; }
     const o = state.overrides[p.id] || (state.overrides[p.id] = {});
-    if (e.target.dataset.all) {
-      // Adjust min applies to every gameweek, so it replaces single-gameweek edits.
-      delete o.gw;
-      if (v === null) delete o.all; else o.all = v;
-    } else {
-      const g = e.target.dataset.gw;
-      o.gw = o.gw || {};
-      if (v === null) delete o.gw[g]; else o.gw[g] = v;
-    }
+    const g = e.target.dataset.gw;
+    o.gw = o.gw || {};
+    if (v === null) delete o.gw[g]; else o.gw[g] = v;
     save(p);
   });
   $('table').tBodies[0].addEventListener('keydown', (e) => {

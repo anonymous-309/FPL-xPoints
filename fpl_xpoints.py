@@ -6872,6 +6872,7 @@ def export_site(data_dir: Path, seasons: list[str], horizon: int, out_dir: Path,
         for k in ("xpts", "xmin", "xg", "xa"):
             g[k] = round(g[k] + float(r[k]), 3)
         g["mins"].append(round(float(r["xmin"]), 1))
+        g.setdefault("us", []).append(round(float(r["min_usual"]), 1))  # his usual minutes for this match (built up), for the site's own rolling
         # per match: fixture, his share of team penalties while on the pitch, team penalties per match
         g.setdefault("fx", []).append(int(r["fixture"]))
         g.setdefault("pc", []).append(round(float(r["pen_cond_used"]), 4))

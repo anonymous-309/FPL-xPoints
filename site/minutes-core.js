@@ -30,7 +30,8 @@ window.XMin = (function () {
   function tidy(overrides, id) {
     const o = overrides[id];
     if (o && o.gw && !Object.keys(o.gw).length) delete o.gw;
-    if (o && o.all === undefined && !o.gw) delete overrides[id];
+    if (o) delete o.all;  // the old "every gameweek" edit (Adjust min) is gone
+    if (o && !o.gw) delete overrides[id];
   }
 
   // Model minutes per match in gameweek g, and the share of his usual minutes the injury and ban logic leaves him.
@@ -42,14 +43,41 @@ window.XMin = (function () {
     return { mins, share };
   }
 
-  // Minutes per match for gameweek g: an edit of that gameweek, else Adjust min times the share
-  // (so injuries and bans still count), else the model.
+  // Later gameweeks are built up one at a time, as the model does: each gameweek's minutes join his matches as if
+  // played, and his usual minutes are worked out again (weights 0.7 decay over 12: adding a match x to a
+  // weighted average U of total weight T gives (x + 0.7 T U) / (1 + 0.7 T)). An edit of one gameweek so moves the
+  // ones after it; the share of his usual minutes the injury and flag logic leaves him stays the model's.
+  const ROLL_R = 0.7, ROLL_T = (1 - Math.pow(0.7, 12)) / (1 - 0.7);
+  function rolled(o, p) {
+    const out = {};
+    let U = null, dirty = false;
+    Object.keys(p.byGw).map(Number).sort((a, b) => a - b).forEach((g) => {
+      const d = p.byGw[g], m = model(p, g), us = d.us && d.us.length === m.mins.length ? d.us : null;
+      const edit = o.gw && o.gw[g] !== undefined ? o.gw[g] : undefined;
+      const mins = m.mins.map((x, j) => {
+        if (!dirty || U === null) U = us ? us[j] : p.minUsual;
+        let v = x;
+        if (edit !== undefined) v = edit;
+        else if (dirty && us && us[j] > 0) v = Math.round(Math.min(90, U * x / us[j]));
+        if (v >= 0.5) U = (v + ROLL_R * ROLL_T * U) / (1 + ROLL_R * ROLL_T);
+        return v;
+      });
+      if (edit !== undefined) dirty = true;
+      out[g] = { mins, moved: dirty && edit === undefined };
+    });
+    return out;
+  }
+
+  // Minutes per match for gameweek g: an edit of that gameweek, else the model's, built up again after an earlier edit.
   function minutes(overrides, p, g) {
     if (!p.byGw[g]) return null;
     const m = model(p, g);
     const o = overrides[p.id];
     if (o && o.gw && o.gw[g] !== undefined) return { mins: m.mins.map(() => o.gw[g]), source: 'gw' };
-    if (o && o.all !== undefined) return { mins: m.share.map((s) => Math.round(o.all * s)), source: 'all' };
+    if (o && o.gw && Object.keys(o.gw).some((k) => Number(k) < Number(g))) {
+      const r = rolled(o, p)[g];
+      if (r && r.moved && r.mins.some((x, j) => Math.abs(x - m.mins[j]) >= 0.5)) return { mins: r.mins, source: 'roll' };
+    }
     return { mins: m.mins, source: 'model' };
   }
 
@@ -75,7 +103,7 @@ window.XMin = (function () {
   function pitch(overrides, t, g, fx) {
     const m = matchMins(overrides, t, g, fx);
     if (m === null) return null;
-    if (minutes(overrides, t, g).source !== 'model') {
+    if (minutes(overrides, t, g).source === 'gw') {
       // minutes set by the viewer are what happens: 60+ = he starts and plays them, 1-59 = he comes on for them
       const st = m >= 60 ? 1 : 0;
       return { id: t.id, start: st, ms: st ? m : 0, mb: st ? 0 : m, there: m > 0 ? 1 : 0, edited: true };
@@ -179,7 +207,7 @@ window.XMin = (function () {
   // match[j]); null when he uses the model's minutes.
   function applied(overrides, p, g) {
     const m = p.byGw[g] ? minutes(overrides, p, g) : null;
-    if (!m || m.source === 'model') return null;
+    if (!m || m.source === 'model' || m.source === 'roll') return null;
     const match = m.mins.map((x) => ({ pApp1: x > 0 ? 1 : 0, pApp60: x >= 60 ? 1 : 0, pFull: x >= 90 ? 1 : 0 }));
     const any = (k) => 1 - match.reduce((a, o) => a * (1 - o[k]), 1);
     return { pApp1: any('pApp1'), pApp60: any('pApp60'), pFull: any('pFull'), match };
@@ -208,6 +236,13 @@ window.XMin = (function () {
     const m = minutes(overrides, p, g);
     const shifts = p.penOrder != null && d.fx ? d.fx.map((_, j) => penShift(overrides, p, g, j)) : [];
     const moved = shifts.some((s) => Math.abs(s.goal) > 0.005 || Math.abs(s.penmiss) > 0.005);
+    if (m.source === 'roll') {
+      // built up again after an earlier edit: the model's figures scaled to the new minutes
+      const k = m.mins.reduce((a, b) => a + b, 0) / Math.max(1e-9, d.mins.reduce((a, b) => a + b, 0));
+      const parts = {};
+      Object.keys(d.parts).forEach((x) => { parts[x] = d.parts[x] * k; });
+      return { ...d, parts, xpts: Object.values(parts).reduce((a, b) => a + b, 0), xmin: d.xmin * k, mins: m.mins, xg: d.xg * k, xa: d.xa * k, edited: 'roll' };
+    }
     if (m.source === 'model' && !moved) return d;
     if (m.source === 'model') {
       // only the penalty share changed: add it per match at his model minutes
