@@ -5488,6 +5488,21 @@ def rule_text(days_out: float | None) -> str:
     return ", ".join(parts) + ", then full"
 
 
+# Doubtful flags: the share of his usual minutes he really plays, learnt on the owned 1%+ group (2026-27, GW2-16 replays:
+# 75% -> 0.59 of usual, 50% -> 0.26; 25% from both seasons -> 0.08) instead of FPL's chance taken at face value.
+# 30 Dec 2026. FPL_FLAG_FACTORS=0 goes back to the chance itself.
+FLAG_FACTORS = {75: 0.59, 50: 0.26, 25: 0.08}
+FLAG_FACTORS_ON = os.environ.get("FPL_FLAG_FACTORS", "1") != "0"
+
+
+def flag_factor(chance: float) -> float:
+    """Share of his usual minutes for a doubtful flag with this chance."""
+    c = int(round(chance))
+    if FLAG_FACTORS_ON and c in FLAG_FACTORS:
+        return FLAG_FACTORS[c]
+    return c / 100
+
+
 def minute_plan(status: str | None, news: str, news_added: str | None, chance: float | None,
                 fixtures: list[tuple[int, pd.Timestamp]], first: int, red_last: bool, news_gw: int | None = None) -> tuple[list[float], bool, str, int | None]:
     """How much of his usual minutes a player is expected to play in each upcoming fixture (gameweek, kickoff in UK time).
@@ -5500,7 +5515,7 @@ def minute_plan(status: str | None, news: str, news_added: str | None, chance: f
       of the news, at least the next gameweek.
     - Not available for another reason (left the club, on loan) with no return date: 0 in every gameweek.
     - Suspended with no date, or a red card in his last match before FPL has flagged it: out for one match.
-    - Doubtful (25/50/75%): xMin times FPL's chance in the next gameweek, full after that.
+    - Doubtful (25/50/75%): xMin times the factor learnt for that flag (FLAG_FACTORS) in the next gameweek, full after that.
     - Back from an injury (with or without a date): the return rule by days out (RETURN_RULES): 80%, 55% or 40% in
       the first match back, then 90% / 70% and 85% for up to 28 days, by how long he was out.
     """
@@ -5550,7 +5565,7 @@ def minute_plan(status: str | None, news: str, news_added: str | None, chance: f
         why = "Suspended, no date given" if status == "s" else "Red card in his last match"
         return out, True, f"{why}: out 1 match, back GW{back(1)}" if n > 1 else f"{why}: out 1 match", back(1)
     if status == "d":
-        c = 1.0 if chance is None else chance / 100
+        c = 1.0 if chance is None else flag_factor(chance)
         out = [c if gw == first else 1.0 for gw, _ in fixtures]  # FPL's chance is for the next gameweek
         return out, False, f"Doubtful {round(c * 100)}% for GW{first}", None
     return [1.0] * n, False, "", None
