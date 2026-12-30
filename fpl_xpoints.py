@@ -5466,8 +5466,15 @@ RECOVERY_DAYS = 14  # the recovery is over 14 days after his first match back: l
 LONG_TERM_DAYS = 28  # from this long out, the slow ramp
 
 
+# 30 Dec 2026 (user's rule): the return rule is off; a player back from injury gets his usual minutes straight away.
+# FPL_RETURN_RAMP=1 brings RETURN_RULES back.
+RETURN_RAMP = os.environ.get("FPL_RETURN_RAMP", "0") != "0"
+
+
 def return_rule(days_out: float | None) -> tuple[float, float, float]:
     """(first match, to day 14, to day 28) shares of usual minutes after an injury absence of days_out days."""
+    if not RETURN_RAMP:
+        return 1.0, 1.0, 1.0
     d = 0 if days_out is None else days_out
     for upto, first, d14, d28 in RETURN_RULES:
         if upto is None or d < upto:
