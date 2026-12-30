@@ -682,6 +682,11 @@ REAL_SPLIT = os.environ.get("FPL_REAL_SPLIT", "1") != "0"  # fantasy assists = r
 # the team's attack stays (without both team inputs: better on 2025-26, worse on 2024-25).
 REAL_FEATS = ["l_xa", "creat_r", "l_team_att", "l_opp_def", "gap_opp_def", "was_home"]  # + PDUM below
 REAL_FEATS = [f for f in REAL_FEATS if f not in os.environ.get("FPL_REAL_DROP", "").split(",")]  # experiments
+# Experiment (Dec 2026, user): real assists modelled step for step like goals: one baseline (xA x real assists against xA,
+# padded with 15) damped against his position's average, then his team's attack, the opponent's defence, home or away.
+AST_LIKE_GOALS = os.environ.get("FPL_AST_LIKE_GOALS", "0") != "0"
+if AST_LIKE_GOALS:
+    REAL_FEATS = ["blend_a50", "l_team_att", "l_opp_def", "was_home"]
 FASSIST = os.environ.get("FPL_FASSIST", "0") != "0"  # fantasy assists that are not real assists, by kind (predict); 2025-26: a little worse (0.036 -> 0.035), off
 FA_MIX = float(os.environ.get("FPL_FA_MIX", "0.25"))  # FAssist: share handed out by minutes alone, the rest by his figure; 0.25 better than 0.5 and 0.75 on 2024-25 and 2025-26 (Dec 2026)
 FA_SHOT_BY = os.environ.get("FPL_FA_SHOT_BY", "xg")  # what the shot kind of FAssist follows: "xg" (2025-26: a little better) or "unconv"  # the part handed out by minutes alone
@@ -2729,7 +2734,7 @@ def build_features(df: pd.DataFrame, fm_oop: dict | None = None) -> pd.DataFrame
                  / g["n"].transform(lambda s: s.shift(1).rolling(4, min_periods=1).sum()).replace(0, np.nan))
     p["ppg_all"] = g["pts"].transform(lambda s: s.shift(1).expanding().sum()) / g["n"].transform(lambda s: s.shift(1).expanding().sum()).replace(0, np.nan)
     p["n_hist"] = g["n"].transform(lambda s: s.shift(1).fillna(0).cumsum())
-    for c in ["g", "xg", "xgot", "xgk"]:
+    for c in ["g", "xg", "xgot", "xgk", "ra", "xa"]:
         p[f"F_{c}"] = decayed_pre(keys, p[c].to_numpy(float), HL_FINISH)
     p["w5_min"], p["w5_p1"], p["w5_p60"], p["ret_min"], p["ret_p1"], p["ret_p60"], p["recent_mins"], p["w5_m60"], p["ret_m60"], p["w5_m1"], p["w5_pf"], p["w5_m6089"] = ai_minutes(keys, p["mins_k"].to_numpy(float), p["n"].to_numpy(float), p["rc"].to_numpy(float), p["ban"].to_numpy(float))
     p["w5_st"], p["w5_ms"], p["w5_mb"], p["ret_st"], p["ret_ms"], p["ret_mb"], p["w5_last"], p["ret_last"] = ai_starts(keys, p["mins_k"].to_numpy(float), p["st_k"].to_numpy(float), p["n"].to_numpy(float), p["rc"].to_numpy(float), p["ban"].to_numpy(float))
@@ -2982,7 +2987,11 @@ def build_features(df: pd.DataFrame, fm_oop: dict | None = None) -> pd.DataFrame
             fg = np.log((df["F_g"] + k) / (df["F_xg"] + k))
             fo = np.log((df["F_xgot"] + k) / (df["F_xgk"] + k))
             df[f"blend_{mode}"] = df["l_xg"] + w_goals * fg + w_xgot * fo
-    # his baseline's weight by position (experiments): the baseline again for forwards and for defenders only
+    # Real assists built like goals (AST_LIKE_GOALS): his xA baseline x his real assists against xA, each side padded
+    # with 15 xA, to the power 0.5 (goals: goals against xG to 0.5; there is no "xA on target" for the xGOT part)
+    if "F_ra" in df:
+        df["blend_a50"] = df["l_xa"] + 0.5 * np.log((df["F_ra"] + K_FINISH_XG) / (df["F_xa"] + K_FINISH_XG))
+        # his baseline's weight by position (experiments): the baseline again for forwards and for defenders only
     _pc = "role" if "role" in df else "position"
     if _pc in df:
         for pos_ in ("FWD", "DEF"):

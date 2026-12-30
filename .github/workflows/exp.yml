@@ -1,0 +1,37 @@
+name: Experiment (results kept in archive/exp)
+
+# One-off model experiments: runs the script below and commits its result file (archive/exp/).
+on:
+  push:
+    branches: [main]
+    paths: [".github/workflows/exp.yml", "tools/exp_ast.py"]
+
+permissions:
+  contents: write
+
+jobs:
+  exp:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - uses: actions/cache@v4
+        with:
+          path: fpl_data/20*
+          key: fpl-history-v1
+      - run: python fpl_xpoints.py download
+      - run: PYTHONWARNINGS=ignore python tools/exp_ast.py 2>&1 | tee exp_log.txt; tail -40 exp_log.txt > archive/exp/ast_like_goals_log.txt || true
+      - name: Keep the result
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898699+github-actions[bot]@users.noreply.github.com"
+          for k in 1 2 3; do
+            git add archive/exp
+            git commit -m "Experiment: real assists like goals" || exit 0
+            git pull --rebase origin main && git push origin HEAD:main && exit 0
+          done
