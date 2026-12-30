@@ -5459,16 +5459,18 @@ NPXG_PEN = PEN_XG  # Opta's xG of a penalty (0.79), for non-penalty xG
 # From 484 returns of regular starters in 2024-25 and 2025-26 (real minutes against his usual before the injury,
 # against the 88-90% a fit regular plays): counted in days, not matches, so an international break in between
 # counts as recovery time and a busy Christmas puts more matches inside it.
-RETURN_RULES = [(14, 0.80, 1.0, 1.0),    # out under 2 weeks: 80% in the first match back, then full
-                (28, 0.55, 0.90, 1.0),   # 2-4 weeks: 55%, 90% for 14 days, then full
-                (None, 0.40, 0.70, 1.0)]  # 4 weeks or more: 40%, 70% for 14 days, then full (the 85% to day 28 dropped, Dec 2026)
+RETURN_RULES = [(14, 0.77, 1.0, 1.0),    # out under 2 weeks: 77% in the first match back, then full
+                (28, 0.59, 1.0, 1.0),    # 2-4 weeks: 59%, then full
+                (None, 0.43, 1.0, 1.0)]  # 4 weeks or more: 43%, then full
+# 30 Dec 2026, re-measured on 2025-26 and 2026-27 (regular starters, usual 60+, first match back in the matchday
+# squad against his usual before the injury, red-cell rules of 30 Dec): 0.77 (158), 0.59 (97), 0.43 (125).
+# Only the first match back: the later 90% / 70% stages are dropped (user's rule).
 RECOVERY_DAYS = 14  # the recovery is over 14 days after his first match back: later matches count in xMin as usual
 LONG_TERM_DAYS = 28  # from this long out, the slow ramp
 
 
-# 30 Dec 2026 (user's rule): the return rule is off; a player back from injury gets his usual minutes straight away.
-# FPL_RETURN_RAMP=1 brings RETURN_RULES back.
-RETURN_RAMP = os.environ.get("FPL_RETURN_RAMP", "0") != "0"
+# The return rule (RETURN_RULES): on; FPL_RETURN_RAMP=0 gives a player back from injury his usual minutes at once.
+RETURN_RAMP = os.environ.get("FPL_RETURN_RAMP", "1") != "0"
 
 
 def return_rule(days_out: float | None) -> tuple[float, float, float]:
