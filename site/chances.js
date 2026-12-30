@@ -18,7 +18,7 @@ function foldName(x) { return String(x || '').replace(/ß/g, 'ss').replace(/[ø�
    "pApp1": [
     "Appearance 1+",
     "Chance he plays at least 1 minute",
-    "Share of matches he played, weighted 6-5-4-3-2-1, times the FPL flag",
+    "Share of matches he played, weighted 0.7 per match back over the last 12, times the FPL flag",
     "+1 point × this chance"
    ],
    "pApp60": [
@@ -30,13 +30,13 @@ function foldName(x) { return String(x || '').replace(/ß/g, 'ss').replace(/[ø�
    "pFull": [
     "Play full",
     "Chance he plays the full 90 minutes",
-    "The share of his last 6 matches (weighted 6-5-4-3-2-1, newest first) he played in full, times the FPL flag",
+    "The share of his last 6 matches (weighted 0.7 per match back over the last 12, newest first) he played in full, times the FPL flag",
     "+2 appearance points, clean sheet; goals, assists and bonus get the added time of both halves"
    ],
    "p6089": [
     "Play 60-89",
     "Chance he plays 60 minutes or more but is taken off before the end",
-    "The share of his last 6 matches (weighted 6-5-4-3-2-1) with 60 to 89 minutes, times the FPL flag",
+    "The share of his last 12 matches (weighted 0.7 per match back) with 60 to 89 minutes, times the FPL flag",
     "+2 appearance points, clean sheet; goals, assists and bonus for his usual minutes in those matches plus first-half added time"
    ],
    "pScore": [
@@ -156,13 +156,13 @@ function foldName(x) { return String(x || '').replace(/ß/g, 'ss').replace(/[ø�
    "pStart": [
     "Start",
     "Chance he starts the match",
-    "The share of his last 6 matches he started, weighted 6-5-4-3-2-1 (newest first, the same matches as his usual minutes), times the share of his usual minutes he is expected to play now (FPL flags, your edits on the Minutes page)",
+    "The share of his last 12 matches he started, weighted 0.7 per match back (newest first, the same matches as his usual minutes), times the share of his usual minutes he is expected to play now (FPL flags, your edits on the Minutes page)",
     "Not used directly; it places the penalty takers on the pitch (Predicted pen goals)"
    ],
    "pUnder60": [
     "Play under 60",
     "Chance he plays 1 to 59 minutes",
-    "The share of his last 6 matches (weighted 6-5-4-3-2-1) with 1 to 59 minutes, times the FPL flag",
+    "The share of his last 12 matches (weighted 0.7 per match back) with 1 to 59 minutes, times the FPL flag",
     "1 appearance point; no clean sheet; DefCon in his short-match minutes"
    ],
    "pNotPlay": [

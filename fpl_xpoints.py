@@ -227,7 +227,7 @@ GOAL_MODES = {"learned": (None, None, None, None), "equal": (1 / 3, 1 / 3, 1 / 3
               "g50_xg50": (0.5, 0.5, 0.0, 15.0)}
 CS_MODES = {"learned": None, "goals": (1.0, False), "mix90": (0.9, False), "mix70": (0.7, False), "mix60": (0.6, False), "mix50": (0.5, False), "mix40": (0.4, False), "mix30": (0.3, False), "venue70": (0.7, True)}
 PAST_GWS = 38  # played gameweeks shown on the Minutes page (the whole season so far)
-MINUTE_WEIGHTS = np.array([float(x) for x in os.environ.get("FPL_MINUTE_WEIGHTS", "6,5,4,3,2,1").split(",")])  # newest to oldest of the last 6 matches (14 Dec 2026: 6-5-4-3-2-1 beat 4-3-2-1 and 5-4-3-2-1 on xPoints RMSE in 2024-25 and 2025-26; 7 and 8 matches mixed)
+MINUTE_WEIGHTS = np.array([float(x) for x in os.environ.get("FPL_MINUTE_WEIGHTS", ",".join(f"{0.7 ** i:.6f}" for i in range(12))).split(",")])  # newest to oldest: 0.7 to the power 0..11 over the last 12 counted matches (30 Dec 2026: beat 6-5-4-3-2-1 on 2025-26 minutes, 24.53 vs 24.88, and on 2026-27 GW7-17 owned 1%+ xPoints, 2.9435 vs 2.9445; earlier, 14 Dec: 6-5-4-3-2-1 beat 4-3-2-1 and 5-4-3-2-1)
 # The Minutes accuracy figures leave out the first and last 5 gameweeks of the season (form not yet known; end-of-season rotation)
 ACC_GWS = tuple(int(x) for x in os.environ.get("FPL_ACC_GWS", "6-33").split("-"))
 BURN_IN_GWS = 6
@@ -493,7 +493,7 @@ def decayed_pre(keys: np.ndarray, x: np.ndarray, half_life: float, cap: int | No
 def ai_minute_detail(history: list[float]) -> tuple[float, float, float]:
     """Expected minutes and the chance of 1+ and 60+ minutes, from per-match minutes, oldest first (0 = did not play).
 
-    The last 6 matches weighted 6, 5, 4, 3, 2, 1 from newest to oldest (MINUTE_WEIGHTS); fewer matches use the first weights.
+    The last 12 counted matches weighted 0.7^0 .. 0.7^11 from newest to oldest (MINUTE_WEIGHTS); fewer matches use the first weights.
     The chances are the weighted share of the same matches with 1+ and 60+ minutes.
     """
     if not history:
@@ -2542,7 +2542,7 @@ def mark_injuries(df: pd.DataFrame, log: list[dict], admin: dict | None = None, 
             if i not in cand:
                 continue
             prev = g.loc[:i].iloc[:-1]
-            prev = prev.loc[~skipped(df.loc[prev.index]), "minutes"].tail(5).to_numpy(float)[::-1]
+            prev = prev.loc[~skipped(df.loc[prev.index]), "minutes"].tail(len(MINUTE_WEIGHTS)).to_numpy(float)[::-1]
             if not len(prev):
                 continue
             w = MINUTE_WEIGHTS[:len(prev)]
