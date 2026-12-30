@@ -243,8 +243,8 @@ function foldName(x) { return String(x || '').replace(/ß/g, 'ss').replace(/[ø�
         x: 'Not used by the Usual minutes',
         r: 'Reduced minutes after injury: under his usual minutes from before it, left out of the formula',
         d: 'Flagged doubtful: the match he got hurt in, or missed since, left out of the formula',
-    e: 'Beach: last season\'s run-in (GW34-38), these minutes would pull his xMin down, left out of the formula',
         e: 'Beach: last season\'s run-in (GW34-38), these minutes would pull his xMin down, left out of the formula',
+        o: 'Rotate: on the bench after 10+ starts in a row (a rest, not a drop), left out of the formula',
       };
       const nums = el('span', {});
       m.forEach((x, i) => {
@@ -295,6 +295,8 @@ function foldName(x) { return String(x || '').replace(/ß/g, 'ss').replace(/[ø�
     x: 'Not used by the Usual minutes',
     r: 'Reduced minutes after injury: under his usual minutes from before it, left out of the formula',
     d: 'Flagged doubtful: the match he got hurt in, or missed since, left out of the formula',
+    e: 'Beach: last season\'s run-in (GW34-38), these minutes would pull his xMin down, left out of the formula',
+    o: 'Rotate: on the bench after 10+ starts in a row (a rest, not a drop), left out of the formula',
   };
   const CUP_NAME = { UCL: 'Champions League', UEL: 'Europa League', UECL: 'Conference League', EFL: 'EFL Cup', FAC: 'FA Cup', INT: 'International' };
   // Cup and European matches, for reference only: the formula and xMin use league matches.

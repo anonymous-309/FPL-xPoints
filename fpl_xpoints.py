@@ -552,6 +552,36 @@ def ai_minute_on_return(history: list[float]) -> tuple[float, float, float]:
     return ai_minute_detail(history[:end]) if end else (np.nan, np.nan, np.nan)
 
 
+# "Rotate" (user's rule, 30 Dec 2026): after ROTATE_STREAK starts in a row among the matches the formula counts, the
+# next match he is on the bench for (on as a sub or not) is a rest, not a drop: red, left out of the minutes formula.
+ROTATE_STREAK = int(os.environ.get("FPL_ROTATE", "10"))  # 0 = off
+
+
+def rotate_skip(df: pd.DataFrame) -> pd.DataFrame:
+    df["rotate_skip"] = False
+    if not ROTATE_STREAK:
+        return df
+    sk = skipped(df)
+    past = ~df["future"].fillna(False).astype(bool) & df["minutes"].notna()
+    o = df[past].sort_values(["pid", "season", "kickoff_time", "fixture"])
+    st = o["starts"].fillna((o["minutes"] >= 60).astype(float)) if "starts" in o else (o["minutes"] >= 60).astype(float)
+    flag = []
+    for pid, g in o.groupby("pid", sort=False):
+        run = 0
+        for i, s_ in zip(g.index, st[g.index]):
+            if sk[i]:
+                continue  # out of the squad, an absence or another red match: neither a start nor a bench match
+            if s_ >= 1:
+                run += 1
+            else:
+                if run >= ROTATE_STREAK:
+                    flag.append(i)
+                run = 0
+    df.loc[flag, "rotate_skip"] = True
+    print(f"Rotate (a bench match after {ROTATE_STREAK}+ starts in a row): {len(flag)} matches left out of the minutes formula")
+    return df
+
+
 def ai_minutes(keys: np.ndarray, mins: np.ndarray, matches: np.ndarray, reds: np.ndarray, banned: np.ndarray | None = None) -> tuple[np.ndarray, ...]:
     """AI Minute and the chance of 1+ and 60+ minutes before each row of each key, the same three figures for a
     player returning from an absence (ai_minute_on_return), and the latest minutes as text.
@@ -966,7 +996,7 @@ def skipped(df: pd.DataFrame) -> pd.Series:
     """Matches left out of the minutes formula: yellow-card bans and injury absences (this season's from the injury
     log, past seasons' from archive/injuries)."""
     out = pd.Series(False, index=df.index)
-    for col in (("inj_skip", "hist_skip", "beach_skip") if RED_SIMPLE else ("yellow_ban", "inj_skip", "hist_skip", "beach_skip")):
+    for col in (("inj_skip", "hist_skip", "beach_skip", "rotate_skip") if RED_SIMPLE else ("yellow_ban", "inj_skip", "hist_skip", "beach_skip", "rotate_skip")):
         if col in df:
             out |= df[col].fillna(False).astype(bool)
     if RED_SIMPLE and "squad_out" in df:
@@ -3754,7 +3784,7 @@ class XPointsModel:
 # ---------------------------------------------------------------- backtest
 def load_history(data_dir: Path, seasons: list[str]) -> pd.DataFrame:
     raw = pd.concat([load_season(data_dir, s) for s in seasons], ignore_index=True)
-    return beach_skip(historic_absences(yellow_bans(clean(add_core(raw, data_dir, seasons), seasons))))
+    return rotate_skip(beach_skip(historic_absences(yellow_bans(clean(add_core(raw, data_dir, seasons), seasons)))))
 
 
 INJURY_ARCHIVE = Path(__file__).resolve().parent / "archive" / "injuries"
@@ -6475,7 +6505,7 @@ def predict_frame(data_dir: Path, seasons: list[str], horizon: int, offline: boo
                  "startOverrides": admin["startOverrides"]}
     # past seasons' injuries and absences (archive/injuries, FotMob squads), as the backtest reads them: before 16 Dec
     # 2026 the site left them in, so a long injury last season still counted as 0-minute matches
-    df = beach_skip(mark_injuries(historic_absences(df), log, admin, hurt, covered))
+    df = rotate_skip(beach_skip(mark_injuries(historic_absences(df), log, admin, hurt, covered)))
     feat = build_features(df, fm_oop)
     model = XPointsModel().fit(feat)
     target = feat[feat["future"]].copy()
@@ -6661,6 +6691,7 @@ def export_site(data_dir: Path, seasons: list[str], horizon: int, out_dir: Path,
         why[played["minutes"].fillna(0).eq(0) & played.get("squad_out", pd.Series(False, index=played.index)).fillna(False).astype(bool) & why.eq("")] = "a"
     if not RED_SIMPLE:
         why[played.get("yellow_ban", pd.Series(False, index=played.index)).fillna(False).astype(bool)] = "b"
+    why[played.get("rotate_skip", pd.Series(False, index=played.index)).fillna(False).astype(bool) & why.eq("")] = "o"
     # "h": the match he got hurt in, before a logged injury; "m": a match in an absence the admin added by hand
     why[played.get("inj_hurt", pd.Series(False, index=played.index)).fillna(False).astype(bool)] = "h"
     why[played.get("inj_rest", pd.Series(False, index=played.index)).fillna(False).astype(bool)] = "r"
@@ -6707,6 +6738,7 @@ def export_site(data_dir: Path, seasons: list[str], horizon: int, out_dir: Path,
                                                   + (f"the match he got hurt in, played {int(r['minutes'] or 0)} minutes" if (r["minutes"] or 0) > 0
                                                      else "a match missed since he got hurt")), axis=1)
     note[why.eq("i") & note.eq("")] = "Injured or unavailable (FPL flag), 0 minutes"
+    note[why.eq("o") & note.eq("")] = f"Rotate: on the bench after {ROTATE_STREAK}+ starts in a row (a rest, not a drop)"
     # Any other match the Usual minutes do not use, among its latest 5, in red too: a player out now has his 0s since
     # the absence began left out (the formula runs on the matches before it).
     back = res.drop_duplicates("pid").set_index("pid")["from_return"].fillna(False).astype(bool) if "from_return" in res else pd.Series(dtype=bool)
@@ -6741,8 +6773,10 @@ def export_site(data_dir: Path, seasons: list[str], horizon: int, out_dir: Path,
         if SQUAD_SKIP: pw[b_("squad_out") & z_] = "a"
         pw[b_("yellow_ban")] = "b"
         pw[b_("beach_skip")] = "e"
+        pw[b_("rotate_skip")] = "o"
         pn = pd.Series("", index=pv.index)
         pn[pw.eq("e")] = "Beach: last season's run-in (GW34-38), these minutes would pull his xMin down"
+        pn[pw.eq("o")] = f"Rotate: on the bench after {ROTATE_STREAK}+ starts in a row (a rest, not a drop)"
         pn[pw.eq("m")] = "Injured or otherwise unavailable"
         if "team_short" in pv:
             short_of.update({k: v for k, v in zip(pv["team"].astype(str), pv["team_short"]) if k not in short_of and isinstance(v, str) and v})
