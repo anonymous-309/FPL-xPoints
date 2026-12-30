@@ -1,0 +1,418 @@
+{
+ "Arsenal|Calafiori": [
+  {
+   "place": "LW",
+   "level": "sub",
+   "gw": 9
+  }
+ ],
+ "Aston Villa|Mings": [
+  {
+   "place": "LB",
+   "level": "sub",
+   "gw": 7
+  }
+ ],
+ "Bournemouth|Jebbison": [
+  {
+   "place": "AM",
+   "level": "sub",
+   "gw": "all"
+  }
+ ],
+ "Bournemouth|Rodríguez": [
+  {
+   "place": "AM",
+   "level": "sub",
+   "gw": "all"
+  }
+ ],
+ "Bournemouth|Diakité": [
+  {
+   "place": "CM",
+   "level": "sub",
+   "gw": 7
+  }
+ ],
+ "Bournemouth|Kluivert": [
+  {
+   "place": "RB",
+   "level": "sub",
+   "gw": 14
+  }
+ ],
+ "Bournemouth|Adams": [
+  {
+   "place": "RB",
+   "level": "sub",
+   "gw": 15
+  }
+ ],
+ "Brentford|Carvalho": [
+  {
+   "place": "RB",
+   "level": "sub",
+   "gw": 13
+  }
+ ],
+ "Brighton and Hove Albion|Struijk": [
+  {
+   "place": "LB",
+   "level": "sub",
+   "gw": 3
+  }
+ ],
+ "Brighton and Hove Albion|Minteh": [
+  {
+   "place": "RB",
+   "level": "sub",
+   "gw": 12
+  }
+ ],
+ "Chelsea|Nicoll-Jazuli": [
+  {
+   "place": "AM",
+   "level": "start",
+   "gw": "all"
+  },
+  {
+   "place": "CM",
+   "level": "sub",
+   "gw": "all"
+  }
+ ],
+ "Chelsea|Estêvão": [
+  {
+   "place": "RB",
+   "level": "sub",
+   "gw": "all"
+  }
+ ],
+ "Chelsea|Quenda": [
+  {
+   "place": "AM",
+   "level": "sub",
+   "gw": "all"
+  }
+ ],
+ "Chelsea|Gusto": [
+  {
+   "place": "LW",
+   "level": "sub",
+   "gw": 6
+  }
+ ],
+ "Chelsea|Emegha": [
+  {
+   "place": "AM",
+   "level": "sub",
+   "gw": "all"
+  }
+ ],
+ "Chelsea|Palmer": [
+  {
+   "place": "CM",
+   "level": "sub",
+   "gw": "all"
+  }
+ ],
+ "Chelsea|Barco": [
+  {
+   "place": "LB",
+   "level": "sub",
+   "gw": "all"
+  }
+ ],
+ "Coventry City|Kesler-Hayden": [
+  {
+   "place": "RB",
+   "level": "start",
+   "gw": "all"
+  },
+  {
+   "place": "LW",
+   "level": "sub",
+   "gw": "all"
+  }
+ ],
+ "Coventry City|Sakamoto": [
+  {
+   "place": "RB",
+   "level": "sub",
+   "gw": 14
+  }
+ ],
+ "Everton|Alcaraz": [
+  {
+   "place": "ST",
+   "level": "sub",
+   "gw": "all"
+  }
+ ],
+ "Everton|Johnson": [
+  {
+   "place": "ST",
+   "level": "sub",
+   "gw": "all"
+  }
+ ],
+ "Everton|George": [
+  {
+   "place": "RW",
+   "level": "sub",
+   "gw": "all"
+  }
+ ],
+ "Fulham|Gonzalo": [
+  {
+   "place": "AM",
+   "level": "sub",
+   "gw": "all"
+  }
+ ],
+ "Fulham|Palacios": [
+  {
+   "place": "ST",
+   "level": "sub",
+   "gw": 7
+  }
+ ],
+ "Fulham|Larsson": [
+  {
+   "place": "RW",
+   "level": "sub",
+   "gw": "all"
+  }
+ ],
+ "Fulham|Andersen": [
+  {
+   "place": "LCB",
+   "level": "sub",
+   "gw": "all"
+  }
+ ],
+ "Hull City|Drameh": [
+  {
+   "place": "RB",
+   "level": "start",
+   "gw": "all"
+  }
+ ],
+ "Hull City|Millar": [
+  {
+   "place": "LW",
+   "level": "start",
+   "gw": "all"
+  }
+ ],
+ "Hull City|Vaz": [
+  {
+   "place": "AM",
+   "level": "sub",
+   "gw": "all"
+  }
+ ],
+ "Hull City|Gelhardt": [
+  {
+   "place": "RB",
+   "level": "sub",
+   "gw": 16
+  }
+ ],
+ "Ipswich Town|Davis": [
+  {
+   "place": "LW",
+   "level": "sub",
+   "gw": 2
+  }
+ ],
+ "Ipswich Town|Enciso": [
+  {
+   "place": "RW",
+   "level": "sub",
+   "gw": 4
+  },
+  {
+   "place": "CM",
+   "level": "sub",
+   "gw": "all"
+  }
+ ],
+ "Ipswich Town|Akpom": [
+  {
+   "place": "AM",
+   "level": "sub",
+   "gw": "all"
+  }
+ ],
+ "Ipswich Town|Kipré": [
+  {
+   "place": "CB",
+   "level": "start",
+   "gw": "all"
+  }
+ ],
+ "Leeds United|Bahoya": [
+  {
+   "place": "RB",
+   "level": "sub",
+   "gw": 6
+  },
+  {
+   "place": "LB",
+   "level": "sub",
+   "gw": 9
+  }
+ ],
+ "Liverpool|Ngumoha": [
+  {
+   "place": "RB",
+   "level": "sub",
+   "gw": 7
+  }
+ ],
+ "Liverpool|Munoz": [
+  {
+   "place": "RB",
+   "level": "sub",
+   "gw": 9
+  }
+ ],
+ "Manchester City|Braithwaite": [
+  {
+   "place": "LB",
+   "level": "start",
+   "gw": "all"
+  },
+  {
+   "place": "LCB",
+   "level": "sub",
+   "gw": "all"
+  },
+  {
+   "place": "CM",
+   "level": "sub",
+   "gw": "all"
+  }
+ ],
+ "Manchester City|Vitor Reis": [
+  {
+   "place": "RB",
+   "level": "sub",
+   "gw": 2
+  }
+ ],
+ "Newcastle United|Schär": [
+  {
+   "place": "ST",
+   "level": "sub",
+   "gw": 1
+  },
+  {
+   "place": "CM",
+   "level": "sub",
+   "gw": 5
+  }
+ ],
+ "Nottingham Forest|Hudson-Odoi": [
+  {
+   "place": "AM",
+   "level": "sub",
+   "gw": "all"
+  }
+ ],
+ "Tottenham Hotspur|Kulusevski": [
+  {
+   "place": "RW",
+   "level": "start",
+   "gw": "all"
+  },
+  {
+   "place": "ST",
+   "level": "sub",
+   "gw": "all"
+  }
+ ],
+ "Tottenham Hotspur|Mudryk": [
+  {
+   "place": "LW",
+   "level": "start",
+   "gw": "all"
+  }
+ ],
+ "Tottenham Hotspur|Maddison": [
+  {
+   "place": "RW",
+   "level": "sub",
+   "gw": 1
+  }
+ ],
+ "Tottenham Hotspur|Tel": [
+  {
+   "place": "RB",
+   "level": "sub",
+   "gw": 1
+  }
+ ],
+ "Tottenham Hotspur|Kudus": [
+  {
+   "place": "LW",
+   "level": "sub",
+   "gw": 10
+  },
+  {
+   "place": "RB",
+   "level": "sub",
+   "gw": 16
+  }
+ ],
+ "Tottenham Hotspur|Senesi": [
+  {
+   "place": "RCB",
+   "level": "sub",
+   "gw": "all"
+  }
+ ],
+ "Brighton and Hove Albion|Svoboda": [
+  {
+   "place": "CB",
+   "level": "sub",
+   "gw": "all"
+  }
+ ],
+ "Coventry City|Pinnock": [
+  {
+   "place": "LB",
+   "level": "sub",
+   "gw": 3
+  }
+ ],
+ "Ipswich Town|Florentino": [
+  {
+   "place": "RB",
+   "level": "sub",
+   "gw": 13
+  }
+ ],
+ "Leeds United|Okafor": [
+  {
+   "place": "LB",
+   "level": "sub",
+   "gw": 17
+  }
+ ],
+ "Leeds United|James": [
+  {
+   "place": "CM",
+   "level": "sub",
+   "gw": 17
+  }
+ ],
+ "Bournemouth|Tavernier": [
+  {
+   "place": "RB",
+   "level": "sub",
+   "gw": 17
+  }
+ ]
+}

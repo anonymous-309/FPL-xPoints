@@ -5887,6 +5887,41 @@ def rolling_minutes(target: pd.DataFrame, first: int) -> pd.DataFrame:
     return t
 
 
+# xMin = the formula's xMin and xMin 2 (the position model, tools/xmin2 -> xmin_final.json) mixed (user's choice, 31 Dec
+# 2026; GW7-17 owned 1%+: xPoints RMSE 2.9443 formula alone, 2.9618 xMin 2 alone, 2.9416 half and half). The file is
+# made after each site build, so a build uses the one made by the run before; only a file made for this first
+# gameweek is used. Admin minutes are kept as set. FPL_XMIN2_W=0: the formula alone.
+XMIN2_W = float(os.environ.get("FPL_XMIN2_W", "0.5"))
+
+
+def blend_xmin2(target: pd.DataFrame, first: int) -> pd.DataFrame:
+    if XMIN2_W <= 0 or not XMIN_FINAL_FILE.exists():
+        return target
+    try:
+        d = json.loads(XMIN_FINAL_FILE.read_text())
+        per = {int(g): {str(k): float(v) for k, v in pl.items()} for g, pl in d["gws"].items()}
+    except Exception as e:
+        print(f"xMin 2 not read ({e})")
+        return target
+    if int(d.get("upto") or min(per)) != int(first):
+        print(f"xMin 2 is for GW{d.get('upto') or min(per)}, not GW{first}: the formula alone this time")
+        return target
+    t = target.copy()
+    usual = pd.Series(usual_minutes(t)["min"], index=t.index).astype(float)
+    av = t["avail"].fillna(1.0).astype(float)
+    x0 = (usual * av).clip(0, 90)
+    gw = t["GW"].astype(int)
+    x2 = pd.Series([per.get(g_, {}).get(str(q)) if g_ in per else None for g_, q in zip(gw, t["pid"])], index=t.index, dtype=float)
+    ok = x2.notna() & (usual > 0) & (gw >= first)
+    if "admin_min" in t:
+        ok &= t["admin_min"].isna()
+    mix = (1 - XMIN2_W) * x0 + XMIN2_W * x2
+    t["xmin0"], t["xmin2"] = x0, x2
+    t.loc[ok, "avail"] = (mix[ok] / usual[ok]).clip(0, 90 / usual[ok].clip(lower=1))
+    print(f"xMin 2 mixed in ({XMIN2_W:g}): {int(ok.sum())} rows GW{min(per)}-{max(per)}, average xMin {x0[ok].mean():.1f} -> {mix[ok].mean():.1f}")
+    return t
+
+
 def goalkeeper_cover(target: pd.DataFrame) -> pd.DataFrame:
     """Only one goalkeeper plays. When a team's first-choice goalkeeper is out or flagged and expected back (60+
     usual minutes when fit), the stand-in's share of a match is cut by the starter's: 0 once the starter is fully
@@ -6523,6 +6558,7 @@ def predict_frame(data_dir: Path, seasons: list[str], horizon: int, offline: boo
     target = admin_pen_order(target, load_admin_pens() if not REPLAY_GW else {"teams": {}, "dismissed": [], "approved": []})
     target["pen_cond"] = penalty_shares(target, pattern_history(df[df["season"].isin([CURRENT_SEASON, seasons[-1] if seasons else CURRENT_SEASON])]), fixed_order=True)
     target = rolling_minutes(target, first)
+    target = blend_xmin2(target, first)
     pred = model.predict(target, target["avail"].where(target["GW"] >= first))
     if YELLOW_RISK and not REPLAY_GW:
         # one yellow from a ban: his chance of missing each later match through it, from his yellow-card chances

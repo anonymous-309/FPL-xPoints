@@ -1,0 +1,55 @@
+"""xMin 2 (the position model) for the coming gameweeks -> xmin_final.json at the repo root.
+
+python tools/xmin2/run.py _site/data.json [n_gws]
+
+Each coming gameweek gets its own line-up: the model (basic_pos.py and the scripts it runs) on the site data, with
+every player's availability that week (his byGw figures). The history it learns from stops before the first coming
+gameweek. Run by the update workflow after the site is built; the next build blends it with the formula's xMin.
+"""
+import gzip
+import json
+import os
+import subprocess
+import sys
+from datetime import datetime, timezone
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parents[1]
+
+
+def main():
+    src = Path(sys.argv[1])
+    n = int(sys.argv[2]) if len(sys.argv) > 2 else 12
+    d = json.load(gzip.open(src, "rt") if src.suffix == ".gz" else open(src))
+    gws = [int(g) for g in d["gws"]][:n]
+    first = gws[0]
+    out = {}
+    for g in gws:
+        players = []
+        for p in d["players"]:
+            by = (p.get("byGw") or {}).get(str(g))
+            q = {k: v for k, v in p.items() if k not in ("byGw",)}
+            q["by"] = by or {"xmin": 0, "mins": [], "opp": []}
+            if g != first and by and (p.get("minUsual") or 0) > 0 and (by.get("xmin") or 0) >= 0.95 * p["minUsual"] * max(1, len(by.get("opp") or [1])):
+                q["status"], q["news"] = "a", ""  # fit that week (a flag counts for the next gameweek only)
+            players.append(q)
+        (HERE / "live_start.json").write_text(json.dumps({"gw": g, "upto": first, "players": players}))
+        r = subprocess.run([sys.executable, "basic_pos.py"], cwd=HERE, capture_output=True, text=True, timeout=900)
+        if r.returncode != 0:
+            print(f"GW{g}: the model stopped\n{r.stdout[-1500:]}\n{r.stderr[-3000:]}")
+            if g == first:
+                sys.exit(1)
+            continue
+        fin = json.load(open(HERE / "fin_dump.json"))
+        out[str(g)] = {q: round(sum(v.values()), 1) for q, v in fin.items() if sum(v.values()) >= 0.05}
+        print(f"GW{g}: {len(out[str(g)])} players, {sum(out[str(g)].values()):.0f} minutes")
+    res = {"made": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%MZ"), "upto": first,
+           "source": "position model (xMin 2), tools/xmin2, from the site data before GW%d; each gameweek with each player's availability that week" % first,
+           "gws": out}
+    (ROOT / "xmin_final.json").write_text(json.dumps(res, separators=(",", ":")))
+    print(f"xmin_final.json: GW{min(map(int, out))}-{max(map(int, out))}")
+
+
+if __name__ == "__main__":
+    main()
