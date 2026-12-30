@@ -5892,6 +5892,7 @@ def rolling_minutes(target: pd.DataFrame, first: int) -> pd.DataFrame:
 # made after each site build, so a build uses the one made by the run before; only a file made for this first
 # gameweek is used. Admin minutes are kept as set. FPL_XMIN2_W=0: the formula alone.
 XMIN2_W = float(os.environ.get("FPL_XMIN2_W", "0.5"))
+XMIN2_GWS = int(os.environ.get("FPL_XMIN2_GWS", "1"))  # coming gameweeks it is mixed into
 
 
 def blend_xmin2(target: pd.DataFrame, first: int) -> pd.DataFrame:
@@ -5906,6 +5907,8 @@ def blend_xmin2(target: pd.DataFrame, first: int) -> pd.DataFrame:
     if int(d.get("upto") or min(per)) != int(first):
         print(f"xMin 2 is for GW{d.get('upto') or min(per)}, not GW{first}: the formula alone this time")
         return target
+    # the next gameweek only for now (what was tested); later gameweeks keep the formula (built up week by week)
+    per = {g_: v for g_, v in per.items() if g_ < first + XMIN2_GWS}
     t = target.copy()
     usual = pd.Series(usual_minutes(t)["min"], index=t.index).astype(float)
     av = t["avail"].fillna(1.0).astype(float)
