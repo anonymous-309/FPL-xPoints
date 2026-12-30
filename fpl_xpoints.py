@@ -3808,7 +3808,7 @@ FPL_NEWS_PAST = os.environ.get("FPL_NEWS_PAST", "0") != "0"  # past seasons: FPL
 SQUAD_ABSENT_NOW = os.environ.get("FPL_SQUAD_NOW", "0") != "0"  # this season too: out of the matchday squad = absent
 SQUAD_NOW_MAX_GW = int(os.environ.get("FPL_SQUAD_NOW_MAX_GW", "9"))  # this season: only up to this gameweek (the injury log covers the rest)
 SQUAD_TO_END = os.environ.get("FPL_SQUAD_TO_END", "1") != "0"  # ... also after his last matchday squad so far
-SQUAD_SKIP = os.environ.get("FPL_SQUAD_SKIP", "0") != "0"  # out of the matchday squad: left out of the formula (old rule; off since 30 Dec 2026, counts as 0)
+SQUAD_SKIP = os.environ.get("FPL_SQUAD_SKIP", "1") != "0"  # out of the matchday squad: "absent", left out of the formula (kept, user 30 Dec 2026)
 ADMIN_ABS_SKIP = os.environ.get("FPL_ADMIN_ABS_SKIP", "0") != "0"  # an admin's absence: its matches left out of the formula (old rule; off since 30 Dec 2026)
 
 
