@@ -1,0 +1,4 @@
+Real assists like goals, test season 2025-26
+     model  assist_logloss_1+  assist_deviance  pred_assists  real_assists  real_assist_logloss_1+  RMSE_all  RMSE_regulars                                                                                                                                      weights
+     today           0.252014         0.379731    947.482491         942.0                0.201130  1.883494       2.874172 l_xa 0.764, creat_r 0.263, l_team_att 0.127, l_opp_def 1.053, gap_opp_def 0.115, was_home 0.108, is_DEF -0.788, is_MID -0.510, is_FWD -0.403
+like goals           0.252052         0.379891    948.067462         942.0                0.201342  1.883467       2.874250                              blend_a50 0.781, l_team_att 0.133, l_opp_def 1.043, was_home 0.111, is_DEF -0.777, is_MID -0.488, is_FWD -0.315
