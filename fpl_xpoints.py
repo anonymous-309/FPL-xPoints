@@ -2421,6 +2421,8 @@ def mark_injuries(df: pd.DataFrame, log: list[dict], admin: dict | None = None, 
             continue
         end = r["endGw"] if r.get("manual") and r.get("endGw") is not None else (r["returnedGw"] - 1) if r.get("returnedGw") else 99
         rows = season & (df["pid"] == r["pid"]) & df["GW"].between(r["startGw"], end)
+        if r.get("manual") and not ADMIN_ABS_SKIP:
+            continue  # 30 Dec 2026 (user's rule): an absence the admin set by hand no longer takes matches out of the formula
         df.loc[rows if r.get("manual") else rows & (df["minutes"] == 0), "inj_skip"] = True
         if r.get("manual"):
             manual_rows.update(df.index[rows])
@@ -3806,6 +3808,8 @@ FPL_NEWS_PAST = os.environ.get("FPL_NEWS_PAST", "0") != "0"  # past seasons: FPL
 SQUAD_ABSENT_NOW = os.environ.get("FPL_SQUAD_NOW", "0") != "0"  # this season too: out of the matchday squad = absent
 SQUAD_NOW_MAX_GW = int(os.environ.get("FPL_SQUAD_NOW_MAX_GW", "9"))  # this season: only up to this gameweek (the injury log covers the rest)
 SQUAD_TO_END = os.environ.get("FPL_SQUAD_TO_END", "1") != "0"  # ... also after his last matchday squad so far
+SQUAD_SKIP = os.environ.get("FPL_SQUAD_SKIP", "0") != "0"  # out of the matchday squad: left out of the formula (old rule; off since 30 Dec 2026, counts as 0)
+ADMIN_ABS_SKIP = os.environ.get("FPL_ADMIN_ABS_SKIP", "0") != "0"  # an admin's absence: its matches left out of the formula (old rule; off since 30 Dec 2026)
 
 
 WIDE_FWD_AM = os.environ.get("FPL_WIDE_AM", "1") != "0"
@@ -4300,7 +4304,10 @@ def historic_absences(df: pd.DataFrame, folder: Path = INJURY_ARCHIVE) -> pd.Dat
     out = df.loc[order, "hist_out"].astype(bool)
     prev_inj = (out & inj.loc[order]).groupby(pid.to_numpy()).shift(1).fillna(False).astype(bool)
     df.loc[order, "hist_back"] = (prev_inj & ~out).to_numpy()
-    df["hist_skip"] = (df["hist_out"] & (df["minutes"].fillna(0) == 0)) | (hurt & ~df["hist_out"])
+    # 30 Dec 2026 (user's rule): a match out of the matchday squad is no longer left out of the formula (it counts as
+    # 0 minutes); FPL_SQUAD_SKIP=1 brings the old rule back. Other absences (injury records, if read) still are.
+    sq_only = df["squad_out"].fillna(False).astype(bool) if ("squad_out" in df and not SQUAD_SKIP) else pd.Series(False, index=df.index)
+    df["hist_skip"] = (df["hist_out"] & ~sq_only & (df["minutes"].fillna(0) == 0)) | (hurt & ~df["hist_out"])
     # Back from an injury absence, the site's return rule: his share of usual minutes by days out and days since his
     # first match back (hist_ret, what was known before each match), and his recovery matches under his usual minutes
     # from before the injury left out of the formula, until he plays his usual minutes again (as the site does).
@@ -6575,7 +6582,8 @@ def export_site(data_dir: Path, seasons: list[str], horizon: int, out_dir: Path,
     # Why a played-gameweek 0 was left out of the formula: "i" injury or other absence, "b" ban (yellow cards or red).
     why = pd.Series("", index=played.index)
     why[played["minutes"].fillna(0).eq(0) & played.get("inj_skip", pd.Series(False, index=played.index)).fillna(False).astype(bool)] = "i"
-    why[played["minutes"].fillna(0).eq(0) & played.get("squad_out", pd.Series(False, index=played.index)).fillna(False).astype(bool) & why.eq("")] = "a"
+    if SQUAD_SKIP:
+        why[played["minutes"].fillna(0).eq(0) & played.get("squad_out", pd.Series(False, index=played.index)).fillna(False).astype(bool) & why.eq("")] = "a"
     why[played.get("yellow_ban", pd.Series(False, index=played.index)).fillna(False).astype(bool)] = "b"
     # "h": the match he got hurt in, before a logged injury; "m": a match in an absence the admin added by hand
     why[played.get("inj_hurt", pd.Series(False, index=played.index)).fillna(False).astype(bool)] = "h"
@@ -6654,7 +6662,7 @@ def export_site(data_dir: Path, seasons: list[str], horizon: int, out_dir: Path,
         pw = pd.Series("", index=pv.index)
         pw[skipped(pv)] = "m"
         pw[b_("hist_skip") & z_] = "i"
-        pw[b_("squad_out") & z_] = "a"
+        if SQUAD_SKIP: pw[b_("squad_out") & z_] = "a"
         pw[b_("yellow_ban")] = "b"
         pw[b_("beach_skip")] = "e"
         pn = pd.Series("", index=pv.index)
