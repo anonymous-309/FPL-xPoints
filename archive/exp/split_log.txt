@@ -1,60 +1,60 @@
-  training before 2025-26 GW9, predicting GW9-12
-Real assists model: 58759 rows
-goals model, change in log rate per unit of each input: blend_g50 +0.658, l_team_att +0.349, l_opp_def +1.013, was_home +0.123, is_DEF +1.221, is_MID +1.772, is_FWD +2.020
-assists model, change in log rate per unit of each input: l_xa +0.879, form_xa -0.210, creat +0.431, l_team_att +0.342, gap_team_att -0.138, l_opp_def +1.086, gap_opp_def +0.177, was_home +0.154, is_DEF -0.795, is_MID -0.600, is_FWD -0.548
-  training before 2025-26 GW13, predicting GW13-16
-Real assists model: 61760 rows
-goals model, change in log rate per unit of each input: blend_g50 +0.665, l_team_att +0.306, l_opp_def +1.005, was_home +0.135, is_DEF +1.213, is_MID +1.758, is_FWD +1.990
-assists model, change in log rate per unit of each input: l_xa +0.847, form_xa -0.186, creat +0.406, l_team_att +0.319, gap_team_att -0.101, l_opp_def +1.091, gap_opp_def +0.262, was_home +0.168, is_DEF -0.714, is_MID -0.490, is_FWD -0.446
-  training before 2025-26 GW17, predicting GW17-20
-Real assists model: 64792 rows
-goals model, change in log rate per unit of each input: blend_g50 +0.661, l_team_att +0.306, l_opp_def +0.971, was_home +0.127, is_DEF +1.205, is_MID +1.741, is_FWD +1.967
-assists model, change in log rate per unit of each input: l_xa +0.849, form_xa -0.166, creat +0.430, l_team_att +0.310, gap_team_att -0.083, l_opp_def +1.052, gap_opp_def +0.269, was_home +0.164, is_DEF -0.633, is_MID -0.421, is_FWD -0.395
-  training before 2025-26 GW21, predicting GW21-24
-Real assists model: 67907 rows
-goals model, change in log rate per unit of each input: blend_g50 +0.663, l_team_att +0.315, l_opp_def +0.964, was_home +0.129, is_DEF +1.224, is_MID +1.759, is_FWD +1.992
-assists model, change in log rate per unit of each input: l_xa +0.847, form_xa -0.162, creat +0.423, l_team_att +0.311, gap_team_att -0.041, l_opp_def +1.039, gap_opp_def +0.267, was_home +0.163, is_DEF -0.650, is_MID -0.433, is_FWD -0.389
-  training before 2025-26 GW25, predicting GW25-28
-Real assists model: 71115 rows
-goals model, change in log rate per unit of each input: blend_g50 +0.668, l_team_att +0.300, l_opp_def +0.958, was_home +0.128, is_DEF +1.184, is_MID +1.715, is_FWD +1.952
-assists model, change in log rate per unit of each input: l_xa +0.831, form_xa -0.147, creat +0.410, l_team_att +0.299, gap_team_att -0.073, l_opp_def +1.044, gap_opp_def +0.264, was_home +0.167, is_DEF -0.551, is_MID -0.331, is_FWD -0.291
-  training before 2025-26 GW29, predicting GW29-32
-Real assists model: 74465 rows
-goals model, change in log rate per unit of each input: blend_g50 +0.670, l_team_att +0.306, l_opp_def +0.971, was_home +0.123, is_DEF +1.202, is_MID +1.716, is_FWD +1.956
-assists model, change in log rate per unit of each input: l_xa +0.821, form_xa -0.156, creat +0.407, l_team_att +0.309, gap_team_att -0.069, l_opp_def +1.044, gap_opp_def +0.276, was_home +0.159, is_DEF -0.460, is_MID -0.250, is_FWD -0.202
-  training before 2025-26 GW33, predicting GW33-36
-Real assists model: 77597 rows
-goals model, change in log rate per unit of each input: blend_g50 +0.672, l_team_att +0.297, l_opp_def +0.972, was_home +0.119, is_DEF +1.177, is_MID +1.688, is_FWD +1.932
-assists model, change in log rate per unit of each input: l_xa +0.828, form_xa -0.138, creat +0.414, l_team_att +0.295, gap_team_att -0.089, l_opp_def +1.041, gap_opp_def +0.255, was_home +0.158, is_DEF -0.445, is_MID -0.238, is_FWD -0.168
-  training before 2025-26 GW37, predicting GW37-38
-Real assists model: 81008 rows
-goals model, change in log rate per unit of each input: blend_g50 +0.683, l_team_att +0.276, l_opp_def +0.986, was_home +0.133, is_DEF +1.179, is_MID +1.682, is_FWD +1.916
-assists model, change in log rate per unit of each input: l_xa +0.834, form_xa -0.181, creat +0.410, l_team_att +0.282, gap_team_att -0.042, l_opp_def +1.060, gap_opp_def +0.235, was_home +0.166, is_DEF -0.485, is_MID -0.285, is_FWD -0.204
-Traceback (most recent call last):
-  File "/home/runner/work/FPL-xPoints/FPL-xPoints/tools/exp_split.py", line 75, in <module>
-    main()
-    ~~~~^^
-  File "/home/runner/work/FPL-xPoints/FPL-xPoints/tools/exp_split.py", line 58, in main
-    g = d.groupby("web_name").agg(n=("minutes", "size"), mins=("minutes", "sum"), ag=("ag", "sum"), pg=("pg", "sum"), aa=("aa", "sum"), pa=("pa", "sum"),
-        ~~~~~~~~~^^^^^^^^^^^^
-  File "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/site-packages/pandas/util/_decorators.py", line 336, in wrapper
-    return func(*args, **kwargs)
-  File "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/site-packages/pandas/core/frame.py", line 10835, in groupby
-    return DataFrameGroupBy(
-        obj=self,
-    ...<6 lines>...
-        dropna=dropna,
-    )
-  File "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/site-packages/pandas/core/groupby/groupby.py", line 1095, in __init__
-    grouper, exclusions, obj = get_grouper(
-                               ~~~~~~~~~~~^
-        obj,
-        ^^^^
-    ...<4 lines>...
-        dropna=self.dropna,
-        ^^^^^^^^^^^^^^^^^^^
-    )
-    ^
-  File "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/site-packages/pandas/core/groupby/grouper.py", line 901, in get_grouper
-    raise KeyError(gpr)
-KeyError: 'web_name'
+  0-0.15 1438        57      53.7     1.06      79    79.7   0.99       1.03     1.02
+0.15-0.3 1148        79      78.4     1.01     128   115.6   1.11       1.15     1.07
+0.3-0.45 1054       165     164.3     1.00     132   147.0   0.90       0.86     0.95
+0.45-0.6  827       188     182.0     1.04     130   128.3   1.01       1.02     1.03
+ 0.6-0.8  272        72      80.8     0.89      50    53.8   0.93       0.91     0.91
+   0.8-9   31        14      14.7     0.95       5     6.9   0.73       0.98     0.88
+
+=== Players (900+ minutes while owned 1%+): most under-predicted G+A ===
+                                  n  mins    ag     pg  aa     pa    rg    ra    dG     dA    dGA
+name                                                                                             
+Bruno Borges Fernandes           35  3065   5.0   6.39  24  10.54  0.19  0.31 -1.39  13.46  12.07
+João Pedro Junqueira de Jesus    35  2658  15.0  10.50   9   5.84  0.36  0.20  4.50   3.16   7.66
+Erling Haaland                   35  2953  24.0  19.25   8   5.27  0.59  0.16  4.75   2.73   7.48
+Antoine Semenyo                  37  3200  16.0   8.70   6   5.90  0.25  0.17  7.30   0.10   7.39
+Kiernan Dewsbury-Hall            31  2629   8.0   3.59   7   5.79  0.12  0.20  4.41   1.21   5.61
+Morgan Gibbs-White               37  3101  14.0   6.63   4   5.94  0.20  0.18  7.37  -1.94   5.43
+Patrick Dorgu                    26  1440   4.0   0.89   4   2.06  0.06  0.13  3.11   1.94   5.05
+Rayan Cherki                     33  1772   4.0   3.90  13   8.21  0.20  0.40  0.10   4.79   4.88
+Nordi Mukiele                    29  2514   3.0   0.96   5   2.16  0.03  0.08  2.04   2.84   4.88
+Harry Wilson                     23  1786   6.0   4.28   7   3.90  0.22  0.20  1.72   3.10   4.82
+Morgan Rogers                    37  3280  10.0   6.51   8   6.85  0.18  0.19  3.49   1.15   4.64
+Benjamin Sesko                   30  1630  11.0   6.75   2   1.71  0.37  0.09  4.25   0.29   4.54
+Reece James                      29  1957   2.0   0.97   6   2.97  0.05  0.14  1.03   3.03   4.06
+Ollie Watkins                    37  2833  16.0  11.88   4   4.16  0.39  0.14  4.12  -0.16   3.96
+Bruno Guimarães Rodriguez Moura  29  2456   7.0   4.53   7   5.51  0.17  0.20  2.47   1.49   3.95
+Jurriën Timber                   30  2452   3.0   2.60   6   2.44  0.09  0.09  0.40   3.56   3.95
+Gabriel dos Santos Magalhães     32  2750   3.0   2.23   5   2.25  0.07  0.07  0.77   2.75   3.51
+Lucas Digne                      31  1842   0.0   0.64   7   2.87  0.03  0.14 -0.64   4.13   3.49
+Jarrod Bowen                     38  3406   8.0   9.65  13   8.01  0.26  0.21 -1.65   4.99   3.34
+Junior Kroupi                    37  1824  15.0   9.14   0   2.60  0.46  0.13  5.86  -2.60   3.25
+
+=== Most over-predicted G+A ===
+                        n  mins   ag     pg  aa    pa    rg    ra    dG    dA   dGA
+name                                                                               
+Jørgen Strand Larsen   27  1947  3.0   6.49   0  2.00  0.30  0.09 -3.49 -2.00 -5.49
+Jean-Philippe Mateta   32  2210  8.0  10.20   0  3.22  0.42  0.13 -2.20 -3.22 -5.42
+Sandro Tonali          34  2444  0.0   3.39   2  3.86  0.13  0.15 -3.39 -1.86 -5.25
+Anthony Elanga         32  1302  0.0   2.62   1  3.35  0.17  0.22 -2.62 -2.35 -4.97
+Brennan Johnson        34  1710  2.0   4.88   1  3.04  0.26  0.16 -2.88 -2.04 -4.92
+Cole Palmer            26  1954  5.0   5.85   2  5.56  0.28  0.27 -0.85 -3.56 -4.41
+Mitoma Kaoru           25  1714  3.0   4.49   1  3.68  0.24  0.20 -1.49 -2.68 -4.17
+Cody Gakpo             36  2736  7.0   8.46   5  7.59  0.29  0.26 -1.46 -2.59 -4.04
+Harvey Barnes          27  1504  4.0   4.95   1  3.95  0.29  0.23 -0.95 -2.95 -3.90
+Gabriel Gudmundsson    32  2637  0.0   1.11   0  2.69  0.04  0.09 -1.11 -2.69 -3.80
+Amad Diallo            31  2249  2.0   5.07   5  5.63  0.20  0.22 -3.07 -0.63 -3.70
+Ismaïla Sarr           28  2173  6.0   6.62   2  5.08  0.27  0.21 -0.62 -3.08 -3.69
+Mateus Mané            16  1251  1.0   1.96   0  2.33  0.14  0.17 -0.96 -2.33 -3.28
+Dominic Calvert-Lewin  27  2214  7.5   9.06   1  2.72  0.37  0.11 -1.56 -1.72 -3.27
+Marcus Tavernier       32  2565  4.0   5.42   4  5.84  0.19  0.21 -1.42 -1.84 -3.27
+Alex Iwobi             23  1887  2.0   2.69   2  4.58  0.13  0.23 -0.69 -2.58 -3.26
+Florian Wirtz          33  2374  5.0   5.86   4  6.30  0.23  0.25 -0.86 -2.30 -3.16
+Alexis Mac Allister    37  2654  2.0   4.39   5  5.65  0.15  0.20 -2.39 -0.65 -3.04
+Enzo Fernández         36  3114  8.0   7.87   5  8.12  0.23  0.24  0.13 -3.12 -2.99
+Carlos Baleba          31  1646  0.0   1.71   0  1.26  0.10  0.07 -1.71 -1.26 -2.97
+
+=== Named ===
+Empty DataFrame
+Columns: [n, mins, ag, pg, aa, pa, rg, ra, dG, dA, dGA]
+Index: []
+
