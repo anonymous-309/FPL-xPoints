@@ -10,6 +10,7 @@ import gzip
 import json
 import os
 import subprocess
+import time
 import sys
 from datetime import datetime, timezone
 from pathlib import Path
@@ -21,7 +22,7 @@ ROOT = HERE.parents[1]
 def main():
     try:
         _main()
-        (HERE / "last_run.txt").write_text("ok " + datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%MZ") + "\n")
+        (HERE / "last_run.txt").write_text("ok " + datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%MZ") + "\n" + "\n".join(LOG) + "\n")
     except BaseException as e:  # kept in the repo (the workflow commits it), as the run's log is not readable from here
         import traceback
         (HERE / "last_run.txt").write_text("failed " + datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%MZ") + "\n" + traceback.format_exc()[-4000:] + "\n" + LOG[-1][-6000:] if LOG else traceback.format_exc())
@@ -38,6 +39,8 @@ def _main():
     gws = [int(g) for g in d["gws"]][:n]
     first = gws[0]
     out = {}
+    t0 = time.time()
+    (HERE / "last_run.txt").write_text(f"started, {len(d['players'])} players, GW{gws[0]}-{gws[-1]}\n")
     for g in gws:
         players = []
         for p in d["players"]:
@@ -57,7 +60,9 @@ def _main():
             continue
         fin = json.load(open(HERE / "fin_dump.json"))
         out[str(g)] = {q: round(sum(v.values()), 1) for q, v in fin.items() if sum(v.values()) >= 0.05}
-        print(f"GW{g}: {len(out[str(g)])} players, {sum(out[str(g)].values()):.0f} minutes")
+        LOG.append(f"GW{g}: {len(out[str(g)])} players, {sum(out[str(g)].values()):.0f} minutes, {time.time() - t0:.0f}s")
+        print(LOG[-1], flush=True)
+        (HERE / "last_run.txt").write_text("running\n" + "\n".join(LOG) + "\n")  # kept even if the step is stopped
     res = {"made": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%MZ"), "upto": first,
            "source": "position model (xMin 2), tools/xmin2, from the site data before GW%d; each gameweek with each player's availability that week" % first,
            "gws": out}

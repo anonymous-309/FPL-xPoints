@@ -1,0 +1,10 @@
+# written by each run (run.py and the model scripts)
+*.html
+live_start.json
+fin_dump.json
+line_dump.json
+groups_dump.json
+rotated.json
+all_log.json
+clubs_order.json
+own.json.gz
