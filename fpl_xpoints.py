@@ -944,13 +944,25 @@ def yellow_bans(df: pd.DataFrame) -> pd.DataFrame:
     return df.drop(columns="_club_no")
 
 
+# 30 Dec 2026 (user's rule): the matches left out of the minutes formula (red on the Minutes page) are only
+#   - out of the matchday squad (absent), every season, this one included
+#   - an absence the admin set by hand
+#   - and, only where they would pull his usual minutes down: a match he was taken off injured in, a sent-off match,
+#     Beach (GW34-38 of last season).
+# Everything else (injury-log zeros, yellow-card bans, recovery matches, goalkeeper cover, doubtful cut, the zeros of a
+# current absence) is no longer left out. FPL_RED_SIMPLE=0 brings the old rules back.
+RED_SIMPLE = os.environ.get("FPL_RED_SIMPLE", "1") != "0"
+
+
 def skipped(df: pd.DataFrame) -> pd.Series:
     """Matches left out of the minutes formula: yellow-card bans and injury absences (this season's from the injury
     log, past seasons' from archive/injuries)."""
     out = pd.Series(False, index=df.index)
-    for col in ("yellow_ban", "inj_skip", "hist_skip", "beach_skip"):
+    for col in (("inj_skip", "hist_skip", "beach_skip") if RED_SIMPLE else ("yellow_ban", "inj_skip", "hist_skip", "beach_skip")):
         if col in df:
             out |= df[col].fillna(False).astype(bool)
+    if RED_SIMPLE and "squad_out" in df:
+        out |= df["squad_out"].fillna(False).astype(bool) & (df["minutes"].fillna(0) == 0)
     return out
 
 
@@ -2423,7 +2435,8 @@ def mark_injuries(df: pd.DataFrame, log: list[dict], admin: dict | None = None, 
         rows = season & (df["pid"] == r["pid"]) & df["GW"].between(r["startGw"], end)
         if r.get("manual") and not ADMIN_ABS_SKIP:
             continue  # 30 Dec 2026 (user's rule): an absence the admin set by hand no longer takes matches out of the formula
-        df.loc[rows if r.get("manual") else rows & (df["minutes"] == 0), "inj_skip"] = True
+        if r.get("manual") or not RED_SIMPLE:
+            df.loc[rows if r.get("manual") else rows & (df["minutes"] == 0), "inj_skip"] = True
         if r.get("manual"):
             manual_rows.update(df.index[rows])
         span = gw_span(r["startGw"], end) if r.get("returnedGw") or (r.get("manual") and r.get("endGw") is not None) else f"GW{r['startGw']} on, not back yet"
@@ -2466,7 +2479,7 @@ def mark_injuries(df: pd.DataFrame, log: list[dict], admin: dict | None = None, 
                     break
                 else:
                     break
-        if not r.get("manual") and is_inj and ret_gw:
+        if not r.get("manual") and is_inj and ret_gw and not RED_SIMPLE:
             mine = (df["pid"] == r["pid"]) & ~df["future"] & df["minutes"].notna()
             post = df.loc[season & mine & (df["GW"] >= ret_gw)].sort_values(["GW", "kickoff_time"])
             missed = df.loc[season & mine & df["GW"].between(r["startGw"], int(ret_gw) - 1), "kickoff_time"]
@@ -2503,7 +2516,7 @@ def mark_injuries(df: pd.DataFrame, log: list[dict], admin: dict | None = None, 
         df.loc[rows, "inj_skip"] = True
         df.loc[rows, "inj_hurt"] = True
         df.loc[rows, "inj_note"] = "Taken off injured after " + df.loc[rows, "minutes"].fillna(0).astype(int).astype(str) + " minutes (the Premier League match centre)"
-    if TACTICAL:
+    if TACTICAL and not RED_SIMPLE:
         keys = pd.Series(list(zip(df["pid"], df["GW"].fillna(-1).astype(int))), index=df.index)
         for (pid, gw), txt in TACTICAL.items():
             rows = season & (keys == (pid, gw)) & ~df["inj_skip"]
@@ -2511,7 +2524,7 @@ def mark_injuries(df: pd.DataFrame, log: list[dict], admin: dict | None = None, 
             df.loc[rows, "inj_note"] = txt
     # A goalkeeper who came on for his injured team-mate: that part match says nothing of his role, left out too.
     df["gk_cover"] = False
-    if "position" in df and df["inj_hurt"].any():
+    if "position" in df and df["inj_hurt"].any() and not RED_SIMPLE:
         gk = season & (df["position"] == "GK")
         hurt_fx = set(zip(df.loc[gk & df["inj_hurt"], "fixture"], df.loc[gk & df["inj_hurt"], "team"]))
         cover = gk & ~df["inj_hurt"] & (df["minutes"] > 0) & (df["minutes"] < 90) & pd.Series(list(zip(df["fixture"], df["team"])), index=df.index).isin(hurt_fx)
@@ -3188,7 +3201,7 @@ def _fit_rate(train: pd.DataFrame, target: str, feats: list[str], cards: bool = 
 
 def usual_minutes(df: pd.DataFrame) -> dict[str, np.ndarray]:
     """Minutes and chances of 1+ and 60+ minutes when he is available, before any injury or ban is applied."""
-    ret = df["from_return"].fillna(False).astype(bool).to_numpy() if "from_return" in df else np.zeros(len(df), bool)
+    ret = df["from_return"].fillna(False).astype(bool).to_numpy() if ("from_return" in df and not RED_SIMPLE) else np.zeros(len(df), bool)
     out = {}
     for key, w5, r in (("min", "w5_min", "ret_min"), ("p1", "w5_p1", "ret_p1"), ("p60", "w5_p60", "ret_p60"), ("m60", "w5_m60", "ret_m60"), ("m1", "w5_m1", "w5_m1"),
                        ("pf", "w5_pf", "w5_pf"), ("m6089", "w5_m6089", "w5_m6089"),
@@ -3805,11 +3818,11 @@ SQUAD_ABSENT_SEASONS = tuple(x for x in os.environ.get("FPL_SQUAD_ABSENT", "2023
 # spells are no longer read (FPL_PAST_INJ=1 brings them back)
 PAST_INJ_RECORDS = os.environ.get("FPL_PAST_INJ", "0") != "0"
 FPL_NEWS_PAST = os.environ.get("FPL_NEWS_PAST", "0") != "0"  # past seasons: FPL's own pre-deadline flags (archive/injuries/fpl_news_*) in place of nothing; off: 2025-26 backtest 2.9493 vs 2.9061 with the matchday squads (Dec 2026)
-SQUAD_ABSENT_NOW = os.environ.get("FPL_SQUAD_NOW", "0") != "0"  # this season too: out of the matchday squad = absent
-SQUAD_NOW_MAX_GW = int(os.environ.get("FPL_SQUAD_NOW_MAX_GW", "9"))  # this season: only up to this gameweek (the injury log covers the rest)
+SQUAD_ABSENT_NOW = os.environ.get("FPL_SQUAD_NOW", "1" if os.environ.get("FPL_RED_SIMPLE", "1") != "0" else "0") != "0"  # this season too: out of the matchday squad = absent
+SQUAD_NOW_MAX_GW = int(os.environ.get("FPL_SQUAD_NOW_MAX_GW", "99" if os.environ.get("FPL_RED_SIMPLE", "1") != "0" else "9"))  # this season: only up to this gameweek (the injury log covers the rest)
 SQUAD_TO_END = os.environ.get("FPL_SQUAD_TO_END", "1") != "0"  # ... also after his last matchday squad so far
 SQUAD_SKIP = os.environ.get("FPL_SQUAD_SKIP", "1") != "0"  # out of the matchday squad: "absent", left out of the formula (kept, user 30 Dec 2026)
-ADMIN_ABS_SKIP = os.environ.get("FPL_ADMIN_ABS_SKIP", "0") != "0"  # an admin's absence: its matches left out of the formula (old rule; off since 30 Dec 2026)
+ADMIN_ABS_SKIP = os.environ.get("FPL_ADMIN_ABS_SKIP", "1") != "0"  # an admin's absence: its matches left out of the formula
 
 
 WIDE_FWD_AM = os.environ.get("FPL_WIDE_AM", "1") != "0"
@@ -5821,7 +5834,7 @@ def goalkeeper_cover(target: pd.DataFrame) -> pd.DataFrame:
 def doubtful_minutes(target: pd.DataFrame, df: pd.DataFrame) -> pd.DataFrame:
     """For a player flagged doubtful, xMin leaves out the match he got hurt in (see flag_cut; not if he still played
     the full 90) and the matches since in which he did not play. A match he played while flagged (a 25% flag but he still started) counts as usual."""
-    if "flag_cut" not in target:
+    if "flag_cut" not in target or RED_SIMPLE:
         return target
     target = target.copy()
     obs = df[~df["future"] & df["minutes"].notna()]
@@ -6581,10 +6594,11 @@ def export_site(data_dir: Path, seasons: list[str], horizon: int, out_dir: Path,
                 for pid, g in played[played["GW"].isin(past_gws)].groupby("pid")}
     # Why a played-gameweek 0 was left out of the formula: "i" injury or other absence, "b" ban (yellow cards or red).
     why = pd.Series("", index=played.index)
-    why[played["minutes"].fillna(0).eq(0) & played.get("inj_skip", pd.Series(False, index=played.index)).fillna(False).astype(bool)] = "i"
+    why[played["minutes"].fillna(0).eq(0) & played.get("inj_skip", pd.Series(False, index=played.index)).fillna(False).astype(bool)] = "m" if RED_SIMPLE else "i"
     if SQUAD_SKIP:
         why[played["minutes"].fillna(0).eq(0) & played.get("squad_out", pd.Series(False, index=played.index)).fillna(False).astype(bool) & why.eq("")] = "a"
-    why[played.get("yellow_ban", pd.Series(False, index=played.index)).fillna(False).astype(bool)] = "b"
+    if not RED_SIMPLE:
+        why[played.get("yellow_ban", pd.Series(False, index=played.index)).fillna(False).astype(bool)] = "b"
     # "h": the match he got hurt in, before a logged injury; "m": a match in an absence the admin added by hand
     why[played.get("inj_hurt", pd.Series(False, index=played.index)).fillna(False).astype(bool)] = "h"
     why[played.get("inj_rest", pd.Series(False, index=played.index)).fillna(False).astype(bool)] = "r"
@@ -6593,7 +6607,7 @@ def export_site(data_dir: Path, seasons: list[str], horizon: int, out_dir: Path,
     # "d": flagged doubtful now, the match he got hurt in and the ones since that he missed (see doubtful_minutes)
     cut = res.drop_duplicates("pid").set_index("pid")["flag_cut"] if "flag_cut" in res else pd.Series(dtype=object)
     cut = cut[cut.notna()]
-    if len(cut):
+    if len(cut) and not RED_SIMPLE:
         kick = pd.to_datetime(played["kickoff_time"], utc=True, errors="coerce", format="ISO8601")
         cutt = pd.to_datetime(played["pid"].map(cut), utc=True, errors="coerce", format="ISO8601")
         cov = played.get("fm_cov", pd.Series(False, index=played.index)).fillna(False).astype(bool)
@@ -6613,7 +6627,7 @@ def export_site(data_dir: Path, seasons: list[str], horizon: int, out_dir: Path,
                 elif why[i] == "":
                     why[i] = "c"  # sent off: the match itself is left out of the formula too (see ai_minutes)
                     note[i] = f"Sent off in this match: a red card after playing {int(mins)} minutes"
-            elif left > 0 and mins == 0:
+            elif left > 0 and mins == 0 and not RED_SIMPLE:
                 k += 1
                 why[i], left = "b", left - 1
                 if not note[i]:
@@ -6639,7 +6653,7 @@ def export_site(data_dir: Path, seasons: list[str], horizon: int, out_dir: Path,
         if pid in admin_set:
             continue
         idx = [i for i in g.index if why[i] == ""]
-        if back.get(pid, False):
+        if back.get(pid, False) and not RED_SIMPLE:
             while idx and float(played.at[idx[-1], "minutes"] or 0) == 0:
                 i = idx.pop()
                 why[i] = "x"
