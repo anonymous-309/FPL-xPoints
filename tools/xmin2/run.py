@@ -19,6 +19,19 @@ ROOT = HERE.parents[1]
 
 
 def main():
+    try:
+        _main()
+        (HERE / "last_run.txt").write_text("ok " + datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%MZ") + "\n")
+    except BaseException as e:  # kept in the repo (the workflow commits it), as the run's log is not readable from here
+        import traceback
+        (HERE / "last_run.txt").write_text("failed " + datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%MZ") + "\n" + traceback.format_exc()[-4000:] + "\n" + LOG[-1][-6000:] if LOG else traceback.format_exc())
+        raise
+
+
+LOG = []
+
+
+def _main():
     src = Path(sys.argv[1])
     n = int(sys.argv[2]) if len(sys.argv) > 2 else 12
     d = json.load(gzip.open(src, "rt") if src.suffix == ".gz" else open(src))
@@ -37,7 +50,8 @@ def main():
         (HERE / "live_start.json").write_text(json.dumps({"gw": g, "upto": first, "players": players}))
         r = subprocess.run([sys.executable, "basic_pos.py"], cwd=HERE, capture_output=True, text=True, timeout=900)
         if r.returncode != 0:
-            print(f"GW{g}: the model stopped\n{r.stdout[-1500:]}\n{r.stderr[-3000:]}")
+            LOG.append(f"GW{g}: the model stopped\n{r.stdout[-1500:]}\n{r.stderr[-3000:]}")
+            print(LOG[-1])
             if g == first:
                 sys.exit(1)
             continue
