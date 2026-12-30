@@ -3,7 +3,12 @@ name: Replay past gameweeks
 # Rebuilds the site as it would have been before each chosen gameweek's deadline, with today's formulas: only matches
 # played before that deadline, FPL's flags as the injury log saw them then. Saved in archive/<season>/replay/gw<N>/ and
 # shown in Admin > Backups next to the real pre-deadline copies.
+# Admin > Benchmark's button writes admin_bench.json: that push replays every finished gameweek, picks the Free Hit
+# teams again, then works out this site's benchmark numbers (tools/bench_ours.py -> site/bench.json).
 on:
+  push:
+    branches: [main]
+    paths: ["admin_bench.json"]
   workflow_dispatch:
     inputs:
       gws:
@@ -43,10 +48,21 @@ jobs:
           key: fotmob-${{ github.run_id }}
           restore-keys: fotmob-
       - run: python fpl_xpoints.py download
+      - name: Gameweeks to replay (the admin button replays every finished gameweek)
+        id: pick
+        run: |
+          gws='${{ github.event.inputs.gws }}'
+          if [ -z "$gws" ]; then
+            gws=$(python3 -c "import json, urllib.request
+          ev = json.load(urllib.request.urlopen(urllib.request.Request('https://fantasy.premierleague.com/api/bootstrap-static/', headers={'User-Agent': 'Mozilla/5.0'}), timeout=60))['events']
+          print('1-%d' % max(e['id'] for e in ev if e['finished']))")
+          fi
+          echo "gws=$gws" >> "$GITHUB_OUTPUT"
+          echo "Gameweeks: $gws"
       - name: Replay each gameweek
         run: |
           season=$(grep -m1 '^CURRENT_SEASON' fpl_xpoints.py | cut -d'"' -f2)
-          gws=$(python3 -c "import sys; s='${{ github.event.inputs.gws }}'; out=[]
+          gws=$(python3 -c "import sys; s='${{ steps.pick.outputs.gws }}'; out=[]
           for part in s.split(','):
               a, _, b = part.strip().partition('-'); out += list(range(int(a), int(b or a) + 1))
           print(' '.join(map(str, out)))")
@@ -64,8 +80,8 @@ jobs:
           done
       - name: Keep the replays, then pick the Free Hit and Wildcard teams again from them
         env:
-          FHWC: ${{ github.event.inputs.fhwc }}
-          GWS: ${{ github.event.inputs.gws }}
+          FHWC: ${{ github.event.inputs.fhwc || 'yes' }}
+          GWS: ${{ steps.pick.outputs.gws }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -80,6 +96,18 @@ jobs:
             python tools/fhwc.py --replay "$GWS"
             git add fhwc_log.json
             git commit -m "FH & WC: past gameweeks picked again from the replays" || exit 0
+            git push origin HEAD:main && exit 0
+            git reset --hard origin/main
+          done
+          exit 1
+      - name: Benchmark numbers of this site (admin button only)
+        if: github.event_name == 'push'
+        run: |
+          for k in 1 2 3; do
+            git pull --rebase --autostash origin main
+            python tools/bench_ours.py "${{ steps.pick.outputs.gws }}"
+            git add site/bench.json archive/bench 2>/dev/null || git add site/bench.json
+            git commit -m "Benchmark: this site's numbers from today's replays" || exit 0
             git push origin HEAD:main && exit 0
             git reset --hard origin/main
           done

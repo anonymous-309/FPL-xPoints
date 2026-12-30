@@ -115,6 +115,11 @@
   <table class="admin-table"><thead><tr><th>Gameweek</th><th>Saved</th><th>Pages</th></tr></thead><tbody id="bakRows"><tr><td colspan="3">Loading…</td></tr></tbody></table>
 </section>
 <section id="benchPanel" class="inj-admin" role="tabpanel" aria-labelledby="tab-bench" hidden>
+  <div class="filters admin-box">
+    <p class="meta" id="benchState">This site's numbers: –</p>
+    <button id="benchRun" class="toggle" type="button">Update the benchmark</button>
+    <p id="benchStatus" class="meta admin-note" role="status">Rebuilds every finished gameweek with today's formulas (replays), picks the Free Hit teams again, then works out this site's numbers. Takes about 40 minutes.</p>
+  </div>
   <p class="meta admin-note" id="benchNote"></p>
   <form id="benchPick" class="filters" autocomplete="off">
     <label>Measure <select id="benchMetric">

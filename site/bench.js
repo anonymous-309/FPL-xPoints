@@ -59,7 +59,8 @@
     const opts = (id) => $(id).replaceChildren(...Array.from({ length: data.gws }, (_, i) => el('option', { value: String(i + 1), textContent: `GW${i + 1}` })));
     opts('benchFrom');
     opts('benchTo');
-    state.to = data.gws;
+    // default range: the gameweeks FPL Bench has for most models (this site may already have a newer one)
+    state.to = Math.min(data.gws, Math.max(...data.providers.map((p) => (p.rmse || []).length)) || data.gws);
     $('benchTo').value = String(state.to);
     const live = (data.ours.liveFh || []).map((g) => `GW${g}`).join(' and ');
     $('benchNote').textContent = `Other models: FPL Bench (fplbench.com), read on ${data.fetched}; each gameweek is worked out from its "From gameweek" totals and averages, so RMSE, MAE and NDCG may be off by about 0.005. This site: Free Hit ${live ? `${live} as picked before the deadline, the rest ` : ''}from replays (today's formulas, only what was known before each deadline, today's prices); the other measures from replays for every gameweek. FPL Bench collects each model's predictions within 24 hours of the deadline.`;
@@ -70,9 +71,31 @@
     render();
   }
 
+  // the replay run the Update button starts (public: no token needed)
+  window.benchRunState = function () {
+    const repo = window.benchRepo || 'anonymous-309/FPL-xPoints';
+    fetch(`https://api.github.com/repos/${repo}/actions/workflows/replay.yml/runs?per_page=1`, { cache: 'no-store' }).then((r) => (r.ok ? r.json() : null)).then((j) => {
+      const run = j && j.workflow_runs && j.workflow_runs[0];
+      if (!run) return;
+      const t = new Date(run.created_at).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' });
+      if (run.status !== 'completed') $('benchStatus').textContent = `Running since ${t} (about 40 minutes in all). Reopen this tab when it is done.`;
+      else if (run.conclusion !== 'success') $('benchStatus').textContent = `The last run (${t}) did not finish (${run.conclusion}). Press Update to try again.`;
+    }).catch(() => {});
+  };
+
   window.loadBench = function () {
+    window.benchRunState();
     if (data) return;
-    fetch('bench.json', { cache: 'no-cache' }).then((r) => r.json()).then((d) => { data = d; setup(); })
+    // the repo's copy first: the button's run saves it there, and the site's own copy only follows at the next update
+    const repo = window.benchRepo || 'anonymous-309/FPL-xPoints';
+    fetch(`https://raw.githubusercontent.com/${repo}/main/site/bench.json?t=${Date.now()}`, { cache: 'no-store' }).then((r) => (r.ok ? r.json() : Promise.reject()))
+      .catch(() => fetch('bench.json', { cache: 'no-cache' }).then((r) => r.json()))
+      .then((d) => {
+        data = d;
+        const u = d.ours.updated ? new Date(d.ours.updated.replace('Z', ':00Z')).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' }) : null;
+        $('benchState').textContent = u ? `This site's numbers: GW${d.ours.updatedGws}, worked out ${u} with that day's formulas.` : 'This site\'s numbers: from replays before 25 Dec 2026 (older formulas).';
+        setup();
+      })
       .catch(() => { $('benchNote').textContent = 'Could not load bench.json.'; });
   };
 })();

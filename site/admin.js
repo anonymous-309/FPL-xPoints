@@ -17,6 +17,10 @@
   const EMPTY_PEN = { teams: {}, dismissed: [], approved: [] };
   // Writing this file is a push to main, which starts a site update (the same run as the schedule).
   const REFRESH_API = `https://api.github.com/repos/${REPO}/contents/admin_refresh.json`;
+  // Writing this file is a push to main, which starts the replay workflow: every finished gameweek replayed, then
+  // this site's benchmark numbers worked out again (site/bench.json).
+  const BENCH_API = `https://api.github.com/repos/${REPO}/contents/admin_bench.json`;
+  window.benchRepo = REPO;
   const state = { players: [], admin: {}, inj: { manual: [], startOverrides: {} }, auto: [], pens: { teams: {}, dismissed: [], approved: [] }, penCheck: [], penOrders: {}, pos: { inj: '', min: '' }, tab: 'abs', busy: false };
 
   const store = {
@@ -315,6 +319,10 @@
   $('tokenForm').addEventListener('submit', (e) => { e.preventDefault(); store.set(TOKEN_KEY, $('token').value.trim()); $('token').value = ''; openPanel(); });
   $('forget').addEventListener('click', () => { store.del(TOKEN_KEY); ['panel', 'injPanel', 'penPanel', 'bakPanel', 'benchPanel', 'tabs', 'refreshBox'].forEach((id) => { $(id).hidden = true; }); $('tokenForm').hidden = false; });
   // Fresh FPL data (team news, prices, minutes, fixtures) now, without waiting for the schedule.
+  $('benchRun').addEventListener('click', async () => {
+    const ok = await commit(BENCH_API, {}, () => ({ requestedAt: new Date().toISOString() }), 'Admin: update the benchmark', 'benchStatus');
+    if (ok) { $('benchStatus').textContent = `Started at ${when()}. About 40 minutes; this tab shows the new numbers when it is done (reopen it then).`; if (window.benchRunState) window.benchRunState(); }
+  });
   $('refresh').addEventListener('click', async () => {
     const ok = await commit(REFRESH_API, {}, () => ({ requestedAt: new Date().toISOString() }), 'Admin: update the site now', 'refreshStatus');
     if (ok) $('refreshStatus').textContent = `Update started at ${when()}. New data is on the site in about 10 minutes; reload then.`;
