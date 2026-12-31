@@ -1,6 +1,6 @@
-"""(run 4, players) Team attack from real goals mixed with xG (as clean sheets) against xG alone. (Before: form windows 76/24 vs 38/12.)
+"""Finishing: goals with and without xGOT, assists 0.5 / 0.75 / 1. (Before: team attack from real goals mixed with xG (as clean sheets) against xG alone. (Before: form windows 76/24 vs 38/12.)
 
-python tools/exp_form.py   -> archive/exp/team_goals.txt
+python tools/exp_form.py   -> archive/exp/finishing.txt
 Each variant runs in its own process (the windows are read when fpl_xpoints is imported). Walk-forward on 2024-25 and
 2025-26, refit every 4 gameweeks, xPoints RMSE: all players with a fixture, regulars (45+ min), owned 1%+.
 """
@@ -10,7 +10,9 @@ import subprocess
 import sys
 from pathlib import Path
 
-VARIANTS = {"xG (today)": {}, "att+opp goals 0.7": {"FPL_ATT_GOAL_W": "0.7", "FPL_OPPDEF_GOAL_W": "0.7"}}
+VARIANTS = {"today (g .5 + xGOT .25, a .5)": {}, "A goals .5, no xGOT": {"FPL_GOAL_BLEND": "g50_xg50"},
+            "B goals .75, no xGOT": {"FPL_GOAL_BLEND": "g75"}, "C goals only": {"FPL_GOAL_BLEND": "goals_only"},
+            "assists .75": {"FPL_AST_FIN_W": "0.75"}, "assists 1.0": {"FPL_AST_FIN_W": "1.0"}}
 
 CHILD = r'''
 import json, sys, numpy as np
@@ -54,12 +56,12 @@ def main():
             lines.append(f"{name}: failed\n{r.stdout[-1500:]}\n{r.stderr[-2500:]}")
             continue
         for s, v in res.items():
-            lines.append(f"{name:18} {s}: all {v['all']:.4f}  regulars {v['regulars']:.4f}  owned 1%+ {v['owned 1%+']:.4f}  (n {v['n']})  "
+            lines.append(f"{name:30} {s}: all {v['all']:.4f}  regulars {v['regulars']:.4f}  owned 1%+ {v['owned 1%+']:.4f}  (n {v['n']})  "
                          f"goal LL {v.get('goal_ll', float('nan')):.5f}  assist LL {v.get('assist_ll', float('nan')):.5f}  "
                          f"goals pred/real {v.get('goals_pred_real')}  assists pred/real {v.get('assists_pred_real')}  mean xPts {v.get('named')}")
         print(lines[-2:], flush=True)
     Path("archive/exp").mkdir(parents=True, exist_ok=True)
-    Path("archive/exp/team_goals.txt").write_text("\n".join(lines) + "\n")
+    Path("archive/exp/finishing.txt").write_text("\n".join(lines) + "\n")
     print("\n".join(lines))
 
 

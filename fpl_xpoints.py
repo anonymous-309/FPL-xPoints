@@ -224,7 +224,7 @@ K_VENUE = 6.0  # home or away record of a team, shrunk toward its overall record
 GOAL_MODES = {"learned": (None, None, None, None), "equal": (1 / 3, 1 / 3, 1 / 3, 15.0), "g50": (0.5, 0.25, 0.25, 15.0), "xg40": (0.3, 0.4, 0.3, 15.0),
               "g50_k5": (0.5, 0.25, 0.25, 5.0), "g50_k2": (0.5, 0.25, 0.25, 2.0), "equal_k5": (1 / 3, 1 / 3, 1 / 3, 5.0), "equal_k2": (1 / 3, 1 / 3, 1 / 3, 2.0),
               "xg_only": (0.0, 1.0, 0.0, 15.0), "goals_only": (1.0, 0.0, 0.0, 15.0), "goals_only_k5": (1.0, 0.0, 0.0, 5.0), "goals_only_k2": (1.0, 0.0, 0.0, 2.0),
-              "g50_xg50": (0.5, 0.5, 0.0, 15.0)}
+              "g50_xg50": (0.5, 0.5, 0.0, 15.0), "g75": (0.75, 0.25, 0.0, 15.0)}
 CS_MODES = {"learned": None, "goals": (1.0, False), "mix90": (0.9, False), "mix70": (0.7, False), "mix60": (0.6, False), "mix50": (0.5, False), "mix40": (0.4, False), "mix30": (0.3, False), "venue70": (0.7, True)}
 PAST_GWS = 38  # played gameweeks shown on the Minutes page (the whole season so far)
 MINUTE_WEIGHTS = np.array([float(x) for x in os.environ.get("FPL_MINUTE_WEIGHTS", ",".join(f"{0.7 ** i:.6f}" for i in range(12))).split(",")])  # newest to oldest: 0.7 to the power 0..11 over the last 12 counted matches (30 Dec 2026: beat 6-5-4-3-2-1 on 2025-26 minutes, 24.53 vs 24.88, and on 2026-27 GW7-17 owned 1%+ xPoints, 2.9435 vs 2.9445; earlier, 14 Dec: 6-5-4-3-2-1 beat 4-3-2-1 and 5-4-3-2-1)
@@ -3041,7 +3041,7 @@ def build_features(df: pd.DataFrame, fm_oop: dict | None = None) -> pd.DataFrame
     # Real assists built like goals (AST_LIKE_GOALS): his xA baseline x his real assists against xA, each side padded
     # with 15 xA, to the power 0.5 (goals: goals against xG to 0.5; there is no "xA on target" for the xGOT part)
     if "F_ra" in df:
-        df["blend_a50"] = df["l_xa"] + 0.5 * np.log((df["F_ra"] + K_FINISH_XG) / (df["F_xa"] + K_FINISH_XG))
+        df["blend_a50"] = df["l_xa"] + float(os.environ.get("FPL_AST_FIN_W", "0.5")) * np.log((df["F_ra"] + K_FINISH_XG) / (df["F_xa"] + K_FINISH_XG))
         # his baseline's weight by position (experiments): the baseline again for forwards and for defenders only
     _pc = "role" if "role" in df else "position"
     if _pc in df:
