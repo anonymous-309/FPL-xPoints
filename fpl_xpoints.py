@@ -496,6 +496,53 @@ def decayed_pre(keys: np.ndarray, x: np.ndarray, half_life: float, cap: int | No
     return out
 
 
+# Players who changed club (experiment, Dec 2026): matches at another club than the one he plays for in the row being
+# predicted count MOVER_W each (1 = as today) and their attacking numbers (goals, assists, npxG, xA, real assists) are
+# moved by (new club's attack / old club's attack) ** MOVER_ATT (0 = as today), both clubs' attack ratios as known then.
+MOVER_W = float(os.environ.get("FPL_MOVER_W", "1"))
+MOVER_ATT = float(os.environ.get("FPL_MOVER_ATT", "0"))
+MOVER_ATT_COLS = ("g", "a", "xg", "xa", "ra")
+
+
+def decayed_pre_mover(keys, teams, att, X: np.ndarray, half_life: float, scale: np.ndarray, cap: int | None = None,
+                      w: float | None = None, alpha: float | None = None) -> np.ndarray:
+    """decayed_pre for several columns at once (X: rows x columns), earlier rows at another club than the row's own
+    weighted MOVER_W and, for columns with scale True, moved by (att_row / att_then) ** MOVER_ATT."""
+    cap = cap or HISTORY_MATCHES
+    w = MOVER_W if w is None else w
+    alpha = MOVER_ATT if alpha is None else alpha
+    d = 0.5 ** (1 / half_life)
+    tail = d ** cap
+    n, k = X.shape
+    out = np.zeros((n, k))
+    att = np.where(np.isfinite(att) & (att > 0), att, 1.0)
+    prev = object()
+    for i in range(n):
+        if keys[i] != prev:
+            prev, A, B, hist = keys[i], {}, {}, []
+        t, a_i = teams[i], att[i]
+        same = A.get(t)
+        o = np.zeros(k) if same is None else same.copy()
+        oth = np.zeros(k)
+        for tt, b in B.items():
+            if tt != t:
+                oth += b
+        out[i] = o + w * np.where(scale, a_i ** alpha, 1.0) * oth
+        v = X[i]
+        vb = np.where(scale, v * att[i] ** -alpha, v)
+        for tt in A:
+            A[tt] *= d
+            B[tt] *= d
+        A[t] = A.get(t, np.zeros(k)) + v
+        B[t] = B.get(t, np.zeros(k)) + vb
+        hist.append((t, v, vb))
+        if len(hist) > cap:
+            t0, v0, vb0 = hist[-cap - 1]
+            A[t0] -= v0 * tail
+            B[t0] -= vb0 * tail
+    return out
+
+
 def ai_minute_detail(history: list[float]) -> tuple[float, float, float]:
     """Expected minutes and the chance of 1+ and 60+ minutes, from per-match minutes, oldest first (0 = did not play).
 
@@ -2776,10 +2823,28 @@ def build_features(df: pd.DataFrame, fm_oop: dict | None = None) -> pd.DataFrame
     for c in ["n90", "g", "a", "xg", "xa", "bon", "bps", "sv", "yc", "rc", "ps", "pm", "og"]:
         p[f"L_{c}"] = decayed_pre(keys, p[c].to_numpy(float), HL_LONG)
         p[f"S_{c}"] = decayed_pre(keys, p[c].to_numpy(float), HL_SHORT)
+    tinfo = pd.DataFrame({"pid": df["pid"], "tf": df["tf"], "team": df["team"].astype(str),
+                          "att": df["team_att"] if "team_att" in df else np.nan}).groupby(["pid", "tf"]).first()
+    tinfo = tinfo.reindex(pd.MultiIndex.from_frame(p[["pid", "tf"]]))
+    mv_team, mv_att = tinfo["team"].to_numpy(object), tinfo["att"].to_numpy(float)
+    # share of his record (90s, long memory) played at another club than this row's (reports)
+    same90 = decayed_pre_mover(keys, mv_team, mv_att, n90[:, None], HL_LONG, np.array([False]), w=0.0, alpha=0.0)[:, 0]
+    tot = p["L_n90"].to_numpy(float)
+    p["mv_share"] = np.where(tot > 0, 1 - same90 / np.where(tot > 0, tot, 1), 0.0).clip(0, 1)
+    _sh = MOVER_W != 1 or MOVER_ATT != 0
+    if _sh:
+        cols_ = ["n90", "g", "a", "xg", "xa", "bon", "bps", "sv", "yc", "rc", "ps", "pm", "og"]
+        sc = np.array([c in MOVER_ATT_COLS for c in cols_])
+        for hl, tag in ((HL_LONG, "L"), (HL_SHORT, "S")):
+            M = decayed_pre_mover(keys, mv_team, mv_att, p[cols_].to_numpy(float), hl, sc)
+            for j, c in enumerate(cols_):
+                p[f"{tag}_{c}"] = M[:, j]
     p["L_cnt"] = decayed_pre(keys, np.ones(len(p)), 1e9)  # his matches in the record (up to HISTORY_MATCHES)
     p["L_dcs"], p["L_dcn"] = decayed_pre(keys, p["dcs"].to_numpy(float), HL_DC), decayed_pre(keys, p["dcn"].to_numpy(float), HL_DC)
     for c in ("box", "boxn90", "ra"):  # touches in the opposition box (FAssist: earned penalties); real assists
         p[f"L_{c}"] = decayed_pre(keys, p[c].to_numpy(float), HL_LONG)
+    if _sh:
+        p["L_ra"] = decayed_pre_mover(keys, mv_team, mv_att, p[["ra"]].to_numpy(float), HL_LONG, np.array([True]))[:, 0]
     for c in ("ptk", "pmk"):  # penalties taken and missed, equal weights over the latest 114 matches
         p[f"Q_{c}"] = decayed_pre(keys, p[c].to_numpy(float), 1e9, 114)
     for c, (hl, cap, _) in RARE_MEMORY.items():

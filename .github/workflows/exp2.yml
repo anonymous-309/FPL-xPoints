@@ -1,0 +1,41 @@
+name: Experiment 2 (movers)
+
+# One-off model experiments: runs the script below and commits its result file (archive/exp/).
+on:
+  push:
+    branches: [main]
+    paths: ["tools/exp_mover.py"]
+
+permissions:
+  contents: write
+
+jobs:
+  exp:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - uses: actions/cache@v4
+        with:
+          path: fpl_data/20*
+          key: fpl-history-v1
+      - run: python fpl_xpoints.py download
+      - run: mkdir -p archive/exp; PYTHONWARNINGS=ignore python tools/exp_mover.py 2>&1 | tee exp_log.txt; tail -60 exp_log.txt > archive/exp/mover_log.txt || true
+      - name: Keep the result
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898699+github-actions[bot]@users.noreply.github.com"
+          mkdir -p /tmp/keep && cp -r archive/exp/. /tmp/keep/
+          for k in 1 2 3; do
+            git fetch origin main && git reset --hard origin/main
+            mkdir -p archive/exp && cp -r /tmp/keep/. archive/exp/
+            git add archive/exp
+            git commit -m "Experiment: club changers (movers)" || exit 0
+            git push origin HEAD:main && exit 0
+          done
+          exit 1
