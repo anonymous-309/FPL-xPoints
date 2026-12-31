@@ -556,7 +556,12 @@ def ai_minute_on_return(history: list[float]) -> tuple[float, float, float]:
 # next match he is on the bench for (on as a sub or not) is a rest, not a drop: red, left out of the minutes formula.
 # Off since 30 Dec 2026: worse on both tests (2026-27 GW7-17 owned 1%+ xPoints RMSE 2.9420 -> 2.9567, 2025-26 minutes
 # RMSE 24.77 -> 24.92): a first bench match after a long run of starts is often a real drop (new keeper, new manager).
-ROTATE_STREAK = int(os.environ.get("FPL_ROTATE", "0"))  # 10 = the rule; 0 = off
+ROTATE_STREAK = int(os.environ.get("FPL_ROTATE", "10"))  # 0 = off
+# On again 31 Dec 2026 (user), narrowed: a midfielder or forward (FPL position), his usual minutes 80+ before the match,
+# in the busy gameweeks 17-20 (Christmas). 2025-26 minutes RMSE 24.766 -> 24.781 (6 matches that season), about level.
+ROTATE_MIN_USUAL = float(os.environ.get("FPL_ROTATE_USUAL", "80"))
+ROTATE_GWS = tuple(int(x) for x in os.environ.get("FPL_ROTATE_GWS", "17-20").split("-"))
+ROTATE_POS = tuple(os.environ.get("FPL_ROTATE_POS", "MID,FWD").split(","))
 
 
 def rotate_skip(df: pd.DataFrame) -> pd.DataFrame:
@@ -568,19 +573,30 @@ def rotate_skip(df: pd.DataFrame) -> pd.DataFrame:
     o = df[past].sort_values(["pid", "season", "kickoff_time", "fixture"])
     st = o["starts"].fillna((o["minutes"] >= 60).astype(float)) if "starts" in o else (o["minutes"] >= 60).astype(float)
     flag = []
+    w = np.array([MINUTE_WEIGHTS_BASE ** k for k in range(12)]) if "MINUTE_WEIGHTS_BASE" in globals() else np.array([0.7 ** k for k in range(12)])
     for pid, g in o.groupby("pid", sort=False):
-        run = 0
+        run, season_, counted = 0, None, []
         for i, s_ in zip(g.index, st[g.index]):
             if sk[i]:
                 continue  # out of the squad, an absence or another red match: neither a start nor a bench match
+            if g.at[i, "season"] != season_:
+                season_, run = g.at[i, "season"], 0  # the run of starts is counted within a season
+            m_ = float(g.at[i, "minutes"] or 0)
             if s_ >= 1:
                 run += 1
             else:
-                if run >= ROTATE_STREAK:
+                last = counted[-12:][::-1]
+                usual = float(np.dot(w[:len(last)], last) / w[:len(last)].sum()) if last else 0.0
+                gw_ = int(g.at[i, "GW"]) if pd.notna(g.at[i, "GW"]) else 0
+                if (run >= ROTATE_STREAK and usual >= ROTATE_MIN_USUAL and ROTATE_GWS[0] <= gw_ <= ROTATE_GWS[-1]
+                        and str(g.at[i, "position"]) in ROTATE_POS):
                     flag.append(i)
+                    run = 0
+                    continue  # left out: not one of his counted matches
                 run = 0
+            counted.append(m_)
     df.loc[flag, "rotate_skip"] = True
-    print(f"Rotate (a bench match after {ROTATE_STREAK}+ starts in a row): {len(flag)} matches left out of the minutes formula")
+    print(f"Rotate (a bench match after {ROTATE_STREAK}+ starts in a row, GW{ROTATE_GWS[0]}-{ROTATE_GWS[-1]}, {'/'.join(ROTATE_POS)}, usual {ROTATE_MIN_USUAL:g}+): {len(flag)} matches left out of the minutes formula")
     return df
 
 
@@ -6787,7 +6803,7 @@ def export_site(data_dir: Path, seasons: list[str], horizon: int, out_dir: Path,
                                                   + (f"the match he got hurt in, played {int(r['minutes'] or 0)} minutes" if (r["minutes"] or 0) > 0
                                                      else "a match missed since he got hurt")), axis=1)
     note[why.eq("i") & note.eq("")] = "Injured or unavailable (FPL flag), 0 minutes"
-    note[why.eq("o") & note.eq("")] = f"Rotate: on the bench after {ROTATE_STREAK}+ starts in a row (a rest, not a drop)"
+    note[why.eq("o") & note.eq("")] = f"Rotate: on the bench after {ROTATE_STREAK}+ starts in a row, usual {ROTATE_MIN_USUAL:g}+, in the busy GW{ROTATE_GWS[0]}-{ROTATE_GWS[-1]} (a rest, not a drop)"
     # Any other match the Usual minutes do not use, among its latest 5, in red too: a player out now has his 0s since
     # the absence began left out (the formula runs on the matches before it).
     back = res.drop_duplicates("pid").set_index("pid")["from_return"].fillna(False).astype(bool) if "from_return" in res else pd.Series(dtype=bool)
@@ -6825,7 +6841,7 @@ def export_site(data_dir: Path, seasons: list[str], horizon: int, out_dir: Path,
         pw[b_("rotate_skip")] = "o"
         pn = pd.Series("", index=pv.index)
         pn[pw.eq("e")] = "Beach: last season's run-in (GW34-38), these minutes would pull his xMin down"
-        pn[pw.eq("o")] = f"Rotate: on the bench after {ROTATE_STREAK}+ starts in a row (a rest, not a drop)"
+        pn[pw.eq("o")] = f"Rotate: on the bench after {ROTATE_STREAK}+ starts in a row, usual {ROTATE_MIN_USUAL:g}+, in the busy GW{ROTATE_GWS[0]}-{ROTATE_GWS[-1]} (a rest, not a drop)"
         pn[pw.eq("m")] = "Injured or otherwise unavailable"
         if "team_short" in pv:
             short_of.update({k: v for k, v in zip(pv["team"].astype(str), pv["team_short"]) if k not in short_of and isinstance(v, str) and v})
