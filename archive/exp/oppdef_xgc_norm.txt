@@ -1,0 +1,36 @@
+xPoints RMSE, walk-forward (refit every 4 GWs); movers = 30%+ of record at another club; promoted = club not in the league the season before
+group lines: regulars (45+ usual min) RMSE, bias = mean xPts - real; goals / assists predicted on real minutes vs real
+  [today (CS lines: xGC normalised)] xGC defence: 86107 rows, ratio median 0.96, 10-90% 0.76-1.22
+today (CS lines: xGC normalised) 2024-25: all 1.8899  regulars 2.8645  owned 2.8119  goal LL 0.23671  assist LL 0.24759
+    CS own defence 0% from players' xGC: n 760  CS RMSE 0.4114  CS log loss 0.5133  goals conceded RMSE 1.1640
+    CS own defence 25% from players' xGC: n 760  CS RMSE 0.4116  CS log loss 0.5138  goals conceded RMSE 1.1629
+    CS own defence 50% from players' xGC: n 760  CS RMSE 0.4119  CS log loss 0.5144  goals conceded RMSE 1.1623
+    CS own defence 75% from players' xGC: n 760  CS RMSE 0.4121  CS log loss 0.5151  goals conceded RMSE 1.1621
+    CS own defence 100% from players' xGC: n 760  CS RMSE 0.4125  CS log loss 0.5158  goals conceded RMSE 1.1622
+    mover     n 417 (27 players)  RMSE 2.4310  bias +0.843  goals [63.0, 50]  assists [53.8, 47]  goal LL 0.20890
+    promoted  n 1098 (59 players)  RMSE 2.1619  bias +0.622  goals [108.5, 89]  assists [113.0, 79]  goal LL 0.16914
+today (CS lines: xGC normalised) 2025-26: all 1.8837  regulars 2.8743  owned 2.9211  goal LL 0.22997  assist LL 0.25196
+    CS own defence 0% from players' xGC: n 760  CS RMSE 0.4238  CS log loss 0.5400  goals conceded RMSE 1.0935
+    CS own defence 25% from players' xGC: n 760  CS RMSE 0.4237  CS log loss 0.5396  goals conceded RMSE 1.0933
+    CS own defence 50% from players' xGC: n 760  CS RMSE 0.4236  CS log loss 0.5393  goals conceded RMSE 1.0935
+    CS own defence 75% from players' xGC: n 760  CS RMSE 0.4236  CS log loss 0.5392  goals conceded RMSE 1.0941
+    CS own defence 100% from players' xGC: n 760  CS RMSE 0.4236  CS log loss 0.5391  goals conceded RMSE 1.0950
+    mover     n 680 (50 players)  RMSE 2.9244  bias +0.118  goals [111.3, 113]  assists [97.6, 99]  goal LL 0.26611
+    promoted  n 1113 (57 players)  RMSE 2.5275  bias +0.132  goals [106.2, 109]  assists [101.9, 120]  goal LL 0.19790
+  [opp defence 100% from players' xGC, normalised] xGC defence: 86107 rows, ratio median 0.96, 10-90% 0.76-1.22
+opp defence 100% from players' xGC, normalised 2024-25: all 1.8883  regulars 2.8619  owned 2.8106  goal LL 0.23673  assist LL 0.24757
+    CS own defence 0% from players' xGC: n 760  CS RMSE 0.4114  CS log loss 0.5133  goals conceded RMSE 1.1640
+    CS own defence 25% from players' xGC: n 760  CS RMSE 0.4116  CS log loss 0.5138  goals conceded RMSE 1.1629
+    CS own defence 50% from players' xGC: n 760  CS RMSE 0.4119  CS log loss 0.5144  goals conceded RMSE 1.1623
+    CS own defence 75% from players' xGC: n 760  CS RMSE 0.4121  CS log loss 0.5151  goals conceded RMSE 1.1621
+    CS own defence 100% from players' xGC: n 760  CS RMSE 0.4125  CS log loss 0.5158  goals conceded RMSE 1.1622
+    mover     n 417 (27 players)  RMSE 2.4227  bias +0.830  goals [62.0, 50]  assists [53.1, 47]  goal LL 0.20909
+    promoted  n 1098 (59 players)  RMSE 2.1603  bias +0.616  goals [107.6, 89]  assists [112.0, 79]  goal LL 0.16922
+opp defence 100% from players' xGC, normalised 2025-26: all 1.8831  regulars 2.8731  owned 2.9203  goal LL 0.23003  assist LL 0.25201
+    CS own defence 0% from players' xGC: n 760  CS RMSE 0.4238  CS log loss 0.5400  goals conceded RMSE 1.0935
+    CS own defence 25% from players' xGC: n 760  CS RMSE 0.4237  CS log loss 0.5396  goals conceded RMSE 1.0933
+    CS own defence 50% from players' xGC: n 760  CS RMSE 0.4236  CS log loss 0.5393  goals conceded RMSE 1.0935
+    CS own defence 75% from players' xGC: n 760  CS RMSE 0.4236  CS log loss 0.5392  goals conceded RMSE 1.0941
+    CS own defence 100% from players' xGC: n 760  CS RMSE 0.4236  CS log loss 0.5391  goals conceded RMSE 1.0950
+    mover     n 680 (50 players)  RMSE 2.9236  bias +0.118  goals [111.5, 113]  assists [97.9, 99]  goal LL 0.26621
+    promoted  n 1113 (57 players)  RMSE 2.5288  bias +0.134  goals [106.6, 109]  assists [102.3, 120]  goal LL 0.19832
