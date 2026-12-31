@@ -101,7 +101,10 @@ for e in els:
                 "season_xgc90": round(xgc_now / mins_now * 90, 3) if mins_now else None,
                 "own_n90": round(n_own, 1), "own_xgc90": round(x_own / n_own, 3) if n_own else None,
                 "chain_xgc90": round(xg / n90, 3), "chain_noleague_xgc90": round(x_noleague / n_noleague, 3), "old_matches": old_n})
-res = {"team": TEAM, "club_xgc90_season": round(sum(club_cur.values()) / max(1, len(club_cur)), 3),
+ts = club_seq[-HIST:][::-1]
+tw = [d ** i for i in range(len(ts))]
+team76 = sum(w * x for w, x in zip(tw, ts)) / sum(tw) if ts else None
+res = {"team": TEAM, "team_xgc_76_24": round(team76, 3), "team_matches": len(ts), "team_seq_newest_first": [round(x, 2) for x in ts[:20]], "club_xgc90_season": round(sum(club_cur.values()) / max(1, len(club_cur)), 3),
        "club_matches_in_chain": cq, "league_avg": round(lg_avg, 3), "players": sorted(out, key=lambda r: (-(r["mins"] or 0)))}
 Path("archive/exp").mkdir(parents=True, exist_ok=True)
 Path(f"archive/exp/xgc_{TEAM}.json").write_text(json.dumps(res, ensure_ascii=False, indent=1))
