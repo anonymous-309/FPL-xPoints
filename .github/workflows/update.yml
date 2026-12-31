@@ -112,7 +112,8 @@ jobs:
         run: python tools/pl_archive.py 2026-27 && (python tools/pl_stoppage.py 2026-27 || echo "added time not read")
       - name: Build the points table
         run: python fpl_xpoints.py site --out _site
-      - name: xMin 2, the position model, for the coming gameweeks (the next build mixes it in)
+      - name: xMin 2, the position model (off since 31 Dec 2026, user; clean sheets use xMin 0B)
+        if: false
         continue-on-error: true
         timeout-minutes: 25
         run: python tools/xmin2/run.py _site/data.json 40
