@@ -13,7 +13,7 @@ from pathlib import Path
 
 # first run (archive/exp/mover.txt): today, old club x0.5, attack ratio ^0.5 and ^1, x0.5 + ratio ^1
 # second run (mover_30.txt): old club x1/3. Third (finish_pad.txt): finishing padded with 15 (today) vs 10 xG, goals and Real assists
-VARIANTS = {"today": {}, "opp defence 50% from players' xGC": {"FPL_OPPDEF_XGC_W": "0.5"}, "opp defence 100% from players' xGC": {"FPL_OPPDEF_XGC_W": "1"}}
+VARIANTS = {"today": {"FPL_XGC_COLS": "1"}, "opp defence 50% from players' xGC": {"FPL_OPPDEF_XGC_W": "0.5"}, "opp defence 100% from players' xGC": {"FPL_OPPDEF_XGC_W": "1"}}
 OUT = "archive/exp/oppdef_xgc.txt"
 
 CHILD = r'''
@@ -50,6 +50,19 @@ for season in ("2024-25", "2025-26"):
                   "goals": [round(float(lg[mp].sum()), 1), int(pl.loc[mp, "np_goals"].fillna(0).sum())],
                   "assists": [round(float(la[mp].sum()), 1), int(pl.loc[mp, "assists"].fillna(0).sum())],
                   "goal_ll": ll(lg[mp], (pl.loc[mp, "np_goals"].fillna(0) >= 1).astype(float))}
+    if {"xgc_def_own", "team_def", "conc90", "ga", "fixture"} <= set(pred.columns):
+        tm = pred.groupby(["fixture", "team"], as_index=False).agg(c=("conc90", "first"), ga=("ga", "first"), td=("team_def", "first"), xo=("xgc_def_own", "first"))
+        tm = tm[tm["ga"].notna() & tm["c"].notna()]
+        cs = {}
+        for wq in (0.0, 0.25, 0.5, 0.75, 1.0):
+            ok = tm["xo"].notna() & (tm["xo"] > 0) & (tm["td"] > 0)
+            lam = tm["c"].to_numpy(float).copy()
+            lam[ok.to_numpy()] = (tm.loc[ok, "c"] * np.exp(wq * (np.log(tm.loc[ok, "xo"]) - np.log(tm.loc[ok, "td"])))).to_numpy()
+            pcs = np.clip(np.exp(-lam), 1e-5, 1 - 1e-5); y = (tm["ga"] == 0).to_numpy(float)
+            cs[f"{wq:.2f}"] = {"n": int(len(tm)), "cs_rmse": float(np.sqrt(((pcs - y) ** 2).mean())),
+                               "cs_ll": float(-(y * np.log(pcs) + (1 - y) * np.log(1 - pcs)).mean()),
+                               "ga_rmse": float(np.sqrt(((lam - tm["ga"]) ** 2).mean()))}
+        o["cs"] = cs
     out[season] = o
 print("RESULT " + json.dumps(out))
 '''
@@ -67,6 +80,8 @@ def main():
             continue
         for s, v in res.items():
             lines.append(f"{name:20} {s}: all {v['all']:.4f}  regulars {v['regulars']:.4f}  owned {v['owned']:.4f}  goal LL {v['goal_ll']:.5f}  assist LL {v['assist_ll']:.5f}")
+            for wq, q in (v.get("cs") or {}).items():
+                lines.append(f"    CS own defence {float(wq):.0%} from players' xGC: n {q['n']}  CS RMSE {q['cs_rmse']:.4f}  CS log loss {q['cs_ll']:.4f}  goals conceded RMSE {q['ga_rmse']:.4f}")
             for g in ("mover", "promoted"):
                 q = v[g]
                 lines.append(f"    {g:9} n {q['n']} ({q['players']} players)  RMSE {q['rmse_reg']:.4f}  bias {q['bias_reg']:+.3f}  goals {q['goals']}  assists {q['assists']}  goal LL {q['goal_ll']:.5f}")

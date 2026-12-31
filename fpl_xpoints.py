@@ -608,9 +608,11 @@ def opp_def_from_xgc(df: pd.DataFrame):
     agg = side.groupby(["season", "fixture", "team"], as_index=False).agg(rw=("rw", "sum"), w=("w", "sum"), tf=("tf", "first"))
     agg["ratio"] = agg["rw"] / agg["w"] / agg["tf"].map(league)
     key = agg.set_index(["season", "fixture", "team"])["ratio"]
-    out = pd.Series(pd.MultiIndex.from_arrays([df["season"], df["fixture"], df["opp"].astype(str)]).map(key.to_dict().get), index=df.index, dtype=float)
+    kd = key.to_dict()
+    out = pd.Series(pd.MultiIndex.from_arrays([df["season"], df["fixture"], df["opp"].astype(str)]).map(kd.get), index=df.index, dtype=float)
+    own = pd.Series(pd.MultiIndex.from_arrays([df["season"], df["fixture"], df["team"].astype(str)]).map(kd.get), index=df.index, dtype=float)
     print(f"xGC defence: {int(out.notna().sum())} rows, ratio median {np.nanmedian(out):.2f}, 10-90% {np.nanpercentile(out, 10):.2f}-{np.nanpercentile(out, 90):.2f}")
-    return out
+    return out, own
 
 
 def ai_minute_detail(history: list[float]) -> tuple[float, float, float]:
@@ -3202,9 +3204,13 @@ def build_features(df: pd.DataFrame, fm_oop: dict | None = None) -> pd.DataFrame
     # clean sheets do: ln(goals ratio) x w + ln(xG ratio) x (1 - w). FPL_ATT_GOAL_W (his team's attack),
     # FPL_OPPDEF_GOAL_W (the opponent's goals let in). 0 = xG alone (today).
     w_x = float(os.environ.get("FPL_OPPDEF_XGC_W", "0"))  # experiment: the opponent's defence from its players' xGC
-    if w_x > 0:
-        r_ = opp_def_from_xgc(df)
-        if r_ is not None:
+    if w_x > 0 or os.environ.get("FPL_XGC_COLS"):
+        got_ = opp_def_from_xgc(df)
+        r_ = None
+        if got_ is not None:
+            r_, own_ = got_
+            df["xgc_def_opp"], df["xgc_def_own"] = r_, own_
+        if r_ is not None and w_x > 0:
             ok_ = r_.notna() & (r_ > 0)
             df.loc[ok_, "l_opp_def"] = w_x * ln(r_[ok_]) + (1 - w_x) * df.loc[ok_, "l_opp_def"]
     for c, env in (("team_att", "FPL_ATT_GOAL_W"), ("opp_def", "FPL_OPPDEF_GOAL_W")):
