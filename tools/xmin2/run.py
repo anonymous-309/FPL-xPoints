@@ -70,6 +70,15 @@ def _main():
             if g == first:
                 sys.exit(1)
             continue
+        if g == first:  # the Minute model page, from this run's tables
+            try:
+                site = src.parent if src.parent.name == "_site" else None
+                if site:
+                    made_ = datetime.now(timezone.utc).strftime("%d/%m/%Y %H:%M")
+                    subprocess.run([sys.executable, str(WORK / "combine.py"), str((site / "minute-model.html").resolve()), str(g), made_], cwd=WORK, check=True, timeout=120)
+                    LOG.append("Minute model page written")
+            except Exception as e:
+                LOG.append(f"Minute model page not written: {e}")
         fin = json.load(open(WORK / "fin_dump.json"))
         out[str(g)] = {q: round(sum(v.values()), 1) for q, v in fin.items() if sum(v.values()) >= 0.05}
         LOG.append(f"GW{g}: {len(out[str(g)])} players, {sum(out[str(g)].values()):.0f} minutes, {time.time() - t0:.0f}s")

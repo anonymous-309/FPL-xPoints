@@ -1,0 +1,92 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>Rules</title><style>body{font:14px/1.55 system-ui;margin:16px;max-width:820px;color:#1f2937}.rl h2{font-size:17px;margin:22px 0 6px}.rl h3{font-size:14px;margin:14px 0 4px}.rl li{margin:3px 0}.rl .eg{color:#6b7280;font-size:13px}.rl code{background:#f3f4f6;padding:0 4px;border-radius:4px}</style></head><body><div class="rl">
+<h2>0. Dữ liệu</h2>
+<ul>
+<li>Đội hình ra sân, thay người, thẻ đỏ: biên bản Premier League (mùa trước + mùa này, đến trước vòng hiện tại).</li>
+<li>Phút thi đấu: phút FPL của từng cầu thủ (tính cả bù giờ, nên một vị trí có thể là 91 phút).</li>
+<li>Vị trí xuất phát: theo sơ đồ của trận. Trong sơ đồ x-y-2-1, hai người sau tiền đạo tính là <b>AM</b>. Mọi kiểu CAM đều gọi là AM.</li>
+</ul>
+<h2>1. Thạo vị trí</h2>
+<ul>
+<li>Được <b>vào sân</b> đá một vị trí: start + sub + trận ảo admin mức start/sub ≥ 1 (bị xoay sang không tính).</li>
+<li>Được <b>dạt sang</b> một vị trí khi đang trên sân: start + sub + bị xoay sang + trận ảo admin (mọi mức) ≥ 1.</li>
+<li>Sub và bị xoay chỉ biết sau khi xử lý xong các pha thay người, nên hệ thống dùng kết quả lần chạy trước và chạy lại đến khi không đổi.</li>
+<li>Tab Starts by position: <b style="color:#166534">start</b><b style="color:#db2777">+sub</b><b style="color:#ca8a04">+bị xoay sang</b> (trận ảo không hiện). Ô xanh = thạo.</li>
+</ul>
+<h2>2. Thay người: tính vị trí cho người vào sân</h2>
+<p>Xét theo thứ tự thời gian trong trận. Các thay người cùng một phút là một <b>lượt</b>; biên bản ghép sẵn từng cặp (người ra → người vào).</p>
+<h3>Bước 1: Admin</h3>
+<ul>
+<li><b style="color:#2563eb">FotMob</b>: vị trí chính trên trang FotMob của cầu thủ = 1 trận ảo <b>start fm</b>, mỗi vị trí phụ = 1 trận ảo <b>sub fm</b> (All GW). CB của FotMob chia bên theo mã vị trí FotMob hay đá nhất (33/34 = RCB, 35 = CB, 36/37 = LCB); DM tính là CM, RM/RWB là RW/RB, LM/LWB là LW/LB. Những người FotMob chỉ ghi chung chung ("forward", "midfielder") thì bỏ qua. Dòng admin trùng với FotMob (cùng vị trí, mức không cao hơn) đã xoá.</li>
+<li>Admin ghi "cầu thủ X đá được vị trí Y" kèm <b>mức</b> và <b>phạm vi</b>. Chỉ dòng <b>All GW</b> mới = 1 trận ảo; dòng 1 GW chỉ là cho phép trong vòng đó:
+ <ul><li>Mức <b>start</b>: thạo nhất, có thể start, vào sân, bị xoay sang. Mức <b>sub</b>: có thể vào sân hoặc bị xoay sang, không xếp start.</li>
+ <li>Phạm vi <b>All GW</b>: áp dụng mọi trận. Phạm vi <b>1 GW</b>: chỉ áp dụng trong vòng đó (trường hợp đặc biệt). Pha vào sân / dạt chỗ khớp được nhờ dòng 1 GW vẫn tính phút, nhưng <b>không</b> được tính là thạo cho các vòng khác.</li></ul></li>
+<li>Admin có thể đổi sơ đồ một trận (VD: Brentford GW9 4-3-3 → 4-2-3-1: trong 3 CM, người đá AM nhiều nhất thành AM).</li>
+<li>Admin không xếp chỗ trực tiếp: các bước 2-7 tự tìm cách xử lý với thông tin mới (khớp thẳng, đổi cặp, bù người, xoay).</li>
+<li class="eg">VD: Harwood-Bellis thạo CM → GW13 45' AVL vs eve tự xử lý: Harwood-Bellis vào chỗ Kamara (CM), Buendía vào AM, McGinn dạt sang RW thay Alysson.</li>
+</ul>
+<h3>Bước 2: Khớp thẳng</h3>
+<ul>
+<li>Người vào thạo vị trí của người ra → khớp.</li>
+<li>Thủ môn vào thay thủ môn: luôn khớp, dù thay 1-1 hay thay nhiều người cùng lúc.</li>
+<li>Tiền đạo (FPL FWD) vào thay người đá ST: luôn khớp, tính ST.</li>
+</ul>
+<h3>Bước 3: Đổi cặp</h3>
+<ul>
+<li>Lượt thay nhiều người mà cách ghép của biên bản không khớp, nhưng ghép lại các cặp (cùng những người đó) thì khớp hết → dùng cách ghép đó.</li>
+<li class="eg">VD: GW5 84' TOT vs avl, biên bản ghi Barkley thay McGinn, Mbaye thay Kamara → tính Barkley thay Kamara (CM), Mbaye thay McGinn (RW).</li>
+</ul>
+<h3>Bước 4: Xoay bù người (khi đội thiếu người)</h3>
+<ul>
+<li>Đội mất người vì thẻ đỏ, hoặc một người rời sân mà không ai vào (đã hết lượt thay) → vị trí đó thành <b>lỗ trống</b>.</li>
+<li>Một cặp sau đó không khớp, mà người vào thạo vị trí lỗ trống → người vào lấp lỗ trống, vị trí của người ra bỏ trống.</li>
+<li class="eg">VD: Everton GW11, Tarkowski (RCB) bị đuổi; sau đó Keane vào thay Röhl → Keane đá RCB.</li>
+</ul>
+<h3>Bước 5: Sub xoay (sub rotate)</h3>
+<ul>
+<li>Còn cặp không khớp → xếp lại cả đội cùng lúc: người vào sân và người đang trên sân chia nhau các vị trí (vị trí của người đang đá + vị trí của người ra).</li>
+<li>Người vào chỉ nhận vị trí mình thạo. Người đang trên sân giữ nguyên chỗ, hoặc dạt sang vị trí mình thạo.</li>
+<li>Chọn cách xếp <b>ít người phải dạt nhất</b>; hoà thì ưu tiên vị trí mỗi người đá nhiều nhất. Có thể nhiều người cùng dạt (xoay dây chuyền).</li>
+<li>Phút của người bị dạt chia tại thời điểm thay: trước ở vị trí cũ, sau ở vị trí mới.</li>
+<li class="eg">VD: GW14 45' AVL vs cry, Manzambi (AM) và Cash (RB) ra, Alysson và Mbaye vào → Alysson RW, Mbaye LW; Harwood-Bellis CM → RB, McGinn RW → CM, Buendía LW → AM.</li>
+<li><b>Đội đang thiếu người:</b> chỗ của người bị đuổi cũng được đưa vào để xếp lại. Thừa ra một chỗ thì bỏ trống theo thứ tự ưu tiên: hàng công (AM/RW/LW/ST) trước, rồi CM, hàng thủ (RB/LB, rồi CB) sau cùng. Tức là luôn <b>ưu tiên vá lại hàng thủ</b>.</li>
+<li class="eg">VD: GW11 94' HUL vs bha, Costinha (RB) bị đuổi; Osman vào thay Andrés (CM) → Osman LW, Minteh LW → RW, Kadıoğlu RW → RB (vá hàng thủ), Hinshelwood AM → CM, bỏ trống AM.</li>
+</ul>
+<h3>Bước 6: Admin cho pass (không tính phút)</h3>
+<ul>
+<li>Admin cho lần thay đó qua: lượt thay được tính là xong, nhưng phút của người vào → <b>Other</b>, không tính là một lần sub ở vị trí nào. Vị trí của người ra mất phút.</li>
+<li>Dùng cho các pha không gắn được vị trí (VD: rút tiền đạo, đưa hậu vệ vào để giữ tỉ số). Hệ thống không tự cho pass.</li>
+<li>Các cặp khác trong cùng lượt vẫn xét bình thường.</li>
+<li class="eg">VD: GW9 84' LIV vs ars, Hincapié vào thay Tzolis → pass; Gyökeres vào thay Havertz vẫn tính ST.</li>
+</ul>
+<h3>Bước 7: Không khớp</h3>
+<ul>
+<li>Lượt thay 1 người: không khớp → phút của người vào xếp vào <b>Other</b>, chờ admin xác nhận.</li>
+<li>Lượt thay nhiều người: chỉ chốt khi <b>tất cả</b> các cặp đều khớp (qua bước 1-6); còn một cặp hỏng → cả lượt (trừ thủ môn) vào Other.</li>
+</ul>
+<h3>Loại trừ</h3>
+<ul>
+<li>Một người rời sân mà không có ai vào → không phải thay người, chỉ là đội đá thiếu người (bước 3).</li>
+</ul>
+<h2>3. Minutes by position</h2>
+<ul>
+<li>Cửa sổ: 6 trận gần nhất của đội (GW11-16), trọng số <b>6-5-4-3-2-1</b>, trận mới nhất nặng nhất, chia 21 → thang 90 phút.</li>
+<li>Người start: phút ở vị trí xuất phát (đổi vị trí nếu bị sub xoay). Người vào sân: phút ở vị trí đã tính ở mục 2, hoặc Other.</li>
+<li>Vị trí đội không còn dùng (VD: CB khi đá 4 hậu vệ) → chuyển sang vị trí cùng tuyến mà cầu thủ đá nhiều nhất.</li>
+<li>Xếp mỗi vị trí theo phút ở vị trí đó, rồi số trận start ở đó, rồi tổng xMin.</li>
+<li>Sau đó liệt kê thêm mọi cầu thủ thạo vị trí đó với 0 phút.</li>
+<li>Các cột: <b>Sub sure</b> (khớp thẳng), <b>Sub admin</b> (admin xác nhận), <b>Sub rotate</b> (vào sân bằng xoay hoặc xoay bù người).</li>
+<li>Chip từng trận: số phút ở đúng vị trí đó. Xanh = start ở đây, vàng = vào sân/xoay sang đây, xám = phút ở vị trí khác.</li>
+</ul>
+<h2>4. Minute matrix</h2>
+<ul>
+<li>Bảng Total (trọng số 6-5-4-3-2-1) trên cùng, rồi từng trận GW16 → GW11. Lọc theo đội và theo tuần.</li>
+<li>Needed: Total = số người ở vị trí đó trong sơ đồ chính × 90; từng trận = số người start ở vị trí đó trận đó × 90.</li>
+<li>Missing: đỏ = còn thiếu, vàng = thừa, ✓ = đủ (từng trận cho lệch ≤ 2 phút).</li>
+<li>Other = phút vào sân chưa xếp được vị trí.</li>
+</ul>
+<h2>5. Admin positions</h2>
+<ul>
+<li>Danh sách vị trí admin tự đưa vào, theo đội; "same pair" = cùng cặp đã xác nhận, tự áp dụng.</li>
+<li>Sau này làm trang admin để xác nhận (khi xong chiến lược và model).</li>
+</ul>
+</div></body></html>
