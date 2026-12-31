@@ -1,4 +1,4 @@
-2026-12-31T09:32Z
+2026-12-31T10:02Z
 ffscout: 0 teams for GW19, skipped (another match) ARS,AVL,BOU,BRE,BHA,CHE,COV,CRY,EVE,FUL,HUL,IPS,LEE,LIV,MCI,MUN,NEW,NFO,SUN,TOT
 rotowire: 20 teams for GW19, unmatched 1: BHA:Chema
 copilot: 20 teams for GW19
