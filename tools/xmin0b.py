@@ -171,8 +171,11 @@ def main():
             out.update({i: round(v, 1) for i, v in got.items() if v >= 0.05})
         res[str(g)] = out
     made = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%MZ")
+    body = None
     (ROOT / "xmin_0b.json").write_text(json.dumps({"made": made, "upto": gws[0], "source": "xMin 0B (tools/xmin0b.py)",
                                                    "formations": form, "gws": res}, separators=(",", ":")))
+    if src.parent.name == "_site":  # the page built this run gets this run's file too
+        (src.parent / "xmin_0b.json").write_text((ROOT / "xmin_0b.json").read_text())
     tot = {t: round(sum(v for i, v in res[str(gws[0])].items() if any(p["team"] == t and str(p["id"]) == i for p in data["players"]))) for t in form}
     print(f"xmin_0b.json: GW{gws[0]}-{gws[-1]}, {len(form)} clubs; GW{gws[0]} totals: {tot}")
 

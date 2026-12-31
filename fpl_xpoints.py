@@ -7162,8 +7162,8 @@ def export_site(data_dir: Path, seasons: list[str], horizon: int, out_dir: Path,
               + " | FK " + ", ".join(x["name"] for x in t["fk"][:2]) + " | corners " + ", ".join(x["name"] for x in t["corners"][:2]))
     source = Path(__file__).resolve().parent / "site"
     shutil.copytree(source, out_dir, dirs_exist_ok=True)
-    if XMIN_FINAL_FILE.exists():   # for the xPoints (xMin Final) page
-        shutil.copy(XMIN_FINAL_FILE, out_dir / "xmin_final.json")
+    if XMIN0B_FILE.exists():   # for the Test: xPoints (xMin 0B) page (31 Dec 2026; was xMin 2's xmin_final.json)
+        shutil.copy(XMIN0B_FILE, out_dir / "xmin_0b.json")
     # Stamp script and style links with this build, so browsers fetch the new files instead of a cached copy.
     for page in out_dir.glob("*.html"):
         page.write_text(re.sub(r'((?:src|href)="[\w.-]+\.(?:js|css))"', rf'\1?v={payload["updatedAt"]}"', page.read_text(encoding="utf-8")), encoding="utf-8")

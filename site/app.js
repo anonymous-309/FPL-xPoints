@@ -3,7 +3,7 @@ function foldName(x) { return String(x || '').replace(/ß/g, 'ss').replace(/[ø�
 (function () {
   'use strict';
   const $ = (id) => document.getElementById(id);
-  // xPoints (xMin Final) page: the same table with each player's minutes from the position model (xmin_final.json)
+  // Test: xPoints (xMin 0B) page: the same table with each player's minutes from xMin 0B (xmin_0b.json)
   // in place of xMin; the viewer's own minute edits are not used there.
   const FINAL = !!window.XPOINTS_FINAL;
   const state = { data: null, pos: '', sort: 'decay', dir: -1, overrides: FINAL ? {} : XMin.load() };
@@ -241,7 +241,7 @@ function foldName(x) { return String(x || '').replace(/ß/g, 'ss').replace(/[ø�
   window.addEventListener('storage', (e) => { if (!FINAL && (e.key === null || e.key === 'xmin-overrides')) { state.overrides = XMin.load(); updateEdited(); render(); } });
 
   const getJson = (f) => window.siteFetch(f, { cache: 'no-cache' }).then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); });
-  (FINAL ? Promise.all([getJson('data.json'), getJson('xmin_final.json')]).then(([d, fin]) => { buildFinal(d, fin); return d; }) : getJson('data.json'))
+  (FINAL ? Promise.all([getJson('data.json'), getJson('xmin_0b.json')]).then(([d, fin]) => { buildFinal(d, fin); return d; }) : getJson('data.json'))
     .then(show)
     .catch(() => {
       $('error').textContent = 'Could not load the points. Check the latest run in the GitHub Actions tab, then reload this page.';

@@ -8,7 +8,7 @@
       ['statistics.html', 'Statistics', 'This season and the two before: points, xG, xA, DefCon, BPS…'],
       ['setpieces.html', 'Set pieces', 'Penalty, free kick and corner takers'], ['oop.html', 'OOP', 'Out of position players'],
       ['injuries.html', 'Injuries', 'Absence log']]],
-    ['About', [['xpoints-final.html', 'Test: xPoints (xMin 2)', 'The xPoints table with the position model\'s minutes (xMin 2, off: last numbers from 31 Dec 2026)'], ['minutetest.html', 'Test: Minute 2025-26', 'xMin against minutes played'], ['minutetest.html?season=2024-25', 'Test: Minute 2024-25', 'xMin against minutes played'], ['fhwc.html', 'Test: FH & WC', 'Best Free Hit and Wildcard teams against what they scored'], ['accuracy.html', 'Accuracy', 'Model against real results'],
+    ['About', [['xpoints-final.html', 'Test: xPoints (xMin 0B)', 'The xPoints table with xMin 0B minutes (each club 990 a match)'], ['minutetest.html', 'Test: Minute 2025-26', 'xMin against minutes played'], ['minutetest.html?season=2024-25', 'Test: Minute 2024-25', 'xMin against minutes played'], ['fhwc.html', 'Test: FH & WC', 'Best Free Hit and Wildcard teams against what they scored'], ['accuracy.html', 'Accuracy', 'Model against real results'],
       ['points.html', 'Where points come from', 'Owned players (1%+), split like Chance 90min: minutes, goals, pens, assists, clean sheets, DefCon, bonus, cards'],
       ['explain.html', 'How it works', 'The formula, step by step'], ['admin.html', 'Admin', 'Minutes and absences']]],
   ];

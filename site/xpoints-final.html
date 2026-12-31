@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>FPL xPoints (xMin Final)</title>
+<title>FPL xPoints (xMin 0B)</title>
 <link rel="stylesheet" href="app.css?v=20261209">
 </head>
 <body>
 <header class="pitch">
   <div class="brand">
-    <h1>xPoints · xMin Final</h1>
+    <h1>xPoints · xMin 0B</h1>
     <p id="status" role="status">Loading points</p>
   </div>
   <nav class="sitenav" aria-label="Pages"></nav>
@@ -57,7 +57,7 @@
   <button id="close" type="button" aria-label="Close">×</button>
 </aside>
 <footer>
-  <p><strong>Test page.</strong> The same table as xPoints, with each player's minutes from the position model (xMin Final: each club's expected XI and bench, 11 places × 90 minutes) instead of xMin. Every component but appearance moves in proportion to the minutes; appearance points follow the model's own link between minutes and appearances that week. Minutes you set on the Minutes page are not used here.</p>
+  <p><strong>Test page.</strong> The same table as xPoints, with each player's minutes from xMin 0B instead of xMin: the site's xMin fitted to each club's usual line-up (starters by FPL position over its latest 12 matches, 0.7 decay), every club 990 minutes a match. Clean sheets on every page already use xMin 0B. Every component but appearance moves in proportion to the minutes; appearance points follow the model's own link between minutes and appearances that week. Minutes you set on the Minutes page are not used here.</p>
   <p id="warnings"></p>
   <p>Opponents in capitals are home matches, lower case are away. Expected minutes for every gameweek, including injuries and bans, are on the <a href="minutes.html">Minutes</a> page; minutes you set there are used here, and those cells are outlined. Avg xMin is the average expected minutes per match over the gameweeks shown (3, 5, 8 or 12; blanks left out); it can only be changed on the Minutes page. Total decay adds the gameweeks with each later one counting 0.85 times the one before, as the Planner does. Tap or click a cell to see the minutes, Chance 90min (the same figures as the Chance 90min page) and the points from each component. Appearance points follow FPL rules: 1 point for 1+ minutes and another for 60+. Clean sheet and goals conceded need 60+ minutes, so they are scaled by the chance he plays 60+; every other component is scaled by minutes/90. These are statistical estimates, for reference only. Not affiliated with the Premier League.</p>
 </footer>
