@@ -1,0 +1,5 @@
+xPoints RMSE, walk-forward (refit every 4 GWs)
+76/24 (today)  2024-25: all 1.8907  regulars 2.8659  owned 1%+ 2.8112  (n 26919)
+76/24 (today)  2025-26: all 1.8835  regulars 2.8743  owned 1%+ 2.9207  (n 29338)
+38/12          2024-25: all 1.8948  regulars 2.8723  owned 1%+ 2.8169  (n 26919)
+38/12          2025-26: all 1.8855  regulars 2.8910  owned 1%+ 2.9211  (n 29338)
