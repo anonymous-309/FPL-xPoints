@@ -66,9 +66,11 @@ def _main():
             us = sum((by or {}).get("us") or []) if by else 0
             if not us and by:
                 us = (p.get("minUsual") or 0) * max(1, len(by.get("opp") or [1]))
-            if g != first and by and us > 0 and (by.get("xmin") or 0) > 0:
+            # the formula's own xMin (x0: built up week by week, before any mixing) decides it, so a mixed xMin is not fed back
+            x0 = by.get("x0", by.get("xmin")) if by else 0
+            if g != first and by and us > 0 and (x0 or 0) > 0:
                 q["status"], q["news"] = "a", ""
-                share[q["id"]] = min(1.0, (by.get("xmin") or 0) / us)
+                share[q["id"]] = min(1.0, (x0 or 0) / us)
             players.append(q)
         (WORK / "live_start.json").write_text(json.dumps({"gw": g, "upto": first, "players": players}))
         r = subprocess.run([sys.executable, "basic_pos.py"], cwd=WORK, capture_output=True, text=True, timeout=900)

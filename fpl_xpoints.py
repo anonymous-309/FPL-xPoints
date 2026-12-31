@@ -5989,10 +5989,12 @@ def rolling_minutes(target: pd.DataFrame, first: int) -> pd.DataFrame:
 # made after each site build, so a build uses the one made by the run before; only a file made for this first
 # gameweek is used. Admin minutes are kept as set. FPL_XMIN2_W=0: the formula alone.
 XMIN2_W = float(os.environ.get("FPL_XMIN2_W", "0.5"))
-XMIN2_GWS = int(os.environ.get("FPL_XMIN2_GWS", "1"))  # coming gameweeks it is mixed into
+XMIN2_GWS = int(os.environ.get("FPL_XMIN2_GWS", "99"))  # coming gameweeks it is mixed into (31 Dec 2026: all in the file; was the next one only)
 
 
 def blend_xmin2(target: pd.DataFrame, first: int) -> pd.DataFrame:
+    usual0 = pd.Series(usual_minutes(target)["min"], index=target.index).astype(float)
+    target = target.assign(xmin0=(usual0 * target["avail"].fillna(1.0).astype(float)).clip(0, 90))  # the formula alone, built up
     if XMIN2_W <= 0 or not XMIN_FINAL_FILE.exists():
         return target
     try:
@@ -6004,7 +6006,7 @@ def blend_xmin2(target: pd.DataFrame, first: int) -> pd.DataFrame:
     if int(d.get("upto") or min(per)) != int(first):
         print(f"xMin 2 is for GW{d.get('upto') or min(per)}, not GW{first}: the formula alone this time")
         return target
-    # the next gameweek only for now (what was tested); later gameweeks keep the formula (built up week by week)
+    # every coming gameweek in the file, each with that gameweek's xMin 2 (a gameweek missing there keeps the formula)
     per = {g_: v for g_, v in per.items() if g_ < first + XMIN2_GWS}
     t = target.copy()
     usual = pd.Series(usual_minutes(t)["min"], index=t.index).astype(float)
@@ -6016,7 +6018,7 @@ def blend_xmin2(target: pd.DataFrame, first: int) -> pd.DataFrame:
     if "admin_min" in t:
         ok &= t["admin_min"].isna()
     mix = (1 - XMIN2_W) * x0 + XMIN2_W * x2
-    t["xmin0"], t["xmin2"] = x0, x2
+    t["xmin2"] = x2
     t.loc[ok, "avail"] = (mix[ok] / usual[ok]).clip(0, 90 / usual[ok].clip(lower=1))
     print(f"xMin 2 mixed in ({XMIN2_W:g}): {int(ok.sum())} rows GW{min(per)}-{max(per)}, average xMin {x0[ok].mean():.1f} -> {mix[ok].mean():.1f}")
     return t
@@ -6657,9 +6659,10 @@ def predict_frame(data_dir: Path, seasons: list[str], horizon: int, offline: boo
         print(f"European weeks not flagged ({e})")
     target = admin_pen_order(target, load_admin_pens() if not REPLAY_GW else {"teams": {}, "dismissed": [], "approved": []})
     target["pen_cond"] = penalty_shares(target, pattern_history(df[df["season"].isin([CURRENT_SEASON, seasons[-1] if seasons else CURRENT_SEASON])]), fixed_order=True)
-    # GW19 (the next gameweek) mixed with xMin 2 first, then the later gameweeks built up from it week by week
-    target = blend_xmin2(target, first)
+    # the formula's xMin built up week by week on its own (xMin 0), then every coming gameweek mixed with that
+    # gameweek's xMin 2 (user's rule, 31 Dec 2026: each gameweek mixed, the mix not rolled on)
     target = rolling_minutes(target, first)
+    target = blend_xmin2(target, first)
     pred = model.predict(target, target["avail"].where(target["GW"] >= first))
     if YELLOW_RISK and not REPLAY_GW:
         # one yellow from a ban: his chance of missing each later match through it, from his yellow-card chances
@@ -7045,7 +7048,8 @@ def export_site(data_dir: Path, seasons: list[str], horizon: int, out_dir: Path,
         for k in ("xpts", "xmin", "xg", "xa"):
             g[k] = round(g[k] + float(r[k]), 3)
         g["mins"].append(round(float(r["xmin"]), 1))
-        g.setdefault("us", []).append(round(float(r["min_usual"]), 1))  # his usual minutes for this match (built up), for the site's own rolling
+        g.setdefault("us", []).append(round(float(r["min_usual"]), 1))
+        g["x0"] = round(g.get("x0", 0.0) + float(r["xmin0"] if pd.notna(r.get("xmin0")) else r["xmin"]), 1)  # the formula's xMin alone (xMin 2 uses it)  # his usual minutes for this match (built up), for the site's own rolling
         # per match: fixture, his share of team penalties while on the pitch, team penalties per match
         g.setdefault("fx", []).append(int(r["fixture"]))
         g.setdefault("pc", []).append(round(float(r["pen_cond_used"]), 4))
