@@ -26,6 +26,18 @@ for season in ("2024-25", "2025-26"):
     e = gw["tp"] - gw["xp"]
     r = lambda m: float(np.sqrt((e[m] ** 2).mean()))
     out[season] = {"all": r(e == e), "regulars": r(gw["ml"] >= 45), "owned 1%+": r(gw["sel"].fillna(0) >= 0.01), "n": int(len(gw))}
+    # goals and assists on the minutes he really played (minutes guess out): log loss of "1+" and the totals
+    pl = pred[pred["minutes"] > 0]
+    sh = pl["minutes"] / 90
+    def ll(lam, hit):
+        p_ = np.clip(1 - np.exp(-lam), 1e-5, 1 - 1e-5)
+        return float(-(hit * np.log(p_) + (1 - hit) * np.log(1 - p_)).mean())
+    lg = (pl["g90_glm"] * pl["tscale"].fillna(1.0) if "tscale" in pl else pl["g90_glm"]).clip(lower=0) * sh
+    la = pl["a90"].clip(lower=0) * sh
+    out[season]["goal_ll"] = ll(lg, (pl["np_goals"].fillna(0) >= 1).astype(float))
+    out[season]["assist_ll"] = ll(la, (pl["assists"].fillna(0) >= 1).astype(float))
+    out[season]["goals_pred_real"] = [round(float(lg.sum()), 1), int(pl["np_goals"].fillna(0).sum())]
+    out[season]["assists_pred_real"] = [round(float(la.sum()), 1), int(pl["assists"].fillna(0).sum())]
     nc = next((c for c in ("web_name", "name", "player_name") if c in pred.columns), None)
     if nc:
         w = pred[pred[nc].astype(str).isin(["Wirtz", "Rogers", "Haaland", "M.Salah", "Palmer"])]
