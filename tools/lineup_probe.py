@@ -77,32 +77,22 @@ def sitemaps(host, pat, n=4):
 
 def main():
     OUT.mkdir(exist_ok=True)
-    save("ffscout_teamnews", "https://www.fantasyfootballscout.co.uk/team-news")
-    save("rotowire_epl", "https://www.rotowire.com/soccer/lineups.php?league=EPL")
-    save("copilot", "https://fplcopilot.com/blog/premier-league-predicted-lineups")
-    save("fplteam_lineups", "https://fpl.team/lineups/")
-    save("fplteam_predicted", "https://fpl.team/predicted-lineups/")
-    save("ffhub", "https://www.fantasyfootballhub.co.uk/premier-league-predicted-lineups")
-    t = save("sportsmole_list", "https://www.sportsmole.co.uk/football/premier-league/")
-    for i, u in enumerate(links(t, "https://www.sportsmole.co.uk/", r"/preview/.*prediction-team-news-lineups", 40)):
-        if any(k in u for k in ("arsenal", "aston-villa", "bournemouth", "brentford", "brighton", "chelsea", "crystal-palace", "everton",
-                                "fulham", "liverpool", "man-city", "man-utd", "manchester", "newcastle", "nottingham", "tottenham",
-                                "west-ham", "wolves", "leeds", "burnley", "sunderland", "ipswich", "hull", "coventry")):
-            save(f"sportsmole_{i}", u)
-    t = save("allaboutfpl_home", "https://allaboutfpl.com/")
-    for i, u in enumerate(links(t, "https://allaboutfpl.com/", r"predicted-lineups", 2)):
-        save(f"allaboutfpl_{i}", u)
-    t = save("fourfourtwo_features", "https://www.fourfourtwo.com/features")
-    for i, u in enumerate(links(t, "https://www.fourfourtwo.com/", r"premier-league-line-ups", 2)):
-        save(f"fourfourtwo_{i}", u)
-    for i, u in enumerate(sitemaps("https://www.premierleague.com", r"predicted-line-?ups", 2)):
-        save(f"premierleague_{i}", u)
-    for i, u in enumerate(sitemaps("https://www.planetfootball.com", r"predicted-(starting-xi|line-?ups)", 2)):
-        save(f"planetfootball_{i}", u)
-    t = save("sportsgambler_list", "https://www.sportsgambler.com/lineups/football/england-premier-league/")
-    for i, u in enumerate(links(t, "https://www.sportsgambler.com/", r"/lineups/football/.*-vs-", 3)):
-        save(f"sportsgambler_{i}", u)
-    t = save("ffscout_category", "https://www.fantasyfootballscout.co.uk/category/team-news")
+    for gw in (18, 19):
+        for y, m in (("2026", "12"), ("2027", "01")):
+            save(f"allaboutfpl_gw{gw}_{m}", f"https://allaboutfpl.com/{y}/{m}/fpl-gw{gw}-predicted-lineups-injuries-press-conference-updates/")
+        save(f"fplpage_gw{gw}", f"https://fpl.page/article/fpl-gw{gw}-predicted-lineups-team-news-2627")
+        save(f"onefpl_gw{gw}", f"https://onefpl.com/blog/fpl-gw{gw}-predicted-lineups-2026")
+        save(f"sportsdunia_gw{gw}", f"https://www.sportsdunia.com/news/fantasy-premier-league-predicted-lineups-news-injury-updates-gameweek-{gw}")
+    t = save("onefpl_blog", "https://onefpl.com/blog")
+    for k, u in enumerate(links(t, "https://onefpl.com/", r"predicted-lineups", 3)):
+        save(f"onefpl_link{k}", u)
+    t = save("fplpage_home", "https://fpl.page/")
+    for k, u in enumerate(links(t, "https://fpl.page/", r"predicted-lineups", 3)):
+        save(f"fplpage_link{k}", u)
+    for k, u in enumerate(sitemaps("https://www.fourfourtwo.com", r"premier-league-line-ups", 3)):
+        save(f"fourfourtwo_{k}", u)
+    for k, u in enumerate(sitemaps("https://www.planetfootball.com", r"predicted|starting-xi", 3)):
+        save(f"planetfootball_{k}", u)
     Path("archive/exp").mkdir(parents=True, exist_ok=True)
     Path("archive/exp/lineup_probe.txt").write_text("\n".join(LOG) + "\n")
     print("\n".join(LOG))
