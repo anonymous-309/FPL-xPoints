@@ -116,6 +116,10 @@ jobs:
         continue-on-error: true
         timeout-minutes: 25
         run: python tools/xmin2/run.py _site/data.json 40
+      - name: xMin 0B (the site's xMin fitted to each club's usual line-up, 990 a match; the next build uses it for clean sheets)
+        continue-on-error: true
+        timeout-minutes: 5
+        run: python tools/xmin0b.py _site/data.json
       - name: Predicted line-ups from other sites, next gameweek (kept in archive/lineups; not used by the model yet)
         continue-on-error: true
         timeout-minutes: 10
@@ -134,6 +138,7 @@ jobs:
           git add fhwc_log.json 2>/dev/null || true
           git add xmin_final.json tools/xmin2/last_run.txt 2>/dev/null || true
           git add archive/lineups 2>/dev/null || true
+          git add xmin_0b.json 2>/dev/null || true
           git add archive/fotmob archive/pl 2>/dev/null || true
           if git diff --cached --quiet; then echo "Injury log unchanged"; exit 0; fi
           git commit -m "Injury log, xMin 2: update"

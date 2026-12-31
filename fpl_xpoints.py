@@ -3514,16 +3514,20 @@ def team_goal_scale(df: pd.DataFrame, conc: np.ndarray, player_goals: np.ndarray
 # GW6-16 of 2026-27: clean sheet log loss 0.5653 -> 0.5556, goals conceded RMSE 1.088 -> 1.076). Players' own xMin,
 # goals, assists and bonus are left as they are. Off: FPL_XMIN_FINAL_CS=0, or no file, or another gameweek.
 XMIN_FINAL_FILE = Path(__file__).resolve().parent / "xmin_final.json"
-XMIN_FINAL_CS = os.environ.get("FPL_XMIN_FINAL_CS", "0") != "0"  # 31 Dec 2026 (user): off with xMin 2, too many errors; xMin 0 only
+XMIN0B_FILE = Path(__file__).resolve().parent / "xmin_0b.json"
+XMIN_FINAL_CS = os.environ.get("FPL_XMIN_FINAL_CS", "1") != "0"  # clean sheets / goals conceded from players' minutes
+# 31 Dec 2026 (user): xMin 0B (tools/xmin0b.py -> xmin_0b.json) in place of xMin 2 for clean sheets; "xmin2" for the old file
+CS_MINUTES = os.environ.get("FPL_CS_MINUTES", "0b")
 
 
 def conc_from_xmin_final(df: pd.DataFrame, conc: np.ndarray, g90: np.ndarray) -> np.ndarray:
     """Goals each row's side is expected to concede, from the other side's players (xMin Final) where the file covers
     the match; the team model's figure elsewhere."""
-    if not XMIN_FINAL_CS or not XMIN_FINAL_FILE.exists() or not {"fixture", "team", "opp", "GW", "pid"} <= set(df.columns):
+    src = XMIN0B_FILE if CS_MINUTES == "0b" else XMIN_FINAL_FILE
+    if not XMIN_FINAL_CS or not src.exists() or not {"fixture", "team", "opp", "GW", "pid"} <= set(df.columns):
         return conc
     try:
-        d = json.loads(XMIN_FINAL_FILE.read_text())
+        d = json.loads(src.read_text())
         # {"gws": {"18": {"c<code>": minutes}, ...}}, or one gameweek {"gw": 18, "players": {...}}
         per = d["gws"] if "gws" in d else {str(d["gw"]): d["players"]}
         per = {int(g): {str(k): float(v) for k, v in pl.items()} for g, pl in per.items()}
@@ -3550,7 +3554,7 @@ def conc_from_xmin_final(df: pd.DataFrame, conc: np.ndarray, g90: np.ndarray) ->
     ok = m & np.isfinite(lam)
     out = np.where(ok, lam, conc)
     if ok.any():
-        print(f"xMin Final clean sheets GW{min(per)}-{max(per)}: {int((~tkey[ok].duplicated()).sum())} side-matches, conceded {np.mean(conc[ok]):.3f} -> {np.mean(out[ok]):.3f}")
+        print(f"{src.name} clean sheets GW{min(per)}-{max(per)}: {int((~tkey[ok].duplicated()).sum())} side-matches, conceded {np.mean(conc[ok]):.3f} -> {np.mean(out[ok]):.3f}")
     return out
 
 
