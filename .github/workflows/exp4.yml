@@ -1,0 +1,36 @@
+name: Export live xMin
+
+# One-off model experiments: runs the script below and commits its result file (archive/exp/).
+on:
+  push:
+    branches: [main]
+    paths: ["tools/exp_xmin_export.py"]
+
+permissions:
+  contents: write
+
+jobs:
+  exp:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - run: python tools/exp_xmin_export.py
+      - name: Keep the result
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898699+github-actions[bot]@users.noreply.github.com"
+          mkdir -p /tmp/keep && cp -r archive/exp/. /tmp/keep/
+          for k in 1 2 3; do
+            git fetch origin main && git reset --hard origin/main
+            mkdir -p archive/exp && cp -r /tmp/keep/. archive/exp/
+            git add archive/exp
+            git commit -m "Export: live xMin" || exit 0
+            git push origin HEAD:main && exit 0
+          done
+          exit 1

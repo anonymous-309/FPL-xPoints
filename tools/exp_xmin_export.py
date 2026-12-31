@@ -1,0 +1,17 @@
+"""Export the live site's xMin by player and gameweek (from the deployed data.json) -> archive/exp/xmin_live.json"""
+import json
+import urllib.request
+from pathlib import Path
+
+URL = "https://anonymous-309.github.io/FPL-xPoints/data.json"
+d = json.loads(urllib.request.urlopen(urllib.request.Request(URL, headers={"User-Agent": "FPL-xPoints export"}), timeout=60).read())
+gws = [int(g) for g in d["gws"]]
+out = {"updatedAt": d.get("updatedAt"), "gws": gws, "players": []}
+for p in d["players"]:
+    by = p.get("byGw") or {}
+    out["players"].append({"name": p["name"], "team": p["team"], "pos": p["position"], "price": p.get("price"), "status": p.get("status"),
+                           "news": p.get("news"), "usual": p.get("minUsual"),
+                           "x": {g: [round(by[str(g)].get("xmin", 0), 1), by[str(g)].get("opp")] for g in gws if str(g) in by}})
+Path("archive/exp").mkdir(parents=True, exist_ok=True)
+Path("archive/exp/xmin_live.json").write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":")))
+print(len(out["players"]), "players", gws)
