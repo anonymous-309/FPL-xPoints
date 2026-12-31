@@ -544,6 +544,75 @@ def decayed_pre_mover(keys, teams, att, X: np.ndarray, half_life: float, scale: 
     return out
 
 
+def opp_def_from_xgc(df: pd.DataFrame):
+    """Experiment (user, 1 Jan 2027): each side's defence from its players instead of the team's record. A player's
+    expected goals conceded per 90 (FPL's xGC, while he is on the pitch) on the npxG chain: his latest HISTORY_MATCHES
+    gameweeks at his current club (other clubs' left out), half-life HL_LONG, then his club's latest CHAIN_CLUB matches
+    and CHAIN_LEAGUE league-average matches, each counted as CHAIN_MATCH_MIN minutes. A side's xGC per match = its
+    players' rates weighted by their expected minutes (min_long), against the league's average then. Returns that ratio
+    per row for the opponent's side (NaN where not known)."""
+    need = {"expected_goals_conceded", "minutes", "fixture", "team", "opp", "season", "pid", "tf", "min_long", "future"}
+    if not need <= set(df.columns):
+        print(f"xGC defence: missing {sorted(need - set(df.columns))}")
+        return None
+    d = 0.5 ** (1 / HL_LONG)
+    hist = ~df["future"].astype(bool)
+    xgc = pd.to_numeric(df["expected_goals_conceded"], errors="coerce")
+    mins = pd.to_numeric(df["minutes"], errors="coerce").fillna(0.0)
+    full = pd.DataFrame({"season": df["season"], "fixture": df["fixture"], "team": df["team"].astype(str), "tf": df["tf"], "x": xgc})[hist & (mins >= 90) & xgc.notna()]
+    full = full.groupby(["season", "fixture", "team"], as_index=False).agg(tf=("tf", "first"), x=("x", "first")).sort_values("tf")
+    team_tf, team_x = {}, {}
+    for t, g in full.groupby("team"):
+        team_tf[t], team_x[t] = g["tf"].to_numpy(), g["x"].to_numpy(float)
+    ltf = full["tf"].to_numpy()
+    lcum = np.cumsum(full["x"].to_numpy(float))
+    def league(tf):
+        k = np.searchsorted(ltf, tf, side="left")
+        return lcum[k - 1] / k if k > 0 else 1.4
+    m90 = CHAIN_MATCH_MIN / 90
+    rate = np.full(len(df), np.nan)
+    order = np.lexsort((df["tf"].to_numpy(), df["pid"].to_numpy()))
+    pidv, tfv, teamv = df["pid"].to_numpy(), df["tf"].to_numpy(), df["team"].astype(str).to_numpy()
+    histv, xv, nv = hist.to_numpy(), xgc.fillna(0.0).to_numpy(float), (mins / 90).to_numpy(float)
+    prev, own = None, []
+    for i in order:
+        if pidv[i] != prev:
+            prev, own = pidv[i], []
+        t, tf = teamv[i], tfv[i]
+        mine = [r for r in own if r[0] == t][-HISTORY_MATCHES:][::-1]
+        N = X = 0.0
+        for k, (_, n, x) in enumerate(mine):
+            w = d ** k
+            N += w * n
+            X += w * x
+        mm = len(mine)
+        tt = team_tf.get(t)
+        cq = 0
+        if tt is not None:
+            j = np.searchsorted(tt, tf, side="left")
+            cx = team_x[t][max(0, j - CHAIN_CLUB):j][::-1]
+            cq = len(cx)
+            w = d ** (mm + np.arange(cq))
+            N += float(w.sum()) * m90
+            X += float(w @ cx) * m90
+        lw = float((d ** (mm + cq + np.arange(CHAIN_LEAGUE))).sum())
+        N += lw * m90
+        X += lw * league(tf) * m90
+        rate[i] = X / N if N > 0 else np.nan
+        if histv[i] and nv[i] > 0:
+            own.append((t, nv[i], xv[i]))
+    side = pd.DataFrame({"season": df["season"], "fixture": df["fixture"], "team": df["team"].astype(str), "tf": df["tf"],
+                         "r": rate, "w": pd.to_numeric(df["min_long"], errors="coerce").fillna(0.0).clip(lower=0)})
+    side = side[side["w"] > 0]
+    side["rw"] = side["r"] * side["w"]
+    agg = side.groupby(["season", "fixture", "team"], as_index=False).agg(rw=("rw", "sum"), w=("w", "sum"), tf=("tf", "first"))
+    agg["ratio"] = agg["rw"] / agg["w"] / agg["tf"].map(league)
+    key = agg.set_index(["season", "fixture", "team"])["ratio"]
+    out = pd.Series(pd.MultiIndex.from_arrays([df["season"], df["fixture"], df["opp"].astype(str)]).map(key.to_dict().get), index=df.index, dtype=float)
+    print(f"xGC defence: {int(out.notna().sum())} rows, ratio median {np.nanmedian(out):.2f}, 10-90% {np.nanpercentile(out, 10):.2f}-{np.nanpercentile(out, 90):.2f}")
+    return out
+
+
 def ai_minute_detail(history: list[float]) -> tuple[float, float, float]:
     """Expected minutes and the chance of 1+ and 60+ minutes, from per-match minutes, oldest first (0 = did not play).
 
@@ -3132,6 +3201,12 @@ def build_features(df: pd.DataFrame, fm_oop: dict | None = None) -> pd.DataFrame
     # Experiment (Dec 2026, user): the team's attack (and the opponent's defence) from real goals mixed with xG, as the
     # clean sheets do: ln(goals ratio) x w + ln(xG ratio) x (1 - w). FPL_ATT_GOAL_W (his team's attack),
     # FPL_OPPDEF_GOAL_W (the opponent's goals let in). 0 = xG alone (today).
+    w_x = float(os.environ.get("FPL_OPPDEF_XGC_W", "0"))  # experiment: the opponent's defence from its players' xGC
+    if w_x > 0:
+        r_ = opp_def_from_xgc(df)
+        if r_ is not None:
+            ok_ = r_.notna() & (r_ > 0)
+            df.loc[ok_, "l_opp_def"] = w_x * ln(r_[ok_]) + (1 - w_x) * df.loc[ok_, "l_opp_def"]
     for c, env in (("team_att", "FPL_ATT_GOAL_W"), ("opp_def", "FPL_OPPDEF_GOAL_W")):
         w_ = float(os.environ.get(env, "0"))
         if w_ > 0:

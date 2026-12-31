@@ -13,8 +13,8 @@ from pathlib import Path
 
 # first run (archive/exp/mover.txt): today, old club x0.5, attack ratio ^0.5 and ^1, x0.5 + ratio ^1
 # second run (mover_30.txt): old club x1/3. Third (finish_pad.txt): finishing padded with 15 (today) vs 10 xG, goals and Real assists
-VARIANTS = {f"pad {k}" + (" (today)" if k == 10 else ""): {"FPL_K_FINISH_XG": str(k)} for k in (5, 7, 8, 9, 10, 12, 20)}
-OUT = "archive/exp/finish_pad2.txt"
+VARIANTS = {"today": {}, "opp defence 50% from players' xGC": {"FPL_OPPDEF_XGC_W": "0.5"}, "opp defence 100% from players' xGC": {"FPL_OPPDEF_XGC_W": "1"}}
+OUT = "archive/exp/oppdef_xgc.txt"
 
 CHILD = r'''
 import json, sys, numpy as np
@@ -61,6 +61,7 @@ def main():
     for name, env in VARIANTS.items():
         r = subprocess.run([sys.executable, "-c", CHILD], env={**os.environ, "PYTHONWARNINGS": "ignore", **env}, capture_output=True, text=True)
         res = next((json.loads(l[7:]) for l in r.stdout.splitlines() if l.startswith("RESULT ")), None)
+        lines += [f"  [{name}] " + l for l in r.stdout.splitlines() if l.startswith("xGC defence")][:3]
         if res is None:
             lines.append(f"{name}: failed\n{r.stdout[-1500:]}\n{r.stderr[-2500:]}")
             continue
