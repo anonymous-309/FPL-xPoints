@@ -1,13 +1,8 @@
-allaboutfpl_gw18_12: 404 0 KB https://allaboutfpl.com/2026/12/fpl-gw18-predicted-lineups-injuries-press-conference-updates/
-allaboutfpl_gw18_01: 404 0 KB https://allaboutfpl.com/2027/01/fpl-gw18-predicted-lineups-injuries-press-conference-updates/
-fplpage_gw18: 200 108 KB https://fpl.page/article/fpl-gw18-predicted-lineups-team-news-2627
-onefpl_gw18: 404 0 KB https://onefpl.com/blog/fpl-gw18-predicted-lineups-2026
-sportsdunia_gw18: 404 0 KB https://www.sportsdunia.com/news/fantasy-premier-league-predicted-lineups-news-injury-updates-gameweek-18
-allaboutfpl_gw19_12: 404 0 KB https://allaboutfpl.com/2026/12/fpl-gw19-predicted-lineups-injuries-press-conference-updates/
-allaboutfpl_gw19_01: 404 0 KB https://allaboutfpl.com/2027/01/fpl-gw19-predicted-lineups-injuries-press-conference-updates/
-fplpage_gw19: 404 0 KB https://fpl.page/article/fpl-gw19-predicted-lineups-team-news-2627
-onefpl_gw19: 404 0 KB https://onefpl.com/blog/fpl-gw19-predicted-lineups-2026
-sportsdunia_gw19: 200 433 KB https://www.sportsdunia.com/news/fantasy-premier-league-predicted-lineups-news-injury-updates-gameweek-19
-onefpl_blog: 200 302 KB https://onefpl.com/blog
-fplpage_home: 200 1200 KB https://fpl.page/
-fplpage_link0: 200 108 KB https://fpl.page/article/fpl-gw18-predicted-lineups-team-news-2627
+fotmob_fixtures: 200 1423 KB https://www.fotmob.com/leagues/47/fixtures/premier-league
+robots.txt says no: https://latest.fotmob.com/
+fotmob_latest: 0 0 KB https://latest.fotmob.com/
+whoscored_epl: 403 0 KB https://www.whoscored.com/regions/252/tournaments/2/england-premier-league
+flashscore_fixtures: 200 1527 KB https://www.flashscore.com/football/england/premier-league/fixtures/
+flashscore_match0: 200 672 KB https://www.flashscore.com/match/football/everton-KluSTr9s/leeds-tUxUbLR2/
+flashscore_match1: 200 662 KB https://www.flashscore.com/match/football/brighton-2XrRecc3/manchester-united-ppjDR086/
+espn_epl: 202 0 KB https://www.espn.com/soccer/schedule/_/league/eng.1
