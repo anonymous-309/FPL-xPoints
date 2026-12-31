@@ -6560,8 +6560,9 @@ def predict_frame(data_dir: Path, seasons: list[str], horizon: int, offline: boo
         print(f"European weeks not flagged ({e})")
     target = admin_pen_order(target, load_admin_pens() if not REPLAY_GW else {"teams": {}, "dismissed": [], "approved": []})
     target["pen_cond"] = penalty_shares(target, pattern_history(df[df["season"].isin([CURRENT_SEASON, seasons[-1] if seasons else CURRENT_SEASON])]), fixed_order=True)
-    target = rolling_minutes(target, first)
+    # GW19 (the next gameweek) mixed with xMin 2 first, then the later gameweeks built up from it week by week
     target = blend_xmin2(target, first)
+    target = rolling_minutes(target, first)
     pred = model.predict(target, target["avail"].where(target["GW"] >= first))
     if YELLOW_RISK and not REPLAY_GW:
         # one yellow from a ban: his chance of missing each later match through it, from his yellow-card chances
