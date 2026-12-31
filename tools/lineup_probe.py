@@ -77,22 +77,19 @@ def sitemaps(host, pat, n=4):
 
 def main():
     OUT.mkdir(exist_ok=True)
-    for gw in (18, 19):
-        for y, m in (("2026", "12"), ("2027", "01")):
-            save(f"allaboutfpl_gw{gw}_{m}", f"https://allaboutfpl.com/{y}/{m}/fpl-gw{gw}-predicted-lineups-injuries-press-conference-updates/")
-        save(f"fplpage_gw{gw}", f"https://fpl.page/article/fpl-gw{gw}-predicted-lineups-team-news-2627")
-        save(f"onefpl_gw{gw}", f"https://onefpl.com/blog/fpl-gw{gw}-predicted-lineups-2026")
-        save(f"sportsdunia_gw{gw}", f"https://www.sportsdunia.com/news/fantasy-premier-league-predicted-lineups-news-injury-updates-gameweek-{gw}")
-    t = save("onefpl_blog", "https://onefpl.com/blog")
-    for k, u in enumerate(links(t, "https://onefpl.com/", r"predicted-lineups", 3)):
-        save(f"onefpl_link{k}", u)
-    t = save("fplpage_home", "https://fpl.page/")
-    for k, u in enumerate(links(t, "https://fpl.page/", r"predicted-lineups", 3)):
-        save(f"fplpage_link{k}", u)
-    for k, u in enumerate(sitemaps("https://www.fourfourtwo.com", r"premier-league-line-ups", 3)):
-        save(f"fourfourtwo_{k}", u)
-    for k, u in enumerate(sitemaps("https://www.planetfootball.com", r"predicted|starting-xi", 3)):
-        save(f"planetfootball_{k}", u)
+    t = save("fotmob_fixtures", "https://www.fotmob.com/leagues/47/fixtures/premier-league")
+    for k, u in enumerate(links(t, "https://www.fotmob.com/", r"/matches/", 3)):
+        save(f"fotmob_match{k}", u)
+    t = save("fotmob_latest", "https://latest.fotmob.com/")
+    for k, u in enumerate(links(t, "https://latest.fotmob.com/", r"preview", 3)):
+        save(f"fotmob_preview{k}", u)
+    t = save("whoscored_epl", "https://www.whoscored.com/regions/252/tournaments/2/england-premier-league")
+    for k, u in enumerate(links(t, "https://www.whoscored.com/", r"/matches/\d+/preview", 2)):
+        save(f"whoscored_preview{k}", u)
+    t = save("flashscore_fixtures", "https://www.flashscore.com/football/england/premier-league/fixtures/")
+    for k, u in enumerate(links(t, "https://www.flashscore.com/", r"/match/", 2)):
+        save(f"flashscore_match{k}", u)
+    save("espn_epl", "https://www.espn.com/soccer/schedule/_/league/eng.1")
     Path("archive/exp").mkdir(parents=True, exist_ok=True)
     Path("archive/exp/lineup_probe.txt").write_text("\n".join(LOG) + "\n")
     print("\n".join(LOG))
