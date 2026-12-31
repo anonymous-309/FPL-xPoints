@@ -256,6 +256,7 @@ def build_index(boot):
         keys.add(" ".join(second))
         if web:
             keys.add(web[-1])
+            keys.add(web[0])
             keys.add(" ".join(w for w in web if len(w) > 1))  # "A.Becker" -> "becker"
         if second:
             keys.add(second[-1])
