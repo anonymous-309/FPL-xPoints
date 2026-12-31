@@ -1,0 +1,32 @@
+xPoints RMSE, walk-forward (refit every 4 GWs); movers = 30%+ of record at another club; promoted = club not in the league the season before
+group lines: regulars (45+ usual min) RMSE, bias = mean xPts - real; goals / assists predicted on real minutes vs real
+today                2024-25: all 1.8903  regulars 2.8652  owned 2.8113  goal LL 0.23671  assist LL 0.24772
+    mover     n 417 (27 players)  RMSE 2.4369  bias +0.850  goals [63.1, 50]  assists [52.4, 47]  goal LL 0.21022
+    promoted  n 1098 (59 players)  RMSE 2.1633  bias +0.627  goals [109.6, 89]  assists [113.5, 79]  goal LL 0.16866
+today                2025-26: all 1.8836  regulars 2.8743  owned 2.9209  goal LL 0.22959  assist LL 0.25199
+    mover     n 680 (50 players)  RMSE 2.9255  bias +0.117  goals [113.1, 113]  assists [98.0, 99]  goal LL 0.26461
+    promoted  n 1113 (57 players)  RMSE 2.5272  bias +0.128  goals [106.3, 109]  assists [102.7, 120]  goal LL 0.19713
+old club x0.5        2024-25: all 1.8902  regulars 2.8650  owned 2.8113  goal LL 0.23668  assist LL 0.24771
+    mover     n 417 (27 players)  RMSE 2.4341  bias +0.846  goals [63.4, 50]  assists [52.6, 47]  goal LL 0.20974
+    promoted  n 1098 (59 players)  RMSE 2.1634  bias +0.626  goals [109.7, 89]  assists [113.5, 79]  goal LL 0.16877
+old club x0.5        2025-26: all 1.8835  regulars 2.8741  owned 2.9207  goal LL 0.22964  assist LL 0.25199
+    mover     n 680 (50 players)  RMSE 2.9234  bias +0.115  goals [112.8, 113]  assists [97.7, 99]  goal LL 0.26505
+    promoted  n 1113 (57 players)  RMSE 2.5269  bias +0.129  goals [106.5, 109]  assists [102.5, 120]  goal LL 0.19730
+attack ratio ^0.5    2024-25: all 1.8905  regulars 2.8655  owned 2.8114  goal LL 0.23670  assist LL 0.24779
+    mover     n 417 (27 players)  RMSE 2.4436  bias +0.859  goals [63.2, 50]  assists [52.4, 47]  goal LL 0.21001
+    promoted  n 1098 (59 players)  RMSE 2.1636  bias +0.626  goals [109.0, 89]  assists [112.8, 79]  goal LL 0.16875
+attack ratio ^0.5    2025-26: all 1.8838  regulars 2.8744  owned 2.9210  goal LL 0.22961  assist LL 0.25202
+    mover     n 680 (50 players)  RMSE 2.9281  bias +0.142  goals [115.0, 113]  assists [99.3, 99]  goal LL 0.26480
+    promoted  n 1113 (57 players)  RMSE 2.5271  bias +0.129  goals [106.2, 109]  assists [102.2, 120]  goal LL 0.19707
+attack ratio ^1      2024-25: all 1.8908  regulars 2.8659  owned 2.8116  goal LL 0.23669  assist LL 0.24786
+    mover     n 417 (27 players)  RMSE 2.4524  bias +0.870  goals [63.5, 50]  assists [52.8, 47]  goal LL 0.20996
+    promoted  n 1098 (59 players)  RMSE 2.1639  bias +0.626  goals [108.5, 89]  assists [112.3, 79]  goal LL 0.16886
+attack ratio ^1      2025-26: all 1.8840  regulars 2.8748  owned 2.9214  goal LL 0.22966  assist LL 0.25208
+    mover     n 680 (50 players)  RMSE 2.9323  bias +0.171  goals [117.6, 113]  assists [101.3, 99]  goal LL 0.26534
+    promoted  n 1113 (57 players)  RMSE 2.5269  bias +0.131  goals [106.2, 109]  assists [101.9, 120]  goal LL 0.19706
+x0.5 + ratio ^1      2024-25: all 1.8907  regulars 2.8656  owned 2.8116  goal LL 0.23667  assist LL 0.24783
+    mover     n 417 (27 players)  RMSE 2.4468  bias +0.863  goals [63.8, 50]  assists [53.0, 47]  goal LL 0.20957
+    promoted  n 1098 (59 players)  RMSE 2.1638  bias +0.625  goals [108.9, 89]  assists [112.6, 79]  goal LL 0.16891
+x0.5 + ratio ^1      2025-26: all 1.8838  regulars 2.8745  owned 2.9211  goal LL 0.22969  assist LL 0.25208
+    mover     n 680 (50 players)  RMSE 2.9289  bias +0.158  goals [116.3, 113]  assists [100.3, 99]  goal LL 0.26566
+    promoted  n 1113 (57 players)  RMSE 2.5268  bias +0.132  goals [106.3, 109]  assists [101.9, 120]  goal LL 0.19728
