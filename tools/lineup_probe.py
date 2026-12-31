@@ -10,7 +10,22 @@ import urllib.robotparser
 from pathlib import Path
 from urllib.parse import urlparse
 
-import requests
+import urllib.request
+import urllib.error
+
+
+class R:
+    def __init__(self, code, text):
+        self.status_code, self.text = code, text
+
+
+def get(url, timeout):
+    req = urllib.request.Request(url, headers={"User-Agent": UA})
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as r:
+            return R(r.status, r.read().decode("utf-8", "replace"))
+    except urllib.error.HTTPError as e:
+        return R(e.code, e.read().decode("utf-8", "replace"))
 
 UA = "FPL-xPoints research bot (github.com/anonymous-309/FPL-xPoints; one request per page per run)"
 SOURCES = {
@@ -38,7 +53,7 @@ def main():
         host = f"{urlparse(url).scheme}://{urlparse(url).netloc}"
         rp = urllib.robotparser.RobotFileParser()
         try:
-            rr = requests.get(host + "/robots.txt", headers={"User-Agent": UA}, timeout=20)
+            rr = get(host + "/robots.txt", 20)
             rp.parse(rr.text.splitlines() if rr.status_code == 200 else [])
             allowed = rp.can_fetch(UA, url) if rr.status_code == 200 else True
         except Exception as e:
@@ -47,7 +62,7 @@ def main():
             out.append(f"{name:24} robots.txt: not allowed ({allowed}) {url}")
             continue
         try:
-            r = requests.get(url, headers={"User-Agent": UA}, timeout=30)
+            r = get(url, 30)
             text = re.sub(r"<script.*?</script>|<style.*?</style>", " ", r.text, flags=re.S)
             text = re.sub(r"<[^>]+>", " ", text)
             hits = [n for n in NAMES if n.lower() in text.lower()]
