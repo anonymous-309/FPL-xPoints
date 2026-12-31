@@ -1,0 +1,206 @@
+xPoints RMSE, walk-forward (refit every 4 GWs)
+xG (today): failed
+11, is_FWD -0.472
+  training before 2024-25 GW29, predicting GW29-32
+Real assists model: 45233 rows
+goals model, change in log rate per unit of each input: blend_g50 +0.657, l_team_att +0.347, l_opp_def +1.019, was_home +0.137, is_DEF +1.243, is_MID +1.795, is_FWD +2.026
+assists model, change in log rate per unit of each input: l_xa +0.884, form_xa -0.204, creat +0.452, l_team_att +0.376, gap_team_att -0.004, l_opp_def +1.089, gap_opp_def +0.070, was_home +0.146, is_DEF -0.893, is_MID -0.669, is_FWD -0.535
+  training before 2024-25 GW33, predicting GW33-36
+Real assists model: 48246 rows
+goals model, change in log rate per unit of each input: blend_g50 +0.675, l_team_att +0.308, l_opp_def +1.007, was_home +0.130, is_DEF +1.172, is_MID +1.705, is_FWD +1.931
+assists model, change in log rate per unit of each input: l_xa +0.895, form_xa -0.244, creat +0.453, l_team_att +0.353, gap_team_att +0.004, l_opp_def +1.087, gap_opp_def +0.087, was_home +0.140, is_DEF -1.011, is_MID -0.792, is_FWD -0.694
+  training before 2024-25 GW37, predicting GW37-38
+Real assists model: 51367 rows
+goals model, change in log rate per unit of each input: blend_g50 +0.677, l_team_att +0.303, l_opp_def +0.981, was_home +0.121, is_DEF +1.172, is_MID +1.704, is_FWD +1.919
+assists model, change in log rate per unit of each input: l_xa +0.911, form_xa -0.248, creat +0.449, l_team_att +0.323, gap_team_att -0.021, l_opp_def +1.050, gap_opp_def +0.066, was_home +0.134, is_DEF -1.036, is_MID -0.835, is_FWD -0.743
+
+Traceback (most recent call last):
+  File "<string>", line 15, in <module>
+    out[season]["named"] = {k: round(float(v), 2) for k, v in w.groupby("web_name")["xpts"].mean().items()}
+                                                              ~~~~~~~~~^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/site-packages/pandas/util/_decorators.py", line 336, in wrapper
+    return func(*args, **kwargs)
+  File "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/site-packages/pandas/core/frame.py", line 10835, in groupby
+    return DataFrameGroupBy(
+        obj=self,
+    ...<6 lines>...
+        dropna=dropna,
+    )
+  File "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/site-packages/pandas/core/groupby/groupby.py", line 1095, in __init__
+    grouper, exclusions, obj = get_grouper(
+                               ~~~~~~~~~~~^
+        obj,
+        ^^^^
+    ...<4 lines>...
+        dropna=self.dropna,
+        ^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/site-packages/pandas/core/groupby/grouper.py", line 901, in get_grouper
+    raise KeyError(gpr)
+KeyError: 'web_name'
+
+att goals 0.5: failed
+05, is_FWD -0.465
+  training before 2024-25 GW29, predicting GW29-32
+Real assists model: 45233 rows
+goals model, change in log rate per unit of each input: blend_g50 +0.656, l_team_att +0.361, l_opp_def +1.019, was_home +0.136, is_DEF +1.252, is_MID +1.805, is_FWD +2.039
+assists model, change in log rate per unit of each input: l_xa +0.884, form_xa -0.203, creat +0.452, l_team_att +0.377, gap_team_att -0.191, l_opp_def +1.089, gap_opp_def +0.069, was_home +0.146, is_DEF -0.892, is_MID -0.667, is_FWD -0.533
+  training before 2024-25 GW33, predicting GW33-36
+Real assists model: 48246 rows
+goals model, change in log rate per unit of each input: blend_g50 +0.674, l_team_att +0.328, l_opp_def +1.009, was_home +0.129, is_DEF +1.201, is_MID +1.736, is_FWD +1.965
+assists model, change in log rate per unit of each input: l_xa +0.895, form_xa -0.242, creat +0.453, l_team_att +0.354, gap_team_att -0.172, l_opp_def +1.085, gap_opp_def +0.086, was_home +0.140, is_DEF -1.011, is_MID -0.792, is_FWD -0.694
+  training before 2024-25 GW37, predicting GW37-38
+Real assists model: 51367 rows
+goals model, change in log rate per unit of each input: blend_g50 +0.676, l_team_att +0.321, l_opp_def +0.982, was_home +0.120, is_DEF +1.193, is_MID +1.726, is_FWD +1.943
+assists model, change in log rate per unit of each input: l_xa +0.910, form_xa -0.246, creat +0.449, l_team_att +0.323, gap_team_att -0.179, l_opp_def +1.048, gap_opp_def +0.067, was_home +0.134, is_DEF -1.033, is_MID -0.830, is_FWD -0.738
+
+Traceback (most recent call last):
+  File "<string>", line 15, in <module>
+    out[season]["named"] = {k: round(float(v), 2) for k, v in w.groupby("web_name")["xpts"].mean().items()}
+                                                              ~~~~~~~~~^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/site-packages/pandas/util/_decorators.py", line 336, in wrapper
+    return func(*args, **kwargs)
+  File "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/site-packages/pandas/core/frame.py", line 10835, in groupby
+    return DataFrameGroupBy(
+        obj=self,
+    ...<6 lines>...
+        dropna=dropna,
+    )
+  File "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/site-packages/pandas/core/groupby/groupby.py", line 1095, in __init__
+    grouper, exclusions, obj = get_grouper(
+                               ~~~~~~~~~~~^
+        obj,
+        ^^^^
+    ...<4 lines>...
+        dropna=self.dropna,
+        ^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/site-packages/pandas/core/groupby/grouper.py", line 901, in get_grouper
+    raise KeyError(gpr)
+KeyError: 'web_name'
+
+att goals 0.7: failed
+10, is_FWD -0.472
+  training before 2024-25 GW29, predicting GW29-32
+Real assists model: 45233 rows
+goals model, change in log rate per unit of each input: blend_g50 +0.657, l_team_att +0.356, l_opp_def +1.021, was_home +0.135, is_DEF +1.246, is_MID +1.798, is_FWD +2.031
+assists model, change in log rate per unit of each input: l_xa +0.884, form_xa -0.203, creat +0.452, l_team_att +0.377, gap_team_att -0.265, l_opp_def +1.089, gap_opp_def +0.069, was_home +0.146, is_DEF -0.891, is_MID -0.666, is_FWD -0.532
+  training before 2024-25 GW33, predicting GW33-36
+Real assists model: 48246 rows
+goals model, change in log rate per unit of each input: blend_g50 +0.674, l_team_att +0.328, l_opp_def +1.010, was_home +0.129, is_DEF +1.207, is_MID +1.741, is_FWD +1.971
+assists model, change in log rate per unit of each input: l_xa +0.895, form_xa -0.243, creat +0.453, l_team_att +0.354, gap_team_att -0.241, l_opp_def +1.086, gap_opp_def +0.087, was_home +0.140, is_DEF -1.012, is_MID -0.793, is_FWD -0.695
+  training before 2024-25 GW37, predicting GW37-38
+Real assists model: 51367 rows
+goals model, change in log rate per unit of each input: blend_g50 +0.677, l_team_att +0.321, l_opp_def +0.982, was_home +0.120, is_DEF +1.168, is_MID +1.700, is_FWD +1.917
+assists model, change in log rate per unit of each input: l_xa +0.911, form_xa -0.246, creat +0.450, l_team_att +0.324, gap_team_att -0.244, l_opp_def +1.049, gap_opp_def +0.064, was_home +0.134, is_DEF -1.033, is_MID -0.831, is_FWD -0.739
+
+Traceback (most recent call last):
+  File "<string>", line 15, in <module>
+    out[season]["named"] = {k: round(float(v), 2) for k, v in w.groupby("web_name")["xpts"].mean().items()}
+                                                              ~~~~~~~~~^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/site-packages/pandas/util/_decorators.py", line 336, in wrapper
+    return func(*args, **kwargs)
+  File "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/site-packages/pandas/core/frame.py", line 10835, in groupby
+    return DataFrameGroupBy(
+        obj=self,
+    ...<6 lines>...
+        dropna=dropna,
+    )
+  File "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/site-packages/pandas/core/groupby/groupby.py", line 1095, in __init__
+    grouper, exclusions, obj = get_grouper(
+                               ~~~~~~~~~~~^
+        obj,
+        ^^^^
+    ...<4 lines>...
+        dropna=self.dropna,
+        ^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/site-packages/pandas/core/groupby/grouper.py", line 901, in get_grouper
+    raise KeyError(gpr)
+KeyError: 'web_name'
+
+att+opp goals 0.5: failed
+05, is_FWD -0.467
+  training before 2024-25 GW29, predicting GW29-32
+Real assists model: 45233 rows
+goals model, change in log rate per unit of each input: blend_g50 +0.656, l_team_att +0.363, l_opp_def +1.031, was_home +0.133, is_DEF +1.242, is_MID +1.795, is_FWD +2.029
+assists model, change in log rate per unit of each input: l_xa +0.884, form_xa -0.204, creat +0.452, l_team_att +0.377, gap_team_att -0.194, l_opp_def +1.089, gap_opp_def -0.477, was_home +0.146, is_DEF -0.890, is_MID -0.665, is_FWD -0.531
+  training before 2024-25 GW33, predicting GW33-36
+Real assists model: 48246 rows
+goals model, change in log rate per unit of each input: blend_g50 +0.675, l_team_att +0.332, l_opp_def +1.018, was_home +0.127, is_DEF +1.191, is_MID +1.726, is_FWD +1.953
+assists model, change in log rate per unit of each input: l_xa +0.895, form_xa -0.244, creat +0.453, l_team_att +0.354, gap_team_att -0.173, l_opp_def +1.086, gap_opp_def -0.458, was_home +0.141, is_DEF -1.007, is_MID -0.788, is_FWD -0.689
+  training before 2024-25 GW37, predicting GW37-38
+Real assists model: 51367 rows
+goals model, change in log rate per unit of each input: blend_g50 +0.676, l_team_att +0.321, l_opp_def +0.991, was_home +0.118, is_DEF +1.204, is_MID +1.737, is_FWD +1.955
+assists model, change in log rate per unit of each input: l_xa +0.911, form_xa -0.249, creat +0.448, l_team_att +0.323, gap_team_att -0.182, l_opp_def +1.051, gap_opp_def -0.456, was_home +0.133, is_DEF -1.032, is_MID -0.829, is_FWD -0.736
+
+Traceback (most recent call last):
+  File "<string>", line 15, in <module>
+    out[season]["named"] = {k: round(float(v), 2) for k, v in w.groupby("web_name")["xpts"].mean().items()}
+                                                              ~~~~~~~~~^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/site-packages/pandas/util/_decorators.py", line 336, in wrapper
+    return func(*args, **kwargs)
+  File "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/site-packages/pandas/core/frame.py", line 10835, in groupby
+    return DataFrameGroupBy(
+        obj=self,
+    ...<6 lines>...
+        dropna=dropna,
+    )
+  File "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/site-packages/pandas/core/groupby/groupby.py", line 1095, in __init__
+    grouper, exclusions, obj = get_grouper(
+                               ~~~~~~~~~~~^
+        obj,
+        ^^^^
+    ...<4 lines>...
+        dropna=self.dropna,
+        ^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/site-packages/pandas/core/groupby/grouper.py", line 901, in get_grouper
+    raise KeyError(gpr)
+KeyError: 'web_name'
+
+att+opp goals 0.7: failed
+09, is_FWD -0.470
+  training before 2024-25 GW29, predicting GW29-32
+Real assists model: 45233 rows
+goals model, change in log rate per unit of each input: blend_g50 +0.658, l_team_att +0.359, l_opp_def +0.999, was_home +0.130, is_DEF +1.241, is_MID +1.792, is_FWD +2.024
+assists model, change in log rate per unit of each input: l_xa +0.884, form_xa -0.204, creat +0.452, l_team_att +0.377, gap_team_att -0.266, l_opp_def +1.088, gap_opp_def -0.692, was_home +0.146, is_DEF -0.887, is_MID -0.662, is_FWD -0.527
+  training before 2024-25 GW33, predicting GW33-36
+Real assists model: 48246 rows
+goals model, change in log rate per unit of each input: blend_g50 +0.675, l_team_att +0.331, l_opp_def +0.989, was_home +0.124, is_DEF +1.199, is_MID +1.732, is_FWD +1.960
+assists model, change in log rate per unit of each input: l_xa +0.895, form_xa -0.244, creat +0.452, l_team_att +0.353, gap_team_att -0.243, l_opp_def +1.087, gap_opp_def -0.680, was_home +0.140, is_DEF -1.007, is_MID -0.788, is_FWD -0.689
+  training before 2024-25 GW37, predicting GW37-38
+Real assists model: 51367 rows
+goals model, change in log rate per unit of each input: blend_g50 +0.677, l_team_att +0.320, l_opp_def +0.960, was_home +0.117, is_DEF +1.207, is_MID +1.738, is_FWD +1.956
+assists model, change in log rate per unit of each input: l_xa +0.910, form_xa -0.247, creat +0.449, l_team_att +0.324, gap_team_att -0.243, l_opp_def +1.049, gap_opp_def -0.669, was_home +0.134, is_DEF -1.032, is_MID -0.830, is_FWD -0.738
+
+Traceback (most recent call last):
+  File "<string>", line 15, in <module>
+    out[season]["named"] = {k: round(float(v), 2) for k, v in w.groupby("web_name")["xpts"].mean().items()}
+                                                              ~~~~~~~~~^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/site-packages/pandas/util/_decorators.py", line 336, in wrapper
+    return func(*args, **kwargs)
+  File "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/site-packages/pandas/core/frame.py", line 10835, in groupby
+    return DataFrameGroupBy(
+        obj=self,
+    ...<6 lines>...
+        dropna=dropna,
+    )
+  File "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/site-packages/pandas/core/groupby/groupby.py", line 1095, in __init__
+    grouper, exclusions, obj = get_grouper(
+                               ~~~~~~~~~~~^
+        obj,
+        ^^^^
+    ...<4 lines>...
+        dropna=self.dropna,
+        ^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/site-packages/pandas/core/groupby/grouper.py", line 901, in get_grouper
+    raise KeyError(gpr)
+KeyError: 'web_name'
+
