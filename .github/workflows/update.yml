@@ -116,6 +116,10 @@ jobs:
         continue-on-error: true
         timeout-minutes: 25
         run: python tools/xmin2/run.py _site/data.json 40
+      - name: Predicted line-ups from other sites, next gameweek (kept in archive/lineups; not used by the model yet)
+        continue-on-error: true
+        timeout-minutes: 10
+        run: python tools/lineups.py fpl_data/api_cache
       - name: Free Hit and Wildcard log (the final teams are kept by the run before the deadline)
         continue-on-error: true
         env:
@@ -129,6 +133,7 @@ jobs:
           git add injury_log.json injury_subs.json cup_minutes.json intl_minutes.json 2>/dev/null || git add injury_log.json injury_subs.json cup_minutes.json 2>/dev/null || git add injury_log.json injury_subs.json 2>/dev/null || git add injury_log.json
           git add fhwc_log.json 2>/dev/null || true
           git add xmin_final.json tools/xmin2/last_run.txt 2>/dev/null || true
+          git add archive/lineups 2>/dev/null || true
           git add archive/fotmob archive/pl 2>/dev/null || true
           if git diff --cached --quiet; then echo "Injury log unchanged"; exit 0; fi
           git commit -m "Injury log, xMin 2: update"
