@@ -46,7 +46,7 @@ def _main():
     for f in (ROOT / "tools").glob("*.py"):  # pl_archive and friends, imported from ".."
         os.symlink(f, WORK.parent / f.name)
     src = Path(sys.argv[1]).resolve()
-    n = int(sys.argv[2]) if len(sys.argv) > 2 else 12
+    n = int(sys.argv[2]) if len(sys.argv) > 2 else 40
     d = json.load(gzip.open(src, "rt") if src.suffix == ".gz" else open(src))
     gws = [int(g) for g in d["gws"]][:n]
     first = gws[0]
@@ -55,12 +55,20 @@ def _main():
     (HERE / "last_run.txt").write_text(f"started, {len(d['players'])} players, GW{gws[0]}-{gws[-1]}\n")
     for g in gws:
         players = []
+        share = {}
         for p in d["players"]:
             by = (p.get("byGw") or {}).get(str(g))
             q = {k: v for k, v in p.items() if k not in ("byGw",)}
             q["by"] = by or {"xmin": 0, "mins": [], "opp": []}
-            if g != first and by and (p.get("minUsual") or 0) > 0 and (by.get("xmin") or 0) >= 0.95 * p["minUsual"] * max(1, len(by.get("opp") or [1])):
-                q["status"], q["news"] = "a", ""  # fit that week (a flag counts for the next gameweek only)
+            # a later week: in the line-up if the formula has him playing at all that week (a flag counts for the next
+            # gameweek only, so a player back from injury is back in); his share of his usual minutes there (a first
+            # match back: x0.77/0.59/0.43) then scales his xMin 2 (share below)
+            us = sum((by or {}).get("us") or []) if by else 0
+            if not us and by:
+                us = (p.get("minUsual") or 0) * max(1, len(by.get("opp") or [1]))
+            if g != first and by and us > 0 and (by.get("xmin") or 0) > 0:
+                q["status"], q["news"] = "a", ""
+                share[q["id"]] = min(1.0, (by.get("xmin") or 0) / us)
             players.append(q)
         (WORK / "live_start.json").write_text(json.dumps({"gw": g, "upto": first, "players": players}))
         r = subprocess.run([sys.executable, "basic_pos.py"], cwd=WORK, capture_output=True, text=True, timeout=900)
@@ -80,7 +88,7 @@ def _main():
             except Exception as e:
                 LOG.append(f"Minute model page not written: {e}")
         fin = json.load(open(WORK / "fin_dump.json"))
-        out[str(g)] = {q: round(sum(v.values()), 1) for q, v in fin.items() if sum(v.values()) >= 0.05}
+        out[str(g)] = {q: round(sum(v.values()) * share.get(q, 1.0), 1) for q, v in fin.items() if sum(v.values()) * share.get(q, 1.0) >= 0.05}
         LOG.append(f"GW{g}: {len(out[str(g)])} players, {sum(out[str(g)].values()):.0f} minutes, {time.time() - t0:.0f}s")
         print(LOG[-1], flush=True)
         (HERE / "last_run.txt").write_text("running\n" + "\n".join(LOG) + "\n")  # kept even if the step is stopped

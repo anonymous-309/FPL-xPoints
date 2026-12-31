@@ -114,8 +114,8 @@ jobs:
         run: python fpl_xpoints.py site --out _site
       - name: xMin 2, the position model, for the coming gameweeks (the next build mixes it in)
         continue-on-error: true
-        timeout-minutes: 20
-        run: python tools/xmin2/run.py _site/data.json 8
+        timeout-minutes: 25
+        run: python tools/xmin2/run.py _site/data.json 40
       - name: Free Hit and Wildcard log (the final teams are kept by the run before the deadline)
         continue-on-error: true
         env:
