@@ -2,13 +2,13 @@
 (function () {
   'use strict';
   const GROUPS = [
-    ['Points', [['index.html', 'xPoints', 'Expected points by gameweek'], ['planner.html', 'Planner', 'Best transfers for your team'], ['xpoints-final.html', 'xPoints (xMin Final)', 'Test: the table with the position model\'s minutes']]],
+    ['Points', [['index.html', 'xPoints', 'Expected points by gameweek'], ['planner.html', 'Planner', 'Best transfers for your team']]],
     ['Players', [['fixtures.html', 'Fixtures', 'Every club, every competition'], ['fdr.html', 'Fixture Difficulty Rating (FDR)', 'Overall, attack and defence'], ['minutes.html', 'Minutes', 'Played minutes and xMin'],
       ['teamnews.html', 'Team news', 'Out, doubts, bans and likely XI'], ['teamodds.html', 'Team odds', 'Expected goals and clean sheets by match'], ['chances.html', 'Chance 90min', 'Goals, assists, clean sheets…'],
       ['statistics.html', 'Statistics', 'This season and the two before: points, xG, xA, DefCon, BPS…'],
       ['setpieces.html', 'Set pieces', 'Penalty, free kick and corner takers'], ['oop.html', 'OOP', 'Out of position players'],
       ['injuries.html', 'Injuries', 'Absence log']]],
-    ['About', [['minute-model.html', 'Test: Minute model', 'xMin 2: who plays each place, by club (not used for now)'], ['minutetest.html', 'Test: Minute 2025-26', 'xMin against minutes played'], ['minutetest.html?season=2024-25', 'Test: Minute 2024-25', 'xMin against minutes played'], ['fhwc.html', 'Test: FH & WC', 'Best Free Hit and Wildcard teams against what they scored'], ['accuracy.html', 'Accuracy', 'Model against real results'],
+    ['About', [['xpoints-final.html', 'Test: xPoints (xMin 2)', 'The xPoints table with the position model\'s minutes (xMin 2, not used for now)'], ['minute-model.html', 'Test: Minute model', 'xMin 2: who plays each place, by club (not used for now)'], ['minutetest.html', 'Test: Minute 2025-26', 'xMin against minutes played'], ['minutetest.html?season=2024-25', 'Test: Minute 2024-25', 'xMin against minutes played'], ['fhwc.html', 'Test: FH & WC', 'Best Free Hit and Wildcard teams against what they scored'], ['accuracy.html', 'Accuracy', 'Model against real results'],
       ['points.html', 'Where points come from', 'Owned players (1%+), split like Chance 90min: minutes, goals, pens, assists, clean sheets, DefCon, bonus, cards'],
       ['explain.html', 'How it works', 'The formula, step by step'], ['admin.html', 'Admin', 'Minutes and absences']]],
   ];
