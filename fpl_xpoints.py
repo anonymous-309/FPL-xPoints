@@ -214,7 +214,7 @@ PEN_TAKE_ON_PITCH = 1.0  # the listed taker takes every penalty while he is on t
 PEN_CONVERSION, PEN_XG = 0.79, 0.79  # a penalty is worth 0.79 xG (FotMob / Opta), so about 21% are missed or saved
 PEN_SAVE_SHARE = 0.12  # share of penalties saved, used until penalties are counted
 SET_PIECE_COLS = {"penalties_order": "pen_order", "direct_freekicks_order": "fk_order", "corners_and_indirect_freekicks_order": "corner_order"}
-HL_FINISH, K_XGOT, K_FINISH_XG = float(os.environ.get("FPL_HL_FINISH", str(HL_LONG))), 8.0, 15.0  # finishing: same half-life as the rest (24 better than 12 on 2024-25 and 2025-26, Dec 2026), shrunk by xG volume
+HL_FINISH, K_XGOT, K_FINISH_XG = float(os.environ.get("FPL_HL_FINISH", str(HL_LONG))), 8.0, float(os.environ.get("FPL_K_FINISH_XG", "15"))  # finishing: same half-life as the rest (24 better than 12 on 2024-25 and 2025-26, Dec 2026), shrunk by xG volume
 TEAM_HISTORY = int(os.environ.get("FPL_TEAM_HISTORY", "76"))  # the team ratings' latest matches
 HISTORY_MATCHES = int(os.environ.get("FPL_HISTORY", "76"))  # every decayed record uses only each player's or team's latest 38 matches
 PEN_XGOT_SCORED, PEN_XGOT_MISSED = 0.95, 0.3   # rough xGOT of a scored and a missed penalty (FotMob rates each one by where it went)
@@ -230,7 +230,7 @@ GOAL_MODES = {"learned": (None, None, None, None), "equal": (1 / 3, 1 / 3, 1 / 3
 # 0.22955 -> 0.22959, 2024-25 0.23679 -> 0.23671; xPoints RMSE about level.
 GOAL_FIN_G = float(os.environ.get("FPL_GOAL_FIN_G", "1.0"))
 GOAL_FIN_O = float(os.environ.get("FPL_GOAL_FIN_O", "0.0"))
-GOAL_MODES["g50"] = (GOAL_FIN_G, 1 - GOAL_FIN_G - GOAL_FIN_O, GOAL_FIN_O, 15.0)
+GOAL_MODES["g50"] = (GOAL_FIN_G, 1 - GOAL_FIN_G - GOAL_FIN_O, GOAL_FIN_O, K_FINISH_XG)
 CS_MODES = {"learned": None, "goals": (1.0, False), "mix90": (0.9, False), "mix70": (0.7, False), "mix60": (0.6, False), "mix50": (0.5, False), "mix40": (0.4, False), "mix30": (0.3, False), "venue70": (0.7, True)}
 PAST_GWS = 38  # played gameweeks shown on the Minutes page (the whole season so far)
 MINUTE_WEIGHTS = np.array([float(x) for x in os.environ.get("FPL_MINUTE_WEIGHTS", ",".join(f"{0.7 ** i:.6f}" for i in range(12))).split(",")])  # newest to oldest: 0.7 to the power 0..11 over the last 12 counted matches (30 Dec 2026: beat 6-5-4-3-2-1 on 2025-26 minutes, 24.53 vs 24.88, and on 2026-27 GW7-17 owned 1%+ xPoints, 2.9435 vs 2.9445; earlier, 14 Dec: 6-5-4-3-2-1 beat 4-3-2-1 and 5-4-3-2-1)

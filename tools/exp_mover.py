@@ -12,8 +12,9 @@ import sys
 from pathlib import Path
 
 # first run (archive/exp/mover.txt): today, old club x0.5, attack ratio ^0.5 and ^1, x0.5 + ratio ^1
-VARIANTS = {"old club x1/3 (30 min)": {"FPL_MOVER_W": "0.3333"}}
-OUT = "archive/exp/mover_30.txt"
+# second run (mover_30.txt): old club x1/3. Third (finish_pad.txt): finishing padded with 15 (today) vs 10 xG, goals and Real assists
+VARIANTS = {"pad 15 (today)": {}, "pad 10": {"FPL_K_FINISH_XG": "10"}}
+OUT = "archive/exp/finish_pad.txt"
 
 CHILD = r'''
 import json, sys, numpy as np
