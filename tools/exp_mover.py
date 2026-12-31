@@ -11,8 +11,9 @@ import subprocess
 import sys
 from pathlib import Path
 
-VARIANTS = {"today": {}, "old club x0.5": {"FPL_MOVER_W": "0.5"}, "attack ratio ^0.5": {"FPL_MOVER_ATT": "0.5"},
-            "attack ratio ^1": {"FPL_MOVER_ATT": "1"}, "x0.5 + ratio ^1": {"FPL_MOVER_W": "0.5", "FPL_MOVER_ATT": "1"}}
+# first run (archive/exp/mover.txt): today, old club x0.5, attack ratio ^0.5 and ^1, x0.5 + ratio ^1
+VARIANTS = {"old club x1/3 (30 min)": {"FPL_MOVER_W": "0.3333"}}
+OUT = "archive/exp/mover_30.txt"
 
 CHILD = r'''
 import json, sys, numpy as np
@@ -69,7 +70,7 @@ def main():
                 lines.append(f"    {g:9} n {q['n']} ({q['players']} players)  RMSE {q['rmse_reg']:.4f}  bias {q['bias_reg']:+.3f}  goals {q['goals']}  assists {q['assists']}  goal LL {q['goal_ll']:.5f}")
         print("\n".join(lines[-6:]), flush=True)
     Path("archive/exp").mkdir(parents=True, exist_ok=True)
-    Path("archive/exp/mover.txt").write_text("\n".join(lines) + "\n")
+    Path(OUT).write_text("\n".join(lines) + "\n")
     print("\n".join(lines))
 
 
