@@ -13,8 +13,8 @@ from pathlib import Path
 
 # first run (archive/exp/mover.txt): today, old club x0.5, attack ratio ^0.5 and ^1, x0.5 + ratio ^1
 # second run (mover_30.txt): old club x1/3. Third (finish_pad.txt): finishing padded with 15 (today) vs 10 xG, goals and Real assists
-VARIANTS = {"today": {"FPL_XGC_COLS": "1"}, "opp defence 50% from players' xGC": {"FPL_OPPDEF_XGC_W": "0.5"}, "opp defence 100% from players' xGC": {"FPL_OPPDEF_XGC_W": "1"}}
-OUT = "archive/exp/oppdef_xgc.txt"
+VARIANTS = {"today (CS lines: xGC normalised)": {"FPL_XGC_COLS": "1", "FPL_XGC_NORM": "1"}, "opp defence 100% from players' xGC, normalised": {"FPL_OPPDEF_XGC_W": "1", "FPL_XGC_NORM": "1"}}
+OUT = "archive/exp/oppdef_xgc_norm.txt"
 
 CHILD = r'''
 import json, sys, numpy as np

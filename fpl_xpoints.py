@@ -559,6 +559,19 @@ def opp_def_from_xgc(df: pd.DataFrame):
     hist = ~df["future"].astype(bool)
     xgc = pd.to_numeric(df["expected_goals_conceded"], errors="coerce")
     mins = pd.to_numeric(df["minutes"], errors="coerce").fillna(0.0)
+    if os.environ.get("FPL_XGC_NORM") and {"opp_att", "was_home"} <= set(df.columns):
+        # as the team ratings do: in each side's first TEAM_ADJ_UNTIL matches of a season, each match's xGC is divided by
+        # the opponent's attack (rated before the match) and the venue (an away side lets in more)
+        fx_ = df[["season", "team", "fixture", "tf"]].drop_duplicates(["season", "team", "fixture"]).sort_values("tf")
+        fx_["k"] = fx_.groupby(["season", "team"]).cumcount()
+        early = pd.MultiIndex.from_arrays([df["season"], df["team"], df["fixture"]]).map(fx_.set_index(["season", "team", "fixture"])["k"].to_dict().get)
+        early = pd.Series(early, index=df.index).fillna(99) < TEAM_ADJ_UNTIL
+        h_ = df["was_home"].astype(float)
+        ok90 = hist & (mins >= 90) & xgc.notna()
+        mh, ma = float(xgc[ok90 & (h_ == 1)].mean()), float(xgc[ok90 & (h_ == 0)].mean())
+        venue = np.where(h_ == 1, mh, ma) / ((mh + ma) / 2)
+        oa = pd.to_numeric(df["opp_att"], errors="coerce").fillna(1.0).clip(0.4, 2.5)
+        xgc = xgc.where(~early, xgc / (oa * venue))
     full = pd.DataFrame({"season": df["season"], "fixture": df["fixture"], "team": df["team"].astype(str), "tf": df["tf"], "x": xgc})[hist & (mins >= 90) & xgc.notna()]
     full = full.groupby(["season", "fixture", "team"], as_index=False).agg(tf=("tf", "first"), x=("x", "first")).sort_values("tf")
     team_tf, team_x = {}, {}
