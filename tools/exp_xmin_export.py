@@ -15,3 +15,6 @@ for p in d["players"]:
 Path("archive/exp").mkdir(parents=True, exist_ok=True)
 Path("archive/exp/xmin_live.json").write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":")))
 print(len(out["players"]), "players", gws)
+# the team ratings' working (Team odds > Steps), for explaining them
+ts = urllib.request.urlopen(urllib.request.Request("https://anonymous-309.github.io/FPL-xPoints/team_steps.json", headers={"User-Agent": "FPL-xPoints export"}), timeout=60).read()
+Path("archive/exp/team_steps_live.json").write_bytes(ts)
