@@ -4,7 +4,7 @@ name: Experiment (results kept in archive/exp)
 on:
   push:
     branches: [main]
-    paths: ["tools/exp_form.py"]
+    paths: ["tools/exp_player.py"]
 
 permissions:
   contents: write
@@ -25,7 +25,7 @@ jobs:
           path: fpl_data/20*
           key: fpl-history-v1
       - run: python fpl_xpoints.py download
-      - run: mkdir -p archive/exp; PYTHONWARNINGS=ignore python tools/exp_form.py 2>&1 | tee exp_log.txt; tail -60 exp_log.txt > archive/exp/finishing_log.txt || true
+      - run: mkdir -p archive/exp; PYTHONWARNINGS=ignore python tools/exp_player.py 2>&1 | tee exp_log.txt; tail -60 exp_log.txt > archive/exp/players_window_log.txt || true
       - name: Keep the result
         run: |
           git config user.name "github-actions[bot]"
@@ -35,7 +35,7 @@ jobs:
             git fetch origin main && git reset --hard origin/main
             mkdir -p archive/exp && cp -r /tmp/keep/. archive/exp/
             git add archive/exp
-            git commit -m "Experiment: finishing with and without xGOT" || exit 0
+            git commit -m "Experiment: players under 76/24 and 38/12" || exit 0
             git push origin HEAD:main && exit 0
           done
           exit 1
