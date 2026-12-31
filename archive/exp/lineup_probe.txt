@@ -1,8 +1,3 @@
 fotmob_fixtures: 200 1423 KB https://www.fotmob.com/leagues/47/fixtures/premier-league
-robots.txt says no: https://latest.fotmob.com/
-fotmob_latest: 0 0 KB https://latest.fotmob.com/
-whoscored_epl: 403 0 KB https://www.whoscored.com/regions/252/tournaments/2/england-premier-league
-flashscore_fixtures: 200 1527 KB https://www.flashscore.com/football/england/premier-league/fixtures/
-flashscore_match0: 200 672 KB https://www.flashscore.com/match/football/everton-KluSTr9s/leeds-tUxUbLR2/
-flashscore_match1: 200 662 KB https://www.flashscore.com/match/football/brighton-2XrRecc3/manchester-united-ppjDR086/
-espn_epl: 202 0 KB https://www.espn.com/soccer/schedule/_/league/eng.1
+fotmob_match0: 200 579 KB https://www.fotmob.com/matches/leeds-united-vs-everton/2fdf72
+fotmob_match1: 200 610 KB https://www.fotmob.com/matches/liverpool-vs-coventry-city/2hatyh
