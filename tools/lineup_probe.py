@@ -78,18 +78,10 @@ def sitemaps(host, pat, n=4):
 def main():
     OUT.mkdir(exist_ok=True)
     t = save("fotmob_fixtures", "https://www.fotmob.com/leagues/47/fixtures/premier-league")
-    for k, u in enumerate(links(t, "https://www.fotmob.com/", r"/matches/", 3)):
-        save(f"fotmob_match{k}", u)
-    t = save("fotmob_latest", "https://latest.fotmob.com/")
-    for k, u in enumerate(links(t, "https://latest.fotmob.com/", r"preview", 3)):
-        save(f"fotmob_preview{k}", u)
-    t = save("whoscored_epl", "https://www.whoscored.com/regions/252/tournaments/2/england-premier-league")
-    for k, u in enumerate(links(t, "https://www.whoscored.com/", r"/matches/\d+/preview", 2)):
-        save(f"whoscored_preview{k}", u)
-    t = save("flashscore_fixtures", "https://www.flashscore.com/football/england/premier-league/fixtures/")
-    for k, u in enumerate(links(t, "https://www.flashscore.com/", r"/match/", 2)):
-        save(f"flashscore_match{k}", u)
-    save("espn_epl", "https://www.espn.com/soccer/schedule/_/league/eng.1")
+    ms = list(dict.fromkeys(re.findall(r"(/matches/[^\"\\\\#]{5,90})", t)))
+    pick = [u for u in ms if ("coventry" in u and "liverpool" in u) or ("everton" in u and "leeds" in u)][:3]
+    for k, u in enumerate(pick):
+        save(f"fotmob_match{k}", "https://www.fotmob.com" + u)
     Path("archive/exp").mkdir(parents=True, exist_ok=True)
     Path("archive/exp/lineup_probe.txt").write_text("\n".join(LOG) + "\n")
     print("\n".join(LOG))
