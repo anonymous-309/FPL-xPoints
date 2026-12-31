@@ -1,4 +1,4 @@
-"""Predicted line-ups from other sites, for the next gameweek -> archive/lineups/<season>/gw<N>/<source>.json and
+"""Predicted line-ups from other sites (FFScout, RotoWire, FPL Copilot, fpl.team, FF Hub, Sports Mole, FotMob), for the next gameweek -> archive/lineups/<season>/gw<N>/<source>.json and
 consensus.json (each player: how many sources have him starting, of the sources that cover his team).
 
 python tools/lineups.py [fpl_data/api_cache] [--raw DIR]
@@ -209,8 +209,37 @@ def src_sportsmole(ctx):
     return out
 
 
+def src_fotmob(ctx):
+    """FotMob's public match pages (HTML) carry a predicted line-up (lineupType "predicted") before the teams are out."""
+    t = page("https://www.fotmob.com/leagues/47/fixtures/premier-league", "fotmob_fixtures")
+    urls = list(dict.fromkeys(re.findall(r'(/matches/[^"\\#]{5,90})', t)))
+    out = {}
+    done = set()
+    for k, u in enumerate(urls):
+        slug = re.search(r"/matches/([^/]+)-vs-([^/]+)/", u + "/")
+        if not slug:
+            continue
+        th, ta = team_of(slug.group(1).replace("-", " "), ctx["shorts"]), team_of(slug.group(2).replace("-", " "), ctx["shorts"])
+        if not th or not ta or ctx["opp"].get(th) != ta or not ctx["home"].get(th) or (th, ta) in done:
+            continue
+        done.add((th, ta))
+        p = page("https://www.fotmob.com" + u, f"fotmob_match{k}")
+        i = p.find('"lineup":{"matchId"')
+        if i < 0:
+            continue
+        try:
+            lu, _ = json.JSONDecoder().raw_decode(p[i + 9:])
+        except ValueError:
+            continue
+        for side, tm, other in (("homeTeam", th, ta), ("awayTeam", ta, th)):
+            st = (lu.get(side) or {}).get("starters") or []
+            if len(st) >= 10:
+                out[tm] = {"opp": other, "kind": lu.get("lineupType"), "xi": [("name", x.get("name", "")) for x in st[:11]]}
+    return out
+
+
 SOURCES = {"ffscout": src_ffscout, "rotowire": src_rotowire, "copilot": src_copilot, "fplteam": src_fplteam,
-           "ffhub": src_ffhub, "sportsmole": src_sportsmole}
+           "ffhub": src_ffhub, "sportsmole": src_sportsmole, "fotmob": src_fotmob}
 
 
 # ---------- matching to FPL players ----------
@@ -281,7 +310,7 @@ def main():
             opp.setdefault(a, h)
             home.setdefault(h, True)
             home.setdefault(a, False)
-    ctx = {"gw": gw, "shorts": sorted(tshort.values()), "opp": opp, "index": build_index(boot),
+    ctx = {"gw": gw, "shorts": sorted(tshort.values()), "opp": opp, "home": home, "index": build_index(boot),
            "by_code": {e["code"]: e for e in boot["elements"]}, "by_id": {e["id"]: e for e in boot["elements"]}}
     season = boot["events"][0]["deadline_time"][:4]
     season = f"{season}-{int(season[2:]) + 1:02d}"
