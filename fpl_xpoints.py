@@ -736,6 +736,9 @@ REAL_FEATS = [f for f in REAL_FEATS if f not in os.environ.get("FPL_REAL_DROP", 
 # xPoints RMSE 1.88349 -> 1.88347), read the same way as goals. FPL_AST_LIKE_GOALS=0: xA, Real assists against xA (padded
 # with K_XGA 90s, weight learnt), team, opponent, opponent's goals against xG, home.
 AST_LIKE_GOALS = os.environ.get("FPL_AST_LIKE_GOALS", "1") != "0"
+# his Real assists against xA (each side padded with 15 xA) to this power: 1.0 since 31 Dec 2026 (was 0.5): better on both
+# seasons (assist log loss 0.24779 -> 0.24772 on 2024-25, 0.25205 -> 0.25199 on 2025-26; xPoints RMSE regulars a little lower)
+AST_FIN_W = float(os.environ.get("FPL_AST_FIN_W", "1.0"))
 if AST_LIKE_GOALS:
     REAL_FEATS = ["blend_a50", "l_team_att", "l_opp_def", "was_home"]
 FASSIST = os.environ.get("FPL_FASSIST", "0") != "0"  # fantasy assists that are not real assists, by kind (predict); 2025-26: a little worse (0.036 -> 0.035), off
@@ -3041,7 +3044,7 @@ def build_features(df: pd.DataFrame, fm_oop: dict | None = None) -> pd.DataFrame
     # Real assists built like goals (AST_LIKE_GOALS): his xA baseline x his real assists against xA, each side padded
     # with 15 xA, to the power 0.5 (goals: goals against xG to 0.5; there is no "xA on target" for the xGOT part)
     if "F_ra" in df:
-        df["blend_a50"] = df["l_xa"] + float(os.environ.get("FPL_AST_FIN_W", "0.5")) * np.log((df["F_ra"] + K_FINISH_XG) / (df["F_xa"] + K_FINISH_XG))
+        df["blend_a50"] = df["l_xa"] + AST_FIN_W * np.log((df["F_ra"] + K_FINISH_XG) / (df["F_xa"] + K_FINISH_XG))
         # his baseline's weight by position (experiments): the baseline again for forwards and for defenders only
     _pc = "role" if "role" in df else "position"
     if _pc in df:
@@ -6687,7 +6690,7 @@ def player_steps(res: pd.DataFrame) -> dict:
                   "glm": v(r.get("g90_glm")), "ts": v(r.get("tscale")), "final": v(float(r.get("g90_glm", np.nan)) * float(r.get("tscale", 1.0)))},
             "r": None if r.get("real90") is None or not np.isfinite(float(r.get("real90", np.nan))) else {
                 "ownRa": v(float(r.get("L_ra", np.nan)) / n90) if n90 > 0 else None, "start": v(r.get("r_int"), 4),
-                "fin": [v(r.get("F_ra"), 2), v(r.get("F_xa"), 2)] if AST_LIKE_GOALS else None, "f": factors(r, "r", REAL_FEATS + PDUM),
+                "fin": [v(r.get("F_ra"), 2), v(r.get("F_xa"), 2)] if AST_LIKE_GOALS else None, "finW": AST_FIN_W, "f": factors(r, "r", REAL_FEATS + PDUM),
                 "glm": v(r.get("real_glm")), "final": v(r.get("real90")),
                 "fa": {k: v(r.get(k), 4) for k in ("fa_pass", "fa_pen", "fa_shot", "fa_rpass", "fa_rpen", "fa_rshot", "fa_xa", "fa_xalg", "fa_box", "fa_boxlg", "fa_unc", "fa_unclg", "fa_ctx")},
                 "faFinal": v(r.get("fa90"))},

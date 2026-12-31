@@ -8,7 +8,7 @@
     blend_g50: 'his baseline (step 3) with his finishing: goals (50%) and xG on target (25%) against his xG',
     form_xg: 'recent form: his xG in the latest matches against his usual',
     l_xa: 'his baseline (step 3)',
-    blend_a50: 'his baseline (step 3) with his Real assists (50%) against his xA',
+    blend_a50: 'his baseline (step 3) times his Real assists against his xA',
     form_xa: 'recent form: his xA in the latest matches against his usual',
     creat: 'his Real assists against his xA',
     l_team_att: "his team's attack (xG per match against the league)",
@@ -137,7 +137,8 @@
       const faSum = fa.fa_pass * fa.fa_rpass + fa.fa_pen * fa.fa_rpen + fa.fa_shot * fa.fa_rshot;
       // Real assists built like goals: his xA baseline x (Real assists against xA, each side padded with kf xA)^0.5
       const rFin = r.fin && r.fin[0] != null && r.fin[1] != null ? r.fin : null;
-      const ra = rFin ? (rFin[0] + kf) / (rFin[1] + kf) : null, aFin = rFin ? a.shrunk * Math.pow(ra, 0.5) : null;
+      const rW = r.finW != null ? r.finW : 0.5;
+      const ra = rFin ? (rFin[0] + kf) / (rFin[1] + kf) : null, aFin = rFin ? a.shrunk * Math.pow(ra, rW) : null;
       out.push(el('h4', { textContent: 'Predicted FPL assists' }),
         el('p', { textContent: 'FPL assists = Real assists (Opta: the last pass before a goal) + Fantasy assists (the other assists FPL gives: a deflected pass or cross, an earned penalty, a shot saved, blocked or turned into an own goal and scored on the rebound).' }),
         el('h5', { textContent: 'Part 1: Real assists' }),
@@ -150,7 +151,7 @@
             ? `: ${f(a.prior / a.club)} × his club's factor ${f(a.club, 2)} (xA per 90 of every ${p.team} ${p.position}, against the league's) = ${f(a.prior)}.`
             : `: ${f(a.prior)}.`) }),
           a.chainN != null ? el('li', {}, `Baseline: (his xA ${f(a.ownXa * a.n90, 2)} + ${f(a.chainX, 3)}) ÷ (his 90s ${f(a.n90, 1)} + ${f(a.chainN, 2)}) = `, el('b', { textContent: f(a.shrunk) }), '.') : el('li', {}, `Baseline: his xA padded with ${ka} 90s at that average${ka > steps.ka ? ' (new to the league: padded up to ' + fill + ' 90s)' : ''}: (${f(a.ownXa)} × ${f(a.n90, 1)} + ${f(a.prior)} × ${ka}) ÷ (${f(a.n90, 1)} + ${ka}) = `, el('b', { textContent: f(a.shrunk) }), '.'),
-          rFin ? el('li', {}, `His Real assists against his xA, each side padded with ${kf} xA so a few lucky or unlucky passes move it little: (${f(rFin[0], 2)} + ${kf}) ÷ (${f(rFin[1], 2)} + ${kf}) = ${f(ra, 3)}. ${f(a.shrunk)} × ${f(ra, 3)}^0.5 = `, el('b', { textContent: f(aFin) }), '.') : null),
+          rFin ? el('li', {}, `His Real assists against his xA, each side padded with ${kf} xA so a few lucky or unlucky passes move it little: (${f(rFin[0], 2)} + ${kf}) ÷ (${f(rFin[1], 2)} + ${kf}) = ${f(ra, 3)}. ${f(a.shrunk)} × ${f(ra, 3)}${rW === 1 ? '' : '^' + rW} = `, el('b', { textContent: f(aFin) }), '.') : null),
         rFin ? el('h5', { textContent: 'B. The model' }) : null, el('ol', { start: rFin ? 5 : 4 },
           ...model(r, steps.rf, steps.rm || {}, 'Real assists', p.position, steps.rpm),
           (Math.abs((a.ts ?? 1) - 1) < 1e-6 ? null : el('li', {}, `His team's expected goals in this match against the sum of its players' figures: × ${f(a.ts, 2)} = `, el('b', { textContent: f(r.final) }), ' Real assists over 90.'))),
