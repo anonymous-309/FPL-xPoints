@@ -90,6 +90,7 @@ for e in els:
         n90 += w * MIN / 90
         xg += w * x * MIN / 90
     cq = min(CLUB, len(club_seq))
+    n_noleague, x_noleague = n90, xg
     for j in range(LEAGUE):
         w = d ** (mm + cq + j)
         n90 += w * MIN / 90
@@ -99,7 +100,7 @@ for e in els:
     out.append({"name": e["web_name"], "pos": pos[e["element_type"]], "mins": mins_now,
                 "season_xgc90": round(xgc_now / mins_now * 90, 3) if mins_now else None,
                 "own_n90": round(n_own, 1), "own_xgc90": round(x_own / n_own, 3) if n_own else None,
-                "chain_xgc90": round(xg / n90, 3), "old_matches": old_n})
+                "chain_xgc90": round(xg / n90, 3), "chain_noleague_xgc90": round(x_noleague / n_noleague, 3), "old_matches": old_n})
 res = {"team": TEAM, "club_xgc90_season": round(sum(club_cur.values()) / max(1, len(club_cur)), 3),
        "club_matches_in_chain": cq, "league_avg": round(lg_avg, 3), "players": sorted(out, key=lambda r: (-(r["mins"] or 0)))}
 Path("archive/exp").mkdir(parents=True, exist_ok=True)
