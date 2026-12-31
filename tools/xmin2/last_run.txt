@@ -1,14 +1,14 @@
-ok 2026-12-31T08:15Z
+ok 2026-12-31T08:39Z
 Minute model page written
 GW19: 358 players, 19800 minutes, 7s
-GW20: 372 players, 19500 minutes, 13s
-GW21: 377 players, 19618 minutes, 20s
-GW22: 379 players, 19776 minutes, 27s
-GW23: 381 players, 19731 minutes, 33s
-GW24: 382 players, 19762 minutes, 40s
-GW25: 382 players, 19801 minutes, 47s
-GW26: 382 players, 19801 minutes, 54s
-GW27: 382 players, 19801 minutes, 61s
-GW28: 382 players, 19801 minutes, 68s
-GW29: 382 players, 19801 minutes, 75s
-GW30: 382 players, 19801 minutes, 82s
+GW20: 372 players, 19500 minutes, 15s
+GW21: 377 players, 19618 minutes, 23s
+GW22: 379 players, 19776 minutes, 30s
+GW23: 381 players, 19731 minutes, 37s
+GW24: 382 players, 19762 minutes, 45s
+GW25: 382 players, 19801 minutes, 52s
+GW26: 382 players, 19801 minutes, 59s
+GW27: 382 players, 19801 minutes, 67s
+GW28: 382 players, 19801 minutes, 74s
+GW29: 382 players, 19801 minutes, 82s
+GW30: 382 players, 19801 minutes, 89s
