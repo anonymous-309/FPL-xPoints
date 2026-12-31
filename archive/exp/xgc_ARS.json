@@ -1,0 +1,238 @@
+{
+ "team": "ARS",
+ "club_xgc90_season": 1.084,
+ "club_matches_in_chain": 38,
+ "league_avg": 1.412,
+ "players": [
+  {
+   "name": "Gabriel",
+   "pos": "DEF",
+   "mins": 1620,
+   "season_xgc90": 1.084,
+   "own_n90": 27.2,
+   "own_xgc90": 0.956,
+   "chain_xgc90": 0.959,
+   "old_share": 0.0
+  },
+  {
+   "name": "Raya",
+   "pos": "GK",
+   "mins": 1599,
+   "season_xgc90": 1.083,
+   "own_n90": 27.4,
+   "own_xgc90": 0.956,
+   "chain_xgc90": 0.96,
+   "old_share": 0.0
+  },
+  {
+   "name": "Ødegaard",
+   "pos": "MID",
+   "mins": 1473,
+   "season_xgc90": 1.058,
+   "own_n90": 21.0,
+   "own_xgc90": 1.081,
+   "chain_xgc90": 1.082,
+   "old_share": 0.0
+  },
+  {
+   "name": "Rice",
+   "pos": "MID",
+   "mins": 1384,
+   "season_xgc90": 1.076,
+   "own_n90": 27.2,
+   "own_xgc90": 0.927,
+   "chain_xgc90": 0.929,
+   "old_share": 0.0
+  },
+  {
+   "name": "Havertz",
+   "pos": "FWD",
+   "mins": 1308,
+   "season_xgc90": 1.093,
+   "own_n90": 15.1,
+   "own_xgc90": 1.113,
+   "chain_xgc90": 1.113,
+   "old_share": 0.0
+  },
+  {
+   "name": "Konsa",
+   "pos": "DEF",
+   "mins": 1092,
+   "season_xgc90": 1.167,
+   "own_n90": 11.0,
+   "own_xgc90": 1.246,
+   "chain_xgc90": 1.242,
+   "old_share": 0.79
+  },
+  {
+   "name": "Calafiori",
+   "pos": "DEF",
+   "mins": 1088,
+   "season_xgc90": 0.945,
+   "own_n90": 15.9,
+   "own_xgc90": 0.788,
+   "chain_xgc90": 0.796,
+   "old_share": 0.0
+  },
+  {
+   "name": "Madueke",
+   "pos": "MID",
+   "mins": 998,
+   "season_xgc90": 1.254,
+   "own_n90": 14.6,
+   "own_xgc90": 1.174,
+   "chain_xgc90": 1.173,
+   "old_share": 0.28
+  },
+  {
+   "name": "Bruno G.",
+   "pos": "MID",
+   "mins": 946,
+   "season_xgc90": 1.392,
+   "own_n90": 10.1,
+   "own_xgc90": 1.395,
+   "chain_xgc90": 1.385,
+   "old_share": 0.77
+  },
+  {
+   "name": "Tzolis",
+   "pos": "MID",
+   "mins": 924,
+   "season_xgc90": 1.075,
+   "own_n90": 8.2,
+   "own_xgc90": 1.146,
+   "chain_xgc90": 1.141,
+   "old_share": 0.0
+  },
+  {
+   "name": "White",
+   "pos": "DEF",
+   "mins": 811,
+   "season_xgc90": 0.953,
+   "own_n90": 11.0,
+   "own_xgc90": 1.073,
+   "chain_xgc90": 1.075,
+   "old_share": 0.0
+  },
+  {
+   "name": "J.Timber",
+   "pos": "DEF",
+   "mins": 773,
+   "season_xgc90": 1.191,
+   "own_n90": 17.7,
+   "own_xgc90": 0.881,
+   "chain_xgc90": 0.887,
+   "old_share": 0.0
+  },
+  {
+   "name": "Saka",
+   "pos": "MID",
+   "mins": 596,
+   "season_xgc90": 0.77,
+   "own_n90": 14.0,
+   "own_xgc90": 0.736,
+   "chain_xgc90": 0.746,
+   "old_share": 0.0
+  },
+  {
+   "name": "Eze",
+   "pos": "MID",
+   "mins": 560,
+   "season_xgc90": 1.16,
+   "own_n90": 12.8,
+   "own_xgc90": 0.904,
+   "chain_xgc90": 0.911,
+   "old_share": 0.31
+  },
+  {
+   "name": "Lewis-Skelly",
+   "pos": "MID",
+   "mins": 501,
+   "season_xgc90": 0.571,
+   "own_n90": 9.2,
+   "own_xgc90": 0.899,
+   "chain_xgc90": 0.908,
+   "old_share": 0.0
+  },
+  {
+   "name": "Hincapie",
+   "pos": "DEF",
+   "mins": 464,
+   "season_xgc90": 1.53,
+   "own_n90": 12.4,
+   "own_xgc90": 1.136,
+   "chain_xgc90": 1.135,
+   "old_share": 0.0
+  },
+  {
+   "name": "Merino",
+   "pos": "MID",
+   "mins": 463,
+   "season_xgc90": 1.087,
+   "own_n90": 7.6,
+   "own_xgc90": 0.917,
+   "chain_xgc90": 0.935,
+   "old_share": 0.0
+  },
+  {
+   "name": "Saliba",
+   "pos": "DEF",
+   "mins": 360,
+   "season_xgc90": 1.205,
+   "own_n90": 17.2,
+   "own_xgc90": 0.872,
+   "chain_xgc90": 0.878,
+   "old_share": 0.0
+  },
+  {
+   "name": "Gyökeres",
+   "pos": "FWD",
+   "mins": 351,
+   "season_xgc90": 1.136,
+   "own_n90": 11.8,
+   "own_xgc90": 0.877,
+   "chain_xgc90": 0.891,
+   "old_share": 0.0
+  },
+  {
+   "name": "Mosquera",
+   "pos": "DEF",
+   "mins": 168,
+   "season_xgc90": 0.284,
+   "own_n90": 5.5,
+   "own_xgc90": 0.765,
+   "chain_xgc90": 0.805,
+   "old_share": 0.0
+  },
+  {
+   "name": "Dowman",
+   "pos": "MID",
+   "mins": 136,
+   "season_xgc90": 1.059,
+   "own_n90": 2.2,
+   "own_xgc90": 0.81,
+   "chain_xgc90": 0.886,
+   "old_share": 0.0
+  },
+  {
+   "name": "Zubimendi",
+   "pos": "MID",
+   "mins": 113,
+   "season_xgc90": 1.258,
+   "own_n90": 12.6,
+   "own_xgc90": 0.86,
+   "chain_xgc90": 0.874,
+   "old_share": 0.0
+  },
+  {
+   "name": "Arrizabalaga",
+   "pos": "GK",
+   "mins": 20,
+   "season_xgc90": 1.17,
+   "own_n90": 0.8,
+   "own_xgc90": 1.024,
+   "chain_xgc90": 1.071,
+   "old_share": 0.0
+  }
+ ]
+}
