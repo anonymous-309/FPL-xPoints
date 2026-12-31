@@ -3514,7 +3514,7 @@ def team_goal_scale(df: pd.DataFrame, conc: np.ndarray, player_goals: np.ndarray
 # GW6-16 of 2026-27: clean sheet log loss 0.5653 -> 0.5556, goals conceded RMSE 1.088 -> 1.076). Players' own xMin,
 # goals, assists and bonus are left as they are. Off: FPL_XMIN_FINAL_CS=0, or no file, or another gameweek.
 XMIN_FINAL_FILE = Path(__file__).resolve().parent / "xmin_final.json"
-XMIN_FINAL_CS = os.environ.get("FPL_XMIN_FINAL_CS", "1") != "0"
+XMIN_FINAL_CS = os.environ.get("FPL_XMIN_FINAL_CS", "0") != "0"  # 31 Dec 2026 (user): off with xMin 2, too many errors; xMin 0 only
 
 
 def conc_from_xmin_final(df: pd.DataFrame, conc: np.ndarray, g90: np.ndarray) -> np.ndarray:
@@ -5989,7 +5989,9 @@ def rolling_minutes(target: pd.DataFrame, first: int) -> pd.DataFrame:
 # 2026; GW7-17 owned 1%+: xPoints RMSE 2.9443 formula alone, 2.9618 xMin 2 alone, 2.9416 half and half). The file is
 # made after each site build, so a build uses the one made by the run before; only a file made for this first
 # gameweek is used. Admin minutes are kept as set. FPL_XMIN2_W=0: the formula alone.
-XMIN2_W = float(os.environ.get("FPL_XMIN2_W", "0.5"))
+# 31 Dec 2026 later (user): off for now, too many errors in xMin 2; the site uses xMin 0 (the formula) only. xMin 2 still runs
+# for the Minute model test page.
+XMIN2_W = float(os.environ.get("FPL_XMIN2_W", "0"))
 XMIN2_GWS = int(os.environ.get("FPL_XMIN2_GWS", "99"))  # coming gameweeks it is mixed into (31 Dec 2026: all in the file; was the next one only)
 
 
