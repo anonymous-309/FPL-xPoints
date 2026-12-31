@@ -13,8 +13,8 @@ from pathlib import Path
 
 # first run (archive/exp/mover.txt): today, old club x0.5, attack ratio ^0.5 and ^1, x0.5 + ratio ^1
 # second run (mover_30.txt): old club x1/3. Third (finish_pad.txt): finishing padded with 15 (today) vs 10 xG, goals and Real assists
-VARIANTS = {"pad 15 (today)": {}, "pad 10": {"FPL_K_FINISH_XG": "10"}}
-OUT = "archive/exp/finish_pad.txt"
+VARIANTS = {f"pad {k}" + (" (today)" if k == 10 else ""): {"FPL_K_FINISH_XG": str(k)} for k in (5, 7, 8, 9, 10, 12, 20)}
+OUT = "archive/exp/finish_pad2.txt"
 
 CHILD = r'''
 import json, sys, numpy as np
