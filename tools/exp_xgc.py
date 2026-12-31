@@ -75,6 +75,8 @@ for e in els:
     rows = [(s, gw, t, m, x) for s, gw, t, m, x in past.get(full, [])]
     seq = [(t != names.get(TEAM, TEAM), m / 90, x) for s, gw, t, m, x in sorted(rows, key=lambda z: (z[0], z[1]))]
     seq += [(False, m / 90, x) for gw, m, x in sorted(cur[e["id"]])]
+    old_n = sum(1 for o, n, _ in seq if o and n > 0)
+    seq = [r for r in seq if not r[0]]  # xGC: matches for another club left out altogether (user, 31 Dec 2026)
     seq = seq[-HIST:][::-1]   # newest first
     n90 = xg = n_own = x_own = 0.0
     for age, (old, n, x) in enumerate(seq):
@@ -97,7 +99,7 @@ for e in els:
     out.append({"name": e["web_name"], "pos": pos[e["element_type"]], "mins": mins_now,
                 "season_xgc90": round(xgc_now / mins_now * 90, 3) if mins_now else None,
                 "own_n90": round(n_own, 1), "own_xgc90": round(x_own / n_own, 3) if n_own else None,
-                "chain_xgc90": round(xg / n90, 3), "old_share": round(sum(1 for o, n, _ in seq if o and n > 0) / max(1, sum(1 for o, n, _ in seq if n > 0)), 2)})
+                "chain_xgc90": round(xg / n90, 3), "old_matches": old_n})
 res = {"team": TEAM, "club_xgc90_season": round(sum(club_cur.values()) / max(1, len(club_cur)), 3),
        "club_matches_in_chain": cq, "league_avg": round(lg_avg, 3), "players": sorted(out, key=lambda r: (-(r["mins"] or 0)))}
 Path("archive/exp").mkdir(parents=True, exist_ok=True)
