@@ -30,8 +30,12 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898699+github-actions[bot]@users.noreply.github.com"
+          mkdir -p /tmp/keep && cp -r archive/exp/. /tmp/keep/
           for k in 1 2 3; do
+            git fetch origin main && git reset --hard origin/main
+            mkdir -p archive/exp && cp -r /tmp/keep/. archive/exp/
             git add archive/exp
             git commit -m "Experiment: team attack from real goals" || exit 0
-            git pull --rebase origin main && git push origin HEAD:main && exit 0
+            git push origin HEAD:main && exit 0
           done
+          exit 1

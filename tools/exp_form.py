@@ -1,4 +1,4 @@
-"""Team attack from real goals mixed with xG (as clean sheets) against xG alone. (Before: form windows 76/24 vs 38/12.)
+"""(run 2) Team attack from real goals mixed with xG (as clean sheets) against xG alone. (Before: form windows 76/24 vs 38/12.)
 
 python tools/exp_form.py   -> archive/exp/team_goals.txt
 Each variant runs in its own process (the windows are read when fpl_xpoints is imported). Walk-forward on 2024-25 and
