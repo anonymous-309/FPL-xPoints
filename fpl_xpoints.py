@@ -3038,6 +3038,13 @@ def build_features(df: pd.DataFrame, fm_oop: dict | None = None) -> pd.DataFrame
     for c in ["team_att", "team_def", "opp_att", "opp_def"]:
         df[f"l_{c}"] = ln(df[c].fillna(1.0))
         df[f"gap_{c}"] = ln(df[f"{c}_g"].fillna(1.0)) - df[f"l_{c}"]  # real goals relative to xG
+    # Experiment (Dec 2026, user): the team's attack (and the opponent's defence) from real goals mixed with xG, as the
+    # clean sheets do: ln(goals ratio) x w + ln(xG ratio) x (1 - w). FPL_ATT_GOAL_W (his team's attack),
+    # FPL_OPPDEF_GOAL_W (the opponent's goals let in). 0 = xG alone (today).
+    for c, env in (("team_att", "FPL_ATT_GOAL_W"), ("opp_def", "FPL_OPPDEF_GOAL_W")):
+        w_ = float(os.environ.get(env, "0"))
+        if w_ > 0:
+            df[f"l_{c}"] = w_ * ln(df[f"{c}_g"].fillna(1.0)) + (1 - w_) * df[f"l_{c}"]
     # Clean sheet inputs: real goals and xG blended with fixed weights, optionally from the venue-specific goal record.
     for mode, cfg in CS_MODES.items():
         if cfg is None:

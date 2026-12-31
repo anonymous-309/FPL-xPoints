@@ -1,6 +1,6 @@
-"""Form windows: today's 76 matches / half-life 24 against 38 / 12, everywhere at once (players, teams, club roles, DefCon).
+"""Team attack from real goals mixed with xG (as clean sheets) against xG alone. (Before: form windows 76/24 vs 38/12.)
 
-python tools/exp_form.py   -> archive/exp/form_window.txt
+python tools/exp_form.py   -> archive/exp/team_goals.txt
 Each variant runs in its own process (the windows are read when fpl_xpoints is imported). Walk-forward on 2024-25 and
 2025-26, refit every 4 gameweeks, xPoints RMSE: all players with a fixture, regulars (45+ min), owned 1%+.
 """
@@ -10,7 +10,8 @@ import subprocess
 import sys
 from pathlib import Path
 
-VARIANTS = {"76/24 (today)": {}, "38/12": {"FPL_HL_LONG": "12", "FPL_HISTORY": "38", "FPL_HL_TEAM": "12", "FPL_TEAM_HISTORY": "38", "FPL_CLUB_ROLE_N": "38"}}
+VARIANTS = {"xG (today)": {}, "att goals 0.5": {"FPL_ATT_GOAL_W": "0.5"}, "att goals 0.7": {"FPL_ATT_GOAL_W": "0.7"},
+            "att+opp goals 0.5": {"FPL_ATT_GOAL_W": "0.5", "FPL_OPPDEF_GOAL_W": "0.5"}, "att+opp goals 0.7": {"FPL_ATT_GOAL_W": "0.7", "FPL_OPPDEF_GOAL_W": "0.7"}}
 
 CHILD = r'''
 import json, sys, numpy as np
@@ -25,6 +26,8 @@ for season in ("2024-25", "2025-26"):
     e = gw["tp"] - gw["xp"]
     r = lambda m: float(np.sqrt((e[m] ** 2).mean()))
     out[season] = {"all": r(e == e), "regulars": r(gw["ml"] >= 45), "owned 1%+": r(gw["sel"].fillna(0) >= 0.01), "n": int(len(gw))}
+    w = pred[pred["web_name"].isin(["Wirtz", "Rogers"])] if "web_name" in pred else pred.iloc[:0]
+    out[season]["named"] = {k: round(float(v), 2) for k, v in w.groupby("web_name")["xpts"].mean().items()}
 print("RESULT " + json.dumps(out))
 '''
 
@@ -38,10 +41,10 @@ def main():
             lines.append(f"{name}: failed\n{r.stdout[-1500:]}\n{r.stderr[-2500:]}")
             continue
         for s, v in res.items():
-            lines.append(f"{name:14} {s}: all {v['all']:.4f}  regulars {v['regulars']:.4f}  owned 1%+ {v['owned 1%+']:.4f}  (n {v['n']})")
+            lines.append(f"{name:18} {s}: all {v['all']:.4f}  regulars {v['regulars']:.4f}  owned 1%+ {v['owned 1%+']:.4f}  (n {v['n']})")
         print(lines[-2:], flush=True)
     Path("archive/exp").mkdir(parents=True, exist_ok=True)
-    Path("archive/exp/form_window.txt").write_text("\n".join(lines) + "\n")
+    Path("archive/exp/team_goals.txt").write_text("\n".join(lines) + "\n")
     print("\n".join(lines))
 
 
