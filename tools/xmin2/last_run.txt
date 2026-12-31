@@ -1,9 +1,9 @@
-ok 2026-12-30T18:51Z
-GW19: 347 players, 19800 minutes, 8s
-GW20: 352 players, 19800 minutes, 15s
-GW21: 352 players, 19800 minutes, 23s
-GW22: 352 players, 19800 minutes, 30s
-GW23: 352 players, 19800 minutes, 38s
-GW24: 352 players, 19800 minutes, 45s
-GW25: 352 players, 19800 minutes, 53s
-GW26: 352 players, 19800 minutes, 60s
+ok 2026-12-31T01:32Z
+GW19: 358 players, 19800 minutes, 6s
+GW20: 359 players, 19800 minutes, 13s
+GW21: 359 players, 19800 minutes, 19s
+GW22: 359 players, 19800 minutes, 26s
+GW23: 359 players, 19800 minutes, 32s
+GW24: 359 players, 19800 minutes, 39s
+GW25: 359 players, 19800 minutes, 45s
+GW26: 359 players, 19800 minutes, 52s
