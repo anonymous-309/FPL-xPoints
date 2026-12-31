@@ -1,9 +1,9 @@
-2026-12-31T17:43Z
-ffscout: 0 teams for GW19, skipped (another match) ARS,AVL,BOU,BRE,BHA,CHE,COV,CRY,EVE,FUL,HUL,IPS,LEE,LIV,MCI,MUN,NEW,NFO,SUN,TOT
+2026-12-31T23:23Z
+ffscout: 20 teams for GW19
 rotowire: 20 teams for GW19, unmatched 1: BHA:Chema
 copilot: 20 teams for GW19
 fplteam: 20 teams for GW19
 ffhub: 0 teams for GW19
 sportsmole: 8 teams for GW19
 fotmob: 16 teams for GW19, unmatched 1: SUN:Timur Tuterov
-consensus: 283 players named, teams covered: ARS 5, AVL 5, BHA 5, BOU 5, BRE 4, CHE 4, COV 4, CRY 4, EVE 4, FUL 3, HUL 4, IPS 5, LEE 4, LIV 4, MCI 4, MUN 5, NEW 4, NFO 3, SUN 4, TOT 4
+consensus: 291 players named, teams covered: ARS 6, AVL 6, BHA 6, BOU 6, BRE 5, CHE 5, COV 5, CRY 5, EVE 5, FUL 4, HUL 5, IPS 6, LEE 5, LIV 5, MCI 5, MUN 6, NEW 5, NFO 4, SUN 5, TOT 5
