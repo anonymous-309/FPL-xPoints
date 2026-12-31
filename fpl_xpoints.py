@@ -2821,7 +2821,7 @@ def build_features(df: pd.DataFrame, fm_oop: dict | None = None) -> pd.DataFrame
     p = roll.groupby(["pid", "tf"], as_index=False, sort=True)[stat].sum()
     keys = p["pid"].to_numpy()
     n90 = p["n90"].to_numpy(float)
-    for c in ["n90", "g", "a", "xg", "xa", "bon", "bps", "sv", "yc", "rc", "ps", "pm", "og"]:
+    for c in ["n90", "g", "a", "xg", "xa", "bon", "bps", "sv", "yc", "rc", "ps", "pm", "og", "xgot", "xgk"]:  # xgot/xgk: shown only
         p[f"L_{c}"] = decayed_pre(keys, p[c].to_numpy(float), HL_LONG)
         p[f"S_{c}"] = decayed_pre(keys, p[c].to_numpy(float), HL_SHORT)
     tinfo = pd.DataFrame({"pid": df["pid"], "tf": df["tf"], "team": df["team"].astype(str),
@@ -2834,7 +2834,7 @@ def build_features(df: pd.DataFrame, fm_oop: dict | None = None) -> pd.DataFrame
     p["mv_share"] = np.where(tot > 0, 1 - same90 / np.where(tot > 0, tot, 1), 0.0).clip(0, 1)
     _sh = MOVER_W != 1 or MOVER_ATT != 0
     if _sh:
-        cols_ = ["n90", "g", "a", "xg", "xa", "bon", "bps", "sv", "yc", "rc", "ps", "pm", "og"]
+        cols_ = ["n90", "g", "a", "xg", "xa", "bon", "bps", "sv", "yc", "rc", "ps", "pm", "og", "xgot", "xgk"]
         sc = np.array([c in MOVER_ATT_COLS for c in cols_])
         for hl, tag in ((HL_LONG, "L"), (HL_SHORT, "S")):
             M = decayed_pre_mover(keys, mv_team, mv_att, p[cols_].to_numpy(float), hl, sc)
@@ -6739,7 +6739,8 @@ def decayed_record(r) -> dict | None:
         return None if pd.isna(x) else round(float(x), nd)
     if g("L_n90") is None:
         return None
-    return {"n90": g("L_n90", 1), "g": g("L_g"), "xg": g("L_xg"), "xgot": g("F_xgot"), "xgk": g("F_xgk"), "fg": g("F_g"), "fxg": g("F_xg"),
+    return {"n90": g("L_n90", 1), "g": g("L_g"), "xg": g("L_xg"), "xgot": g("L_xgot"), "xgk": g("L_xgk"),  # same chain as npxG and npG (31 Dec 2026, user; was the finishing chain)
+            "fg": g("F_g"), "fxg": g("F_xg"),
             "a": g("L_a"), "ra": g("L_ra"), "xa": g("L_xa"), "dcs": g("L_dcs", 1), "dcn": g("L_dcn", 1), "box": g("L_box", 1), "boxn90": g("L_boxn90", 1)}
 
 

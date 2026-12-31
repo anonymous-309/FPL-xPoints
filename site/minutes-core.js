@@ -353,7 +353,7 @@ window.XMin = (function () {
       : `${t(x, own ? 1 : 2)} (${(x / n).toFixed(2)} per 90${own && Math.abs(n - d.n90) > 0.05 ? `; over ${t(n, 1)} × 90s` : ''})`);
     const lines = [`As the model weighs it (latest 76 matches, a match 24 back counts half): ${t(d.n90, 1)} × 90s`,
       `NP goals: ${over(d.g, d.n90)}`, `npxG: ${over(d.xg, d.n90)}`];
-    if (d.xgot !== null && d.xgk) lines.push(`npxGOT: ${t(d.xgot)} (× ${(d.xgot / d.xgk).toFixed(2)} his npxG${Math.abs(d.xgk - d.xg) > 0.05 ? `; over the matches with shot data, ${t(d.xgk)} npxG` : ''})`);
+    if (d.xgot !== null && d.xgk) lines.push(`npxGOT: ${t(d.xgot)} (${d.n90 ? (d.xgot / d.n90).toFixed(2) + ' per 90; ' : ''}× ${(d.xgot / d.xgk).toFixed(2)} his npxG${Math.abs(d.xgk - d.xg) > 0.05 ? `; over the matches with shot data, ${t(d.xgk)} npxG` : ''})`);
     lines.push(`FPL assists: ${over(d.a, d.n90)}`);
     if (d.ra !== null && d.ra !== undefined) lines.push(`Real assists: ${over(d.ra, d.n90)}`);
     lines.push(`xA: ${over(d.xa, d.n90)}`);
