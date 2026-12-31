@@ -1,4 +1,4 @@
-"""(run 3) Team attack from real goals mixed with xG (as clean sheets) against xG alone. (Before: form windows 76/24 vs 38/12.)
+"""(run 4, players) Team attack from real goals mixed with xG (as clean sheets) against xG alone. (Before: form windows 76/24 vs 38/12.)
 
 python tools/exp_form.py   -> archive/exp/team_goals.txt
 Each variant runs in its own process (the windows are read when fpl_xpoints is imported). Walk-forward on 2024-25 and
@@ -10,8 +10,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-VARIANTS = {"xG (today)": {}, "att goals 0.5": {"FPL_ATT_GOAL_W": "0.5"}, "att goals 0.7": {"FPL_ATT_GOAL_W": "0.7"},
-            "att+opp goals 0.5": {"FPL_ATT_GOAL_W": "0.5", "FPL_OPPDEF_GOAL_W": "0.5"}, "att+opp goals 0.7": {"FPL_ATT_GOAL_W": "0.7", "FPL_OPPDEF_GOAL_W": "0.7"}}
+VARIANTS = {"xG (today)": {}, "att+opp goals 0.7": {"FPL_ATT_GOAL_W": "0.7", "FPL_OPPDEF_GOAL_W": "0.7"}}
 
 CHILD = r'''
 import json, sys, numpy as np
@@ -40,7 +39,7 @@ for season in ("2024-25", "2025-26"):
     out[season]["assists_pred_real"] = [round(float(la.sum()), 1), int(pl["assists"].fillna(0).sum())]
     nc = next((c for c in ("web_name", "name", "player_name") if c in pred.columns), None)
     if nc:
-        w = pred[pred[nc].astype(str).isin(["Wirtz", "Rogers", "Haaland", "M.Salah", "Palmer"])]
+        w = pred[pred[nc].astype(str).str.contains("Wirtz|Morgan Rogers|Haaland|Mohamed Salah|Cole Palmer", regex=True)]
         out[season]["named"] = {k: round(float(v), 2) for k, v in w.groupby(nc)["xpts"].mean().items()}
 print("RESULT " + json.dumps(out))
 '''
