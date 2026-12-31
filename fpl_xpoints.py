@@ -500,7 +500,7 @@ def decayed_pre(keys: np.ndarray, x: np.ndarray, half_life: float, cap: int | No
 # predicted count MOVER_W each (1 = as today) and their attacking numbers (goals, assists, npxG, xA, real assists) are
 # moved by (new club's attack / old club's attack) ** MOVER_ATT (0 = as today), both clubs' attack ratios as known then.
 # 31 Dec 2026: on at 1/3 (an old-club match counts as 30 minutes; 2024-25 and 2025-26 movers RMSE 2.4369 -> 2.4328, 2.9255 -> 2.9225, all players level or a hair better; 0.5 a little less, the attack ratio worse)
-MOVER_W = float(os.environ.get("FPL_MOVER_W", "0.3333"))
+MOVER_W = float(os.environ.get("FPL_MOVER_W", "0.1111"))  # 31 Dec 2026 later (user): 10 minutes (1/9); was 30 (1/3)
 MOVER_ATT = float(os.environ.get("FPL_MOVER_ATT", "0"))
 MOVER_ATT_COLS = ("g", "a", "xg", "xa", "ra")
 
