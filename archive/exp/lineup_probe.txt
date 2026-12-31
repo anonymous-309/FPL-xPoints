@@ -1,0 +1,36 @@
+Fantasy Football Scout   status 200  682 KB  names 29/32  https://www.fantasyfootballscout.co.uk/team-news
+    names: Saka, Rice, Haaland, Wirtz, Palmer, Rogers, Isak, Gabriel, Saliba, Szoboszlai, Bruno, Semenyo
+    links: https://www.fantasyfootballscout.co.uk/category/team-news | https://www.fantasyfootballscout.co.uk/fpl-gameweek-19-tips-best-players-predicted-line-ups-team-news-more-4 | https://www.fantasyfootballscout.co.uk/team-news/ | https://www.fantasyfootballscout.co.uk/wp-login.php?action=lostpassword&redirect_to=https%3A%2F%2Fwww.fantasyfootballscout.co.uk%2Fteam-news
+Fantasy Football Hub     status 200  413 KB  names 16/32  https://www.fantasyfootballhub.co.uk/premier-league-predicted-lineups
+    names: Saka, Rice, Haaland, Salah, Palmer, Rogers, Gabriel, Saliba, Bruno, Caicedo, Pickford, Raya
+    links: #arsenal-predicted-lineup-fulham-a | #aston-villa-predicted-lineup-liverpool-h | #bournemouth-predicted-lineup-crystal-palace-a | #brentford-predicted-lineup-coventry-city-a | #brighton-predicted-lineup-spurs-a | #chelsea-predicted-lineup-ipswich-town-a
+premierleague.com news   status 200  94 KB  names 0/32  https://www.premierleague.com/en/news
+    names: 
+    links: 
+RotoWire lineups         status 200  617 KB  names 28/32  https://www.rotowire.com/soccer/lineups.php
+    names: Saka, Rice, Haaland, Wirtz, Palmer, Rogers, Isak, Gabriel, Saliba, Szoboszlai, Bruno, Mbeumo
+    links: /assets/css/lineup-alerts.397e4b6500e9.min.css | /soccer/lineups.php?league=BUND | /soccer/lineups.php?league=EPL | /soccer/lineups.php?league=FRAN | /soccer/lineups.php?league=LIGA | /soccer/lineups.php?league=LMX
+FourFourTwo              status 200  1712 KB  names 8/32  https://www.fourfourtwo.com/features/premier-league-line-ups-every-expected-xi-this-weekend
+    names: Palmer, Gabriel, Watkins, Gravenberch, Caicedo, Raya, Wood, Wissa
+    links: https://pinterest.com/pin/create/button/?url=https%3A%2F%2Fwww.fourfourtwo.com%2Ffeatures%2Fpremier-league-line-ups-every-expected-xi-this-weekend-171025&amp;media=https%3A%2F%2Fcdn.mos.cms.futurecdn.net%2FVbeo8ybDtYELThDLs6WAm.jpg | https://twitter.com/intent/tweet?text=Premier+League+line-ups%3A+Every+expected+XI+this+weekend&amp;url=https%3A%2F%2Fwww.fourfourtwo.com%2Ffeatures%2Fpremier-league-line-ups-every-expected-xi-this-weekend-171025 | https://www.chelseafc.com/en/news/article/enzo-maresca-confirms-team-news-for-nottingham-forest | https://www.facebook.com/sharer/sharer.php?u=https%3A%2F%2Fwww.fourfourtwo.com%2Ffeatures%2Fpremier-league-line-ups-every-expected-xi-this-weekend-171025 | https://www.fourfourtwo.com/features/premier-league-line-ups-every-expected-xi-this-weekend-171025 | https://www.fourfourtwo.com/us/competition/the-sky-sports-line-up-this-weekend-commentators-pundits-and-presenters
+Sportsgambler            status 200  219 KB  names 1/32  https://www.sportsgambler.com/lineups/football/england-premier-league
+    names: Rice
+    links: /lineups/football/ | /lineups/football/england-premier-league/ | /lineups/football/fifa-world-cup/ | /lineups/football/germany-bundesliga/ | /lineups/football/italy-serie-a/ | /lineups/football/spain-la-liga/
+AllAboutFPL              status 200  375 KB  names 13/32  https://allaboutfpl.com/
+    names: Rice, Haaland, Wirtz, Palmer, Rogers, Isak, Gabriel, Szoboszlai, Bruno, Mbeumo, Raya, Wood
+    links: 
+fpl.page                 status 404  21 KB  names 0/32  https://fpl.page/article/fpl-gw19-predicted-lineups-team-news-2627
+    names: 
+    links: 
+fpl.team                 status 200  542 KB  names 21/32  https://fpl.team/lineups/
+    names: Saka, Rice, Haaland, Wirtz, Palmer, Rogers, Isak, Gabriel, Saliba, Szoboszlai, Bruno, Semenyo
+    links: /eliteserien/lineups/ | /lineups/ | /login/?next=https://fpl.team/lineups/ | /predicted-lineups/ | /subscribe/?reason=lineups&amp;src=predicted-lineups | https://static.fpl.team/css/lineups.css?v=3.0.2
+Planet Football          status 200  259 KB  names 1/32  https://www.planetfootball.com/premier-league
+    names: Raya
+    links: 
+FPL Copilot              status 200  1357 KB  names 22/32  https://fplcopilot.com/blog/premier-league-predicted-lineups
+    names: Saka, Rice, Haaland, Wirtz, Palmer, Rogers, Isak, Gabriel, Saliba, Szoboszlai, Bruno, Semenyo
+    links: #arsenal-predicted-lineup | #aston-villa-predicted-lineup | #bournemouth-predicted-lineup | #brentford-predicted-lineup | #brighton-predicted-lineup | #chelsea-predicted-lineup
+Sports Mole              status 200  422 KB  names 14/32  https://www.sportsmole.co.uk/football/premier-league/
+    names: Saka, Haaland, Rogers, Isak, Bruno, Semenyo, Gyokeres, Watkins, Mac Allister, Raya, Gibbs-White, Mateta
+    links: /football/al-hazm/preview/al-kholood-vs-al-hazem-prediction-team-news-lineups_612051.html | /football/al-ittifaq/preview/al-ettifaq-vs-al-fayha-prediction-team-news-lineups_612054.html | /football/al-ittihad/preview/al-ittihad-vs-al-taawoun-prediction-team-news-lineups_612050.html | /football/arsenal/preview/fulham-vs-arsenal-prediction-team-news-lineups_611947.html | /football/aston-villa/top-four-race/preview/aston-villa-vs-liverpool-prediction-team-news-lineups_611993.html | /football/central-coast-mariners/preview/central-coast-vs-melbourne-city-prediction-team-news-lineups_612047.html
