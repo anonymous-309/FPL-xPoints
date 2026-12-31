@@ -1,0 +1,8 @@
+2026-12-31T08:15Z
+ffscout: 0 teams for GW19, skipped (another match) ARS,AVL,BOU,BRE,BHA,CHE,COV,CRY,EVE,FUL,HUL,IPS,LEE,LIV,MCI,MUN,NEW,NFO,SUN,TOT
+rotowire: 20 teams for GW19, unmatched 1: BHA:Chema
+copilot: 20 teams for GW19
+fplteam: 20 teams for GW19
+ffhub: 0 teams for GW19
+sportsmole: 2 teams for GW19
+consensus: 269 players named, teams covered: ARS 3, AVL 3, BHA 3, BOU 3, BRE 3, CHE 3, COV 3, CRY 3, EVE 4, FUL 3, HUL 3, IPS 3, LEE 4, LIV 3, MCI 3, MUN 3, NEW 3, NFO 3, SUN 3, TOT 3
