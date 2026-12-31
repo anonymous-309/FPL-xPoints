@@ -26,8 +26,10 @@ for season in ("2024-25", "2025-26"):
     e = gw["tp"] - gw["xp"]
     r = lambda m: float(np.sqrt((e[m] ** 2).mean()))
     out[season] = {"all": r(e == e), "regulars": r(gw["ml"] >= 45), "owned 1%+": r(gw["sel"].fillna(0) >= 0.01), "n": int(len(gw))}
-    w = pred[pred["web_name"].isin(["Wirtz", "Rogers"])] if "web_name" in pred else pred.iloc[:0]
-    out[season]["named"] = {k: round(float(v), 2) for k, v in w.groupby("web_name")["xpts"].mean().items()}
+    nc = next((c for c in ("web_name", "name", "player_name") if c in pred.columns), None)
+    if nc:
+        w = pred[pred[nc].astype(str).isin(["Wirtz", "Rogers", "Haaland", "M.Salah", "Palmer"])]
+        out[season]["named"] = {k: round(float(v), 2) for k, v in w.groupby(nc)["xpts"].mean().items()}
 print("RESULT " + json.dumps(out))
 '''
 
