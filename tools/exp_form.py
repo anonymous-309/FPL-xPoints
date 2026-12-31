@@ -1,4 +1,4 @@
-"""(run 2) Team attack from real goals mixed with xG (as clean sheets) against xG alone. (Before: form windows 76/24 vs 38/12.)
+"""(run 3) Team attack from real goals mixed with xG (as clean sheets) against xG alone. (Before: form windows 76/24 vs 38/12.)
 
 python tools/exp_form.py   -> archive/exp/team_goals.txt
 Each variant runs in its own process (the windows are read when fpl_xpoints is imported). Walk-forward on 2024-25 and
@@ -55,7 +55,9 @@ def main():
             lines.append(f"{name}: failed\n{r.stdout[-1500:]}\n{r.stderr[-2500:]}")
             continue
         for s, v in res.items():
-            lines.append(f"{name:18} {s}: all {v['all']:.4f}  regulars {v['regulars']:.4f}  owned 1%+ {v['owned 1%+']:.4f}  (n {v['n']})")
+            lines.append(f"{name:18} {s}: all {v['all']:.4f}  regulars {v['regulars']:.4f}  owned 1%+ {v['owned 1%+']:.4f}  (n {v['n']})  "
+                         f"goal LL {v.get('goal_ll', float('nan')):.5f}  assist LL {v.get('assist_ll', float('nan')):.5f}  "
+                         f"goals pred/real {v.get('goals_pred_real')}  assists pred/real {v.get('assists_pred_real')}  mean xPts {v.get('named')}")
         print(lines[-2:], flush=True)
     Path("archive/exp").mkdir(parents=True, exist_ok=True)
     Path("archive/exp/team_goals.txt").write_text("\n".join(lines) + "\n")
