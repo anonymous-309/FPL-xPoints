@@ -5,7 +5,7 @@
   const el = (tag, props, ...kids) => { const n = Object.assign(document.createElement(tag), props || {}); n.append(...kids.filter((k) => k !== null && k !== undefined && k !== '')); return n; };
   const f = (x, d = 3) => (x == null || !isFinite(x) ? '–' : Number(x).toFixed(d));
   const FEAT = {
-    blend_g50: 'his baseline (step 3) with his finishing: goals (50%) and xG on target (25%) against his xG',
+    blend_g50: 'his baseline (step 3) with his finishing (goals against his xG)',
     form_xg: 'recent form: his xG in the latest matches against his usual',
     l_xa: 'his baseline (step 3)',
     blend_a50: 'his baseline (step 3) times his Real assists against his xA',
@@ -113,7 +113,9 @@
 
     const fin = g.fin || [], kf = steps.kFin || 15;
     const fg = fin.length ? (fin[0] + kf) / (fin[1] + kf) : null, fo = fin.length ? (fin[2] + kf) / (fin[3] + kf) : null;
-    const gFin = fg != null ? g.shrunk * Math.pow(fg, 0.5) * Math.pow(fo, 0.25) : null;
+    const [wG, wO] = steps.finG || [0.5, 0.25];
+    const gFin = fg != null ? g.shrunk * Math.pow(fg, wG) * (wO ? Math.pow(fo, wO) : 1) : null;
+    const pw = (x, w) => `${f(x, 3)}${w === 1 ? '' : '^' + w}`;
     out.push(el('h4', { textContent: 'Predicted NP goals' }),
       el('p', { className: 'meta', textContent: 'A. His baseline (steps 1–4); B. the model: against the average player of his position, damped (step 5), then this match (step 6). Over 90 minutes; penalties come apart.' }),
       el('h5', { textContent: 'A. His baseline' }), el('ol', {},
@@ -124,7 +126,7 @@
         ? `: ${f(g.prior / g.club)} × his club's factor ${f(g.club, 2)} (xG per 90 of every ${p.team} ${p.position} in our data, all seasons, against the league's; padded with ${steps.kClub || 20} 90s at the league's) = ${f(g.prior)}.`
         : `: ${f(g.prior)}.`) }),
       g.chainN != null ? el('li', {}, `Baseline: (his npxG ${f(g.ownXg * g.n90, 2)} + ${f(g.chainX, 3)}) ÷ (his 90s ${f(g.n90, 1)} + ${f(g.chainN, 2)}) = `, el('b', { textContent: f(g.shrunk) }), '.') : el('li', {}, `Padded with ${kg === 1 ? 'one 90' : `${kg} 90s`} at that average${kg > steps.kg ? ' (new to the league: padded up to ' + fill + ' 90s)' : ''}: (${f(g.ownXg)} × ${f(g.n90, 1)} + ${f(g.prior)} × ${kg}) ÷ (${f(g.n90, 1)} + ${kg}) = `, el('b', { textContent: f(g.shrunk) }), '.'),
-      fin.length ? el('li', {}, `His finishing, each side padded with ${kf} xG so a few lucky or unlucky shots move it little: goals against xG (${f(fin[0], 2)} + ${kf}) ÷ (${f(fin[1], 2)} + ${kf}) = ${f(fg, 3)}; xG on target against xG (${f(fin[2], 2)} + ${kf}) ÷ (${f(fin[3], 2)} + ${kf}) = ${f(fo, 3)}. ${f(g.shrunk)} × ${f(fg, 3)}^0.5 × ${f(fo, 3)}^0.25 = `, el('b', { textContent: f(gFin) }), '.') : null),
+      fin.length ? el('li', {}, `His finishing, each side padded with ${kf} xG so a few lucky or unlucky shots move it little: goals against xG (${f(fin[0], 2)} + ${kf}) ÷ (${f(fin[1], 2)} + ${kf}) = ${f(fg, 3)}${wO ? `; xG on target against xG (${f(fin[2], 2)} + ${kf}) ÷ (${f(fin[3], 2)} + ${kf}) = ${f(fo, 3)}` : ''}. ${f(g.shrunk)} × ${pw(fg, wG)}${wO ? ' × ' + pw(fo, wO) : ''} = `, el('b', { textContent: f(gFin) }), '.') : null),
       el('h5', { textContent: 'B. The model' }), el('ol', { start: 5 },
       ...model(g, steps.gf, steps.gm || {}, 'non-penalty goals', p.position, steps.gpm),
       (Math.abs((g.ts ?? 1) - 1) < 1e-6 ? null : el('li', {}, `His team's expected goals in this match against the sum of its players' figures: × ${f(g.ts, 2)} = `, el('b', { textContent: f(g.final) }), ' non-penalty goals over 90.'))));

@@ -225,6 +225,12 @@ GOAL_MODES = {"learned": (None, None, None, None), "equal": (1 / 3, 1 / 3, 1 / 3
               "g50_k5": (0.5, 0.25, 0.25, 5.0), "g50_k2": (0.5, 0.25, 0.25, 2.0), "equal_k5": (1 / 3, 1 / 3, 1 / 3, 5.0), "equal_k2": (1 / 3, 1 / 3, 1 / 3, 2.0),
               "xg_only": (0.0, 1.0, 0.0, 15.0), "goals_only": (1.0, 0.0, 0.0, 15.0), "goals_only_k5": (1.0, 0.0, 0.0, 5.0), "goals_only_k2": (1.0, 0.0, 0.0, 2.0),
               "g50_xg50": (0.5, 0.5, 0.0, 15.0), "g75": (0.75, 0.25, 0.0, 15.0)}
+# The site's finishing (the "g50" input): goals against xG to GOAL_FIN_G, xG on target against xG to GOAL_FIN_O, each side
+# padded with 15. Since 31 Dec 2026 (user): goals in full, no xGOT (1, 0); was 0.5 and 0.25. 2025-26 goal log loss
+# 0.22955 -> 0.22959, 2024-25 0.23679 -> 0.23671; xPoints RMSE about level.
+GOAL_FIN_G = float(os.environ.get("FPL_GOAL_FIN_G", "1.0"))
+GOAL_FIN_O = float(os.environ.get("FPL_GOAL_FIN_O", "0.0"))
+GOAL_MODES["g50"] = (GOAL_FIN_G, 1 - GOAL_FIN_G - GOAL_FIN_O, GOAL_FIN_O, 15.0)
 CS_MODES = {"learned": None, "goals": (1.0, False), "mix90": (0.9, False), "mix70": (0.7, False), "mix60": (0.6, False), "mix50": (0.5, False), "mix40": (0.4, False), "mix30": (0.3, False), "venue70": (0.7, True)}
 PAST_GWS = 38  # played gameweeks shown on the Minutes page (the whole season so far)
 MINUTE_WEIGHTS = np.array([float(x) for x in os.environ.get("FPL_MINUTE_WEIGHTS", ",".join(f"{0.7 ** i:.6f}" for i in range(12))).split(",")])  # newest to oldest: 0.7 to the power 0..11 over the last 12 counted matches (30 Dec 2026: beat 6-5-4-3-2-1 on 2025-26 minutes, 24.53 vs 24.88, and on 2026-27 GW7-17 owned 1%+ xPoints, 2.9435 vs 2.9445; earlier, 14 Dec: 6-5-4-3-2-1 beat 4-3-2-1 and 5-4-3-2-1)
@@ -4821,7 +4827,7 @@ def step_report(played: pd.DataFrame) -> None:
     check("NP goals", f"2. His own npxG per 90 (latest {HISTORY_MATCHES} matches, a match {HL_LONG:g} back counts half)", raw("L_xg", "L_n90", "p_xg"), g)
     check("NP goals", f"3. Baseline: padded with {K_XG:g} 90s at his roles' average x his club's", num("r_xg"), g)
     if "blend_g50" in d:
-        check("NP goals", "4. With his finishing (goals and xG on target against xG)", np.exp(num("blend_g50")), g)
+        check("NP goals", "4. With his finishing (goals against xG)", np.exp(num("blend_g50")), g)
     np_final = (num("g90") - (np.nan_to_num(num("pen90")) - np.nan_to_num(num("pm90")))).clip(0)
     check("NP goals", "5. Model: + his team's attack, the opponent's defence, home or away, position (final)", np_final, g)
     # FPL assists = Real assists + Fantasy assists
@@ -6703,7 +6709,7 @@ def player_steps(res: pd.DataFrame) -> dict:
     return {"gf": gfe, "af": afe, "rf": REAL_FEATS + PDUM, "rm": GLM_PARAMS.get("r", {}), "faShares": [FA_PASS, FA_PEN, FA_SHOT], "faMix": FA_MIX,
             "faPos": {p: {"all": a, "real": r, **dict(zip(("pass", "pen", "shot"), FA_RATES.get(p, (0.0, 0.0, 0.0))))} for p, (a, r) in FA_POS_ALL.items()},
             "gm": GLM_PARAMS.get("g", {}), "am": GLM_PARAMS.get("a", {}), "gpm": GLM_POS_MEAN.get("g", {}), "rpm": GLM_POS_MEAN.get("r", {}), "kg": K_XG, "ka": K_XGA, "fill": K_NEW_FILL, "kClub": TEAM_PAD_K, "chainClub": CHAIN_CLUB, "chainLeague": CHAIN_LEAGUE, "chainMin": CHAIN_MATCH_MIN, "clubRoleN": CLUB_ROLE_N, "clubRoleK": CLUB_ROLE_K, "hist": HISTORY_MATCHES, "hl": HL_LONG, "kdc": K_DC,
-            "dcPow": DC_SIMPLE, "kFin": K_FINISH_XG, "players": out}
+            "dcPow": DC_SIMPLE, "kFin": K_FINISH_XG, "finG": [GOAL_FIN_G, GOAL_FIN_O], "players": out}
 
 
 STEP_GWS = 6  # upcoming gameweeks in steps.json
