@@ -1,0 +1,18 @@
+today (76/24)        GW19 Palmer    IPS xPts 0.00  xG/90 0.001  xA/90 0.003  xMin 0
+today (76/24)        GW19 Rogers    CHE xPts 4.54  xG/90 0.247  xA/90 0.235  xMin 90
+today (76/24)        GW19 Palmer    CHE xPts 4.75  xG/90 0.342  xA/90 0.232  xMin 86
+today (76/24)        GW19 Wirtz     LIV xPts 6.32  xG/90 0.342  xA/90 0.474  xMin 89
+today (76/24)        GW19 Haaland   MCI xPts 6.25  xG/90 0.691  xA/90 0.173  xMin 90
+today (76/24)        GW19 Semenyo   MCI xPts 3.20  xG/90 0.240  xA/90 0.184  xMin 60
+38/12 everywhere     GW19 Palmer    IPS xPts 0.00  xG/90 0.001  xA/90 0.003  xMin 0
+38/12 everywhere     GW19 Rogers    CHE xPts 4.62  xG/90 0.250  xA/90 0.241  xMin 90
+38/12 everywhere     GW19 Palmer    CHE xPts 4.77  xG/90 0.349  xA/90 0.236  xMin 86
+38/12 everywhere     GW19 Wirtz     LIV xPts 6.68  xG/90 0.367  xA/90 0.520  xMin 89
+38/12 everywhere     GW19 Haaland   MCI xPts 5.83  xG/90 0.620  xA/90 0.158  xMin 90
+38/12 everywhere     GW19 Semenyo   MCI xPts 3.01  xG/90 0.208  xA/90 0.182  xMin 60
+38/12 players only   GW19 Palmer    IPS xPts 0.00  xG/90 0.001  xA/90 0.003  xMin 0
+38/12 players only   GW19 Rogers    CHE xPts 4.51  xG/90 0.238  xA/90 0.230  xMin 90
+38/12 players only   GW19 Palmer    CHE xPts 4.67  xG/90 0.336  xA/90 0.225  xMin 86
+38/12 players only   GW19 Wirtz     LIV xPts 6.52  xG/90 0.352  xA/90 0.499  xMin 89
+38/12 players only   GW19 Haaland   MCI xPts 6.16  xG/90 0.677  xA/90 0.171  xMin 90
+38/12 players only   GW19 Semenyo   MCI xPts 3.13  xG/90 0.224  xA/90 0.197  xMin 60
