@@ -1,80 +1,111 @@
-"""Which predicted line-up sites can be read from here (GitHub runner): one plain request per page, robots.txt
-respected, no bot checks worked around. -> archive/exp/lineup_probe.txt
-
-For each source: robots.txt allows it or not, HTTP status, page size, how many well-known Premier League player names
-appear in the HTML text (a page that builds its line-ups in the browser or shows them as images scores low), and any
-links to per-gameweek articles it lists.
+"""Snapshot of the predicted line-up pages, for writing their readers: each page fetched once (robots.txt respected,
+no bot checks worked around), packed and encrypted with tools/lineup_pub.pem so the copies in this public repo can't be
+read; only the developer's private key opens them. The snapshot is deleted once the readers are written.
+-> archive/exp/lineups_raw.enc (+ .key), archive/exp/lineup_probe.txt (what was fetched)
 """
 import re
+import time
+import urllib.error
+import urllib.request
 import urllib.robotparser
 from pathlib import Path
-from urllib.parse import urlparse
-
-import urllib.request
-import urllib.error
-
-
-class R:
-    def __init__(self, code, text):
-        self.status_code, self.text = code, text
-
-
-def get(url, timeout):
-    req = urllib.request.Request(url, headers={"User-Agent": UA})
-    try:
-        with urllib.request.urlopen(req, timeout=timeout) as r:
-            return R(r.status, r.read().decode("utf-8", "replace"))
-    except urllib.error.HTTPError as e:
-        return R(e.code, e.read().decode("utf-8", "replace"))
+from urllib.parse import urljoin, urlparse
 
 UA = "FPL-xPoints research bot (github.com/anonymous-309/FPL-xPoints; one request per page per run)"
-SOURCES = {
-    "Fantasy Football Scout": "https://www.fantasyfootballscout.co.uk/team-news",
-    "Fantasy Football Hub": "https://www.fantasyfootballhub.co.uk/premier-league-predicted-lineups",
-    "premierleague.com news": "https://www.premierleague.com/en/news",
-    "RotoWire lineups": "https://www.rotowire.com/soccer/lineups.php",
-    "FourFourTwo": "https://www.fourfourtwo.com/features/premier-league-line-ups-every-expected-xi-this-weekend",
-    "Sportsgambler": "https://www.sportsgambler.com/lineups/football/england-premier-league",
-    "AllAboutFPL": "https://allaboutfpl.com/",
-    "fpl.page": "https://fpl.page/article/fpl-gw19-predicted-lineups-team-news-2627",
-    "fpl.team": "https://fpl.team/lineups/",
-    "Planet Football": "https://www.planetfootball.com/premier-league",
-    "FPL Copilot": "https://fplcopilot.com/blog/premier-league-predicted-lineups",
-    "Sports Mole": "https://www.sportsmole.co.uk/football/premier-league/",
-}
-NAMES = ["Saka", "Rice", "Haaland", "Salah", "Wirtz", "Palmer", "Rogers", "Isak", "Gabriel", "Saliba", "Szoboszlai", "Bruno",
-         "Semenyo", "Mbeumo", "Gyokeres", "Watkins", "Eze", "Mac Allister", "Gravenberch", "Caicedo", "Pickford", "Raya",
-         "Wood", "Gibbs-White", "Kudus", "Sarr", "Mateta", "Wissa", "Tonali", "Guimaraes", "Dunk", "Van Dijk"]
+OUT = Path("lineups_raw")
+LOG = []
+_robots = {}
+
+
+def allowed(url):
+    host = f"{urlparse(url).scheme}://{urlparse(url).netloc}"
+    if host not in _robots:
+        rp = urllib.robotparser.RobotFileParser()
+        code, text = fetch(host + "/robots.txt", check=False)
+        rp.parse(text.splitlines() if code == 200 else [])
+        _robots[host] = (rp, code == 200, text if code == 200 else "")
+    rp, ok, _ = _robots[host]
+    return rp.can_fetch(UA, url) if ok else True
+
+
+def fetch(url, check=True):
+    if check and not allowed(url):
+        LOG.append(f"robots.txt says no: {url}")
+        return 0, ""
+    req = urllib.request.Request(url, headers={"User-Agent": UA})
+    try:
+        with urllib.request.urlopen(req, timeout=30) as r:
+            code, text = r.status, r.read().decode("utf-8", "replace")
+    except urllib.error.HTTPError as e:
+        code, text = e.code, ""
+    except Exception as e:
+        code, text = -1, ""
+        LOG.append(f"failed {url}: {e.__class__.__name__}")
+    time.sleep(1)
+    return code, text
+
+
+def save(name, url):
+    code, text = fetch(url)
+    if text:
+        (OUT / f"{name}.html").write_text(f"<!-- {url} -->\n" + text)
+    LOG.append(f"{name}: {code} {len(text) // 1024} KB {url}")
+    return text
+
+
+def links(text, base, pat, n=12):
+    found = []
+    for h in re.findall(r'(?:href="|<loc>)([^"<]+)', text):
+        u = urljoin(base, h.replace("&amp;", "&"))
+        if re.search(pat, u, re.I) and u not in found:
+            found.append(u)
+    return found[:n]
+
+
+def sitemaps(host, pat, n=4):
+    allowed(host + "/")
+    txt = _robots.get(host, (None, None, ""))[2]
+    out = []
+    for sm in re.findall(r"(?im)^sitemap:\s*(\S+)", txt)[:4]:
+        _, t = fetch(sm)
+        subs = links(t, sm, r"news|post|article", 3) if "<sitemapindex" in t else []
+        for s in [sm] + subs:
+            _, t2 = fetch(s) if s != sm else (0, t)
+            out += [u for u in links(t2, s, pat, 50) if u not in out]
+    return out[:n]
 
 
 def main():
-    out = []
-    for name, url in SOURCES.items():
-        host = f"{urlparse(url).scheme}://{urlparse(url).netloc}"
-        rp = urllib.robotparser.RobotFileParser()
-        try:
-            rr = get(host + "/robots.txt", 20)
-            rp.parse(rr.text.splitlines() if rr.status_code == 200 else [])
-            allowed = rp.can_fetch(UA, url) if rr.status_code == 200 else True
-        except Exception as e:
-            allowed = f"robots.txt not read ({e.__class__.__name__})"
-        if allowed is not True:
-            out.append(f"{name:24} robots.txt: not allowed ({allowed}) {url}")
-            continue
-        try:
-            r = get(url, 30)
-            text = re.sub(r"<script.*?</script>|<style.*?</style>", " ", r.text, flags=re.S)
-            text = re.sub(r"<[^>]+>", " ", text)
-            hits = [n for n in NAMES if n.lower() in text.lower()]
-            links = sorted(set(re.findall(r'href="([^"]*(?:predicted|line-?ups?|team-news)[^"]*)"', r.text, flags=re.I)))[:6]
-            challenge = any(k in r.text.lower() for k in ("cf-challenge", "captcha", "just a moment", "access denied"))
-            out.append(f"{name:24} status {r.status_code}  {len(r.text) // 1024} KB  names {len(hits)}/{len(NAMES)}"
-                       f"{'  BOT CHECK' if challenge else ''}  {url}\n    names: {', '.join(hits[:12])}\n    links: {' | '.join(links)}")
-        except Exception as e:
-            out.append(f"{name:24} failed: {e.__class__.__name__}: {str(e)[:120]}  {url}")
-        print(out[-1], flush=True)
+    OUT.mkdir(exist_ok=True)
+    save("ffscout_teamnews", "https://www.fantasyfootballscout.co.uk/team-news")
+    save("rotowire_epl", "https://www.rotowire.com/soccer/lineups.php?league=EPL")
+    save("copilot", "https://fplcopilot.com/blog/premier-league-predicted-lineups")
+    save("fplteam_lineups", "https://fpl.team/lineups/")
+    save("fplteam_predicted", "https://fpl.team/predicted-lineups/")
+    save("ffhub", "https://www.fantasyfootballhub.co.uk/premier-league-predicted-lineups")
+    t = save("sportsmole_list", "https://www.sportsmole.co.uk/football/premier-league/")
+    for i, u in enumerate(links(t, "https://www.sportsmole.co.uk/", r"/preview/.*prediction-team-news-lineups", 40)):
+        if any(k in u for k in ("arsenal", "aston-villa", "bournemouth", "brentford", "brighton", "chelsea", "crystal-palace", "everton",
+                                "fulham", "liverpool", "man-city", "man-utd", "manchester", "newcastle", "nottingham", "tottenham",
+                                "west-ham", "wolves", "leeds", "burnley", "sunderland", "ipswich", "hull", "coventry")):
+            save(f"sportsmole_{i}", u)
+    t = save("allaboutfpl_home", "https://allaboutfpl.com/")
+    for i, u in enumerate(links(t, "https://allaboutfpl.com/", r"predicted-lineups", 2)):
+        save(f"allaboutfpl_{i}", u)
+    t = save("fourfourtwo_features", "https://www.fourfourtwo.com/features")
+    for i, u in enumerate(links(t, "https://www.fourfourtwo.com/", r"premier-league-line-ups", 2)):
+        save(f"fourfourtwo_{i}", u)
+    for i, u in enumerate(sitemaps("https://www.premierleague.com", r"predicted-line-?ups", 2)):
+        save(f"premierleague_{i}", u)
+    for i, u in enumerate(sitemaps("https://www.planetfootball.com", r"predicted-(starting-xi|line-?ups)", 2)):
+        save(f"planetfootball_{i}", u)
+    t = save("sportsgambler_list", "https://www.sportsgambler.com/lineups/football/england-premier-league/")
+    for i, u in enumerate(links(t, "https://www.sportsgambler.com/", r"/lineups/football/.*-vs-", 3)):
+        save(f"sportsgambler_{i}", u)
+    t = save("ffscout_category", "https://www.fantasyfootballscout.co.uk/category/team-news")
     Path("archive/exp").mkdir(parents=True, exist_ok=True)
-    Path("archive/exp/lineup_probe.txt").write_text("\n".join(out) + "\n")
+    Path("archive/exp/lineup_probe.txt").write_text("\n".join(LOG) + "\n")
+    print("\n".join(LOG))
 
 
 if __name__ == "__main__":
