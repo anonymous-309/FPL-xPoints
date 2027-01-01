@@ -1,0 +1,4019 @@
+{
+ "gw": 19,
+ "made": "2027-01-01T15:57Z",
+ "league_avg": 1.467,
+ "teams": {
+  "ARS": {
+   "name": "Arsenal",
+   "R_next": 1.0258,
+   "R_avg": 0.9779,
+   "ratio": 1.049,
+   "xmin_total": 989.8,
+   "avg_min_total_w": 27815.3,
+   "old_def": 0.6809,
+   "players": [
+    {
+     "name": "Raya",
+     "pos": "GK",
+     "r": 0.96,
+     "xmin_next": 90.0,
+     "avg_min_w": 2463.5,
+     "share_next": 0.0909
+    },
+    {
+     "name": "Gabriel",
+     "pos": "DEF",
+     "r": 0.959,
+     "xmin_next": 90.0,
+     "avg_min_w": 2449.8,
+     "share_next": 0.0909
+    },
+    {
+     "name": "Ødegaard",
+     "pos": "MID",
+     "r": 1.082,
+     "xmin_next": 85.5,
+     "avg_min_w": 1887.1,
+     "share_next": 0.0864
+    },
+    {
+     "name": "Rice",
+     "pos": "MID",
+     "r": 0.93,
+     "xmin_next": 83.9,
+     "avg_min_w": 2448.4,
+     "share_next": 0.0847
+    },
+    {
+     "name": "Havertz",
+     "pos": "FWD",
+     "r": 1.113,
+     "xmin_next": 75.9,
+     "avg_min_w": 1359.9,
+     "share_next": 0.0767
+    },
+    {
+     "name": "Tzolis",
+     "pos": "MID",
+     "r": 1.144,
+     "xmin_next": 68.2,
+     "avg_min_w": 736.5,
+     "share_next": 0.0689
+    },
+    {
+     "name": "Madueke",
+     "pos": "MID",
+     "r": 1.174,
+     "xmin_next": 66.4,
+     "avg_min_w": 1293.5,
+     "share_next": 0.0671
+    },
+    {
+     "name": "Saliba",
+     "pos": "DEF",
+     "r": 0.878,
+     "xmin_next": 60.5,
+     "avg_min_w": 1552.1,
+     "share_next": 0.0611
+    },
+    {
+     "name": "Hincapie",
+     "pos": "DEF",
+     "r": 1.136,
+     "xmin_next": 58.8,
+     "avg_min_w": 1119.4,
+     "share_next": 0.0594
+    },
+    {
+     "name": "Bruno G.",
+     "pos": "MID",
+     "r": 1.372,
+     "xmin_next": 58.5,
+     "avg_min_w": 786.6,
+     "share_next": 0.0591
+    },
+    {
+     "name": "J.Timber",
+     "pos": "DEF",
+     "r": 0.887,
+     "xmin_next": 53.2,
+     "avg_min_w": 1594.8,
+     "share_next": 0.0537
+    },
+    {
+     "name": "Saka",
+     "pos": "MID",
+     "r": 0.747,
+     "xmin_next": 37.6,
+     "avg_min_w": 1262.5,
+     "share_next": 0.038
+    },
+    {
+     "name": "White",
+     "pos": "DEF",
+     "r": 1.076,
+     "xmin_next": 33.7,
+     "avg_min_w": 987.8,
+     "share_next": 0.034
+    },
+    {
+     "name": "Calafiori",
+     "pos": "DEF",
+     "r": 0.796,
+     "xmin_next": 28.2,
+     "avg_min_w": 1428.2,
+     "share_next": 0.0285
+    },
+    {
+     "name": "Konsa",
+     "pos": "DEF",
+     "r": 1.199,
+     "xmin_next": 27.6,
+     "avg_min_w": 839.9,
+     "share_next": 0.0279
+    },
+    {
+     "name": "Merino",
+     "pos": "MID",
+     "r": 0.936,
+     "xmin_next": 16.2,
+     "avg_min_w": 680.4,
+     "share_next": 0.0164
+    },
+    {
+     "name": "Gyökeres",
+     "pos": "FWD",
+     "r": 0.892,
+     "xmin_next": 14.1,
+     "avg_min_w": 1065.2,
+     "share_next": 0.0142
+    },
+    {
+     "name": "Eze",
+     "pos": "MID",
+     "r": 0.911,
+     "xmin_next": 13.5,
+     "avg_min_w": 1127.1,
+     "share_next": 0.0136
+    },
+    {
+     "name": "Dowman",
+     "pos": "MID",
+     "r": 0.89,
+     "xmin_next": 10.9,
+     "avg_min_w": 198.1,
+     "share_next": 0.011
+    },
+    {
+     "name": "Mosquera",
+     "pos": "DEF",
+     "r": 0.806,
+     "xmin_next": 7.9,
+     "avg_min_w": 497.1,
+     "share_next": 0.008
+    },
+    {
+     "name": "Lewis-Skelly",
+     "pos": "MID",
+     "r": 0.908,
+     "xmin_next": 6.8,
+     "avg_min_w": 831.2,
+     "share_next": 0.0069
+    },
+    {
+     "name": "Zubimendi",
+     "pos": "MID",
+     "r": 0.874,
+     "xmin_next": 2.4,
+     "avg_min_w": 1136.2,
+     "share_next": 0.0024
+    },
+    {
+     "name": "Arrizabalaga",
+     "pos": "GK",
+     "r": 1.078,
+     "xmin_next": 0.0,
+     "avg_min_w": 69.9,
+     "share_next": 0.0
+    }
+   ]
+  },
+  "AVL": {
+   "name": "Aston Villa",
+   "R_next": 1.4871,
+   "R_avg": 1.4985,
+   "ratio": 0.9924,
+   "xmin_total": 990.0,
+   "avg_min_total_w": 21064.3,
+   "old_def": 1.0223,
+   "players": [
+    {
+     "name": "Suzuki",
+     "pos": "GK",
+     "r": 1.484,
+     "xmin_next": 90.0,
+     "avg_min_w": 1226.6,
+     "share_next": 0.0909
+    },
+    {
+     "name": "Maatsen",
+     "pos": "DEF",
+     "r": 1.481,
+     "xmin_next": 87.1,
+     "avg_min_w": 1826.3,
+     "share_next": 0.088
+    },
+    {
+     "name": "McGinn",
+     "pos": "MID",
+     "r": 1.487,
+     "xmin_next": 85.7,
+     "avg_min_w": 2016.4,
+     "share_next": 0.0866
+    },
+    {
+     "name": "Harwood-Bellis",
+     "pos": "DEF",
+     "r": 1.48,
+     "xmin_next": 84.6,
+     "avg_min_w": 665.3,
+     "share_next": 0.0855
+    },
+    {
+     "name": "N.Jackson",
+     "pos": "FWD",
+     "r": 1.247,
+     "xmin_next": 79.5,
+     "avg_min_w": 1077.1,
+     "share_next": 0.0803
+    },
+    {
+     "name": "Kamara",
+     "pos": "MID",
+     "r": 1.425,
+     "xmin_next": 77.9,
+     "avg_min_w": 1727.5,
+     "share_next": 0.0787
+    },
+    {
+     "name": "Manzambi",
+     "pos": "MID",
+     "r": 1.336,
+     "xmin_next": 76.1,
+     "avg_min_w": 865.7,
+     "share_next": 0.0769
+    },
+    {
+     "name": "Cash",
+     "pos": "DEF",
+     "r": 1.419,
+     "xmin_next": 70.9,
+     "avg_min_w": 2112.1,
+     "share_next": 0.0716
+    },
+    {
+     "name": "Gomes",
+     "pos": "MID",
+     "r": 1.466,
+     "xmin_next": 63.8,
+     "avg_min_w": 593.8,
+     "share_next": 0.0644
+    },
+    {
+     "name": "Pau",
+     "pos": "DEF",
+     "r": 1.557,
+     "xmin_next": 62.7,
+     "avg_min_w": 1506.7,
+     "share_next": 0.0633
+    },
+    {
+     "name": "Alysson",
+     "pos": "MID",
+     "r": 1.749,
+     "xmin_next": 45.0,
+     "avg_min_w": 581.8,
+     "share_next": 0.0455
+    },
+    {
+     "name": "Mbaye",
+     "pos": "MID",
+     "r": 1.644,
+     "xmin_next": 35.2,
+     "avg_min_w": 359.5,
+     "share_next": 0.0356
+    },
+    {
+     "name": "Buendía",
+     "pos": "MID",
+     "r": 1.447,
+     "xmin_next": 29.5,
+     "avg_min_w": 1347.9,
+     "share_next": 0.0298
+    },
+    {
+     "name": "Lindelöf",
+     "pos": "DEF",
+     "r": 1.587,
+     "xmin_next": 23.4,
+     "avg_min_w": 1310.5,
+     "share_next": 0.0236
+    },
+    {
+     "name": "Barkley",
+     "pos": "MID",
+     "r": 1.823,
+     "xmin_next": 22.0,
+     "avg_min_w": 807.2,
+     "share_next": 0.0222
+    },
+    {
+     "name": "Wan-Bissaka",
+     "pos": "DEF",
+     "r": 1.42,
+     "xmin_next": 16.0,
+     "avg_min_w": 287.6,
+     "share_next": 0.0162
+    },
+    {
+     "name": "Ruggeri",
+     "pos": "DEF",
+     "r": 1.895,
+     "xmin_next": 15.4,
+     "avg_min_w": 118.2,
+     "share_next": 0.0156
+    },
+    {
+     "name": "Abraham",
+     "pos": "FWD",
+     "r": 1.919,
+     "xmin_next": 5.9,
+     "avg_min_w": 174.1,
+     "share_next": 0.006
+    },
+    {
+     "name": "Garnacho",
+     "pos": "MID",
+     "r": 1.479,
+     "xmin_next": 5.8,
+     "avg_min_w": 22.0,
+     "share_next": 0.0059
+    },
+    {
+     "name": "Madjo",
+     "pos": "FWD",
+     "r": 2.096,
+     "xmin_next": 4.6,
+     "avg_min_w": 91.1,
+     "share_next": 0.0046
+    },
+    {
+     "name": "George Hemmings",
+     "pos": "MID",
+     "r": 1.986,
+     "xmin_next": 4.0,
+     "avg_min_w": 214.7,
+     "share_next": 0.004
+    },
+    {
+     "name": "Burrowes",
+     "pos": "MID",
+     "r": 1.687,
+     "xmin_next": 2.8,
+     "avg_min_w": 3.5,
+     "share_next": 0.0028
+    },
+    {
+     "name": "Bogarde",
+     "pos": "MID",
+     "r": 1.425,
+     "xmin_next": 2.1,
+     "avg_min_w": 452.0,
+     "share_next": 0.0021
+    },
+    {
+     "name": "Mings",
+     "pos": "DEF",
+     "r": 1.381,
+     "xmin_next": 0.0,
+     "avg_min_w": 1168.2,
+     "share_next": 0.0
+    },
+    {
+     "name": "M.Bizot",
+     "pos": "GK",
+     "r": 1.939,
+     "xmin_next": 0.0,
+     "avg_min_w": 262.9,
+     "share_next": 0.0
+    },
+    {
+     "name": "Goretzka",
+     "pos": "MID",
+     "r": 1.564,
+     "xmin_next": 0.0,
+     "avg_min_w": 245.3,
+     "share_next": 0.0
+    }
+   ]
+  },
+  "BOU": {
+   "name": "Bournemouth",
+   "R_next": 1.3846,
+   "R_avg": 1.3987,
+   "ratio": 0.9899,
+   "xmin_total": 989.9,
+   "avg_min_total_w": 26451.5,
+   "old_def": 0.9394,
+   "players": [
+    {
+     "name": "Petrović",
+     "pos": "GK",
+     "r": 1.422,
+     "xmin_next": 90.0,
+     "avg_min_w": 2534.1,
+     "share_next": 0.0909
+    },
+    {
+     "name": "Truffert",
+     "pos": "DEF",
+     "r": 1.431,
+     "xmin_next": 90.0,
+     "avg_min_w": 2417.2,
+     "share_next": 0.0909
+    },
+    {
+     "name": "Silva",
+     "pos": "DEF",
+     "r": 1.343,
+     "xmin_next": 90.0,
+     "avg_min_w": 1281.6,
+     "share_next": 0.0909
+    },
+    {
+     "name": "Adams",
+     "pos": "MID",
+     "r": 1.281,
+     "xmin_next": 87.4,
+     "avg_min_w": 1954.8,
+     "share_next": 0.0883
+    },
+    {
+     "name": "Kluivert",
+     "pos": "MID",
+     "r": 1.361,
+     "xmin_next": 76.9,
+     "avg_min_w": 1280.8,
+     "share_next": 0.0777
+    },
+    {
+     "name": "Evanilson",
+     "pos": "FWD",
+     "r": 1.254,
+     "xmin_next": 69.5,
+     "avg_min_w": 2305.9,
+     "share_next": 0.0702
+    },
+    {
+     "name": "Rayan",
+     "pos": "MID",
+     "r": 1.353,
+     "xmin_next": 67.2,
+     "avg_min_w": 1660.5,
+     "share_next": 0.0679
+    },
+    {
+     "name": "Tavernier",
+     "pos": "MID",
+     "r": 1.355,
+     "xmin_next": 63.0,
+     "avg_min_w": 2215.3,
+     "share_next": 0.0636
+    },
+    {
+     "name": "Smith",
+     "pos": "DEF",
+     "r": 1.37,
+     "xmin_next": 61.6,
+     "avg_min_w": 1576.9,
+     "share_next": 0.0622
+    },
+    {
+     "name": "Scott",
+     "pos": "MID",
+     "r": 1.509,
+     "xmin_next": 56.6,
+     "avg_min_w": 1835.6,
+     "share_next": 0.0572
+    },
+    {
+     "name": "Hill",
+     "pos": "DEF",
+     "r": 1.407,
+     "xmin_next": 53.1,
+     "avg_min_w": 2190.8,
+     "share_next": 0.0536
+    },
+    {
+     "name": "Soler",
+     "pos": "DEF",
+     "r": 1.216,
+     "xmin_next": 38.3,
+     "avg_min_w": 113.5,
+     "share_next": 0.0387
+    },
+    {
+     "name": "Kroupi.Jr",
+     "pos": "MID",
+     "r": 1.477,
+     "xmin_next": 35.7,
+     "avg_min_w": 1081.2,
+     "share_next": 0.0361
+    },
+    {
+     "name": "Cook",
+     "pos": "MID",
+     "r": 1.496,
+     "xmin_next": 27.8,
+     "avg_min_w": 959.6,
+     "share_next": 0.0281
+    },
+    {
+     "name": "Diakité",
+     "pos": "DEF",
+     "r": 1.59,
+     "xmin_next": 27.0,
+     "avg_min_w": 432.2,
+     "share_next": 0.0273
+    },
+    {
+     "name": "Adli",
+     "pos": "MID",
+     "r": 1.495,
+     "xmin_next": 24.0,
+     "avg_min_w": 583.1,
+     "share_next": 0.0242
+    },
+    {
+     "name": "Brooks",
+     "pos": "MID",
+     "r": 1.617,
+     "xmin_next": 11.4,
+     "avg_min_w": 650.7,
+     "share_next": 0.0115
+    },
+    {
+     "name": "Rodríguez",
+     "pos": "FWD",
+     "r": 1.453,
+     "xmin_next": 11.8,
+     "avg_min_w": 72.4,
+     "share_next": 0.0119
+    },
+    {
+     "name": "Jebbison",
+     "pos": "FWD",
+     "r": 1.525,
+     "xmin_next": 8.6,
+     "avg_min_w": 33.2,
+     "share_next": 0.0087
+    },
+    {
+     "name": "Christie",
+     "pos": "MID",
+     "r": 1.329,
+     "xmin_next": 0.0,
+     "avg_min_w": 1060.7,
+     "share_next": 0.0
+    },
+    {
+     "name": "Gannon-Doak",
+     "pos": "MID",
+     "r": 2.381,
+     "xmin_next": 0.0,
+     "avg_min_w": 120.9,
+     "share_next": 0.0
+    },
+    {
+     "name": "Tóth.A",
+     "pos": "MID",
+     "r": 2.123,
+     "xmin_next": 0.0,
+     "avg_min_w": 77.7,
+     "share_next": 0.0
+    }
+   ]
+  },
+  "BRE": {
+   "name": "Brentford",
+   "R_next": 1.5486,
+   "R_avg": 1.5241,
+   "ratio": 1.0161,
+   "xmin_total": 989.9,
+   "avg_min_total_w": 28613.3,
+   "old_def": 1.0041,
+   "players": [
+    {
+     "name": "Kelleher",
+     "pos": "GK",
+     "r": 1.542,
+     "xmin_next": 90.0,
+     "avg_min_w": 2350.0,
+     "share_next": 0.0909
+    },
+    {
+     "name": "Kayode",
+     "pos": "DEF",
+     "r": 1.53,
+     "xmin_next": 89.8,
+     "avg_min_w": 2463.6,
+     "share_next": 0.0907
+    },
+    {
+     "name": "Thiago",
+     "pos": "FWD",
+     "r": 1.497,
+     "xmin_next": 90.0,
+     "avg_min_w": 2208.8,
+     "share_next": 0.0909
+    },
+    {
+     "name": "Ajer",
+     "pos": "DEF",
+     "r": 1.577,
+     "xmin_next": 90.0,
+     "avg_min_w": 1971.5,
+     "share_next": 0.0909
+    },
+    {
+     "name": "Janelt",
+     "pos": "MID",
+     "r": 1.648,
+     "xmin_next": 90.0,
+     "avg_min_w": 1872.2,
+     "share_next": 0.0909
+    },
+    {
+     "name": "Van den Berg",
+     "pos": "DEF",
+     "r": 1.504,
+     "xmin_next": 89.5,
+     "avg_min_w": 2094.2,
+     "share_next": 0.0904
+    },
+    {
+     "name": "Anthony",
+     "pos": "MID",
+     "r": 1.688,
+     "xmin_next": 81.1,
+     "avg_min_w": 913.9,
+     "share_next": 0.0819
+    },
+    {
+     "name": "Lewis-Potter",
+     "pos": "MID",
+     "r": 1.553,
+     "xmin_next": 76.8,
+     "avg_min_w": 2120.0,
+     "share_next": 0.0776
+    },
+    {
+     "name": "Damsgaard",
+     "pos": "MID",
+     "r": 1.386,
+     "xmin_next": 73.4,
+     "avg_min_w": 1780.1,
+     "share_next": 0.0741
+    },
+    {
+     "name": "Yarmoliuk",
+     "pos": "MID",
+     "r": 1.413,
+     "xmin_next": 58.0,
+     "avg_min_w": 1686.2,
+     "share_next": 0.0586
+    },
+    {
+     "name": "Schade",
+     "pos": "MID",
+     "r": 1.456,
+     "xmin_next": 55.5,
+     "avg_min_w": 2073.8,
+     "share_next": 0.0561
+    },
+    {
+     "name": "O.Dango",
+     "pos": "MID",
+     "r": 1.547,
+     "xmin_next": 54.3,
+     "avg_min_w": 1647.2,
+     "share_next": 0.0548
+    },
+    {
+     "name": "M.Sangaré",
+     "pos": "MID",
+     "r": 1.738,
+     "xmin_next": 45.1,
+     "avg_min_w": 803.0,
+     "share_next": 0.0456
+    },
+    {
+     "name": "Carvalho",
+     "pos": "MID",
+     "r": 2.282,
+     "xmin_next": 5.5,
+     "avg_min_w": 50.1,
+     "share_next": 0.0056
+    },
+    {
+     "name": "Collins",
+     "pos": "DEF",
+     "r": 1.411,
+     "xmin_next": 0.0,
+     "avg_min_w": 1505.6,
+     "share_next": 0.0
+    },
+    {
+     "name": "Jensen",
+     "pos": "MID",
+     "r": 1.477,
+     "xmin_next": 0.0,
+     "avg_min_w": 1323.6,
+     "share_next": 0.0
+    },
+    {
+     "name": "Diouf",
+     "pos": "DEF",
+     "r": 1.689,
+     "xmin_next": 0.7,
+     "avg_min_w": 243.3,
+     "share_next": 0.0007
+    },
+    {
+     "name": "Henry",
+     "pos": "DEF",
+     "r": 1.555,
+     "xmin_next": 0.0,
+     "avg_min_w": 483.6,
+     "share_next": 0.0
+    },
+    {
+     "name": "Hickey",
+     "pos": "DEF",
+     "r": 1.515,
+     "xmin_next": 0.0,
+     "avg_min_w": 477.8,
+     "share_next": 0.0
+    },
+    {
+     "name": "Nunes",
+     "pos": "MID",
+     "r": 1.575,
+     "xmin_next": 0.2,
+     "avg_min_w": 2.9,
+     "share_next": 0.0002
+    },
+    {
+     "name": "Schuster",
+     "pos": "DEF",
+     "r": 1.654,
+     "xmin_next": 0.0,
+     "avg_min_w": 201.1,
+     "share_next": 0.0
+    },
+    {
+     "name": "Wilson",
+     "pos": "FWD",
+     "r": 1.354,
+     "xmin_next": 0.0,
+     "avg_min_w": 159.2,
+     "share_next": 0.0
+    },
+    {
+     "name": "Valdimarsson",
+     "pos": "GK",
+     "r": 1.713,
+     "xmin_next": 0.0,
+     "avg_min_w": 93.9,
+     "share_next": 0.0
+    },
+    {
+     "name": "Balcombe",
+     "pos": "GK",
+     "r": 1.385,
+     "xmin_next": 0.0,
+     "avg_min_w": 87.4,
+     "share_next": 0.0
+    }
+   ]
+  },
+  "BHA": {
+   "name": "Brighton",
+   "R_next": 1.2731,
+   "R_avg": 1.2901,
+   "ratio": 0.9868,
+   "xmin_total": 990.0,
+   "avg_min_total_w": 24674.1,
+   "old_def": 0.9145,
+   "players": [
+    {
+     "name": "Verbruggen",
+     "pos": "GK",
+     "r": 1.297,
+     "xmin_next": 90.0,
+     "avg_min_w": 2809.4,
+     "share_next": 0.0909
+    },
+    {
+     "name": "Groß",
+     "pos": "MID",
+     "r": 1.244,
+     "xmin_next": 89.9,
+     "avg_min_w": 2034.7,
+     "share_next": 0.0908
+    },
+    {
+     "name": "Vuskovic",
+     "pos": "DEF",
+     "r": 1.342,
+     "xmin_next": 90.0,
+     "avg_min_w": 1233.4,
+     "share_next": 0.0909
+    },
+    {
+     "name": "Andrés",
+     "pos": "MID",
+     "r": 1.197,
+     "xmin_next": 86.2,
+     "avg_min_w": 887.5,
+     "share_next": 0.0871
+    },
+    {
+     "name": "Struijk",
+     "pos": "DEF",
+     "r": 1.217,
+     "xmin_next": 85.2,
+     "avg_min_w": 648.3,
+     "share_next": 0.0861
+    },
+    {
+     "name": "F.Kadıoğlu",
+     "pos": "DEF",
+     "r": 1.306,
+     "xmin_next": 77.9,
+     "avg_min_w": 2057.2,
+     "share_next": 0.0787
+    },
+    {
+     "name": "Gomez",
+     "pos": "MID",
+     "r": 1.223,
+     "xmin_next": 77.2,
+     "avg_min_w": 1924.6,
+     "share_next": 0.078
+    },
+    {
+     "name": "De Cuyper",
+     "pos": "DEF",
+     "r": 1.321,
+     "xmin_next": 77.1,
+     "avg_min_w": 1640.9,
+     "share_next": 0.0779
+    },
+    {
+     "name": "Kostoulas",
+     "pos": "FWD",
+     "r": 1.294,
+     "xmin_next": 68.7,
+     "avg_min_w": 1039.4,
+     "share_next": 0.0694
+    },
+    {
+     "name": "Boscagli",
+     "pos": "DEF",
+     "r": 1.188,
+     "xmin_next": 64.3,
+     "avg_min_w": 1209.1,
+     "share_next": 0.0649
+    },
+    {
+     "name": "Hinshelwood",
+     "pos": "MID",
+     "r": 1.235,
+     "xmin_next": 64.0,
+     "avg_min_w": 1400.8,
+     "share_next": 0.0646
+    },
+    {
+     "name": "Ayari",
+     "pos": "MID",
+     "r": 1.309,
+     "xmin_next": 29.4,
+     "avg_min_w": 1585.3,
+     "share_next": 0.0297
+    },
+    {
+     "name": "Hadjam",
+     "pos": "DEF",
+     "r": 1.519,
+     "xmin_next": 29.4,
+     "avg_min_w": 189.4,
+     "share_next": 0.0297
+    },
+    {
+     "name": "Georginio",
+     "pos": "FWD",
+     "r": 1.214,
+     "xmin_next": 19.2,
+     "avg_min_w": 1028.9,
+     "share_next": 0.0194
+    },
+    {
+     "name": "Costinha",
+     "pos": "DEF",
+     "r": 1.353,
+     "xmin_next": 13.4,
+     "avg_min_w": 536.4,
+     "share_next": 0.0135
+    },
+    {
+     "name": "Wieffer",
+     "pos": "DEF",
+     "r": 1.261,
+     "xmin_next": 11.1,
+     "avg_min_w": 1067.9,
+     "share_next": 0.0112
+    },
+    {
+     "name": "Minteh",
+     "pos": "MID",
+     "r": 1.393,
+     "xmin_next": 10.1,
+     "avg_min_w": 1136.6,
+     "share_next": 0.0102
+    },
+    {
+     "name": "David",
+     "pos": "FWD",
+     "r": 1.228,
+     "xmin_next": 2.1,
+     "avg_min_w": 14.7,
+     "share_next": 0.0021
+    },
+    {
+     "name": "Dunk",
+     "pos": "DEF",
+     "r": 1.36,
+     "xmin_next": 0.0,
+     "avg_min_w": 1717.3,
+     "share_next": 0.0
+    },
+    {
+     "name": "Svoboda",
+     "pos": "DEF",
+     "r": 1.219,
+     "xmin_next": 1.6,
+     "avg_min_w": 80.1,
+     "share_next": 0.0016
+    },
+    {
+     "name": "Azeez",
+     "pos": "MID",
+     "r": 1.31,
+     "xmin_next": 1.6,
+     "avg_min_w": 9.5,
+     "share_next": 0.0016
+    },
+    {
+     "name": "Osman",
+     "pos": "MID",
+     "r": 1.697,
+     "xmin_next": 1.4,
+     "avg_min_w": 39.2,
+     "share_next": 0.0014
+    },
+    {
+     "name": "O'Riley",
+     "pos": "MID",
+     "r": 1.315,
+     "xmin_next": 0.2,
+     "avg_min_w": 159.3,
+     "share_next": 0.0002
+    },
+    {
+     "name": "Yalcouyé",
+     "pos": "MID",
+     "r": 1.921,
+     "xmin_next": 0.0,
+     "avg_min_w": 216.7,
+     "share_next": 0.0
+    }
+   ]
+  },
+  "CHE": {
+   "name": "Chelsea",
+   "R_next": 1.4379,
+   "R_avg": 1.4391,
+   "ratio": 0.9992,
+   "xmin_total": 990.0,
+   "avg_min_total_w": 23533.2,
+   "old_def": 0.973,
+   "players": [
+    {
+     "name": "Rogers",
+     "pos": "MID",
+     "r": 1.488,
+     "xmin_next": 90.0,
+     "avg_min_w": 1268.6,
+     "share_next": 0.0909
+    },
+    {
+     "name": "Martinez",
+     "pos": "GK",
+     "r": 1.498,
+     "xmin_next": 90.0,
+     "avg_min_w": 1006.7,
+     "share_next": 0.0909
+    },
+    {
+     "name": "Palmer",
+     "pos": "MID",
+     "r": 1.417,
+     "xmin_next": 85.8,
+     "avg_min_w": 2263.5,
+     "share_next": 0.0867
+    },
+    {
+     "name": "Neto",
+     "pos": "MID",
+     "r": 1.33,
+     "xmin_next": 85.1,
+     "avg_min_w": 2246.1,
+     "share_next": 0.086
+    },
+    {
+     "name": "Chavarria",
+     "pos": "DEF",
+     "r": 1.576,
+     "xmin_next": 86.4,
+     "avg_min_w": 896.9,
+     "share_next": 0.0873
+    },
+    {
+     "name": "Colwill",
+     "pos": "DEF",
+     "r": 1.458,
+     "xmin_next": 86.0,
+     "avg_min_w": 1169.6,
+     "share_next": 0.0869
+    },
+    {
+     "name": "Caicedo",
+     "pos": "MID",
+     "r": 1.28,
+     "xmin_next": 82.7,
+     "avg_min_w": 2208.7,
+     "share_next": 0.0835
+    },
+    {
+     "name": "Ezenwata",
+     "pos": "FWD",
+     "r": 1.194,
+     "xmin_next": 79.0,
+     "avg_min_w": 79.0,
+     "share_next": 0.0798
+    },
+    {
+     "name": "Lavia",
+     "pos": "MID",
+     "r": 1.657,
+     "xmin_next": 67.6,
+     "avg_min_w": 1075.3,
+     "share_next": 0.0683
+    },
+    {
+     "name": "Lacroix",
+     "pos": "DEF",
+     "r": 1.303,
+     "xmin_next": 65.7,
+     "avg_min_w": 608.6,
+     "share_next": 0.0664
+    },
+    {
+     "name": "Acheampong",
+     "pos": "DEF",
+     "r": 1.613,
+     "xmin_next": 64.6,
+     "avg_min_w": 1151.5,
+     "share_next": 0.0653
+    },
+    {
+     "name": "Gusto",
+     "pos": "DEF",
+     "r": 1.348,
+     "xmin_next": 48.4,
+     "avg_min_w": 1453.5,
+     "share_next": 0.0489
+    },
+    {
+     "name": "Henderson",
+     "pos": "MID",
+     "r": 1.674,
+     "xmin_next": 18.5,
+     "avg_min_w": 621.1,
+     "share_next": 0.0187
+    },
+    {
+     "name": "Estêvão",
+     "pos": "MID",
+     "r": 1.517,
+     "xmin_next": 15.3,
+     "avg_min_w": 582.6,
+     "share_next": 0.0155
+    },
+    {
+     "name": "Fofana",
+     "pos": "DEF",
+     "r": 1.575,
+     "xmin_next": 8.9,
+     "avg_min_w": 1192.2,
+     "share_next": 0.009
+    },
+    {
+     "name": "João Pedro",
+     "pos": "FWD",
+     "r": 1.282,
+     "xmin_next": 7.3,
+     "avg_min_w": 1384.4,
+     "share_next": 0.0074
+    },
+    {
+     "name": "Welbeck",
+     "pos": "FWD",
+     "r": 1.651,
+     "xmin_next": 3.7,
+     "avg_min_w": 358.4,
+     "share_next": 0.0037
+    },
+    {
+     "name": "Quenda",
+     "pos": "MID",
+     "r": 1.409,
+     "xmin_next": 2.5,
+     "avg_min_w": 110.4,
+     "share_next": 0.0025
+    },
+    {
+     "name": "Barco",
+     "pos": "MID",
+     "r": 1.622,
+     "xmin_next": 1.3,
+     "avg_min_w": 102.3,
+     "share_next": 0.0013
+    },
+    {
+     "name": "Gittens",
+     "pos": "MID",
+     "r": 1.567,
+     "xmin_next": 1.1,
+     "avg_min_w": 137.7,
+     "share_next": 0.0011
+    },
+    {
+     "name": "Sánchez",
+     "pos": "GK",
+     "r": 1.475,
+     "xmin_next": 0.0,
+     "avg_min_w": 1151.2,
+     "share_next": 0.0
+    },
+    {
+     "name": "James",
+     "pos": "DEF",
+     "r": 1.287,
+     "xmin_next": 0.0,
+     "avg_min_w": 960.7,
+     "share_next": 0.0
+    },
+    {
+     "name": "Hato",
+     "pos": "DEF",
+     "r": 1.387,
+     "xmin_next": 0.0,
+     "avg_min_w": 790.7,
+     "share_next": 0.0
+    },
+    {
+     "name": "Palestra",
+     "pos": "DEF",
+     "r": 1.632,
+     "xmin_next": 0.0,
+     "avg_min_w": 274.0,
+     "share_next": 0.0
+    },
+    {
+     "name": "Penders",
+     "pos": "GK",
+     "r": 1.438,
+     "xmin_next": 0.0,
+     "avg_min_w": 219.2,
+     "share_next": 0.0
+    },
+    {
+     "name": "Emegha",
+     "pos": "FWD",
+     "r": 1.567,
+     "xmin_next": 0.0,
+     "avg_min_w": 218.3,
+     "share_next": 0.0
+    },
+    {
+     "name": "Nicoll-Jazuli",
+     "pos": "MID",
+     "r": 1.573,
+     "xmin_next": 0.1,
+     "avg_min_w": 2.1,
+     "share_next": 0.0001
+    }
+   ]
+  },
+  "COV": {
+   "name": "Coventry City",
+   "R_next": 1.852,
+   "R_avg": 1.8219,
+   "ratio": 1.0165,
+   "xmin_total": 990.0,
+   "avg_min_total_w": 13996.1,
+   "old_def": 1.2553,
+   "players": [
+    {
+     "name": "Rushworth",
+     "pos": "GK",
+     "r": 1.841,
+     "xmin_next": 90.0,
+     "avg_min_w": 1281.6,
+     "share_next": 0.0909
+    },
+    {
+     "name": "van Ewijk",
+     "pos": "DEF",
+     "r": 1.877,
+     "xmin_next": 90.0,
+     "avg_min_w": 1194.9,
+     "share_next": 0.0909
+    },
+    {
+     "name": "Pinnock",
+     "pos": "DEF",
+     "r": 1.899,
+     "xmin_next": 90.0,
+     "avg_min_w": 1177.4,
+     "share_next": 0.0909
+    },
+    {
+     "name": "Thomas",
+     "pos": "DEF",
+     "r": 1.877,
+     "xmin_next": 90.0,
+     "avg_min_w": 1109.4,
+     "share_next": 0.0909
+    },
+    {
+     "name": "Mfuni",
+     "pos": "DEF",
+     "r": 1.942,
+     "xmin_next": 90.0,
+     "avg_min_w": 882.3,
+     "share_next": 0.0909
+    },
+    {
+     "name": "Sakamoto",
+     "pos": "MID",
+     "r": 1.757,
+     "xmin_next": 77.4,
+     "avg_min_w": 850.0,
+     "share_next": 0.0782
+    },
+    {
+     "name": "Thomas-Asante",
+     "pos": "FWD",
+     "r": 1.718,
+     "xmin_next": 65.6,
+     "avg_min_w": 793.0,
+     "share_next": 0.0663
+    },
+    {
+     "name": "Rudoni",
+     "pos": "MID",
+     "r": 1.656,
+     "xmin_next": 62.7,
+     "avg_min_w": 1025.3,
+     "share_next": 0.0633
+    },
+    {
+     "name": "Amenda",
+     "pos": "DEF",
+     "r": 1.809,
+     "xmin_next": 56.5,
+     "avg_min_w": 361.5,
+     "share_next": 0.0571
+    },
+    {
+     "name": "Torp",
+     "pos": "MID",
+     "r": 1.92,
+     "xmin_next": 52.9,
+     "avg_min_w": 604.3,
+     "share_next": 0.0534
+    },
+    {
+     "name": "Gboho",
+     "pos": "MID",
+     "r": 2.119,
+     "xmin_next": 50.6,
+     "avg_min_w": 457.8,
+     "share_next": 0.0511
+    },
+    {
+     "name": "Hamer",
+     "pos": "MID",
+     "r": 2.241,
+     "xmin_next": 37.2,
+     "avg_min_w": 407.6,
+     "share_next": 0.0376
+    },
+    {
+     "name": "Dasilva",
+     "pos": "DEF",
+     "r": 1.703,
+     "xmin_next": 33.4,
+     "avg_min_w": 815.5,
+     "share_next": 0.0337
+    },
+    {
+     "name": "Yirenkyi",
+     "pos": "MID",
+     "r": 1.628,
+     "xmin_next": 31.6,
+     "avg_min_w": 533.4,
+     "share_next": 0.0319
+    },
+    {
+     "name": "Grimes",
+     "pos": "MID",
+     "r": 1.658,
+     "xmin_next": 27.6,
+     "avg_min_w": 773.8,
+     "share_next": 0.0279
+    },
+    {
+     "name": "Cherif",
+     "pos": "FWD",
+     "r": 1.934,
+     "xmin_next": 16.7,
+     "avg_min_w": 377.2,
+     "share_next": 0.0169
+    },
+    {
+     "name": "Tchaouna",
+     "pos": "MID",
+     "r": 1.531,
+     "xmin_next": 10.6,
+     "avg_min_w": 137.7,
+     "share_next": 0.0107
+    },
+    {
+     "name": "Mason-Clark",
+     "pos": "MID",
+     "r": 1.837,
+     "xmin_next": 9.3,
+     "avg_min_w": 302.7,
+     "share_next": 0.0094
+    },
+    {
+     "name": "Simms",
+     "pos": "FWD",
+     "r": 2.242,
+     "xmin_next": 7.8,
+     "avg_min_w": 120.7,
+     "share_next": 0.0079
+    },
+    {
+     "name": "Onyeka",
+     "pos": "MID",
+     "r": 1.717,
+     "xmin_next": 0.0,
+     "avg_min_w": 439.1,
+     "share_next": 0.0
+    },
+    {
+     "name": "Awoniyi",
+     "pos": "FWD",
+     "r": 1.575,
+     "xmin_next": 0.0,
+     "avg_min_w": 347.9,
+     "share_next": 0.0
+    },
+    {
+     "name": "Kesler-Hayden",
+     "pos": "DEF",
+     "r": 1.673,
+     "xmin_next": 0.1,
+     "avg_min_w": 2.2,
+     "share_next": 0.0001
+    }
+   ]
+  },
+  "CRY": {
+   "name": "Crystal Palace",
+   "R_next": 1.8233,
+   "R_avg": 1.745,
+   "ratio": 1.0448,
+   "xmin_total": 990.0,
+   "avg_min_total_w": 25877.1,
+   "old_def": 1.1723,
+   "players": [
+    {
+     "name": "Richards",
+     "pos": "DEF",
+     "r": 1.714,
+     "xmin_next": 90.0,
+     "avg_min_w": 2500.1,
+     "share_next": 0.0909
+    },
+    {
+     "name": "Henderson",
+     "pos": "GK",
+     "r": 1.695,
+     "xmin_next": 90.0,
+     "avg_min_w": 2448.4,
+     "share_next": 0.0909
+    },
+    {
+     "name": "Wharton",
+     "pos": "MID",
+     "r": 1.693,
+     "xmin_next": 90.0,
+     "avg_min_w": 2264.1,
+     "share_next": 0.0909
+    },
+    {
+     "name": "Yeremy",
+     "pos": "MID",
+     "r": 1.68,
+     "xmin_next": 90.0,
+     "avg_min_w": 1734.6,
+     "share_next": 0.0909
+    },
+    {
+     "name": "Disasi",
+     "pos": "DEF",
+     "r": 2.05,
+     "xmin_next": 89.6,
+     "avg_min_w": 873.0,
+     "share_next": 0.0905
+    },
+    {
+     "name": "Canvot",
+     "pos": "DEF",
+     "r": 1.981,
+     "xmin_next": 79.7,
+     "avg_min_w": 1536.3,
+     "share_next": 0.0805
+    },
+    {
+     "name": "Osorio",
+     "pos": "MID",
+     "r": 1.578,
+     "xmin_next": 79.0,
+     "avg_min_w": 397.0,
+     "share_next": 0.0798
+    },
+    {
+     "name": "Mitchell",
+     "pos": "DEF",
+     "r": 1.654,
+     "xmin_next": 64.6,
+     "avg_min_w": 2311.3,
+     "share_next": 0.0653
+    },
+    {
+     "name": "McNeil",
+     "pos": "MID",
+     "r": 1.984,
+     "xmin_next": 56.6,
+     "avg_min_w": 524.7,
+     "share_next": 0.0572
+    },
+    {
+     "name": "Strand Larsen",
+     "pos": "FWD",
+     "r": 1.812,
+     "xmin_next": 52.3,
+     "avg_min_w": 1046.3,
+     "share_next": 0.0528
+    },
+    {
+     "name": "Lerma",
+     "pos": "MID",
+     "r": 1.746,
+     "xmin_next": 42.2,
+     "avg_min_w": 1297.0,
+     "share_next": 0.0426
+    },
+    {
+     "name": "Nketiah",
+     "pos": "FWD",
+     "r": 2.253,
+     "xmin_next": 37.7,
+     "avg_min_w": 506.7,
+     "share_next": 0.0381
+    },
+    {
+     "name": "Guessand",
+     "pos": "MID",
+     "r": 1.994,
+     "xmin_next": 36.9,
+     "avg_min_w": 289.9,
+     "share_next": 0.0373
+    },
+    {
+     "name": "Hughes",
+     "pos": "MID",
+     "r": 1.821,
+     "xmin_next": 24.6,
+     "avg_min_w": 779.1,
+     "share_next": 0.0248
+    },
+    {
+     "name": "Gozo",
+     "pos": "MID",
+     "r": 2.262,
+     "xmin_next": 23.8,
+     "avg_min_w": 38.5,
+     "share_next": 0.024
+    },
+    {
+     "name": "Khalaili",
+     "pos": "DEF",
+     "r": 2.077,
+     "xmin_next": 17.9,
+     "avg_min_w": 826.0,
+     "share_next": 0.0181
+    },
+    {
+     "name": "Mingueza",
+     "pos": "DEF",
+     "r": 1.735,
+     "xmin_next": 10.6,
+     "avg_min_w": 413.0,
+     "share_next": 0.0107
+    },
+    {
+     "name": "Tomiyasu",
+     "pos": "DEF",
+     "r": 1.807,
+     "xmin_next": 7.7,
+     "avg_min_w": 123.3,
+     "share_next": 0.0078
+    },
+    {
+     "name": "Timber",
+     "pos": "MID",
+     "r": 2.094,
+     "xmin_next": 6.8,
+     "avg_min_w": 438.9,
+     "share_next": 0.0069
+    },
+    {
+     "name": "Kamada",
+     "pos": "MID",
+     "r": 1.741,
+     "xmin_next": 0.0,
+     "avg_min_w": 2056.3,
+     "share_next": 0.0
+    },
+    {
+     "name": "Mateta",
+     "pos": "FWD",
+     "r": 1.416,
+     "xmin_next": 0.0,
+     "avg_min_w": 1304.8,
+     "share_next": 0.0
+    },
+    {
+     "name": "Sarr",
+     "pos": "MID",
+     "r": 1.305,
+     "xmin_next": 0.0,
+     "avg_min_w": 1060.4,
+     "share_next": 0.0
+    },
+    {
+     "name": "Benitez",
+     "pos": "GK",
+     "r": 1.763,
+     "xmin_next": 0.0,
+     "avg_min_w": 360.9,
+     "share_next": 0.0
+    },
+    {
+     "name": "Chilwell",
+     "pos": "DEF",
+     "r": 1.772,
+     "xmin_next": 0.0,
+     "avg_min_w": 321.8,
+     "share_next": 0.0
+    },
+    {
+     "name": "Chadi Riad",
+     "pos": "DEF",
+     "r": 1.525,
+     "xmin_next": 0.0,
+     "avg_min_w": 313.9,
+     "share_next": 0.0
+    },
+    {
+     "name": "Ahanor",
+     "pos": "DEF",
+     "r": 1.765,
+     "xmin_next": 0.0,
+     "avg_min_w": 110.6,
+     "share_next": 0.0
+    }
+   ]
+  },
+  "EVE": {
+   "name": "Everton",
+   "R_next": 1.5104,
+   "R_avg": 1.5016,
+   "ratio": 1.0059,
+   "xmin_total": 990.1,
+   "avg_min_total_w": 26517.9,
+   "old_def": 1.015,
+   "players": [
+    {
+     "name": "Pickford",
+     "pos": "GK",
+     "r": 1.481,
+     "xmin_next": 90.0,
+     "avg_min_w": 2809.4,
+     "share_next": 0.0909
+    },
+    {
+     "name": "Tarkowski",
+     "pos": "DEF",
+     "r": 1.428,
+     "xmin_next": 90.0,
+     "avg_min_w": 2400.4,
+     "share_next": 0.0909
+    },
+    {
+     "name": "Garner",
+     "pos": "MID",
+     "r": 1.449,
+     "xmin_next": 89.8,
+     "avg_min_w": 2580.0,
+     "share_next": 0.0907
+    },
+    {
+     "name": "Barry",
+     "pos": "FWD",
+     "r": 1.579,
+     "xmin_next": 90.0,
+     "avg_min_w": 1807.5,
+     "share_next": 0.0909
+    },
+    {
+     "name": "Branthwaite",
+     "pos": "DEF",
+     "r": 1.402,
+     "xmin_next": 89.9,
+     "avg_min_w": 1763.7,
+     "share_next": 0.0908
+    },
+    {
+     "name": "Mykolenko",
+     "pos": "DEF",
+     "r": 1.493,
+     "xmin_next": 89.0,
+     "avg_min_w": 2575.8,
+     "share_next": 0.0899
+    },
+    {
+     "name": "Dewsbury-Hall",
+     "pos": "MID",
+     "r": 1.47,
+     "xmin_next": 89.3,
+     "avg_min_w": 2243.9,
+     "share_next": 0.0902
+    },
+    {
+     "name": "Grealish",
+     "pos": "MID",
+     "r": 1.518,
+     "xmin_next": 73.2,
+     "avg_min_w": 1119.0,
+     "share_next": 0.0739
+    },
+    {
+     "name": "Armstrong",
+     "pos": "MID",
+     "r": 1.525,
+     "xmin_next": 60.4,
+     "avg_min_w": 1160.5,
+     "share_next": 0.061
+    },
+    {
+     "name": "George",
+     "pos": "MID",
+     "r": 1.432,
+     "xmin_next": 59.0,
+     "avg_min_w": 849.5,
+     "share_next": 0.0596
+    },
+    {
+     "name": "Hackney",
+     "pos": "MID",
+     "r": 1.828,
+     "xmin_next": 45.6,
+     "avg_min_w": 514.3,
+     "share_next": 0.0461
+    },
+    {
+     "name": "Röhl",
+     "pos": "MID",
+     "r": 1.774,
+     "xmin_next": 37.8,
+     "avg_min_w": 1095.9,
+     "share_next": 0.0382
+    },
+    {
+     "name": "Dibling",
+     "pos": "MID",
+     "r": 1.772,
+     "xmin_next": 31.4,
+     "avg_min_w": 509.2,
+     "share_next": 0.0317
+    },
+    {
+     "name": "Alcaraz",
+     "pos": "MID",
+     "r": 1.312,
+     "xmin_next": 30.0,
+     "avg_min_w": 460.3,
+     "share_next": 0.0303
+    },
+    {
+     "name": "Johnson",
+     "pos": "MID",
+     "r": 1.549,
+     "xmin_next": 23.5,
+     "avg_min_w": 391.9,
+     "share_next": 0.0237
+    },
+    {
+     "name": "O'Brien",
+     "pos": "DEF",
+     "r": 1.467,
+     "xmin_next": 0.9,
+     "avg_min_w": 1938.8,
+     "share_next": 0.0009
+    },
+    {
+     "name": "Keane",
+     "pos": "DEF",
+     "r": 1.667,
+     "xmin_next": 0.2,
+     "avg_min_w": 1220.4,
+     "share_next": 0.0002
+    },
+    {
+     "name": "Beto",
+     "pos": "FWD",
+     "r": 1.376,
+     "xmin_next": 0.0,
+     "avg_min_w": 799.0,
+     "share_next": 0.0
+    },
+    {
+     "name": "Maitland-Niles",
+     "pos": "DEF",
+     "r": 1.281,
+     "xmin_next": 0.1,
+     "avg_min_w": 270.5,
+     "share_next": 0.0001
+    }
+   ]
+  },
+  "FUL": {
+   "name": "Fulham",
+   "R_next": 1.7123,
+   "R_avg": 1.6287,
+   "ratio": 1.0513,
+   "xmin_total": 990.2,
+   "avg_min_total_w": 26596.6,
+   "old_def": 1.0747,
+   "players": [
+    {
+     "name": "Leno",
+     "pos": "GK",
+     "r": 1.618,
+     "xmin_next": 90.0,
+     "avg_min_w": 2809.4,
+     "share_next": 0.0909
+    },
+    {
+     "name": "Bassey",
+     "pos": "DEF",
+     "r": 1.614,
+     "xmin_next": 90.0,
+     "avg_min_w": 2369.3,
+     "share_next": 0.0909
+    },
+    {
+     "name": "Berge",
+     "pos": "MID",
+     "r": 1.628,
+     "xmin_next": 89.5,
+     "avg_min_w": 2377.2,
+     "share_next": 0.0904
+    },
+    {
+     "name": "Affengruber",
+     "pos": "DEF",
+     "r": 1.77,
+     "xmin_next": 90.0,
+     "avg_min_w": 1103.0,
+     "share_next": 0.0909
+    },
+    {
+     "name": "Robinson",
+     "pos": "DEF",
+     "r": 1.537,
+     "xmin_next": 86.9,
+     "avg_min_w": 1836.6,
+     "share_next": 0.0878
+    },
+    {
+     "name": "Charles",
+     "pos": "MID",
+     "r": 1.796,
+     "xmin_next": 83.3,
+     "avg_min_w": 1048.3,
+     "share_next": 0.0841
+    },
+    {
+     "name": "Muniz",
+     "pos": "FWD",
+     "r": 1.804,
+     "xmin_next": 82.0,
+     "avg_min_w": 1142.8,
+     "share_next": 0.0828
+    },
+    {
+     "name": "Tete",
+     "pos": "DEF",
+     "r": 1.858,
+     "xmin_next": 77.4,
+     "avg_min_w": 1311.0,
+     "share_next": 0.0782
+    },
+    {
+     "name": "Castagne",
+     "pos": "DEF",
+     "r": 1.651,
+     "xmin_next": 73.3,
+     "avg_min_w": 1775.8,
+     "share_next": 0.074
+    },
+    {
+     "name": "Iwobi",
+     "pos": "MID",
+     "r": 1.518,
+     "xmin_next": 72.6,
+     "avg_min_w": 2126.0,
+     "share_next": 0.0733
+    },
+    {
+     "name": "Cairney",
+     "pos": "MID",
+     "r": 1.916,
+     "xmin_next": 46.0,
+     "avg_min_w": 612.4,
+     "share_next": 0.0465
+    },
+    {
+     "name": "Kevin",
+     "pos": "MID",
+     "r": 1.745,
+     "xmin_next": 22.2,
+     "avg_min_w": 581.4,
+     "share_next": 0.0224
+    },
+    {
+     "name": "J.Cuenca",
+     "pos": "DEF",
+     "r": 1.652,
+     "xmin_next": 21.2,
+     "avg_min_w": 477.7,
+     "share_next": 0.0214
+    },
+    {
+     "name": "Palacios",
+     "pos": "MID",
+     "r": 1.981,
+     "xmin_next": 14.0,
+     "avg_min_w": 364.7,
+     "share_next": 0.0141
+    },
+    {
+     "name": "Andersen",
+     "pos": "DEF",
+     "r": 1.616,
+     "xmin_next": 11.2,
+     "avg_min_w": 1447.4,
+     "share_next": 0.0113
+    },
+    {
+     "name": "Ángel",
+     "pos": "MID",
+     "r": 2.524,
+     "xmin_next": 9.1,
+     "avg_min_w": 89.8,
+     "share_next": 0.0092
+    },
+    {
+     "name": "Gonzalo",
+     "pos": "FWD",
+     "r": 1.71,
+     "xmin_next": 8.0,
+     "avg_min_w": 761.9,
+     "share_next": 0.0081
+    },
+    {
+     "name": "Zepa",
+     "pos": "MID",
+     "r": 2.243,
+     "xmin_next": 7.7,
+     "avg_min_w": 78.7,
+     "share_next": 0.0078
+    },
+    {
+     "name": "Larsson",
+     "pos": "MID",
+     "r": 1.707,
+     "xmin_next": 7.0,
+     "avg_min_w": 179.1,
+     "share_next": 0.0071
+    },
+    {
+     "name": "Reed",
+     "pos": "MID",
+     "r": 2.818,
+     "xmin_next": 5.3,
+     "avg_min_w": 95.6,
+     "share_next": 0.0054
+    },
+    {
+     "name": "Smith Rowe",
+     "pos": "MID",
+     "r": 1.435,
+     "xmin_next": 3.5,
+     "avg_min_w": 928.7,
+     "share_next": 0.0035
+    },
+    {
+     "name": "King",
+     "pos": "MID",
+     "r": 1.346,
+     "xmin_next": 0.0,
+     "avg_min_w": 1212.2,
+     "share_next": 0.0
+    },
+    {
+     "name": "Sessegnon",
+     "pos": "DEF",
+     "r": 1.358,
+     "xmin_next": 0.0,
+     "avg_min_w": 1006.9,
+     "share_next": 0.0
+    },
+    {
+     "name": "Bobb",
+     "pos": "MID",
+     "r": 1.293,
+     "xmin_next": 0.0,
+     "avg_min_w": 860.5,
+     "share_next": 0.0
+    }
+   ]
+  },
+  "HUL": {
+   "name": "Hull City",
+   "R_next": 1.732,
+   "R_avg": 1.6453,
+   "ratio": 1.0527,
+   "xmin_total": 990.0,
+   "avg_min_total_w": 14039.3,
+   "old_def": 1.1342,
+   "players": [
+    {
+     "name": "Tzolakis",
+     "pos": "GK",
+     "r": 1.661,
+     "xmin_next": 90.0,
+     "avg_min_w": 1281.6,
+     "share_next": 0.0909
+    },
+    {
+     "name": "Ajayi",
+     "pos": "DEF",
+     "r": 1.626,
+     "xmin_next": 90.0,
+     "avg_min_w": 1247.6,
+     "share_next": 0.0909
+    },
+    {
+     "name": "Slater",
+     "pos": "MID",
+     "r": 1.658,
+     "xmin_next": 88.9,
+     "avg_min_w": 1241.7,
+     "share_next": 0.0898
+    },
+    {
+     "name": "Gourna-Douath",
+     "pos": "MID",
+     "r": 1.622,
+     "xmin_next": 76.9,
+     "avg_min_w": 589.6,
+     "share_next": 0.0777
+    },
+    {
+     "name": "Crooks",
+     "pos": "MID",
+     "r": 1.762,
+     "xmin_next": 75.4,
+     "avg_min_w": 764.2,
+     "share_next": 0.0762
+    },
+    {
+     "name": "Egan",
+     "pos": "DEF",
+     "r": 1.696,
+     "xmin_next": 74.7,
+     "avg_min_w": 1057.0,
+     "share_next": 0.0755
+    },
+    {
+     "name": "Giles",
+     "pos": "DEF",
+     "r": 1.563,
+     "xmin_next": 66.9,
+     "avg_min_w": 776.7,
+     "share_next": 0.0676
+    },
+    {
+     "name": "Belloumi",
+     "pos": "MID",
+     "r": 1.742,
+     "xmin_next": 65.9,
+     "avg_min_w": 949.0,
+     "share_next": 0.0666
+    },
+    {
+     "name": "Ansah",
+     "pos": "FWD",
+     "r": 2.527,
+     "xmin_next": 63.9,
+     "avg_min_w": 209.6,
+     "share_next": 0.0645
+    },
+    {
+     "name": "Norton-Cuffy",
+     "pos": "DEF",
+     "r": 1.712,
+     "xmin_next": 63.0,
+     "avg_min_w": 461.9,
+     "share_next": 0.0636
+    },
+    {
+     "name": "Thomas",
+     "pos": "MID",
+     "r": 1.556,
+     "xmin_next": 61.3,
+     "avg_min_w": 667.2,
+     "share_next": 0.0619
+    },
+    {
+     "name": "McNair",
+     "pos": "DEF",
+     "r": 1.966,
+     "xmin_next": 31.5,
+     "avg_min_w": 148.4,
+     "share_next": 0.0318
+    },
+    {
+     "name": "Gelhardt",
+     "pos": "MID",
+     "r": 1.936,
+     "xmin_next": 29.0,
+     "avg_min_w": 179.2,
+     "share_next": 0.0293
+    },
+    {
+     "name": "Cho",
+     "pos": "MID",
+     "r": 1.645,
+     "xmin_next": 28.4,
+     "avg_min_w": 324.5,
+     "share_next": 0.0287
+    },
+    {
+     "name": "Vaz",
+     "pos": "FWD",
+     "r": 1.592,
+     "xmin_next": 26.1,
+     "avg_min_w": 35.4,
+     "share_next": 0.0264
+    },
+    {
+     "name": "Coyle",
+     "pos": "DEF",
+     "r": 1.562,
+     "xmin_next": 17.1,
+     "avg_min_w": 773.4,
+     "share_next": 0.0173
+    },
+    {
+     "name": "Hjertø-Dahl",
+     "pos": "MID",
+     "r": 1.778,
+     "xmin_next": 17.3,
+     "avg_min_w": 106.8,
+     "share_next": 0.0175
+    },
+    {
+     "name": "Herrington",
+     "pos": "DEF",
+     "r": 1.662,
+     "xmin_next": 10.1,
+     "avg_min_w": 399.5,
+     "share_next": 0.0102
+    },
+    {
+     "name": "Hughes",
+     "pos": "DEF",
+     "r": 1.471,
+     "xmin_next": 6.8,
+     "avg_min_w": 45.0,
+     "share_next": 0.0069
+    },
+    {
+     "name": "Mouzakitis",
+     "pos": "MID",
+     "r": 1.849,
+     "xmin_next": 6.8,
+     "avg_min_w": 31.3,
+     "share_next": 0.0069
+    },
+    {
+     "name": "McBurnie",
+     "pos": "FWD",
+     "r": 1.4,
+     "xmin_next": 0.0,
+     "avg_min_w": 891.3,
+     "share_next": 0.0
+    },
+    {
+     "name": "Mendy",
+     "pos": "DEF",
+     "r": 1.637,
+     "xmin_next": 0.0,
+     "avg_min_w": 889.9,
+     "share_next": 0.0
+    },
+    {
+     "name": "Stroud",
+     "pos": "MID",
+     "r": 1.495,
+     "xmin_next": 0.0,
+     "avg_min_w": 518.4,
+     "share_next": 0.0
+    },
+    {
+     "name": "Iroegbunam",
+     "pos": "MID",
+     "r": 1.466,
+     "xmin_next": 0.0,
+     "avg_min_w": 301.8,
+     "share_next": 0.0
+    },
+    {
+     "name": "Morita",
+     "pos": "MID",
+     "r": 1.521,
+     "xmin_next": 0.0,
+     "avg_min_w": 73.4,
+     "share_next": 0.0
+    },
+    {
+     "name": "Drameh",
+     "pos": "DEF",
+     "r": 1.496,
+     "xmin_next": 0.0,
+     "avg_min_w": 40.6,
+     "share_next": 0.0
+    },
+    {
+     "name": "Millar",
+     "pos": "MID",
+     "r": 1.568,
+     "xmin_next": 0.0,
+     "avg_min_w": 31.2,
+     "share_next": 0.0
+    }
+   ]
+  },
+  "IPS": {
+   "name": "Ipswich Town",
+   "R_next": 1.9156,
+   "R_avg": 1.902,
+   "ratio": 1.0071,
+   "xmin_total": 990.1,
+   "avg_min_total_w": 18270.9,
+   "old_def": 1.3411,
+   "players": [
+    {
+     "name": "O'Shea",
+     "pos": "DEF",
+     "r": 1.911,
+     "xmin_next": 90.0,
+     "avg_min_w": 2470.4,
+     "share_next": 0.0909
+    },
+    {
+     "name": "Walton",
+     "pos": "GK",
+     "r": 1.967,
+     "xmin_next": 90.0,
+     "avg_min_w": 1287.2,
+     "share_next": 0.0909
+    },
+    {
+     "name": "Davis",
+     "pos": "DEF",
+     "r": 1.911,
+     "xmin_next": 89.1,
+     "avg_min_w": 2122.7,
+     "share_next": 0.09
+    },
+    {
+     "name": "Ouattara",
+     "pos": "DEF",
+     "r": 1.966,
+     "xmin_next": 88.6,
+     "avg_min_w": 1040.9,
+     "share_next": 0.0895
+    },
+    {
+     "name": "Diop",
+     "pos": "DEF",
+     "r": 1.968,
+     "xmin_next": 85.3,
+     "avg_min_w": 1240.4,
+     "share_next": 0.0862
+    },
+    {
+     "name": "Matusiwa",
+     "pos": "MID",
+     "r": 2.049,
+     "xmin_next": 69.1,
+     "avg_min_w": 353.5,
+     "share_next": 0.0698
+    },
+    {
+     "name": "Enciso",
+     "pos": "MID",
+     "r": 1.891,
+     "xmin_next": 66.8,
+     "avg_min_w": 1524.2,
+     "share_next": 0.0675
+    },
+    {
+     "name": "Fatawu",
+     "pos": "MID",
+     "r": 1.772,
+     "xmin_next": 62.1,
+     "avg_min_w": 852.1,
+     "share_next": 0.0627
+    },
+    {
+     "name": "Clarke",
+     "pos": "MID",
+     "r": 1.853,
+     "xmin_next": 54.6,
+     "avg_min_w": 967.8,
+     "share_next": 0.0552
+    },
+    {
+     "name": "Florentino",
+     "pos": "MID",
+     "r": 1.722,
+     "xmin_next": 54.5,
+     "avg_min_w": 663.2,
+     "share_next": 0.0551
+    },
+    {
+     "name": "Maeda",
+     "pos": "MID",
+     "r": 2.206,
+     "xmin_next": 38.9,
+     "avg_min_w": 555.3,
+     "share_next": 0.0393
+    },
+    {
+     "name": "Emersonn",
+     "pos": "FWD",
+     "r": 1.658,
+     "xmin_next": 38.7,
+     "avg_min_w": 733.3,
+     "share_next": 0.0391
+    },
+    {
+     "name": "Lukić",
+     "pos": "MID",
+     "r": 1.738,
+     "xmin_next": 37.5,
+     "avg_min_w": 813.0,
+     "share_next": 0.0379
+    },
+    {
+     "name": "McAteer",
+     "pos": "MID",
+     "r": 1.619,
+     "xmin_next": 31.4,
+     "avg_min_w": 26.2,
+     "share_next": 0.0317
+    },
+    {
+     "name": "Flemming",
+     "pos": "FWD",
+     "r": 1.971,
+     "xmin_next": 26.1,
+     "avg_min_w": 389.8,
+     "share_next": 0.0264
+    },
+    {
+     "name": "Akpom",
+     "pos": "FWD",
+     "r": 2.737,
+     "xmin_next": 20.3,
+     "avg_min_w": 186.3,
+     "share_next": 0.0205
+    },
+    {
+     "name": "Philogene",
+     "pos": "MID",
+     "r": 1.804,
+     "xmin_next": 19.7,
+     "avg_min_w": 512.1,
+     "share_next": 0.0199
+    },
+    {
+     "name": "Núñez",
+     "pos": "MID",
+     "r": 2.082,
+     "xmin_next": 10.6,
+     "avg_min_w": 117.1,
+     "share_next": 0.0107
+    },
+    {
+     "name": "Greaves",
+     "pos": "DEF",
+     "r": 1.842,
+     "xmin_next": 6.0,
+     "avg_min_w": 1386.6,
+     "share_next": 0.0061
+    },
+    {
+     "name": "Walle Egeli",
+     "pos": "FWD",
+     "r": 1.747,
+     "xmin_next": 4.9,
+     "avg_min_w": 12.5,
+     "share_next": 0.0049
+    },
+    {
+     "name": "Mehmeti",
+     "pos": "MID",
+     "r": 2.15,
+     "xmin_next": 4.9,
+     "avg_min_w": 9.4,
+     "share_next": 0.0049
+    },
+    {
+     "name": "Kipré",
+     "pos": "DEF",
+     "r": 1.576,
+     "xmin_next": 1.0,
+     "avg_min_w": 43.0,
+     "share_next": 0.001
+    },
+    {
+     "name": "Palacios",
+     "pos": "MID",
+     "r": 2.033,
+     "xmin_next": 0.0,
+     "avg_min_w": 649.4,
+     "share_next": 0.0
+    },
+    {
+     "name": "Scherpen",
+     "pos": "GK",
+     "r": 1.72,
+     "xmin_next": 0.0,
+     "avg_min_w": 230.2,
+     "share_next": 0.0
+    },
+    {
+     "name": "Furlong",
+     "pos": "DEF",
+     "r": 2.129,
+     "xmin_next": 0.0,
+     "avg_min_w": 84.2,
+     "share_next": 0.0
+    }
+   ]
+  },
+  "LEE": {
+   "name": "Leeds",
+   "R_next": 1.1821,
+   "R_avg": 1.2412,
+   "ratio": 0.9524,
+   "xmin_total": 989.9,
+   "avg_min_total_w": 24936.6,
+   "old_def": 0.8441,
+   "players": [
+    {
+     "name": "Ampadu",
+     "pos": "MID",
+     "r": 1.232,
+     "xmin_next": 90.0,
+     "avg_min_w": 2368.8,
+     "share_next": 0.0909
+    },
+    {
+     "name": "Bogle",
+     "pos": "DEF",
+     "r": 1.076,
+     "xmin_next": 89.8,
+     "avg_min_w": 2118.4,
+     "share_next": 0.0907
+    },
+    {
+     "name": "Muharemović",
+     "pos": "DEF",
+     "r": 1.099,
+     "xmin_next": 90.0,
+     "avg_min_w": 1281.6,
+     "share_next": 0.0909
+    },
+    {
+     "name": "Trafford",
+     "pos": "GK",
+     "r": 1.099,
+     "xmin_next": 90.0,
+     "avg_min_w": 1281.6,
+     "share_next": 0.0909
+    },
+    {
+     "name": "Elvedi",
+     "pos": "DEF",
+     "r": 1.128,
+     "xmin_next": 85.7,
+     "avg_min_w": 1110.9,
+     "share_next": 0.0866
+    },
+    {
+     "name": "Calvert-Lewin",
+     "pos": "FWD",
+     "r": 1.131,
+     "xmin_next": 82.1,
+     "avg_min_w": 2271.6,
+     "share_next": 0.0829
+    },
+    {
+     "name": "Longstaff",
+     "pos": "MID",
+     "r": 1.131,
+     "xmin_next": 82.9,
+     "avg_min_w": 950.5,
+     "share_next": 0.0837
+    },
+    {
+     "name": "Justin",
+     "pos": "DEF",
+     "r": 1.269,
+     "xmin_next": 74.9,
+     "avg_min_w": 2004.8,
+     "share_next": 0.0757
+    },
+    {
+     "name": "Tanaka",
+     "pos": "MID",
+     "r": 1.13,
+     "xmin_next": 70.5,
+     "avg_min_w": 1476.3,
+     "share_next": 0.0712
+    },
+    {
+     "name": "Gudmundsson",
+     "pos": "DEF",
+     "r": 1.255,
+     "xmin_next": 60.6,
+     "avg_min_w": 1722.2,
+     "share_next": 0.0612
+    },
+    {
+     "name": "Wilson",
+     "pos": "MID",
+     "r": 1.307,
+     "xmin_next": 51.2,
+     "avg_min_w": 549.3,
+     "share_next": 0.0517
+    },
+    {
+     "name": "Okafor",
+     "pos": "MID",
+     "r": 1.07,
+     "xmin_next": 31.4,
+     "avg_min_w": 1165.0,
+     "share_next": 0.0317
+    },
+    {
+     "name": "Rodon",
+     "pos": "DEF",
+     "r": 1.376,
+     "xmin_next": 27.5,
+     "avg_min_w": 1301.1,
+     "share_next": 0.0278
+    },
+    {
+     "name": "Bard",
+     "pos": "DEF",
+     "r": 1.202,
+     "xmin_next": 18.2,
+     "avg_min_w": 218.0,
+     "share_next": 0.0184
+    },
+    {
+     "name": "Stach",
+     "pos": "MID",
+     "r": 1.253,
+     "xmin_next": 15.6,
+     "avg_min_w": 1417.3,
+     "share_next": 0.0158
+    },
+    {
+     "name": "James",
+     "pos": "MID",
+     "r": 1.76,
+     "xmin_next": 9.2,
+     "avg_min_w": 364.6,
+     "share_next": 0.0093
+    },
+    {
+     "name": "Gruev",
+     "pos": "MID",
+     "r": 1.75,
+     "xmin_next": 8.6,
+     "avg_min_w": 542.7,
+     "share_next": 0.0087
+    },
+    {
+     "name": "Nmecha",
+     "pos": "FWD",
+     "r": 1.793,
+     "xmin_next": 7.9,
+     "avg_min_w": 637.4,
+     "share_next": 0.008
+    },
+    {
+     "name": "Bijol",
+     "pos": "DEF",
+     "r": 1.48,
+     "xmin_next": 3.3,
+     "avg_min_w": 955.1,
+     "share_next": 0.0033
+    },
+    {
+     "name": "Aaronson",
+     "pos": "MID",
+     "r": 1.438,
+     "xmin_next": 0.0,
+     "avg_min_w": 1190.3,
+     "share_next": 0.0
+    },
+    {
+     "name": "Bahoya",
+     "pos": "MID",
+     "r": 1.501,
+     "xmin_next": 0.5,
+     "avg_min_w": 9.1,
+     "share_next": 0.0005
+    }
+   ]
+  },
+  "LIV": {
+   "name": "Liverpool",
+   "R_next": 1.3535,
+   "R_avg": 1.3146,
+   "ratio": 1.0296,
+   "xmin_total": 990.0,
+   "avg_min_total_w": 24349.4,
+   "old_def": 0.8986,
+   "players": [
+    {
+     "name": "A.Becker",
+     "pos": "GK",
+     "r": 1.293,
+     "xmin_next": 90.0,
+     "avg_min_w": 2083.9,
+     "share_next": 0.0909
+    },
+    {
+     "name": "Isak",
+     "pos": "FWD",
+     "r": 1.229,
+     "xmin_next": 90.0,
+     "avg_min_w": 1351.3,
+     "share_next": 0.0909
+    },
+    {
+     "name": "Jacquet",
+     "pos": "DEF",
+     "r": 1.363,
+     "xmin_next": 90.0,
+     "avg_min_w": 1257.8,
+     "share_next": 0.0909
+    },
+    {
+     "name": "Wirtz",
+     "pos": "MID",
+     "r": 1.326,
+     "xmin_next": 88.6,
+     "avg_min_w": 1969.4,
+     "share_next": 0.0895
+    },
+    {
+     "name": "Szoboszlai",
+     "pos": "MID",
+     "r": 1.28,
+     "xmin_next": 86.9,
+     "avg_min_w": 2413.8,
+     "share_next": 0.0878
+    },
+    {
+     "name": "Araujo",
+     "pos": "DEF",
+     "r": 1.298,
+     "xmin_next": 84.1,
+     "avg_min_w": 958.9,
+     "share_next": 0.0849
+    },
+    {
+     "name": "Kerkez",
+     "pos": "DEF",
+     "r": 1.311,
+     "xmin_next": 82.8,
+     "avg_min_w": 1857.0,
+     "share_next": 0.0836
+    },
+    {
+     "name": "Mac Allister",
+     "pos": "MID",
+     "r": 1.297,
+     "xmin_next": 81.9,
+     "avg_min_w": 2215.0,
+     "share_next": 0.0827
+    },
+    {
+     "name": "Nyoni",
+     "pos": "MID",
+     "r": 1.753,
+     "xmin_next": 77.6,
+     "avg_min_w": 636.6,
+     "share_next": 0.0784
+    },
+    {
+     "name": "Gakpo",
+     "pos": "MID",
+     "r": 1.23,
+     "xmin_next": 46.0,
+     "avg_min_w": 1763.1,
+     "share_next": 0.0465
+    },
+    {
+     "name": "Frimpong",
+     "pos": "DEF",
+     "r": 1.529,
+     "xmin_next": 37.0,
+     "avg_min_w": 767.1,
+     "share_next": 0.0374
+    },
+    {
+     "name": "Ngumoha",
+     "pos": "MID",
+     "r": 1.278,
+     "xmin_next": 35.9,
+     "avg_min_w": 733.7,
+     "share_next": 0.0363
+    },
+    {
+     "name": "Gomez",
+     "pos": "DEF",
+     "r": 1.581,
+     "xmin_next": 31.8,
+     "avg_min_w": 440.1,
+     "share_next": 0.0321
+    },
+    {
+     "name": "Virgil",
+     "pos": "DEF",
+     "r": 1.271,
+     "xmin_next": 23.4,
+     "avg_min_w": 2447.1,
+     "share_next": 0.0236
+    },
+    {
+     "name": "Barcola",
+     "pos": "MID",
+     "r": 1.162,
+     "xmin_next": 15.1,
+     "avg_min_w": 766.7,
+     "share_next": 0.0153
+    },
+    {
+     "name": "Munoz",
+     "pos": "MID",
+     "r": 1.598,
+     "xmin_next": 12.7,
+     "avg_min_w": 638.5,
+     "share_next": 0.0128
+    },
+    {
+     "name": "Tsimikas",
+     "pos": "DEF",
+     "r": 1.447,
+     "xmin_next": 10.8,
+     "avg_min_w": 178.9,
+     "share_next": 0.0109
+    },
+    {
+     "name": "Chiesa",
+     "pos": "MID",
+     "r": 1.645,
+     "xmin_next": 3.0,
+     "avg_min_w": 154.0,
+     "share_next": 0.003
+    },
+    {
+     "name": "Koumas",
+     "pos": "MID",
+     "r": 1.785,
+     "xmin_next": 2.2,
+     "avg_min_w": 146.6,
+     "share_next": 0.0022
+    },
+    {
+     "name": "Gravenberch",
+     "pos": "MID",
+     "r": 1.147,
+     "xmin_next": 0.0,
+     "avg_min_w": 1567.0,
+     "share_next": 0.0
+    },
+    {
+     "name": "McConnell",
+     "pos": "MID",
+     "r": 1.294,
+     "xmin_next": 0.1,
+     "avg_min_w": 1.8,
+     "share_next": 0.0001
+    },
+    {
+     "name": "Leoni",
+     "pos": "DEF",
+     "r": 1.341,
+     "xmin_next": 0.1,
+     "avg_min_w": 1.0,
+     "share_next": 0.0001
+    }
+   ]
+  },
+  "MCI": {
+   "name": "Man City",
+   "R_next": 1.214,
+   "R_avg": 1.2102,
+   "ratio": 1.0031,
+   "xmin_total": 990.0,
+   "avg_min_total_w": 24316.9,
+   "old_def": 0.8637,
+   "players": [
+    {
+     "name": "Haaland",
+     "pos": "FWD",
+     "r": 1.203,
+     "xmin_next": 90.0,
+     "avg_min_w": 2389.1,
+     "share_next": 0.0909
+    },
+    {
+     "name": "Guéhi",
+     "pos": "DEF",
+     "r": 1.226,
+     "xmin_next": 87.7,
+     "avg_min_w": 1745.7,
+     "share_next": 0.0886
+    },
+    {
+     "name": "Anderson",
+     "pos": "MID",
+     "r": 1.236,
+     "xmin_next": 88.2,
+     "avg_min_w": 1178.9,
+     "share_next": 0.0891
+    },
+    {
+     "name": "Rúben",
+     "pos": "DEF",
+     "r": 1.172,
+     "xmin_next": 81.0,
+     "avg_min_w": 1752.1,
+     "share_next": 0.0818
+    },
+    {
+     "name": "Doku",
+     "pos": "MID",
+     "r": 1.135,
+     "xmin_next": 73.5,
+     "avg_min_w": 1553.4,
+     "share_next": 0.0742
+    },
+    {
+     "name": "Bouaddi",
+     "pos": "MID",
+     "r": 1.353,
+     "xmin_next": 69.8,
+     "avg_min_w": 639.9,
+     "share_next": 0.0705
+    },
+    {
+     "name": "Khusanov",
+     "pos": "DEF",
+     "r": 1.14,
+     "xmin_next": 63.5,
+     "avg_min_w": 1523.6,
+     "share_next": 0.0641
+    },
+    {
+     "name": "Donnarumma",
+     "pos": "GK",
+     "r": 1.196,
+     "xmin_next": 62.6,
+     "avg_min_w": 2266.5,
+     "share_next": 0.0632
+    },
+    {
+     "name": "Semenyo",
+     "pos": "MID",
+     "r": 1.236,
+     "xmin_next": 60.0,
+     "avg_min_w": 1268.3,
+     "share_next": 0.0606
+    },
+    {
+     "name": "Enzo",
+     "pos": "MID",
+     "r": 1.231,
+     "xmin_next": 56.7,
+     "avg_min_w": 856.6,
+     "share_next": 0.0573
+    },
+    {
+     "name": "Gvardiol",
+     "pos": "DEF",
+     "r": 1.213,
+     "xmin_next": 54.5,
+     "avg_min_w": 1541.2,
+     "share_next": 0.0551
+    },
+    {
+     "name": "Ndiaye",
+     "pos": "MID",
+     "r": 1.312,
+     "xmin_next": 45.2,
+     "avg_min_w": 926.1,
+     "share_next": 0.0457
+    },
+    {
+     "name": "Cherki",
+     "pos": "MID",
+     "r": 1.245,
+     "xmin_next": 40.0,
+     "avg_min_w": 1236.5,
+     "share_next": 0.0404
+    },
+    {
+     "name": "O'Reilly",
+     "pos": "DEF",
+     "r": 1.153,
+     "xmin_next": 35.5,
+     "avg_min_w": 1520.5,
+     "share_next": 0.0359
+    },
+    {
+     "name": "Matheus N.",
+     "pos": "DEF",
+     "r": 1.241,
+     "xmin_next": 31.3,
+     "avg_min_w": 1672.2,
+     "share_next": 0.0316
+    },
+    {
+     "name": "Rulli",
+     "pos": "GK",
+     "r": 1.162,
+     "xmin_next": 27.4,
+     "avg_min_w": 90.0,
+     "share_next": 0.0277
+    },
+    {
+     "name": "McAidoo",
+     "pos": "MID",
+     "r": 1.015,
+     "xmin_next": 8.5,
+     "avg_min_w": 22.6,
+     "share_next": 0.0086
+    },
+    {
+     "name": "Foden",
+     "pos": "MID",
+     "r": 1.225,
+     "xmin_next": 7.2,
+     "avg_min_w": 1113.9,
+     "share_next": 0.0073
+    },
+    {
+     "name": "Aït-Nouri",
+     "pos": "DEF",
+     "r": 1.141,
+     "xmin_next": 5.1,
+     "avg_min_w": 370.8,
+     "share_next": 0.0052
+    },
+    {
+     "name": "Allan",
+     "pos": "MID",
+     "r": 1.202,
+     "xmin_next": 0.9,
+     "avg_min_w": 32.3,
+     "share_next": 0.0009
+    },
+    {
+     "name": "Lewis",
+     "pos": "DEF",
+     "r": 1.254,
+     "xmin_next": 0.6,
+     "avg_min_w": 272.9,
+     "share_next": 0.0006
+    },
+    {
+     "name": "Braithwaite",
+     "pos": "DEF",
+     "r": 1.308,
+     "xmin_next": 0.8,
+     "avg_min_w": 0.6,
+     "share_next": 0.0008
+    },
+    {
+     "name": "Kovačić",
+     "pos": "MID",
+     "r": 1.326,
+     "xmin_next": 0.0,
+     "avg_min_w": 342.4,
+     "share_next": 0.0
+    }
+   ]
+  },
+  "MUN": {
+   "name": "Man Utd",
+   "R_next": 1.4531,
+   "R_avg": 1.5251,
+   "ratio": 0.9528,
+   "xmin_total": 990.0,
+   "avg_min_total_w": 28006.3,
+   "old_def": 1.0238,
+   "players": [
+    {
+     "name": "B.Fernandes",
+     "pos": "MID",
+     "r": 1.521,
+     "xmin_next": 90.0,
+     "avg_min_w": 2581.0,
+     "share_next": 0.0909
+    },
+    {
+     "name": "Lammens",
+     "pos": "GK",
+     "r": 1.528,
+     "xmin_next": 90.0,
+     "avg_min_w": 2415.4,
+     "share_next": 0.0909
+    },
+    {
+     "name": "Maguire",
+     "pos": "DEF",
+     "r": 1.508,
+     "xmin_next": 90.0,
+     "avg_min_w": 2007.9,
+     "share_next": 0.0909
+    },
+    {
+     "name": "Shaw",
+     "pos": "DEF",
+     "r": 1.283,
+     "xmin_next": 90.0,
+     "avg_min_w": 2005.5,
+     "share_next": 0.0909
+    },
+    {
+     "name": "Mainoo",
+     "pos": "MID",
+     "r": 1.535,
+     "xmin_next": 89.4,
+     "avg_min_w": 1733.7,
+     "share_next": 0.0903
+    },
+    {
+     "name": "Mbeumo",
+     "pos": "MID",
+     "r": 1.513,
+     "xmin_next": 80.2,
+     "avg_min_w": 2007.9,
+     "share_next": 0.081
+    },
+    {
+     "name": "Tielemans",
+     "pos": "MID",
+     "r": 1.608,
+     "xmin_next": 80.4,
+     "avg_min_w": 962.5,
+     "share_next": 0.0812
+    },
+    {
+     "name": "Rashford",
+     "pos": "MID",
+     "r": 1.077,
+     "xmin_next": 80.4,
+     "avg_min_w": 530.4,
+     "share_next": 0.0812
+    },
+    {
+     "name": "Dorgu",
+     "pos": "MID",
+     "r": 1.17,
+     "xmin_next": 69.7,
+     "avg_min_w": 1114.6,
+     "share_next": 0.0704
+    },
+    {
+     "name": "Mazraoui",
+     "pos": "DEF",
+     "r": 1.491,
+     "xmin_next": 66.9,
+     "avg_min_w": 1063.3,
+     "share_next": 0.0676
+    },
+    {
+     "name": "Dalot",
+     "pos": "DEF",
+     "r": 1.613,
+     "xmin_next": 49.9,
+     "avg_min_w": 2070.1,
+     "share_next": 0.0504
+    },
+    {
+     "name": "Martinez",
+     "pos": "DEF",
+     "r": 1.553,
+     "xmin_next": 38.4,
+     "avg_min_w": 1143.8,
+     "share_next": 0.0388
+    },
+    {
+     "name": "Amad",
+     "pos": "MID",
+     "r": 1.528,
+     "xmin_next": 24.6,
+     "avg_min_w": 1367.3,
+     "share_next": 0.0248
+    },
+    {
+     "name": "Heaven",
+     "pos": "DEF",
+     "r": 1.61,
+     "xmin_next": 20.6,
+     "avg_min_w": 661.2,
+     "share_next": 0.0208
+    },
+    {
+     "name": "Lacey",
+     "pos": "MID",
+     "r": 1.509,
+     "xmin_next": 14.9,
+     "avg_min_w": 101.5,
+     "share_next": 0.0151
+    },
+    {
+     "name": "Cunha",
+     "pos": "MID",
+     "r": 1.562,
+     "xmin_next": 10.1,
+     "avg_min_w": 1568.5,
+     "share_next": 0.0102
+    },
+    {
+     "name": "De Ligt",
+     "pos": "DEF",
+     "r": 1.785,
+     "xmin_next": 4.2,
+     "avg_min_w": 640.3,
+     "share_next": 0.0042
+    },
+    {
+     "name": "Yoro",
+     "pos": "DEF",
+     "r": 1.796,
+     "xmin_next": 0.0,
+     "avg_min_w": 1217.7,
+     "share_next": 0.0
+    },
+    {
+     "name": "Mount",
+     "pos": "MID",
+     "r": 1.494,
+     "xmin_next": 0.0,
+     "avg_min_w": 846.6,
+     "share_next": 0.0
+    },
+    {
+     "name": "Šeško",
+     "pos": "FWD",
+     "r": 1.569,
+     "xmin_next": 0.0,
+     "avg_min_w": 627.7,
+     "share_next": 0.0
+    },
+    {
+     "name": "Zirkzee",
+     "pos": "FWD",
+     "r": 1.824,
+     "xmin_next": 0.0,
+     "avg_min_w": 599.9,
+     "share_next": 0.0
+    },
+    {
+     "name": "Andrey Santos",
+     "pos": "MID",
+     "r": 1.671,
+     "xmin_next": 0.0,
+     "avg_min_w": 556.4,
+     "share_next": 0.0
+    },
+    {
+     "name": "Fletcher",
+     "pos": "MID",
+     "r": 1.545,
+     "xmin_next": 0.3,
+     "avg_min_w": 10.9,
+     "share_next": 0.0003
+    },
+    {
+     "name": "Baleba",
+     "pos": "MID",
+     "r": 1.695,
+     "xmin_next": 0.0,
+     "avg_min_w": 172.2,
+     "share_next": 0.0
+    }
+   ]
+  },
+  "NEW": {
+   "name": "Newcastle",
+   "R_next": 1.5695,
+   "R_avg": 1.5319,
+   "ratio": 1.0245,
+   "xmin_total": 990.1,
+   "avg_min_total_w": 25108.2,
+   "old_def": 1.0313,
+   "players": [
+    {
+     "name": "Thiaw",
+     "pos": "DEF",
+     "r": 1.543,
+     "xmin_next": 90.0,
+     "avg_min_w": 2255.7,
+     "share_next": 0.0909
+    },
+    {
+     "name": "Hall",
+     "pos": "DEF",
+     "r": 1.6,
+     "xmin_next": 90.0,
+     "avg_min_w": 2253.6,
+     "share_next": 0.0909
+    },
+    {
+     "name": "Horníček",
+     "pos": "GK",
+     "r": 1.596,
+     "xmin_next": 90.0,
+     "avg_min_w": 1281.6,
+     "share_next": 0.0909
+    },
+    {
+     "name": "L.Miley",
+     "pos": "MID",
+     "r": 1.526,
+     "xmin_next": 88.7,
+     "avg_min_w": 1623.8,
+     "share_next": 0.0896
+    },
+    {
+     "name": "Barnes",
+     "pos": "MID",
+     "r": 1.507,
+     "xmin_next": 87.0,
+     "avg_min_w": 2145.9,
+     "share_next": 0.0879
+    },
+    {
+     "name": "J.Ramsey",
+     "pos": "MID",
+     "r": 1.535,
+     "xmin_next": 73.9,
+     "avg_min_w": 1214.2,
+     "share_next": 0.0746
+    },
+    {
+     "name": "N.Gonzalez",
+     "pos": "MID",
+     "r": 1.596,
+     "xmin_next": 68.4,
+     "avg_min_w": 742.0,
+     "share_next": 0.0691
+    },
+    {
+     "name": "Fernandez-Pardo",
+     "pos": "FWD",
+     "r": 1.574,
+     "xmin_next": 68.5,
+     "avg_min_w": 538.9,
+     "share_next": 0.0692
+    },
+    {
+     "name": "J.Murphy",
+     "pos": "MID",
+     "r": 1.477,
+     "xmin_next": 61.8,
+     "avg_min_w": 1492.8,
+     "share_next": 0.0624
+    },
+    {
+     "name": "Joelinton",
+     "pos": "MID",
+     "r": 1.484,
+     "xmin_next": 50.3,
+     "avg_min_w": 1259.1,
+     "share_next": 0.0508
+    },
+    {
+     "name": "Dedić",
+     "pos": "DEF",
+     "r": 1.78,
+     "xmin_next": 47.7,
+     "avg_min_w": 597.3,
+     "share_next": 0.0482
+    },
+    {
+     "name": "Willock",
+     "pos": "MID",
+     "r": 1.627,
+     "xmin_next": 40.8,
+     "avg_min_w": 1244.9,
+     "share_next": 0.0412
+    },
+    {
+     "name": "Elanga",
+     "pos": "MID",
+     "r": 1.651,
+     "xmin_next": 31.3,
+     "avg_min_w": 984.2,
+     "share_next": 0.0316
+    },
+    {
+     "name": "Steur",
+     "pos": "MID",
+     "r": 1.505,
+     "xmin_next": 22.9,
+     "avg_min_w": 264.6,
+     "share_next": 0.0231
+    },
+    {
+     "name": "Botman",
+     "pos": "DEF",
+     "r": 1.497,
+     "xmin_next": 21.1,
+     "avg_min_w": 1250.9,
+     "share_next": 0.0213
+    },
+    {
+     "name": "Schär",
+     "pos": "DEF",
+     "r": 1.492,
+     "xmin_next": 21.2,
+     "avg_min_w": 732.3,
+     "share_next": 0.0214
+    },
+    {
+     "name": "Osula",
+     "pos": "FWD",
+     "r": 1.667,
+     "xmin_next": 15.1,
+     "avg_min_w": 921.7,
+     "share_next": 0.0153
+    },
+    {
+     "name": "Bamba",
+     "pos": "MID",
+     "r": 2.034,
+     "xmin_next": 11.9,
+     "avg_min_w": 91.0,
+     "share_next": 0.012
+    },
+    {
+     "name": "Wissa",
+     "pos": "FWD",
+     "r": 1.535,
+     "xmin_next": 6.5,
+     "avg_min_w": 751.2,
+     "share_next": 0.0066
+    },
+    {
+     "name": "Touré",
+     "pos": "MID",
+     "r": 1.544,
+     "xmin_next": 3.0,
+     "avg_min_w": 95.5,
+     "share_next": 0.003
+    },
+    {
+     "name": "Burn",
+     "pos": "DEF",
+     "r": 1.417,
+     "xmin_next": 0.0,
+     "avg_min_w": 1877.0,
+     "share_next": 0.0
+    },
+    {
+     "name": "Livramento",
+     "pos": "DEF",
+     "r": 1.258,
+     "xmin_next": 0.0,
+     "avg_min_w": 815.5,
+     "share_next": 0.0
+    },
+    {
+     "name": "Woltemade",
+     "pos": "FWD",
+     "r": 1.283,
+     "xmin_next": 0.0,
+     "avg_min_w": 674.5,
+     "share_next": 0.0
+    }
+   ]
+  },
+  "NFO": {
+   "name": "Nott'm Forest",
+   "R_next": 1.4124,
+   "R_avg": 1.4236,
+   "ratio": 0.9921,
+   "xmin_total": 990.1,
+   "avg_min_total_w": 26102.6,
+   "old_def": 0.954,
+   "players": [
+    {
+     "name": "Gibbs-White",
+     "pos": "MID",
+     "r": 1.408,
+     "xmin_next": 90.0,
+     "avg_min_w": 2593.8,
+     "share_next": 0.0909
+    },
+    {
+     "name": "Sels",
+     "pos": "GK",
+     "r": 1.444,
+     "xmin_next": 90.0,
+     "avg_min_w": 2531.9,
+     "share_next": 0.0909
+    },
+    {
+     "name": "Murillo",
+     "pos": "DEF",
+     "r": 1.381,
+     "xmin_next": 90.0,
+     "avg_min_w": 1935.6,
+     "share_next": 0.0909
+    },
+    {
+     "name": "Jair Cunha",
+     "pos": "DEF",
+     "r": 1.394,
+     "xmin_next": 90.0,
+     "avg_min_w": 1373.6,
+     "share_next": 0.0909
+    },
+    {
+     "name": "Delap",
+     "pos": "FWD",
+     "r": 1.353,
+     "xmin_next": 84.3,
+     "avg_min_w": 996.3,
+     "share_next": 0.0852
+    },
+    {
+     "name": "McAtee",
+     "pos": "MID",
+     "r": 1.45,
+     "xmin_next": 84.2,
+     "avg_min_w": 927.8,
+     "share_next": 0.0851
+    },
+    {
+     "name": "N.Williams",
+     "pos": "DEF",
+     "r": 1.465,
+     "xmin_next": 71.3,
+     "avg_min_w": 2546.0,
+     "share_next": 0.072
+    },
+    {
+     "name": "I.Sangaré",
+     "pos": "MID",
+     "r": 1.316,
+     "xmin_next": 63.4,
+     "avg_min_w": 1250.9,
+     "share_next": 0.064
+    },
+    {
+     "name": "Netz",
+     "pos": "DEF",
+     "r": 1.347,
+     "xmin_next": 63.8,
+     "avg_min_w": 512.8,
+     "share_next": 0.0644
+    },
+    {
+     "name": "Schlager",
+     "pos": "MID",
+     "r": 1.308,
+     "xmin_next": 62.5,
+     "avg_min_w": 1033.8,
+     "share_next": 0.0631
+    },
+    {
+     "name": "Diomande",
+     "pos": "DEF",
+     "r": 1.398,
+     "xmin_next": 45.6,
+     "avg_min_w": 652.3,
+     "share_next": 0.0461
+    },
+    {
+     "name": "Muñoz",
+     "pos": "DEF",
+     "r": 1.436,
+     "xmin_next": 44.0,
+     "avg_min_w": 929.7,
+     "share_next": 0.0444
+    },
+    {
+     "name": "Milenković",
+     "pos": "DEF",
+     "r": 1.411,
+     "xmin_next": 34.9,
+     "avg_min_w": 2229.1,
+     "share_next": 0.0353
+    },
+    {
+     "name": "Yates",
+     "pos": "MID",
+     "r": 1.795,
+     "xmin_next": 25.5,
+     "avg_min_w": 655.4,
+     "share_next": 0.0258
+    },
+    {
+     "name": "Dominguez",
+     "pos": "MID",
+     "r": 1.734,
+     "xmin_next": 21.3,
+     "avg_min_w": 695.5,
+     "share_next": 0.0215
+    },
+    {
+     "name": "Aina",
+     "pos": "DEF",
+     "r": 1.373,
+     "xmin_next": 10.4,
+     "avg_min_w": 1153.1,
+     "share_next": 0.0105
+    },
+    {
+     "name": "Hudson-Odoi",
+     "pos": "MID",
+     "r": 1.491,
+     "xmin_next": 8.5,
+     "avg_min_w": 825.4,
+     "share_next": 0.0086
+    },
+    {
+     "name": "Igor Jesus",
+     "pos": "FWD",
+     "r": 1.456,
+     "xmin_next": 4.6,
+     "avg_min_w": 1409.4,
+     "share_next": 0.0046
+    },
+    {
+     "name": "Ndoye",
+     "pos": "MID",
+     "r": 1.301,
+     "xmin_next": 4.7,
+     "avg_min_w": 1067.2,
+     "share_next": 0.0047
+    },
+    {
+     "name": "Wood",
+     "pos": "FWD",
+     "r": 1.448,
+     "xmin_next": 1.0,
+     "avg_min_w": 709.4,
+     "share_next": 0.001
+    },
+    {
+     "name": "Kalimuendo",
+     "pos": "FWD",
+     "r": 1.269,
+     "xmin_next": 0.1,
+     "avg_min_w": 73.7,
+     "share_next": 0.0001
+    }
+   ]
+  },
+  "TOT": {
+   "name": "Spurs",
+   "R_next": 1.1683,
+   "R_avg": 1.1908,
+   "ratio": 0.9811,
+   "xmin_total": 989.9,
+   "avg_min_total_w": 22762.3,
+   "old_def": 0.8821,
+   "players": [
+    {
+     "name": "Kinsky",
+     "pos": "GK",
+     "r": 1.047,
+     "xmin_next": 90.0,
+     "avg_min_w": 1625.7,
+     "share_next": 0.0909
+    },
+    {
+     "name": "Solanke",
+     "pos": "FWD",
+     "r": 1.281,
+     "xmin_next": 90.0,
+     "avg_min_w": 1398.6,
+     "share_next": 0.0909
+    },
+    {
+     "name": "Van de Ven",
+     "pos": "DEF",
+     "r": 1.142,
+     "xmin_next": 87.7,
+     "avg_min_w": 2238.3,
+     "share_next": 0.0886
+    },
+    {
+     "name": "Van Hecke",
+     "pos": "DEF",
+     "r": 1.13,
+     "xmin_next": 86.7,
+     "avg_min_w": 1160.2,
+     "share_next": 0.0876
+    },
+    {
+     "name": "Pedro Porro",
+     "pos": "DEF",
+     "r": 1.134,
+     "xmin_next": 82.6,
+     "avg_min_w": 1792.6,
+     "share_next": 0.0834
+    },
+    {
+     "name": "Fernandes",
+     "pos": "MID",
+     "r": 1.139,
+     "xmin_next": 70.0,
+     "avg_min_w": 777.9,
+     "share_next": 0.0707
+    },
+    {
+     "name": "Robertson",
+     "pos": "DEF",
+     "r": 1.272,
+     "xmin_next": 56.0,
+     "avg_min_w": 853.3,
+     "share_next": 0.0566
+    },
+    {
+     "name": "Maddison",
+     "pos": "MID",
+     "r": 1.148,
+     "xmin_next": 54.6,
+     "avg_min_w": 676.0,
+     "share_next": 0.0552
+    },
+    {
+     "name": "Tonali",
+     "pos": "MID",
+     "r": 1.142,
+     "xmin_next": 53.1,
+     "avg_min_w": 1020.7,
+     "share_next": 0.0536
+    },
+    {
+     "name": "Tel",
+     "pos": "MID",
+     "r": 1.269,
+     "xmin_next": 51.1,
+     "avg_min_w": 1224.3,
+     "share_next": 0.0516
+    },
+    {
+     "name": "Williams-Barnett",
+     "pos": "MID",
+     "r": 0.976,
+     "xmin_next": 50.5,
+     "avg_min_w": 383.9,
+     "share_next": 0.051
+    },
+    {
+     "name": "Kudus",
+     "pos": "MID",
+     "r": 1.053,
+     "xmin_next": 48.5,
+     "avg_min_w": 1299.9,
+     "share_next": 0.049
+    },
+    {
+     "name": "Gray",
+     "pos": "MID",
+     "r": 1.406,
+     "xmin_next": 46.1,
+     "avg_min_w": 1594.3,
+     "share_next": 0.0466
+    },
+    {
+     "name": "Udogie",
+     "pos": "DEF",
+     "r": 1.098,
+     "xmin_next": 33.1,
+     "avg_min_w": 979.3,
+     "share_next": 0.0334
+    },
+    {
+     "name": "Bentancur",
+     "pos": "MID",
+     "r": 1.134,
+     "xmin_next": 29.0,
+     "avg_min_w": 1371.8,
+     "share_next": 0.0293
+    },
+    {
+     "name": "Bergvall",
+     "pos": "MID",
+     "r": 1.424,
+     "xmin_next": 26.4,
+     "avg_min_w": 697.4,
+     "share_next": 0.0267
+    },
+    {
+     "name": "Gallagher",
+     "pos": "MID",
+     "r": 1.274,
+     "xmin_next": 16.7,
+     "avg_min_w": 961.7,
+     "share_next": 0.0169
+    },
+    {
+     "name": "Senesi",
+     "pos": "DEF",
+     "r": 1.194,
+     "xmin_next": 12.2,
+     "avg_min_w": 282.0,
+     "share_next": 0.0123
+    },
+    {
+     "name": "Kulusevski",
+     "pos": "MID",
+     "r": 1.434,
+     "xmin_next": 3.8,
+     "avg_min_w": 206.0,
+     "share_next": 0.0038
+    },
+    {
+     "name": "Davies",
+     "pos": "DEF",
+     "r": 1.48,
+     "xmin_next": 1.6,
+     "avg_min_w": 232.7,
+     "share_next": 0.0016
+    },
+    {
+     "name": "Richarlison",
+     "pos": "FWD",
+     "r": 1.286,
+     "xmin_next": 0.0,
+     "avg_min_w": 815.1,
+     "share_next": 0.0
+    },
+    {
+     "name": "Marmoush",
+     "pos": "FWD",
+     "r": 1.034,
+     "xmin_next": 0.0,
+     "avg_min_w": 711.9,
+     "share_next": 0.0
+    },
+    {
+     "name": "Sávio",
+     "pos": "MID",
+     "r": 1.074,
+     "xmin_next": 0.0,
+     "avg_min_w": 244.9,
+     "share_next": 0.0
+    },
+    {
+     "name": "Olusesi",
+     "pos": "MID",
+     "r": 1.833,
+     "xmin_next": 0.2,
+     "avg_min_w": 6.6,
+     "share_next": 0.0002
+    },
+    {
+     "name": "Moore",
+     "pos": "MID",
+     "r": 2.344,
+     "xmin_next": 0.0,
+     "avg_min_w": 101.5,
+     "share_next": 0.0
+    },
+    {
+     "name": "Tosin",
+     "pos": "DEF",
+     "r": 1.309,
+     "xmin_next": 0.0,
+     "avg_min_w": 95.6,
+     "share_next": 0.0
+    }
+   ]
+  },
+  "SUN": {
+   "name": "Sunderland",
+   "R_next": 1.5157,
+   "R_avg": 1.4902,
+   "ratio": 1.0171,
+   "xmin_total": 990.0,
+   "avg_min_total_w": 26054.2,
+   "old_def": 0.9869,
+   "players": [
+    {
+     "name": "Roefs",
+     "pos": "GK",
+     "r": 1.513,
+     "xmin_next": 90.0,
+     "avg_min_w": 2406.7,
+     "share_next": 0.0909
+    },
+    {
+     "name": "Mukiele",
+     "pos": "DEF",
+     "r": 1.51,
+     "xmin_next": 89.9,
+     "avg_min_w": 2132.9,
+     "share_next": 0.0908
+    },
+    {
+     "name": "Hume",
+     "pos": "DEF",
+     "r": 1.496,
+     "xmin_next": 89.8,
+     "avg_min_w": 2198.5,
+     "share_next": 0.0907
+    },
+    {
+     "name": "Reinildo",
+     "pos": "DEF",
+     "r": 1.379,
+     "xmin_next": 90.0,
+     "avg_min_w": 1926.5,
+     "share_next": 0.0909
+    },
+    {
+     "name": "O'Nien",
+     "pos": "DEF",
+     "r": 1.43,
+     "xmin_next": 89.6,
+     "avg_min_w": 1212.3,
+     "share_next": 0.0905
+    },
+    {
+     "name": "Isidor",
+     "pos": "FWD",
+     "r": 1.746,
+     "xmin_next": 89.6,
+     "avg_min_w": 929.1,
+     "share_next": 0.0905
+    },
+    {
+     "name": "Danso",
+     "pos": "DEF",
+     "r": 1.702,
+     "xmin_next": 89.2,
+     "avg_min_w": 758.5,
+     "share_next": 0.0901
+    },
+    {
+     "name": "E.Le Fée",
+     "pos": "MID",
+     "r": 1.464,
+     "xmin_next": 87.5,
+     "avg_min_w": 1850.7,
+     "share_next": 0.0884
+    },
+    {
+     "name": "Ahoka",
+     "pos": "MID",
+     "r": 1.482,
+     "xmin_next": 87.7,
+     "avg_min_w": 738.7,
+     "share_next": 0.0886
+    },
+    {
+     "name": "Sadiki",
+     "pos": "MID",
+     "r": 1.401,
+     "xmin_next": 79.9,
+     "avg_min_w": 2156.7,
+     "share_next": 0.0807
+    },
+    {
+     "name": "N.Angulo",
+     "pos": "MID",
+     "r": 1.413,
+     "xmin_next": 65.5,
+     "avg_min_w": 856.7,
+     "share_next": 0.0662
+    },
+    {
+     "name": "Tutierov",
+     "pos": "MID",
+     "r": 1.764,
+     "xmin_next": 28.9,
+     "avg_min_w": 285.5,
+     "share_next": 0.0292
+    },
+    {
+     "name": "Jocelin.T",
+     "pos": "MID",
+     "r": 1.521,
+     "xmin_next": 3.7,
+     "avg_min_w": 117.5,
+     "share_next": 0.0037
+    },
+    {
+     "name": "Rigg",
+     "pos": "MID",
+     "r": 1.786,
+     "xmin_next": 2.7,
+     "avg_min_w": 727.7,
+     "share_next": 0.0027
+    },
+    {
+     "name": "Diarra",
+     "pos": "MID",
+     "r": 1.412,
+     "xmin_next": 2.3,
+     "avg_min_w": 770.7,
+     "share_next": 0.0023
+    },
+    {
+     "name": "Ballard",
+     "pos": "DEF",
+     "r": 1.521,
+     "xmin_next": 0.8,
+     "avg_min_w": 1064.3,
+     "share_next": 0.0008
+    },
+    {
+     "name": "Alderete",
+     "pos": "DEF",
+     "r": 1.503,
+     "xmin_next": 0.5,
+     "avg_min_w": 1182.3,
+     "share_next": 0.0005
+    },
+    {
+     "name": "Xhaka",
+     "pos": "MID",
+     "r": 1.533,
+     "xmin_next": 0.0,
+     "avg_min_w": 1599.7,
+     "share_next": 0.0
+    },
+    {
+     "name": "Brobbey",
+     "pos": "FWD",
+     "r": 1.432,
+     "xmin_next": 0.0,
+     "avg_min_w": 1276.1,
+     "share_next": 0.0
+    },
+    {
+     "name": "Mundle",
+     "pos": "MID",
+     "r": 1.856,
+     "xmin_next": 1.0,
+     "avg_min_w": 148.0,
+     "share_next": 0.001
+    },
+    {
+     "name": "Fofana",
+     "pos": "MID",
+     "r": 2.07,
+     "xmin_next": 0.9,
+     "avg_min_w": 149.1,
+     "share_next": 0.0009
+    },
+    {
+     "name": "Talbi",
+     "pos": "MID",
+     "r": 1.254,
+     "xmin_next": 0.0,
+     "avg_min_w": 954.5,
+     "share_next": 0.0
+    },
+    {
+     "name": "Meunier",
+     "pos": "DEF",
+     "r": 1.215,
+     "xmin_next": 0.1,
+     "avg_min_w": 529.4,
+     "share_next": 0.0001
+    },
+    {
+     "name": "J.Angulo",
+     "pos": "FWD",
+     "r": 1.506,
+     "xmin_next": 0.4,
+     "avg_min_w": 7.3,
+     "share_next": 0.0004
+    },
+    {
+     "name": "Methalie",
+     "pos": "DEF",
+     "r": 2.056,
+     "xmin_next": 0.0,
+     "avg_min_w": 74.7,
+     "share_next": 0.0
+    }
+   ]
+  }
+ }
+}
