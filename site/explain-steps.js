@@ -13,7 +13,7 @@
     creat: 'his Real assists against his xA',
     l_team_att: "his team's attack (xG per match against the league)",
     gap_team_att: "his team's goals against its xG",
-    l_opp_def: "the opponent's defence (xG it lets in against the league)",
+    l_opp_def: "the opponent's defence (goals and xG it lets in against the league: 30% real goals, 70% xG)",
     gap_opp_def: "the opponent's goals let in against its xG let in",
     was_home: 'home or away',
     is_DEF: 'defender', is_MID: 'midfielder', is_FWD: 'forward',
@@ -47,7 +47,7 @@
       case 'gap_team_att':
         return `His team's goals against its xG. ` + ratio(`${f(R, 2)}×`, `${f(Ra, 2)}×`, "Team's goals against its xG rating") + pw + '.';
       case 'l_opp_def':
-        return `The opponent's defence. ` + ratio(`${f(R, 2)}×`, `${f(Ra, 2)}×`, "Opponent's xG let in per match against the league") + pw + '.';
+        return `The opponent's defence. ` + ratio(`${f(R, 2)}×`, `${f(Ra, 2)}×`, "Opponent's goals let in per match against the league: 30% real goals, 35% xG, 35% non-penalty xG, mixed on the log scale") + pw + '.';
       case 'gap_opp_def':
         return `The opponent's goals let in against its xG let in. ` + ratio(`${f(R, 2)}×`, `${f(Ra, 2)}×`, "Opponent's goals let in against its xG rating") + pw + '.';
       case 'was_home':

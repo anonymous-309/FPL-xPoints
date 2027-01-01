@@ -3226,8 +3226,10 @@ def build_features(df: pd.DataFrame, fm_oop: dict | None = None) -> pd.DataFrame
         if r_ is not None and w_x > 0:
             ok_ = r_.notna() & (r_ > 0)
             df.loc[ok_, "l_opp_def"] = w_x * ln(r_[ok_]) + (1 - w_x) * df.loc[ok_, "l_opp_def"]
+    # Jan 2027 (user): the opponent's defence mixed as the clean sheets' (30% real goals, 35% xG, 35% npxG):
+    # 2024-25 RMSE 1.8899 -> 1.8901, 2025-26 1.8837 -> 1.8834; clean sheets (from the other side's players) a little better both
     for c, env in (("team_att", "FPL_ATT_GOAL_W"), ("opp_def", "FPL_OPPDEF_GOAL_W")):
-        w_ = float(os.environ.get(env, "0"))
+        w_ = float(os.environ.get(env, "0.3" if c == "opp_def" else "0"))
         if w_ > 0:
             df[f"l_{c}"] = w_ * ln(df[f"{c}_g"].fillna(1.0)) + (1 - w_) * df[f"l_{c}"]
     # Clean sheet inputs: real goals and xG blended with fixed weights, optionally from the venue-specific goal record.

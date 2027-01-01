@@ -8,6 +8,7 @@
 python tools/exp_xgc_ratio.py -> archive/exp/xgc_ratio.json
 """
 import csv
+import math
 import io
 import json
 import time
@@ -18,6 +19,7 @@ from pathlib import Path
 UA = {"User-Agent": "FPL-xPoints research"}
 HL, HIST, CLUB, LEAGUE, MIN = 24.0, 76, 38, 38, 10.0
 d = 0.5 ** (1 / HL)
+GOAL_W = 0.3   # user, 2 Jan 2027: 30% goals conceded, 70% xGC (log scale), as the team ratings
 ALIAS = {"Ipswich": "Ipswich Town", "Coventry": "Coventry City", "Hull": "Hull City"}
 
 
@@ -49,18 +51,17 @@ for season in ("2024-25", "2025-26"):
         try:
             gw = int(r["GW"] if "GW" in r else r["round"])
             mins, x, fx = float(r["minutes"]), float(r["expected_goals_conceded"] or 0), int(r["fixture"])
+            gc = float(r.get("goals_conceded") or 0)
         except (KeyError, ValueError):
             continue
         key = (season, gw, fx)
         r["team"] = ALIAS.get(r["team"], r["team"])
-        past[r["name"]].append((key, r["team"], mins, x))
+        past[r["name"]].append((key, r["team"], mins, (x, gc)))
         cr = club_rows[r["team"]]
         if key not in cr:
             cr[key] = None
         if mins >= 90:
-            cr[key] = x
-for t, cr in club_rows.items():
-    league += [x for x in cr.values() if x is not None]
+            cr[key] = (x, gc)
 
 # this season: every player with a history row
 cur = {}
@@ -68,7 +69,7 @@ for e in boot["elements"]:
     if e["minutes"] <= 0 and str(e["code"]) and f"c{e['code']}" not in xnext:
         continue
     h = json.loads(get(f"https://fantasy.premierleague.com/api/element-summary/{e['id']}/"))["history"]
-    cur[e["id"]] = [(("2026-27", r["round"], r["fixture"]), r["minutes"], float(r.get("expected_goals_conceded") or 0)) for r in h]
+    cur[e["id"]] = [(("2026-27", r["round"], r["fixture"]), r["minutes"], (float(r.get("expected_goals_conceded") or 0), float(r.get("goals_conceded") or 0))) for r in h]
     for key, m, x in cur[e["id"]]:
         cr = club_rows[tname[e["team"]]]
         if key not in cr:
@@ -76,11 +77,9 @@ for e in boot["elements"]:
         if m >= 90:
             cr[key] = x
     time.sleep(0.15)
-for e in boot["elements"]:
-    for key, m, x in cur.get(e["id"], []):
-        if m >= 90:
-            league.append(x)
-lg_avg = sum(league) / len(league)
+league = [x for cr in club_rows.values() for x in cr.values() if x is not None]   # every team-match once
+lg_avg = sum(x for x, _ in league) / len(league)
+lg_avg_g = sum(g for _, g in league) / len(league)
 
 teams_out = {}
 old = {}
@@ -105,22 +104,26 @@ for tid, tn in tname.items():
         seq = sorted([s for s in seq if s[1] > 0 or True], key=lambda z: z[0])
         seq = [s for s in seq if s[0] in cr]            # own matches for this club only (old clubs left out)
         own = seq[-HIST:][::-1]
-        n90 = xg = 0.0
-        for a, (k, m, x) in enumerate(own):
-            w = d ** a
-            n90 += w * m / 90
-            xg += w * x
-        mm = len(own)
-        cq = min(CLUB, len(club_seq))
-        for q, x in enumerate(club_seq[::-1][:CLUB]):
-            w = d ** (mm + q)
-            n90 += w * MIN / 90
-            xg += w * x * MIN / 90
-        for j in range(LEAGUE):
-            w = d ** (mm + cq + j)
-            n90 += w * MIN / 90
-            xg += w * lg_avg * MIN / 90
-        r = xg / n90
+        def chain(i, lg, pad_min):
+            n90 = tot = 0.0
+            for a, (k, m, xx) in enumerate(own):
+                w = d ** a
+                n90 += w * m / 90
+                tot += w * xx[i]
+            mm = len(own)
+            cq = min(CLUB, len(club_seq))
+            for q, xx in enumerate(club_seq[::-1][:CLUB]):
+                w = d ** (mm + q)
+                n90 += w * pad_min / 90
+                tot += w * xx[i] * pad_min / 90
+            for j in range(LEAGUE):
+                w = d ** (mm + cq + j)
+                n90 += w * pad_min / 90
+                tot += w * lg * pad_min / 90
+            return tot / n90
+        r_x = chain(0, lg_avg, MIN)
+        r_g = chain(1, lg_avg_g, 2 * MIN)      # real goals padded twice as much (as the team ratings: 8 matches, xG 4)
+        r = math.exp(GOAL_W * math.log(max(r_g, 1e-6)) + (1 - GOAL_W) * math.log(r_x))
         # minutes in the team window
         wm = sum(d ** age_of[k] * m for k, m, x in seq if k in age_of)
         xm = float(xnext.get(f"c{e['code']}", 0) or 0)
@@ -129,7 +132,7 @@ for tid, tn in tname.items():
         num_avg += r * wm
         den_avg += wm
         if xm > 0 or wm > 30:
-            rows.append({"name": e["web_name"], "pos": pos[e["element_type"]], "r": round(r, 3),
+            rows.append({"name": e["web_name"], "pos": pos[e["element_type"]], "r": round(r, 3), "r_x": round(r_x, 3), "r_g": round(r_g, 3),
                          "xmin_next": round(xm, 1), "avg_min_w": round(wm, 1),
                          "share_next": round(xm / 990, 4)})
     Rn = num_next / den_next if den_next else None
@@ -139,7 +142,7 @@ for tid, tn in tname.items():
                               "ratio": Rn and Ra and round(Rn / Ra, 4), "xmin_total": round(den_next, 1),
                               "avg_min_total_w": round(den_avg, 1), "old_def": o.get("def"),
                               "players": sorted(rows, key=lambda z: -(z["xmin_next"] * 1000 + z["avg_min_w"]))}
-res = {"gw": gw_next, "made": time.strftime("%Y-%m-%dT%H:%MZ", time.gmtime()), "league_avg": round(lg_avg, 3), "teams": teams_out}
+res = {"gw": gw_next, "made": time.strftime("%Y-%m-%dT%H:%MZ", time.gmtime()), "league_avg": round(lg_avg, 3), "league_avg_goals": round(lg_avg_g, 3), "teams": teams_out}
 Path("archive/exp").mkdir(parents=True, exist_ok=True)
 Path("archive/exp/xgc_ratio.json").write_text(json.dumps(res, ensure_ascii=False, indent=1))
 for k, v in sorted(teams_out.items(), key=lambda z: -(z[1]["ratio"] or 0)):
