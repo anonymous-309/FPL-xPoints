@@ -1,4 +1,4 @@
-2027-01-01T17:00Z
+2027-01-01T17:11Z
 ffscout: 20 teams for GW19
 rotowire: 20 teams for GW19, unmatched 1: BHA:Chema
 copilot: 20 teams for GW19
@@ -6,4 +6,4 @@ fplteam: 20 teams for GW19
 ffhub: 0 teams for GW19
 sportsmole: 10 teams for GW19, unmatched 2: SUN:Angulo, COV:Amanda
 fotmob: 16 teams for GW19, unmatched 1: AVL:Alysson Edward
-consensus: 284 players named, teams covered: ARS 5, AVL 5, BHA 5, BOU 5, BRE 4, CHE 5, COV 6, CRY 4, EVE 6, FUL 5, HUL 6, IPS 5, LEE 6, LIV 6, MCI 6, MUN 5, NEW 5, NFO 5, SUN 6, TOT 6
+consensus: 283 players named, teams covered: ARS 5, AVL 5, BHA 5, BOU 5, BRE 4, CHE 5, COV 6, CRY 4, EVE 6, FUL 5, HUL 6, IPS 5, LEE 6, LIV 6, MCI 6, MUN 5, NEW 5, NFO 5, SUN 6, TOT 6
