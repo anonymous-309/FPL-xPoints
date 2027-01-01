@@ -4,7 +4,7 @@ name: Draft xGC chain
 on:
   push:
     branches: [main]
-    paths: ["tools/exp_xgc.py"]
+    paths: ["tools/exp_xgc.py", "tools/exp_xgc_ratio.py"]
 
 permissions:
   contents: write
@@ -12,7 +12,7 @@ permissions:
 jobs:
   exp:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -20,7 +20,7 @@ jobs:
           python-version: "3.13"
           cache: pip
       - run: pip install -r requirements.txt
-      - run: python tools/exp_xgc.py ARS
+      - run: python tools/exp_xgc_ratio.py
       - name: Keep the result
         run: |
           git config user.name "github-actions[bot]"
@@ -30,7 +30,7 @@ jobs:
             git fetch origin main && git reset --hard origin/main
             mkdir -p archive/exp && cp -r /tmp/keep/. archive/exp/
             git add archive/exp
-            git commit -m "Draft: xGC chain" || exit 0
+            git commit -m "Draft: xGC line-up ratio" || exit 0
             git push origin HEAD:main && exit 0
           done
           exit 1
