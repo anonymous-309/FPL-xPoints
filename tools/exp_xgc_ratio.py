@@ -90,6 +90,8 @@ except Exception:
     pass
 for tid, tn in tname.items():
     cr = club_rows.get(tn, {})
+    if not any(k[0] == "2025-26" for k in cr):   # promoted: this season's matches only (user, 2 Jan 2027)
+        cr = {k: v for k, v in cr.items() if k[0] == "2026-27"}
     keys = sorted(k for k, v in cr.items() if v is not None)
     club_seq = [cr[k] for k in keys]
     age_of = {k: i for i, k in enumerate(keys[::-1][:HIST])}      # club match -> age (0 = newest)
@@ -133,7 +135,7 @@ for tid, tn in tname.items():
     Rn = num_next / den_next if den_next else None
     Ra = num_avg / den_avg if den_avg else None
     o = old.get(tn, {})
-    teams_out[tshort[tid]] = {"name": tn, "R_next": Rn and round(Rn, 4), "R_avg": Ra and round(Ra, 4),
+    teams_out[tshort[tid]] = {"name": tn, "promoted": not any(k[0] == "2025-26" for k in club_rows.get(tn, {})), "R_next": Rn and round(Rn, 4), "R_avg": Ra and round(Ra, 4),
                               "ratio": Rn and Ra and round(Rn / Ra, 4), "xmin_total": round(den_next, 1),
                               "avg_min_total_w": round(den_avg, 1), "old_def": o.get("def"),
                               "players": sorted(rows, key=lambda z: -(z["xmin_next"] * 1000 + z["avg_min_w"]))}
