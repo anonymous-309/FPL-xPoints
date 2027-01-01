@@ -13,10 +13,10 @@ from pathlib import Path
 
 # first run (archive/exp/mover.txt): today, old club x0.5, attack ratio ^0.5 and ^1, x0.5 + ratio ^1
 # second run (mover_30.txt): old club x1/3. Third (finish_pad.txt): finishing padded with 15 (today) vs 10 xG, goals and Real assists
-# 2 Jan 2027 (user): the opponent's defence in goals/assists/bonus from 30% real goals, 35% xG, 35% npxG (FPL_OPPDEF_GOAL_W 0.3),
-# and clean sheets as the site works them out: the other side's goals per 90 x expected minutes (min_long, scaled to 990)
-VARIANTS = {"today (opp defence xG only)": {}, "opp defence 30% real goals": {"FPL_OPPDEF_GOAL_W": "0.3"}}
-OUT = "archive/exp/oppdef_goals30.txt"
+# 2 Jan 2027 (user): the opponent's defence x (expected line-up / usual line-up)^beta, players' defence 30% goals conceded,
+# 70% xGC (half np); clean sheets (in xPoints too) from the other side's players' goals x xMin, as the site does
+VARIANTS = {f"beta {b}": {"FPL_CS_PLAYERS_BT": "1", "FPL_OPPDEF_LINEUP_BETA": str(b) if b else "0"} for b in (0, 0.25, 0.5, 0.75, 1.0)}
+OUT = "archive/exp/lineup_beta.txt"
 
 CHILD = r'''
 import json, sys, numpy as np
@@ -66,21 +66,18 @@ for season in ("2024-25", "2025-26"):
                                "ga_rmse": float(np.sqrt(((lam - tm["ga"]) ** 2).mean()))}
         o["cs"] = cs
     # clean sheets from the other side's players (as the site does with xMin 0B): sum of goals/90 x minutes, minutes scaled to 990
-    if {"fixture", "team", "g90", "min_long", "ga", "conc90"} <= set(pred.columns):
-        q = pred[["fixture", "team", "g90", "min_long", "ga", "conc90"]].copy()
-        q["ml"] = q["min_long"].fillna(0).clip(lower=0)
-        q["gm"] = q["g90"].fillna(0).clip(lower=0) * q["ml"]
-        sd = q.groupby(["fixture", "team"], as_index=False).agg(gm=("gm", "sum"), ml=("ml", "sum"), ga=("ga", "first"), c=("conc90", "first"))
-        sd["att"] = sd["gm"] * 990 / sd["ml"].replace(0, np.nan) / 90
-        other = sd[["fixture", "team", "att"]].rename(columns={"team": "opp_t", "att": "opp_att_sum"})
-        mm = sd.merge(other, on="fixture")
-        mm = mm[(mm["team"] != mm["opp_t"]) & mm["ga"].notna() & mm["opp_att_sum"].notna()]
+    if {"fixture", "team", "concs90", "ga"} <= set(pred.columns):
+        mm = pred.groupby(["fixture", "team"], as_index=False).agg(c=("concs90", "first"), ga=("ga", "first"))
+        mm = mm[mm["ga"].notna() & mm["c"].notna()]
         y = (mm["ga"] == 0).to_numpy(float)
         res_ = {}
-        for nm_, lam in (("team model", mm["c"].to_numpy(float)), ("players' sum", mm["opp_att_sum"].to_numpy(float))):
+        for nm_, lam in (("players' sum", mm["c"].to_numpy(float)),):
             pcs = np.clip(np.exp(-lam), 1e-5, 1 - 1e-5)
             res_[nm_] = {"n": int(len(mm)), "cs_rmse": float(np.sqrt(((pcs - y) ** 2).mean())), "cs_ll": float(-(y * np.log(pcs) + (1 - y) * np.log(1 - pcs)).mean()),
                          "ga_rmse": float(np.sqrt(((lam - mm["ga"]) ** 2).mean())), "mean_lam": float(lam.mean()), "mean_ga": float(mm["ga"].mean())}
+        if "lineup_adj" in pred:
+            la_ = pred.groupby(["fixture", "team"])["lineup_adj"].first()
+            res_["players' sum"]["adj_p10_p90"] = [float(la_.quantile(0.1)), float(la_.quantile(0.9))]
         o["cs_sum"] = res_
     out[season] = o
 print("RESULT " + json.dumps(out))
@@ -93,7 +90,7 @@ def main():
     for name, env in VARIANTS.items():
         r = subprocess.run([sys.executable, "-c", CHILD], env={**os.environ, "PYTHONWARNINGS": "ignore", **env}, capture_output=True, text=True)
         res = next((json.loads(l[7:]) for l in r.stdout.splitlines() if l.startswith("RESULT ")), None)
-        lines += [f"  [{name}] " + l for l in r.stdout.splitlines() if l.startswith("xGC defence")][:3]
+        lines += [f"  [{name}] " + l for l in r.stdout.splitlines() if l.startswith(("xGC defence", "Line-up defence"))][:2]
         if res is None:
             lines.append(f"{name}: failed\n{r.stdout[-1500:]}\n{r.stderr[-2500:]}")
             continue
@@ -102,7 +99,7 @@ def main():
             for wq, q in (v.get("cs") or {}).items():
                 lines.append(f"    CS own defence {float(wq):.0%} from players' xGC: n {q['n']}  CS RMSE {q['cs_rmse']:.4f}  CS log loss {q['cs_ll']:.4f}  goals conceded RMSE {q['ga_rmse']:.4f}")
             for k_, q in (v.get("cs_sum") or {}).items():
-                lines.append(f"    clean sheets, {k_:13}: n {q['n']}  CS RMSE {q['cs_rmse']:.4f}  CS log loss {q['cs_ll']:.4f}  goals conceded RMSE {q['ga_rmse']:.4f}  mean conceded {q['mean_lam']:.3f} (real {q['mean_ga']:.3f})")
+                lines.append(f"    clean sheets, {k_:13}: n {q['n']}  CS RMSE {q['cs_rmse']:.4f}  CS log loss {q['cs_ll']:.4f}  goals conceded RMSE {q['ga_rmse']:.4f}  mean conceded {q['mean_lam']:.3f} (real {q['mean_ga']:.3f})" + (f"  adj 10-90% {q['adj_p10_p90'][0]:.3f}-{q['adj_p10_p90'][1]:.3f}" if q.get('adj_p10_p90') else ""))
             for g in ("mover", "promoted"):
                 q = v[g]
                 lines.append(f"    {g:9} n {q['n']} ({q['players']} players)  RMSE {q['rmse_reg']:.4f}  bias {q['bias_reg']:+.3f}  goals {q['goals']}  assists {q['assists']}  goal LL {q['goal_ll']:.5f}")

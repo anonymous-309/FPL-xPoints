@@ -628,6 +628,164 @@ def opp_def_from_xgc(df: pd.DataFrame):
     return out, own
 
 
+CS_PLAYERS_BT = os.environ.get("FPL_CS_PLAYERS_BT", "0") != "0"  # experiment: backtest clean sheets from the other side's players
+LINEUP_BETA = float(os.environ.get("FPL_OPPDEF_LINEUP_BETA", "0"))  # experiment (user, Jan 2027): 0 = off
+LINEUP_GOAL_W = 0.3   # a player's defence: 30% goals conceded, 70% xGC (half of it non-penalty), on the log scale, as the team's
+LINEUP_CLIP = (0.85, 1.15)
+LINEUP_LAST = 12      # his share of starts in defensive places: the club's latest 12 matches
+
+
+def lineup_def_ratio(df: pd.DataFrame):
+    """Experiment (user, 1-2 Jan 2027): how the line-up a side is expected to field defends against its usual line-up.
+    Each player's rate r (before the match): ln r = 0.3 ln(goals conceded per 90) + 0.7 ln(xGC per 90, half of the
+    penalty xG taken out), each on the npxG chain (his latest HISTORY_MATCHES matches at the club, half-life HL_LONG;
+    then the club's latest CHAIN_CLUB matches, then CHAIN_LEAGUE league-average matches, CHAIN_MATCH_MIN minutes each for
+    xGC and twice that for goals). A promoted club (not in the league the season before): this season only.
+    R_next = his r x min_long x his share of starts in defensive places (GK, full-back, centre-back, wing-back, holding
+    or central midfield) over the club's latest LINEUP_LAST matches, over the side's players.
+    R_avg = r x minutes of the starters in defensive places (as placed in each match's line-up), over the club's latest
+    HISTORY_MATCHES matches, the match HL_TEAM matches back weighted a half; players gone keep their last r.
+    Returns R_next / R_avg per (season, fixture, team)."""
+    need = {"expected_goals_conceded", "minutes", "fixture", "team", "opp", "season", "pid", "tf", "min_long", "future", "ga"}
+    if not need <= set(df.columns):
+        print(f"Line-up defence: missing {sorted(need - set(df.columns))}")
+        return None
+    d = 0.5 ** (1 / HL_LONG)
+    dt = 0.5 ** (1 / HL_TEAM)
+    hist = ~df["future"].astype(bool)
+    mins = pd.to_numeric(df["minutes"], errors="coerce").fillna(0.0)
+    xgc = pd.to_numeric(df["expected_goals_conceded"], errors="coerce")
+    gc = pd.to_numeric(df["goals_conceded"], errors="coerce") if "goals_conceded" in df else pd.Series(np.nan, index=df.index)
+    key3 = ["season", "fixture", "team"]
+    # penalties the other side took (Core Insights, from 2024-25; else the league's rate per match)
+    if "core_pen_scored" in df:
+        pk = (df["core_pen_scored"].fillna(0) + df["core_pen_missed"].fillna(0))
+        has = df["has_core"].astype(bool) if "has_core" in df else df["core_pen_scored"].notna()
+        t_pk = pd.DataFrame({"season": df["season"], "fixture": df["fixture"], "team": df["team"].astype(str), "pk": pk, "h": has}).groupby(key3, as_index=False).agg(pk=("pk", "sum"), h=("h", "max"))
+        rate_pk = float(t_pk.loc[t_pk["h"], "pk"].mean()) if t_pk["h"].sum() > 100 else 0.12
+        t_pk["pk"] = np.where(t_pk["h"], t_pk["pk"], rate_pk)
+        kd_pk = t_pk.set_index(key3)["pk"].to_dict()
+        pk_against = pd.Series(pd.MultiIndex.from_arrays([df["season"], df["fixture"], df["opp"].astype(str)]).map(lambda k: kd_pk.get(k, rate_pk)), index=df.index, dtype=float)
+    else:
+        pk_against = pd.Series(0.12, index=df.index)
+    on = (mins.clip(upper=90) / 90)
+    xgc_np = (xgc - 0.5 * PEN_XG * pk_against * on).clip(lower=0)      # half xGC, half npxGC
+    # the club's matches (from a 90-minute player): xGC (half np) and goals conceded
+    tm = pd.DataFrame({"season": df["season"], "fixture": df["fixture"], "team": df["team"].astype(str), "tf": df["tf"],
+                       "x": (xgc - 0.5 * PEN_XG * pk_against).clip(lower=0), "g": pd.to_numeric(df["ga"], errors="coerce")})[hist & (mins >= 90) & xgc.notna()]
+    tm = tm.groupby(key3, as_index=False).agg(tf=("tf", "first"), x=("x", "first"), g=("g", "first")).sort_values("tf")
+    tm["g"] = tm["g"].fillna(tm["g"].mean())
+    seasons = sorted(df["season"].astype(str).unique())
+    teams_of = {s_: set(df.loc[df["season"].astype(str) == s_, "team"].astype(str)) for s_ in seasons}
+    promoted = {(s_, t_) for i_, s_ in enumerate(seasons) if i_ > 0 for t_ in teams_of[s_] if t_ not in teams_of[seasons[i_ - 1]]}
+    team_rows = {t_: g_ for t_, g_ in tm.groupby("team")}
+    ltf = tm["tf"].to_numpy()
+    lx, lg = np.cumsum(tm["x"].to_numpy(float)), np.cumsum(tm["g"].to_numpy(float))
+    def league(tf):
+        k = np.searchsorted(ltf, tf, side="left")
+        return (lx[k - 1] / k, lg[k - 1] / k) if k > 0 else (1.4, 1.4)
+    m90 = CHAIN_MATCH_MIN / 90
+    r_all = np.full(len(df), np.nan)
+    order = np.lexsort((df["tf"].to_numpy(), df["pid"].to_numpy()))
+    pidv, tfv, teamv, seav = df["pid"].to_numpy(), df["tf"].to_numpy(), df["team"].astype(str).to_numpy(), df["season"].astype(str).to_numpy()
+    histv, xv, gv, nv = hist.to_numpy(), xgc_np.fillna(0.0).to_numpy(float), gc.to_numpy(float), (mins / 90).to_numpy(float)
+    prev, own = None, []
+    for i in order:
+        if pidv[i] != prev:
+            prev, own = pidv[i], []
+        t, tf, se = teamv[i], tfv[i], seav[i]
+        pro = (se, t) in promoted
+        mine = [r for r in own if r[0] == t and (not pro or r[1] == se)][-HISTORY_MATCHES:][::-1]
+        N = X = G = NG = 0.0
+        for k, (_, _, n, x, g) in enumerate(mine):
+            w = d ** k
+            N += w * n
+            X += w * x
+            if np.isfinite(g):
+                NG += w * n
+                G += w * g
+        mm = len(mine)
+        cq = 0
+        tr = team_rows.get(t)
+        if tr is not None:
+            trs = tr[tr["season"].astype(str) == se] if pro else tr
+            j = np.searchsorted(trs["tf"].to_numpy(), tf, side="left")
+            cx = trs["x"].to_numpy(float)[max(0, j - CHAIN_CLUB):j][::-1]
+            cg = trs["g"].to_numpy(float)[max(0, j - CHAIN_CLUB):j][::-1]
+            cq = len(cx)
+            w = d ** (mm + np.arange(cq))
+            N += float(w.sum()) * m90
+            X += float(w @ cx) * m90
+            NG += float(w.sum()) * 2 * m90
+            G += float(w @ cg) * 2 * m90
+        lw = float((d ** (mm + cq + np.arange(CHAIN_LEAGUE))).sum())
+        lxa, lga = league(tf)
+        N += lw * m90
+        X += lw * lxa * m90
+        NG += lw * 2 * m90
+        G += lw * lga * 2 * m90
+        if N > 0 and NG > 0 and X > 0 and G > 0:
+            r_all[i] = np.exp(LINEUP_GOAL_W * np.log(G / NG) + (1 - LINEUP_GOAL_W) * np.log(X / N))
+        if histv[i] and nv[i] > 0:
+            own.append((t, se, nv[i], xv[i], gv[i] if np.isfinite(gv[i]) else np.nan))
+    # places in each match's line-up (the Premier League site's), defensive or not
+    try:
+        place = fm_start_positions(df)
+    except Exception as e:
+        print(f"Line-up defence: places not read ({e})")
+        return None
+    DEFR = {"GK", "RB", "LB", "CB", "RWB", "LWB", "DM", "CM"}
+    is_def = place.map(lambda v: (role_base(ROLE_OF(v)) in DEFR) if pd.notna(v) else np.nan)
+    posv = df["position"].astype(str).to_numpy() if "position" in df else np.array(["MID"] * len(df))
+    frame = pd.DataFrame({"season": seav, "fixture": df["fixture"].to_numpy(), "team": teamv, "tf": tfv, "pid": pidv, "r": r_all,
+                          "mins": mins.to_numpy(float), "start": place.notna().to_numpy(), "isdef": is_def.to_numpy(object),
+                          "ml": pd.to_numeric(df["min_long"], errors="coerce").fillna(0.0).clip(lower=0).to_numpy(float),
+                          "pos": posv, "hist": histv})
+    out = {}
+    last_r = {}                 # (pid, team) -> his latest r at the club
+    starts_any = {}             # pid -> [(tf, defensive)]
+    club_hist = {}              # team -> [(season, {pid: (defensive, minutes)})], oldest first
+    groups = sorted(frame.groupby(["season", "fixture", "team"]), key=lambda kv: kv[1]["tf"].iloc[0])
+    for (se, fxid, t), g in groups:
+        for p_, r_ in zip(g["pid"], g["r"]):
+            if np.isfinite(r_):
+                last_r[(p_, t)] = r_
+        pro = (se, t) in promoted
+        ch = [m for m in club_hist.get(t, []) if not pro or m[0] == se]
+        win = ch[::-1][:HISTORY_MATCHES]
+        na = da = 0.0
+        for age, (_, st) in enumerate(win):
+            w = dt ** age
+            for p_, (dfl, mn) in st.items():
+                r_ = last_r.get((p_, t))
+                if dfl and mn > 0 and r_ is not None:
+                    na += w * r_ * mn
+                    da += w * mn
+        last12 = ch[::-1][:LINEUP_LAST]
+        nn = dn = 0.0
+        for p_, r_, ml, ps in zip(g["pid"], g["r"], g["ml"], g["pos"]):
+            if ml <= 0 or not np.isfinite(r_):
+                continue
+            st = [m[1][p_][0] for m in last12 if p_ in m[1]]
+            if not st:
+                st = [x for _, x in starts_any.get(p_, [])][-LINEUP_LAST:]
+            sh = (sum(st) / len(st)) if st else (1.0 if ps in ("GK", "DEF") else 0.0)
+            nn += r_ * ml * sh
+            dn += ml * sh
+        if da > 0 and dn > 0:
+            out[(se, fxid, t)] = (nn / dn) / (na / da)
+        if g["hist"].any():
+            st_ = {p_: (bool(dfl), mn) for p_, s_, dfl, mn in zip(g["pid"], g["start"], g["isdef"], g["mins"]) if s_ and dfl is not None and dfl == dfl}
+            if st_:
+                club_hist.setdefault(t, []).append((se, st_))
+                for p_, (dfl, _) in st_.items():
+                    starts_any.setdefault(p_, []).append((g["tf"].iloc[0], dfl))
+    vals = np.array(list(out.values()), float)
+    if len(vals):
+        print(f"Line-up defence: {len(vals)} side-matches, ratio median {np.median(vals):.3f}, 10-90% {np.percentile(vals, 10):.3f}-{np.percentile(vals, 90):.3f}")
+    return out
+
+
 def ai_minute_detail(history: list[float]) -> tuple[float, float, float]:
     """Expected minutes and the chance of 1+ and 60+ minutes, from per-match minutes, oldest first (0 = did not play).
 
@@ -3232,6 +3390,13 @@ def build_features(df: pd.DataFrame, fm_oop: dict | None = None) -> pd.DataFrame
         w_ = float(os.environ.get(env, "0.3" if c == "opp_def" else "0"))
         if w_ > 0:
             df[f"l_{c}"] = w_ * ln(df[f"{c}_g"].fillna(1.0)) + (1 - w_) * df[f"l_{c}"]
+    if LINEUP_BETA > 0:   # experiment: the opponent's defence x (its expected line-up / its usual line-up)^beta
+        lr_ = lineup_def_ratio(df)
+        if lr_:
+            rr = pd.Series(pd.MultiIndex.from_arrays([df["season"].astype(str), df["fixture"], df["opp"].astype(str)]).map(lr_.get), index=df.index, dtype=float)
+            adj = (LINEUP_BETA * np.log(rr.where(rr > 0))).clip(np.log(LINEUP_CLIP[0]), np.log(LINEUP_CLIP[1])).fillna(0.0)
+            df["lineup_adj"] = np.exp(adj)
+            df["l_opp_def"] = df["l_opp_def"] + adj
     # Clean sheet inputs: real goals and xG blended with fixed weights, optionally from the venue-specific goal record.
     for mode, cfg in CS_MODES.items():
         if cfg is None:
@@ -3855,6 +4020,17 @@ class XPointsModel:
         if GK_W and "team_gk" in df:
             conc = conc * df["team_gk"].fillna(1.0).to_numpy(float) ** GK_W
         conc = conc_from_xmin_final(df, conc, rate90["goals"])   # xMin Final, clean sheets and conceded only
+        if CS_PLAYERS_BT and {"season", "fixture", "team", "opp"} <= set(df.columns):
+            # experiment (backtests): past matches' clean sheets as the site works out the next ones: the other side's
+            # goals per 90 x its players' xMin, minutes scaled to 11 x 90
+            past_ = ~df["future"].to_numpy(bool) if "future" in df else np.ones(len(df), bool)
+            k_ = pd.MultiIndex.from_arrays([df["season"].astype(str), df["fixture"], df["team"].astype(str)])
+            sd_ = pd.DataFrame({"gm": np.nan_to_num(rate90["goals"]) * xmin, "m": xmin}, index=k_).groupby(level=[0, 1, 2]).sum()
+            lam_ = (sd_["gm"] / sd_["m"].replace(0, np.nan) * 990 / 90).to_dict()
+            ko_ = pd.MultiIndex.from_arrays([df["season"].astype(str), df["fixture"], df["opp"].astype(str)])
+            ps_ = np.array([lam_.get(k) for k in ko_], float)
+            ok_ = past_ & np.isfinite(ps_)
+            conc = np.where(ok_, ps_, conc)
         pcs = cs_prob(conc)
         is_gkdef = pos.isin(["GK", "DEF"]).to_numpy()
 
