@@ -8107,7 +8107,7 @@
 "c586309": 3.81
 },
 "xptsPlan": 63.05,
-"picked": "2026-12-31T23:52+00:00",
+"picked": "2027-01-01T07:29+00:00",
 "locked": false
 }
 ]
@@ -8527,7 +8527,7 @@
 "c586309": 3.81
 },
 "xptsPlan": 68.04,
-"picked": "2026-12-31T23:52+00:00",
+"picked": "2027-01-01T07:29+00:00",
 "locked": false
 },
 {
@@ -8907,7 +8907,7 @@
 "c586309": 3.81
 },
 "xptsPlan": 66.76,
-"picked": "2026-12-31T23:52+00:00",
+"picked": "2027-01-01T07:29+00:00",
 "locked": false
 },
 {
@@ -9251,7 +9251,7 @@
 "c586309": 3.81
 },
 "xptsPlan": 64.1,
-"picked": "2026-12-31T23:52+00:00",
+"picked": "2027-01-01T07:29+00:00",
 "locked": false
 },
 {
@@ -9389,7 +9389,7 @@
 },
 "19": {
 "gw": 19,
-"saved": "2026-12-31T23:52+00:00",
+"saved": "2027-01-01T07:29+00:00",
 "deadline": "2027-01-01T18:30:00Z",
 "fh": {
 "squad": [
@@ -9472,7 +9472,7 @@
 "c177815",
 "c586309"
 ],
-"cost": 99.8,
+"cost": 99.9,
 "weeks": [
 {
 "gw": 19,
@@ -9517,7 +9517,7 @@
 "c586309": 3.81
 },
 "xptsPlan": 62.93,
-"picked": "2026-12-31T23:52+00:00",
+"picked": "2027-01-01T07:29+00:00",
 "locked": false
 },
 {
@@ -9762,7 +9762,7 @@
 "name": "Konsa",
 "team": "ARS",
 "pos": "DEF",
-"price": 4.5
+"price": 4.4
 },
 "c204480": {
 "name": "Rice",
@@ -9918,7 +9918,7 @@
 "name": "Davis",
 "team": "IPS",
 "pos": "DEF",
-"price": 3.9
+"price": 3.8
 },
 "c461587": {
 "name": "McAteer",
@@ -10656,7 +10656,7 @@
 "name": "Ahanor",
 "team": "CRY",
 "pos": "DEF",
-"price": 4.5
+"price": 4.4
 },
 "c607464": {
 "name": "Kayode",
@@ -10806,7 +10806,7 @@
 "name": "Cunha",
 "team": "MUN",
 "pos": "MID",
-"price": 7.7
+"price": 7.6
 },
 "c446008": {
 "name": "Mbeumo",
@@ -11154,7 +11154,7 @@
 "name": "Rogers",
 "team": "CHE",
 "pos": "MID",
-"price": 8.1
+"price": 8.2
 },
 "c244851": {
 "name": "Palmer",
@@ -11202,7 +11202,7 @@
 "name": "Dedić",
 "team": "NEW",
 "pos": "DEF",
-"price": 4.3
+"price": 4.2
 },
 "c463936": {
 "name": "Gittens",
@@ -11514,13 +11514,13 @@
 "name": "Zetterer",
 "team": "LEE",
 "pos": "GK",
-"price": 4.0
+"price": 3.9
 },
 "c173774": {
 "name": "Elvedi",
 "team": "LEE",
 "pos": "DEF",
-"price": 4.5
+"price": 4.6
 },
 "c174594": {
 "name": "Nmecha",
@@ -11586,7 +11586,7 @@
 "name": "Bogle",
 "team": "LEE",
 "pos": "DEF",
-"price": 4.9
+"price": 5.0
 },
 "c229600": {
 "name": "Travers",
@@ -11700,7 +11700,7 @@
 "name": "Muharemović",
 "team": "LEE",
 "pos": "DEF",
-"price": 5.5
+"price": 5.6
 },
 "c550615": {
 "name": "George",
@@ -11808,7 +11808,7 @@
 "name": "Dasilva",
 "team": "COV",
 "pos": "DEF",
-"price": 4.0
+"price": 3.9
 },
 "c176412": {
 "name": "Wright",
@@ -11856,7 +11856,7 @@
 "name": "Isak",
 "team": "LIV",
 "pos": "FWD",
-"price": 9.1
+"price": 9.0
 },
 "c220583": {
 "name": "Woolfenden",
@@ -12024,7 +12024,7 @@
 "name": "Wirtz",
 "team": "LIV",
 "pos": "MID",
-"price": 8.0
+"price": 8.1
 },
 "c500058": {
 "name": "Danns",
@@ -12090,7 +12090,7 @@
 "name": "Jacquet",
 "team": "LIV",
 "pos": "DEF",
-"price": 5.3
+"price": 5.4
 },
 "c611922": {
 "name": "Ngumoha",
@@ -12150,7 +12150,7 @@
 "name": "Virgil",
 "team": "LIV",
 "pos": "DEF",
-"price": 6.4
+"price": 6.3
 },
 "c106921": {
 "name": "Rulli",
@@ -12294,7 +12294,7 @@
 "name": "Kulusevski",
 "team": "TOT",
 "pos": "MID",
-"price": 6.5
+"price": 6.4
 },
 "c448047": {
 "name": "Enzo",
@@ -12510,7 +12510,7 @@
 "name": "Iwobi",
 "team": "FUL",
 "pos": "MID",
-"price": 5.4
+"price": 5.3
 },
 "c153366": {
 "name": "Reed",
@@ -12552,7 +12552,7 @@
 "name": "Sessegnon",
 "team": "FUL",
 "pos": "DEF",
-"price": 4.3
+"price": 4.2
 },
 "c204561": {
 "name": "Schlager",
