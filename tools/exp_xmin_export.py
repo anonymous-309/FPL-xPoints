@@ -25,3 +25,4 @@ try:
     print("team_strength.json", len(tsj))
 except Exception as e:
     print("team_strength.json not there", e)
+# run 2027-01-02T17:17:21Z
