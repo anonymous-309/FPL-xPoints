@@ -7346,14 +7346,14 @@ def team_strength(df: pd.DataFrame, res: pd.DataFrame, web: dict | None = None) 
         st = st_of.get(t, {cur_season})
         g = tm[(tm["team"] == t) & tm["in_stint"]]
         att, dfn = rating(g, "x", "g"), rating(g, "xa", "ga")
-        # user, 3 Jan 2027: defence from its real matches (latest TEAM_HISTORY, or all since it came up), then 19 made-up
-        # matches at b x the league's average (goals, xG, npxG conceded), 10 minutes each, half-life HL_TEAM over the
+        # user, 3 Jan 2027: defence from its real matches (latest TEAM_HISTORY, or all since it came up), then 38 made-up
+        # matches at 1.3 x the league's average (goals, xG, npxG conceded), 10 minutes each, half-life HL_TEAM over the
         # whole chain, no other padding; b = 0.7 and 1.3 both shown
         r_ = g.sort_values("t").tail(TEAM_HISTORY)
         wr = d_t ** np.arange(len(r_))[::-1]
-        wv = (d_t ** (len(r_) + np.arange(19))) * (10 / 90)
+        wv = (d_t ** (len(r_) + np.arange(38))) * (10 / 90)   # 38 made-up matches (user, 3 Jan 2027; was 19)
         vch = {}
-        for b_ in (0.7, 1.3):
+        for b_ in (1.3,):
             rx_ = (float(wr @ r_["xa"].to_numpy(float)) + float(wv.sum()) * b_ * lx) / (float(wr.sum()) + float(wv.sum())) / lx
             rg_ = (float(wr @ r_["ga"].to_numpy(float)) + float(wv.sum()) * b_ * lg) / (float(wr.sum()) + float(wv.sum())) / lg
             vch[str(b_)] = {"x": round(rx_, 4), "g": round(rg_, 4), "mix": round(float(np.exp(TS_GOAL_W * np.log(rg_) + (1 - TS_GOAL_W) * np.log(rx_))), 4)}
