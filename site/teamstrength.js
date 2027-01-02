@@ -64,15 +64,15 @@
       return { short, t, s, g: r.g, x: r.x, mix: r.mix, Rn: s.Rn, Ra: s.Ra, ratio: s.ratio, adj: r.mix * s.ratio };
     });
     const good = (v) => (kind === 'att' ? v > 1.005 : v < 0.995), bad = (v) => (kind === 'att' ? v < 0.995 : v > 1.005);
-    const cols = [['Team', 'short', 'asc'], ['Goals', 'g'], ['xG', 'x'], ['Rating', 'mix'], ['XI next', 'Rn'], ['XI usual', 'Ra'], ['Adj.', 'ratio'], ['Adjusted', 'adj']];
+    const cols = [['Team', 'short', 'asc'], ['Adjusted', 'adj', kind === 'att' ? 'desc' : 'asc'], ['Adj.', 'ratio'], ['Rating', 'mix', kind === 'att' ? 'desc' : 'asc'], ['Goals', 'g'], ['xG', 'x'], ['XI next', 'Rn'], ['XI usual', 'Ra']];
     return sortable(kind, cols, rows, (o) => [
       el('tr', { className: 'ts-main' },
         el('th', { scope: 'row', className: 'ts-first' }, el('button', { type: 'button', className: 'ts-team', textContent: o.short, onclick: () => { pick = o.short; draw(); $('tsPlayers').scrollIntoView({ behavior: 'smooth' }); } }),
           o.t.promoted ? el('small', { className: 'ts-pro', textContent: 'P' , title: 'promoted' }) : null),
-        el('td', { textContent: f(o.g, 2) }), el('td', { textContent: f(o.x, 2) }), el('td', {}, el('b', { textContent: f(o.mix, 2) })),
-        el('td', { textContent: f(o.Rn, 3) }), el('td', { textContent: f(o.Ra, 3) }),
+        el('td', {}, el('b', { textContent: f(o.adj, 2) })),
         el('td', { className: good(o.ratio) ? 'ts-good' : bad(o.ratio) ? 'ts-bad' : '', textContent: `×${f(o.ratio, 3)}` }),
-        el('td', {}, el('b', { textContent: f(o.adj, 2) }))),
+        el('td', { textContent: f(o.mix, 2) }), el('td', { textContent: f(o.g, 2) }), el('td', { textContent: f(o.x, 2) }),
+        el('td', { textContent: f(o.Rn, 3) }), el('td', { textContent: f(o.Ra, 3) })),
       el('tr', { className: 'ts-sub' }, el('td', { colSpan: cols.length, className: 'ts-reason' }, reason(o.s, kind)))],
       kind === 'att' ? { key: 'adj', dir: 'desc' } : { key: 'adj', dir: 'asc' });
   }

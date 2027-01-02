@@ -927,6 +927,5 @@ table.stats thead tr:nth-child(2) th:first-child { z-index: 5; }
 .ts-pro { margin-left: 4px; padding: 0 4px; border: 1px solid var(--muted); border-radius: 3px; color: var(--muted); font-size: 10px; font-weight: 650; }
 .ts-good { color: var(--turf); }
 .ts-bad { color: var(--warn); }
-.ts-sub .ts-good, .ts-sub .ts-bad { font-weight: 600; }
 .ts-gone, .ts-gone th { color: var(--muted); }
 .ts-team { padding: 0; background: none; border: 0; color: var(--turf); font: inherit; font-weight: 650; text-decoration: underline; cursor: pointer; }
