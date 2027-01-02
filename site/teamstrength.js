@@ -64,14 +64,14 @@
       return { short, t, s, g: r.g, x: r.x, mix: r.mix, Rn: s.Rn, Ra: s.Ra, ratio: s.ratio, adj: r.mix * s.ratio };
     });
     const good = (v) => (kind === 'att' ? v > 1.005 : v < 0.995), bad = (v) => (kind === 'att' ? v < 0.995 : v > 1.005);
-    const cols = [['Team', 'short', 'asc'], ['Adjusted', 'adj', kind === 'att' ? 'desc' : 'asc'], ['Adj.', 'ratio'], ['Rating', 'mix', kind === 'att' ? 'desc' : 'asc'], ['Goals', 'g'], ['xG', 'x'], ['XI next', 'Rn'], ['XI usual', 'Ra']];
+    const cols = [['Team', 'short', 'asc'], ['Rating', 'mix', kind === 'att' ? 'desc' : 'asc'], ['Adj. ratio', 'ratio'], ['Adj. rating', 'adj', kind === 'att' ? 'desc' : 'asc'], ['Goals', 'g'], ['xG', 'x'], ['XI next', 'Rn'], ['XI usual', 'Ra']];
     return sortable(kind, cols, rows, (o) => [
       el('tr', { className: 'ts-main' },
         el('th', { scope: 'row', className: 'ts-first' }, el('button', { type: 'button', className: 'ts-team', textContent: o.short, onclick: () => { pick = o.short; draw(); $('tsPlayers').scrollIntoView({ behavior: 'smooth' }); } }),
           o.t.promoted ? el('small', { className: 'ts-pro', textContent: 'P' , title: 'promoted' }) : null),
-        el('td', {}, el('b', { textContent: f(o.adj, 2) })),
+        el('td', { textContent: f(o.mix, 2) }),
         el('td', { className: good(o.ratio) ? 'ts-good' : bad(o.ratio) ? 'ts-bad' : '', textContent: `×${f(o.ratio, 3)}` }),
-        el('td', { textContent: f(o.mix, 2) }), el('td', { textContent: f(o.g, 2) }), el('td', { textContent: f(o.x, 2) }),
+        el('td', {}, el('b', { textContent: f(o.adj, 2) })), el('td', { textContent: f(o.g, 2) }), el('td', { textContent: f(o.x, 2) }),
         el('td', { textContent: f(o.Rn, 3) }), el('td', { textContent: f(o.Ra, 3) })),
       el('tr', { className: 'ts-sub' }, el('td', { colSpan: cols.length, className: 'ts-reason' }, el('span', {}, el('details', {}, el('summary', { textContent: 'Note' }), reason(o.s, kind)))))],
       kind === 'att' ? { key: 'adj', dir: 'desc' } : { key: 'adj', dir: 'asc' });
@@ -110,8 +110,8 @@
         el('b', { textContent: 'Attack' }), ': goals and xG it scores; a higher rating is better. ', el('b', { textContent: 'Defence' }), ': goals and xG it lets in; a lower rating is better.'),
       el('p', {}, el('b', { textContent: 'Line-up' }), `: each player's own figure per 90 on the same mix (attack: his goals and xG; defence: the goals and xG his side lets in while he is on the pitch), his latest ${S.playerHistory} matches at the club, then the club's latest ${S.club} and ${S.leagueM} league-average matches at ${S.padMin} minutes each (twice that for goals). `,
         el('b', { textContent: 'XI next' }), ' = players\' figures weighted by their xMin 0B for the gameweek; ', el('b', { textContent: 'XI usual' }), ` = weighted by their minutes in the club's latest ${S.history} matches (half-life ${S.halfLife}). Defence counts only starts in goal, at the back or in holding or central midfield, as placed in the Premier League's line-ups (XI next: xMin 0B × his share of such starts in the club's latest 12 matches). `,
-        el('b', { textContent: 'Adj.' }), ' = XI next ÷ XI usual; ', el('b', { textContent: 'Adjusted' }), ' = rating × adjustment. Note under each club (tap to open): the players who move it most, with their figure per 90 and their share of the minutes, usual → next. P = promoted. Tap a column name to sort, again to reverse; tap a club for its players. For reference only: the xPoints model does not use the adjustment (tested on 2024-25 and 2025-26 without a gain).')),
-      el('p', { className: 'muted', textContent: 'Tap a column name to sort, again to reverse; tap a club for its players. P = promoted.' }),
+        el('b', { textContent: 'Adj. ratio' }), ' = XI next ÷ XI usual (the line-up expected against the club\'s own usual one, not the league); ', el('b', { textContent: 'Adj. rating' }), ' = rating × adj. ratio, against the league average like the rating. Note under each club (tap to open): the players who move it most, with their figure per 90 and their share of the minutes, usual → next. P = promoted. Tap a column name to sort, again to reverse; tap a club for its players. For reference only: the xPoints model does not use the adjustment (tested on 2024-25 and 2025-26 without a gain).')),
+      el('p', { className: 'muted', textContent: 'Rating and Adj. rating: against the league average (1 = average). Adj. ratio: the expected line-up against the club\'s usual one. Tap a column name to sort, again to reverse; tap a club for its players. P = promoted.' }),
       el('h3', { textContent: 'Attack' }), table('att'),
       el('h3', { textContent: 'Defence' }), table('def'),
       el('div', { id: 'tsPlayers' }, players()),
