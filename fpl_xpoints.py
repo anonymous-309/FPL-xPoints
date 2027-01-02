@@ -7241,9 +7241,11 @@ def team_strength(df: pd.DataFrame, res: pd.DataFrame, web: dict | None = None) 
     rate_pk = float(tm["pk"].mean()) if tm["pk"].notna().sum() > 100 else 0.12
     tm["pk"] = tm["pk"].fillna(rate_pk)
     tm["x"] = (tm["xg"] - 0.5 * PEN_XG * tm["pk"]).clip(lower=0)   # half xG, half npxG
+    tm["xf"] = tm["xg"]                                             # xG in full, and non-penalty xG (shown apart)
+    tm["xn"] = (tm["xg"] - PEN_XG * tm["pk"]).clip(lower=0)
     tm["g"] = pd.to_numeric(tm["gf"], errors="coerce")
     tm = tm.dropna(subset=["g"])
-    ag = tm[["season", "fixture", "team", "x", "g", "pk"]].rename(columns={"team": "opp", "x": "xa", "g": "ga", "pk": "pka"})
+    ag = tm[["season", "fixture", "team", "x", "g", "pk", "xf", "xn"]].rename(columns={"team": "opp", "x": "xa", "g": "ga", "pk": "pka", "xf": "xfa", "xn": "xna"})
     tm = tm.merge(ag, on=["season", "fixture", "opp"], how="left").sort_values("t").reset_index(drop=True)
     tm["season"] = tm["season"].astype(str)
     lx, lg = float(tm["x"].mean()), float(tm["g"].mean())
@@ -7274,7 +7276,7 @@ def team_strength(df: pd.DataFrame, res: pd.DataFrame, web: dict | None = None) 
     opp_att = tm["opp"].map(lambda o: plain.get(o, (1.0, 1.0))[0]).astype(float)
     f_for = pd.Series(np.where(early, opp_def * v_for, 1.0), index=tm.index)
     f_ag = pd.Series(np.where(early, opp_att * v_ag, 1.0), index=tm.index)
-    for c, f in (("x", f_for), ("g", f_for), ("xa", f_ag), ("ga", f_ag)):
+    for c, f in (("x", f_for), ("g", f_for), ("xa", f_ag), ("ga", f_ag), ("xfa", f_ag), ("xna", f_ag)):
         raw = tm.loc[early, c]
         nv = raw / f[early]
         sc = float(raw.sum() / nv.sum()) if nv.sum() > 0 else 1.0
@@ -7353,10 +7355,15 @@ def team_strength(df: pd.DataFrame, res: pd.DataFrame, web: dict | None = None) 
         wr = d_t ** np.arange(len(r_))[::-1]
         wv = (d_t ** (len(r_) + np.arange(38))) * (10 / 90)   # 38 made-up matches (user, 3 Jan 2027; was 19)
         vch = {}
-        for b_ in (1.3,):
-            rx_ = (float(wr @ r_["xa"].to_numpy(float)) + float(wv.sum()) * b_ * lx) / (float(wr.sum()) + float(wv.sum())) / lx
-            rg_ = (float(wr @ r_["ga"].to_numpy(float)) + float(wv.sum()) * b_ * lg) / (float(wr.sum()) + float(wv.sum())) / lg
-            vch[str(b_)] = {"x": round(rx_, 4), "g": round(rg_, 4), "mix": round(float(np.exp(TS_GOAL_W * np.log(rg_) + (1 - TS_GOAL_W) * np.log(rx_))), 4)}
+        WW = float(wr.sum()) + float(wv.sum())
+        chain_ = lambda col, avg: (float(wr @ r_[col].to_numpy(float)) + float(wv.sum()) * 1.3 * avg) / WW / avg
+        lxf, lxn = float(tm["xf"].mean()), float(tm["xn"].mean())
+        rx_, rg_, rf_, rn_ = chain_("xa", lx), chain_("ga", lg), chain_("xfa", lxf), chain_("xna", lxn)
+        vch["1.3"] = {"x": round(rx_, 4), "g": round(rg_, 4), "xg": round(rf_, 4), "npxg": round(rn_, 4),
+                      "mix": round(float(np.exp(TS_GOAL_W * np.log(rg_) + (1 - TS_GOAL_W) * np.log(rx_))), 4),
+                      "mixLog": round(float(np.exp(TS_GOAL_W * np.log(rg_) + (1 - TS_GOAL_W) / 2 * (np.log(rf_) + np.log(rn_)))), 4),
+                      "per90": {"g": round(rg_ * lg, 3), "xg": round(rf_ * lxf, 3), "npxg": round(rn_ * lxn, 3)},
+                      "league": {"g": round(lg, 3), "xg": round(lxf, 3), "npxg": round(lxn, 3)}}
         vch["share"] = round(float(wv.sum()) / (float(wr.sum()) + float(wv.sum())), 4)
         vch["n"] = int(len(r_))
         win = g.sort_values("t").tail(TEAM_HISTORY)
