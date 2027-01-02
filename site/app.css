@@ -909,3 +909,12 @@ table.stats thead tr:nth-child(2) th:first-child { z-index: 5; }
 .bm-grid thead th:first-child { left: 0; z-index: 2; text-align: left; }
 .bm-grid td:last-child, .bm-grid thead th:last-child { font-weight: 650; border-left: 1px solid var(--line); }
 @media (max-width: 600px) { .bm th, .bm td { padding: 8px 8px; } .bm { font-size: 13.5px; } }
+/* xPoints > Team strength */
+.ts-box h3 { margin: 18px 0 6px; }
+.ts-table td, .ts-table th { white-space: nowrap; }
+.ts-table td.ts-reason { white-space: normal; min-width: 260px; max-width: 460px; font-size: 12.5px; }
+.ts-good { color: var(--turf); }
+.ts-bad { color: var(--warn); }
+.ts-gone { color: var(--muted); }
+.ts-team { padding: 0; background: none; border: 0; color: var(--turf); font: inherit; font-weight: 650; text-decoration: underline; cursor: pointer; }
+.ts-box .muted { color: var(--muted); font-size: 12.5px; }

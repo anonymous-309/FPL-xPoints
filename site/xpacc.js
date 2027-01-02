@@ -61,12 +61,13 @@
   let loaded = false;
   function show(v) {
     document.querySelectorAll('#viewSeg button').forEach((x) => x.setAttribute('aria-pressed', String(x.dataset.view === v)));
-    const acc = v === 'accuracy', stp = v === 'steps';
+    const acc = v === 'accuracy', stp = v === 'steps', str = v === 'strength';
     $('accBox').hidden = !acc;
     if ($('stepBox')) $('stepBox').hidden = !stp;
-    $('filters').hidden = acc || stp;
-    document.querySelector('main').hidden = acc || stp;
-    const ft = document.querySelector('footer'); if (ft) ft.hidden = acc || stp;
+    if ($('strengthBox')) $('strengthBox').hidden = !str;
+    $('filters').hidden = acc || stp || str;
+    document.querySelector('main').hidden = acc || stp || str;
+    const ft = document.querySelector('footer'); if (ft) ft.hidden = acc || stp || str;
     if (acc && !loaded) {
       loaded = true;
       fetch('backtest.txt', { cache: 'no-cache' }).then((r) => (r.ok ? r.text() : null)).catch(() => null).then(draw)

@@ -16,7 +16,7 @@
 </header>
 <div id="error" class="error" role="alert" hidden></div>
 <div class="seg view-seg" role="group" aria-label="View" id="viewSeg">
-  <button type="button" data-view="table" aria-pressed="true">Table</button><button type="button" data-view="accuracy" aria-pressed="false">Accuracy</button><button type="button" data-view="steps" aria-pressed="false">Step by step</button>
+  <button type="button" data-view="table" aria-pressed="true">Table</button><button type="button" data-view="accuracy" aria-pressed="false">Accuracy</button><button type="button" data-view="steps" aria-pressed="false">Step by step</button><button type="button" data-view="strength" aria-pressed="false">Team strength</button>
 </div>
 <div id="accBox" class="acc" hidden></div>
 <section id="stepBox" class="acc acc-card" hidden>
@@ -30,6 +30,7 @@
     <div id="stepHits" class="step-hits"></div>
     <div id="stepOut" class="step-prose"></div>
 </section>
+<section id="strengthBox" class="acc acc-card ts-box" hidden></section>
 <form id="filters" class="filters" autocomplete="off">
   <div class="seg" role="group" aria-label="Position">
     <button type="button" data-pos="" aria-pressed="true">All</button>
@@ -65,6 +66,7 @@
 <script src="app.js?v=20261209"></script>
 <script src="xpacc.js?v=20261223"></script>
 <script src="explain-steps.js?v=20261223"></script>
+<script src="teamstrength.js?v=20270102"></script>
 <script src="tips.js"></script>
 <script src="nav.js?v=20261202b"></script>
 </body>

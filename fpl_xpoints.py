@@ -7088,6 +7088,215 @@ def set_piece_table(res: pd.DataFrame, gw: int) -> dict:
     return {"gw": int(gw), "teams": teams}
 
 
+TS_GOAL_W = 0.3            # user, 2 Jan 2027: 30% real goals, 35% xG, 35% npxG (log scale)
+TS_K_X, TS_K_G = 4.0, 8.0  # padding: league-average matches for the xG part and for real goals
+TS_NORM_UNTIL = 19         # this season's first 19 matches of each club: against the opponent and the venue
+TS_DEF_ROLES = {"GK", "RB", "LB", "CB", "RWB", "LWB", "DM", "CM"}
+
+
+def team_strength(df: pd.DataFrame, res: pd.DataFrame) -> dict:
+    """Team strength tab (user, 2 Jan 2027). Each club's attack and defence from 30% real goals, 35% xG, 35% npxG, its
+    latest TEAM_HISTORY matches (half-life HL_TEAM), padded with TS_K_X / TS_K_G league-average matches; a club promoted
+    since 2023-24 counts only its matches since it came up; this season's first TS_NORM_UNTIL matches of each club are
+    divided by the opponent's rating and the venue. Each player the same way per 90: attack from his own goals, xG and
+    npxG, defence from the goals and xGC of his side while he is on the pitch; his latest HISTORY_MATCHES matches at the
+    club, then the club's latest CHAIN_CLUB matches and CHAIN_LEAGUE league-average matches (CHAIN_MATCH_MIN minutes
+    each, twice that for real goals). The page weighs them with xMin 0B (the line-up expected) against the minutes in
+    the club's matches (the usual line-up); defence only in goal, at the back or in holding/central midfield, as placed
+    in the Premier League's line-ups."""
+    h = df[~df["future"].astype(bool)].copy()
+    h["minutes"] = pd.to_numeric(h["minutes"], errors="coerce").fillna(0.0)
+    h["team"] = h["team"].astype(str)
+    h["opp"] = h["opp"].astype(str)
+    seasons = sorted(h["season"].astype(str).unique())
+    cur_season = str(CURRENT_SEASON) if str(CURRENT_SEASON) in seasons else seasons[-1]
+    teams_in = {s: set(h.loc[h["season"].astype(str) == s, "team"]) for s in seasons}
+    def stint(team):  # the seasons of its current run in the league
+        out = []
+        for s in seasons[::-1]:
+            if team in teams_in[s]:
+                out.append(s)
+            else:
+                break
+        return set(out)
+    pen_core = "core_pen_scored" in h
+    has = h["has_core"].astype(bool) if "has_core" in h else (h["core_pen_scored"].notna() if pen_core else pd.Series(False, index=h.index))
+    pk_own = (h["core_pen_scored"].fillna(0) + h["core_pen_missed"].fillna(0)) if pen_core else pd.Series(0.0, index=h.index)
+    h["pk"] = pk_own.where(has, np.nan)
+    key = ["season", "fixture", "team"]
+    tm = h.groupby(key, as_index=False).agg(t=("t", "first"), opp=("opp", "first"), home=("was_home", "first"),
+                                            xg=("expected_goals", "sum"), pk=("pk", lambda x: x.sum(min_count=1)), gf=("gf", "first"))
+    rate_pk = float(tm["pk"].mean()) if tm["pk"].notna().sum() > 100 else 0.12
+    tm["pk"] = tm["pk"].fillna(rate_pk)
+    tm["x"] = (tm["xg"] - 0.5 * PEN_XG * tm["pk"]).clip(lower=0)   # half xG, half npxG
+    tm["g"] = pd.to_numeric(tm["gf"], errors="coerce")
+    tm = tm.dropna(subset=["g"])
+    ag = tm[["season", "fixture", "team", "x", "g", "pk"]].rename(columns={"team": "opp", "x": "xa", "g": "ga", "pk": "pka"})
+    tm = tm.merge(ag, on=["season", "fixture", "opp"], how="left").sort_values("t").reset_index(drop=True)
+    tm["season"] = tm["season"].astype(str)
+    lx, lg = float(tm["x"].mean()), float(tm["g"].mean())
+    d_t = 0.5 ** (1 / HL_TEAM)
+
+    def rating(rows, col_x, col_g):
+        r = rows.sort_values("t").tail(TEAM_HISTORY)
+        w = d_t ** np.arange(len(r))[::-1]
+        W, X, G = float(w.sum()), float(w @ r[col_x].to_numpy(float)), float(w @ r[col_g].to_numpy(float))
+        rx = (X + TS_K_X * lx) / (W + TS_K_X) / lx
+        rg = (G + TS_K_G * lg) / (W + TS_K_G) / lg
+        return {"x": rx, "g": rg, "mix": float(np.exp(TS_GOAL_W * np.log(rg) + (1 - TS_GOAL_W) * np.log(rx))), "w": W, "n": int(len(r))}
+
+    cur_teams = sorted(teams_in.get(cur_season, set()))
+    st_of = {t: stint(t) for t in set(tm["team"])}
+    tm["in_stint"] = [s in st_of.get(t, set()) for s, t in zip(tm["season"], tm["team"])]
+    # plain ratings first, for the normalising
+    plain = {}
+    for t, g in tm[tm["in_stint"]].groupby("team"):
+        plain[t] = (rating(g, "x", "g")["mix"], rating(g, "xa", "ga")["mix"])
+    # this season's first TS_NORM_UNTIL matches of each club: x / (opponent's rating x venue), scaled back to the same total
+    tm["k"] = tm.groupby(["season", "team"]).cumcount()
+    early = (tm["season"] == cur_season) & (tm["k"] < TS_NORM_UNTIL)
+    hm = tm["home"].astype(int) == 1
+    v_for = np.where(hm, tm.loc[hm, "x"].mean(), tm.loc[~hm, "x"].mean()) / lx
+    v_ag = np.where(hm, tm.loc[hm, "xa"].mean(), tm.loc[~hm, "xa"].mean()) / lx
+    opp_def = tm["opp"].map(lambda o: plain.get(o, (1.0, 1.0))[1]).astype(float)
+    opp_att = tm["opp"].map(lambda o: plain.get(o, (1.0, 1.0))[0]).astype(float)
+    f_for = pd.Series(np.where(early, opp_def * v_for, 1.0), index=tm.index)
+    f_ag = pd.Series(np.where(early, opp_att * v_ag, 1.0), index=tm.index)
+    for c, f in (("x", f_for), ("g", f_for), ("xa", f_ag), ("ga", f_ag)):
+        raw = tm.loc[early, c]
+        nv = raw / f[early]
+        sc = float(raw.sum() / nv.sum()) if nv.sum() > 0 else 1.0
+        tm.loc[early, c] = nv * sc
+        tm[f"f_{c}"] = np.where(early, f / sc, 1.0)
+    fac = tm.set_index(key)[["f_x", "f_g", "f_xa", "f_ga"]].to_dict("index")
+
+    # players: per match, at the club
+    h["season"] = h["season"].astype(str)
+    kk = list(zip(h["season"], h["fixture"], h["team"]))
+    fx_ = np.array([fac.get(k, {}).get("f_x", 1.0) for k in kk])
+    fg_ = np.array([fac.get(k, {}).get("f_g", 1.0) for k in kk])
+    fxa = np.array([fac.get(k, {}).get("f_xa", 1.0) for k in kk])
+    fga = np.array([fac.get(k, {}).get("f_ga", 1.0) for k in kk])
+    pka = {(s, f, t): v for s, f, t, v in zip(tm["season"], tm["fixture"], tm["team"], tm["pka"])}
+    on = h["minutes"].clip(upper=90) / 90
+    own_pk = h["pk"].fillna(0.0)
+    h["ax"] = (pd.to_numeric(h["expected_goals"], errors="coerce").fillna(0) - 0.5 * PEN_XG * own_pk).clip(lower=0) / fx_
+    h["ag"] = pd.to_numeric(h["goals_scored"], errors="coerce").fillna(0) / fg_
+    xgc = pd.to_numeric(h["expected_goals_conceded"], errors="coerce")
+    gcc = pd.to_numeric(h["goals_conceded"], errors="coerce") if "goals_conceded" in h else pd.Series(np.nan, index=h.index)
+    pk_against = np.array([pka.get(k, rate_pk) for k in kk], float)
+    h["dx"] = (xgc - 0.5 * PEN_XG * np.nan_to_num(pk_against, nan=rate_pk) * on).clip(lower=0) / fxa
+    h["dg"] = gcc / fga
+    try:
+        place = fm_start_positions(h)
+    except Exception as e:
+        print(f"Team strength: no line-up places ({e})")
+        place = pd.Series(np.nan, index=h.index)
+    h["start"] = place.notna()
+    h["dpos"] = place.map(lambda v: (role_base(ROLE_OF(v)) in TS_DEF_ROLES) if pd.notna(v) else np.nan)
+    d_p = 0.5 ** (1 / HL_LONG)
+    m90 = CHAIN_MATCH_MIN / 90
+    _known = lambda v: isinstance(v, (bool, np.bool_))
+    _isdef = lambda v: _known(v) and bool(v)
+
+    def chain(own, club_vals, lg_val, mult):
+        """own: [(minutes/90, value)] newest first; club_vals: per match, newest first."""
+        N = V = 0.0
+        for k, (n, v) in enumerate(own):
+            w = d_p ** k
+            N += w * n
+            V += w * v
+        mm = len(own)
+        cq = len(club_vals)
+        if cq:
+            w = d_p ** (mm + np.arange(cq))
+            N += float(w.sum()) * m90 * mult
+            V += float(w @ np.asarray(club_vals, float)) * m90 * mult
+        w = float((d_p ** (mm + cq + np.arange(CHAIN_LEAGUE))).sum())
+        N += w * m90 * mult
+        V += w * lg_val * m90 * mult
+        return V / N if N > 0 else np.nan
+
+    # the current squads, from the coming matches
+    fut = res.drop_duplicates(["pid"]) if "pid" in res else res.iloc[0:0]
+    squad = {}
+    for _, r in fut.iterrows():
+        squad.setdefault(str(r["team"]), {})[r["pid"]] = r
+    short = dict(zip(res["team"].astype(str), res["team_short"].astype(str))) if "team_short" in res else {}
+    first_gw = int(res["GW"].min()) if len(res) else None
+    nxt = res[res["GW"] == first_gw].drop_duplicates(["team", "fixture"]) if first_gw is not None else res.iloc[0:0]
+    out = {"made": pd.Timestamp.now(tz="UTC").strftime("%Y-%m-%dT%H:%MZ"), "gw": first_gw, "season": cur_season,
+           "league": {"x": round(lx, 4), "g": round(lg, 4)}, "settings": {"goalW": TS_GOAL_W, "kX": TS_K_X, "kG": TS_K_G,
+           "history": TEAM_HISTORY, "halfLife": HL_TEAM, "normUntil": TS_NORM_UNTIL, "playerHistory": HISTORY_MATCHES,
+           "playerHalfLife": HL_LONG, "club": CHAIN_CLUB, "leagueM": CHAIN_LEAGUE, "padMin": CHAIN_MATCH_MIN}, "teams": {}}
+    d_w = 0.5 ** (1 / HL_TEAM)
+    for t in cur_teams:
+        st = st_of.get(t, {cur_season})
+        g = tm[(tm["team"] == t) & tm["in_stint"]]
+        att, dfn = rating(g, "x", "g"), rating(g, "xa", "ga")
+        win = g.sort_values("t").tail(TEAM_HISTORY)
+        age = {(s, f): i for i, (s, f) in enumerate(zip(win["season"][::-1], win["fixture"][::-1]))}
+        club_x = win["x"].to_numpy(float)[::-1][:CHAIN_CLUB] / 11
+        club_g = win["g"].to_numpy(float)[::-1][:CHAIN_CLUB] / 11
+        club_xa = win["xa"].to_numpy(float)[::-1][:CHAIN_CLUB]
+        club_ga = win["ga"].to_numpy(float)[::-1][:CHAIN_CLUB]
+        last12 = {k for k, i in age.items() if i < 12}
+        hp = h[(h["team"] == t) & h["season"].isin(st)].sort_values("t")
+        players = []
+        for pid, rows in hp.groupby("pid"):
+            played = rows[rows["minutes"] > 0].tail(HISTORY_MATCHES).iloc[::-1]
+            n = (played["minutes"] / 90).to_numpy(float)
+            ra_x = chain(list(zip(n, played["ax"])), club_x, lx / 11, 1)
+            ra_g = chain(list(zip(n, played["ag"])), club_g, lg / 11, 2)
+            dpl = played[played["dx"].notna()]
+            rd_x = chain(list(zip((dpl["minutes"] / 90).to_numpy(float), dpl["dx"])), club_xa, lx, 1)
+            dpg = played[played["dg"].notna()]
+            rd_g = chain(list(zip((dpg["minutes"] / 90).to_numpy(float), dpg["dg"])), club_ga, lg, 2)
+            ra = float(np.exp(TS_GOAL_W * np.log(max(ra_g, 1e-6)) + (1 - TS_GOAL_W) * np.log(max(ra_x, 1e-6))))
+            rd = float(np.exp(TS_GOAL_W * np.log(max(rd_g, 1e-6)) + (1 - TS_GOAL_W) * np.log(max(rd_x, 1e-6))))
+            aw = dw = 0.0
+            for s_, f_, m_, stt, dp in zip(rows["season"], rows["fixture"], rows["minutes"], rows["start"], rows["dpos"]):
+                a_ = age.get((s_, f_))
+                if a_ is None:
+                    continue
+                aw += d_w ** a_ * m_
+                if stt and _isdef(dp):
+                    dw += d_w ** a_ * m_
+            rec = rows[rows["start"]]
+            r12 = [_isdef(dp) for s_, f_, dp in zip(rec["season"], rec["fixture"], rec["dpos"]) if (s_, f_) in last12 and _known(dp)]
+            if not r12:
+                r12 = [_isdef(dp) for dp in rec["dpos"].tail(12) if _known(dp)]
+            last = rows.iloc[-1]
+            pos = str(last.get("position", ""))
+            dshare = (sum(r12) / len(r12)) if r12 else (1.0 if pos in ("GK", "DEF") else 0.0)
+            code = last.get("code")
+            players.append({"id": str(pid), "code": (int(code) if pd.notna(code) else None), "name": str(last.get("name", pid)), "pos": pos,
+                            "ra": round(ra, 4), "raX": round(ra_x, 4), "raG": round(ra_g, 4), "aw": round(aw, 1),
+                            "rd": round(rd, 4), "rdX": round(rd_x, 4), "rdG": round(rd_g, 4), "dw": round(dw, 1), "dshare": round(dshare, 3),
+                            "now": pid in squad.get(t, {})})
+        # squad players with no match at the club yet: the club's and the league's figures
+        for pid, r in squad.get(t, {}).items():
+            if any(p["id"] == str(pid) for p in players):
+                continue
+            ra_x, ra_g = chain([], club_x, lx / 11, 1), chain([], club_g, lg / 11, 2)
+            rd_x, rd_g = chain([], club_xa, lx, 1), chain([], club_ga, lg, 2)
+            pos = str(r.get("position", ""))
+            code = r.get("code")
+            players.append({"id": str(pid), "code": (int(code) if pd.notna(code) else None), "name": str(r.get("name", pid)), "pos": pos,
+                            "ra": round(float(np.exp(TS_GOAL_W * np.log(ra_g) + (1 - TS_GOAL_W) * np.log(ra_x))), 4), "raX": round(ra_x, 4), "raG": round(ra_g, 4), "aw": 0.0,
+                            "rd": round(float(np.exp(TS_GOAL_W * np.log(rd_g) + (1 - TS_GOAL_W) * np.log(rd_x))), 4), "rdX": round(rd_x, 4), "rdG": round(rd_g, 4), "dw": 0.0,
+                            "dshare": 1.0 if pos in ("GK", "DEF") else 0.0, "now": True})
+        nx = nxt[nxt["team"].astype(str) == t]
+        out["teams"][short.get(t, t)] = {
+            "name": t, "promoted": len(st) < len(seasons) and seasons[0] not in st, "seasons": sorted(st),
+            "normalised": int(min(TS_NORM_UNTIL, int(((tm["team"] == t) & (tm["season"] == cur_season)).sum()))),
+            "att": {k: round(v, 4) if isinstance(v, float) else v for k, v in att.items()},
+            "def": {k: round(v, 4) if isinstance(v, float) else v for k, v in dfn.items()},
+            "next": [{"opp": str(r["opp_short"]) if "opp_short" in r else str(r["opp"]), "home": bool(r["was_home"])} for _, r in nx.iterrows()],
+            "players": players}
+    return out
+
+
 def export_site(data_dir: Path, seasons: list[str], horizon: int, out_dir: Path, offline: bool) -> None:
     res, df = predict_frame(data_dir, seasons, horizon, offline, with_history=True)
     # FPL marks players who have left the club (or are out on loan) as unavailable: drop them from the site.
@@ -7505,6 +7714,16 @@ def export_site(data_dir: Path, seasons: list[str], horizon: int, out_dir: Path,
         (out_dir / "team_steps.json").write_text(json.dumps(steps, separators=(",", ":")), encoding="utf-8")
     except Exception as e:
         print(f"team_steps.json not written ({e})")
+    try:  # xPoints > Team strength: attack and defence, and each player's part (the page adds xMin 0B)
+        ts_ = team_strength(df, res)
+        (out_dir / "team_strength.json").write_text(json.dumps(ts_, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+        a_ = ts_["teams"].get("ARS")
+        if a_:
+            print(f'Team strength ARS: attack {a_["att"]["mix"]:.3f} (xG {a_["att"]["x"]:.3f}, goals {a_["att"]["g"]:.3f}), defence {a_["def"]["mix"]:.3f} (xG {a_["def"]["x"]:.3f}, goals {a_["def"]["g"]:.3f})')
+    except Exception as e:
+        import traceback
+        traceback.print_exc()
+        print(f"team_strength.json not written ({e})")
     hull = res[res["team"].astype(str).str.contains("Hull")].drop_duplicates(["GW", "fixture"]).sort_values("GW")
     for _, r in hull.iterrows():
         print(f'Hull GW{int(r["GW"])} v {r["opp_short"]} {"H" if r["was_home"] else "A"}: CS {r["p_cs"]:.1%}, conceded {r["conc90"]:.2f} | Hull def xGC ratio {r["team_def"]:.2f}, goals-conceded ratio {r["team_def_g"]:.2f} | '
