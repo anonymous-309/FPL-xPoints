@@ -7094,7 +7094,7 @@ TS_NORM_UNTIL = 19         # this season's first 19 matches of each club: agains
 TS_DEF_ROLES = {"GK", "RB", "LB", "CB", "RWB", "LWB", "DM", "CM"}
 
 
-def team_strength(df: pd.DataFrame, res: pd.DataFrame) -> dict:
+def team_strength(df: pd.DataFrame, res: pd.DataFrame, web: dict | None = None) -> dict:
     """Team strength tab (user, 2 Jan 2027). Each club's attack and defence from 30% real goals, 35% xG, 35% npxG, its
     latest TEAM_HISTORY matches (half-life HL_TEAM), padded with TS_K_X / TS_K_G league-average matches; a club promoted
     since 2023-24 counts only its matches since it came up; this season's first TS_NORM_UNTIL matches of each club are
@@ -7270,7 +7270,8 @@ def team_strength(df: pd.DataFrame, res: pd.DataFrame) -> dict:
             pos = str(last.get("position", ""))
             dshare = (sum(r12) / len(r12)) if r12 else (1.0 if pos in ("GK", "DEF") else 0.0)
             code = last.get("code")
-            players.append({"id": str(pid), "code": (int(code) if pd.notna(code) else None), "name": str(last.get("name", pid)), "pos": pos,
+            nm = (web or {}).get(int(code)) if pd.notna(code) else None
+            players.append({"id": str(pid), "code": (int(code) if pd.notna(code) else None), "name": nm or str(last.get("name", pid)), "pos": pos,
                             "ra": round(ra, 4), "raX": round(ra_x, 4), "raG": round(ra_g, 4), "aw": round(aw, 1),
                             "rd": round(rd, 4), "rdX": round(rd_x, 4), "rdG": round(rd_g, 4), "dw": round(dw, 1), "dshare": round(dshare, 3),
                             "now": pid in squad.get(t, {})})
@@ -7282,7 +7283,8 @@ def team_strength(df: pd.DataFrame, res: pd.DataFrame) -> dict:
             rd_x, rd_g = chain([], club_xa, lx, 1), chain([], club_ga, lg, 2)
             pos = str(r.get("position", ""))
             code = r.get("code")
-            players.append({"id": str(pid), "code": (int(code) if pd.notna(code) else None), "name": str(r.get("name", pid)), "pos": pos,
+            nm = (web or {}).get(int(code)) if pd.notna(code) else None
+            players.append({"id": str(pid), "code": (int(code) if pd.notna(code) else None), "name": nm or str(r.get("name", pid)), "pos": pos,
                             "ra": round(float(np.exp(TS_GOAL_W * np.log(ra_g) + (1 - TS_GOAL_W) * np.log(ra_x))), 4), "raX": round(ra_x, 4), "raG": round(ra_g, 4), "aw": 0.0,
                             "rd": round(float(np.exp(TS_GOAL_W * np.log(rd_g) + (1 - TS_GOAL_W) * np.log(rd_x))), 4), "rdX": round(rd_x, 4), "rdG": round(rd_g, 4), "dw": 0.0,
                             "dshare": 1.0 if pos in ("GK", "DEF") else 0.0, "now": True})
@@ -7715,7 +7717,7 @@ def export_site(data_dir: Path, seasons: list[str], horizon: int, out_dir: Path,
     except Exception as e:
         print(f"team_steps.json not written ({e})")
     try:  # xPoints > Team strength: attack and defence, and each player's part (the page adds xMin 0B)
-        ts_ = team_strength(df, res)
+        ts_ = team_strength(df, res, {int(p_["code"]): p_["name"] for p_ in players.values() if p_.get("code") is not None})
         (out_dir / "team_strength.json").write_text(json.dumps(ts_, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
         a_ = ts_["teams"].get("ARS")
         if a_:
