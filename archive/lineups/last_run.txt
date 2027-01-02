@@ -1,9 +1,9 @@
-2027-01-01T18:03Z
-ffscout: 20 teams for GW19
-rotowire: 20 teams for GW19, unmatched 1: BHA:Chema
-copilot: 20 teams for GW19
-fplteam: 20 teams for GW19
-ffhub: 0 teams for GW19
-sportsmole: 10 teams for GW19, unmatched 2: SUN:Angulo, COV:Amanda
-fotmob: 16 teams for GW19, unmatched 1: AVL:Alysson Edward
-consensus: 283 players named, teams covered: ARS 5, AVL 5, BHA 5, BOU 5, BRE 4, CHE 5, COV 6, CRY 4, EVE 6, FUL 5, HUL 6, IPS 5, LEE 6, LIV 6, MCI 6, MUN 5, NEW 5, NFO 5, SUN 6, TOT 6
+2027-01-02T01:05Z
+ffscout: 0 teams for GW20, skipped (another match) ARS,AVL,BOU,BRE,BHA,CHE,COV,CRY,EVE,FUL,HUL,IPS,LEE,LIV,MCI,MUN,NEW,NFO,SUN,TOT
+rotowire: 0 teams for GW20, skipped (another match) BHA,MUN,SUN,HUL,NFO,FUL,LIV,COV,BRE,CRY,ARS,IPS,BOU,AVL,CHE,NEW,MCI,TOT
+copilot: 20 teams for GW20
+fplteam: 20 teams for GW20
+ffhub: 0 teams for GW20
+sportsmole: 0 teams for GW20
+fotmob: 6 teams for GW20, unmatched 1: SUN:Timur Tuterov
+consensus: 228 players named, teams covered: ARS 3, AVL 3, BHA 2, BOU 2, BRE 3, CHE 2, COV 2, CRY 2, EVE 3, FUL 2, HUL 2, IPS 2, LEE 2, LIV 3, MCI 2, MUN 2, NEW 2, NFO 2, SUN 3, TOT 2

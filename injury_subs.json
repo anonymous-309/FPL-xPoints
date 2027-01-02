@@ -33734,5 +33734,195 @@
 "home": [],
 "away": []
 }
+},
+"pl2645380": {
+"round": 19,
+"home": "Leeds United",
+"away": "Everton",
+"src": "pl",
+"injured": [
+{
+"name": "Jarrad Branthwaite",
+"home": false,
+"time": 57
+}
+],
+"starters": {
+"home": [
+[
+"James Trafford",
+11,
+0.5
+],
+[
+"James Justin",
+33,
+0.167
+],
+[
+"Nico Elvedi",
+35,
+0.5
+],
+[
+"Tarik Muharemovic",
+37,
+0.833
+],
+[
+"Jayden Bogle",
+62,
+0.125
+],
+[
+"Ethan Ampadu",
+64,
+0.375
+],
+[
+"Ao Tanaka",
+66,
+0.625
+],
+[
+"Gabriel Gudmundsson",
+68,
+0.875
+],
+[
+"Sean Longstaff",
+84,
+0.25
+],
+[
+"Noah Okafor",
+86,
+0.75
+],
+[
+"Dominic Calvert-Lewin",
+115,
+0.5
+]
+],
+"away": [
+[
+"Jordan Pickford",
+11,
+0.5
+],
+[
+"Jake O'Brien",
+32,
+0.125
+],
+[
+"James Tarkowski",
+34,
+0.375
+],
+[
+"Jarrad Branthwaite",
+36,
+0.625
+],
+[
+"Vitalii Mykolenko",
+38,
+0.875
+],
+[
+"Harrison Armstrong",
+64,
+0.25
+],
+[
+"James Garner",
+66,
+0.75
+],
+[
+"Merlin Röhl",
+83,
+0.167
+],
+[
+"Kiernan Dewsbury-Hall",
+85,
+0.5
+],
+[
+"Charly Alcaraz",
+87,
+0.833
+],
+[
+"Brennan Johnson",
+115,
+0.5
+]
+]
+},
+"reds": [],
+"subs": [
+{
+"in": "Harry Wilson",
+"out": "Noah Okafor",
+"home": true,
+"time": 70
+},
+{
+"in": "Anton Stach",
+"out": "Sean Longstaff",
+"home": true,
+"time": 70
+},
+{
+"in": "Daniel James",
+"out": "Ao Tanaka",
+"home": true,
+"time": 83
+},
+{
+"in": "Joe Rodon",
+"out": "Gabriel Gudmundsson",
+"home": true,
+"time": 83
+},
+{
+"in": "Lukas Nmecha",
+"out": "Jayden Bogle",
+"home": true,
+"time": 91
+},
+{
+"in": "Thierno Barry",
+"out": "Brennan Johnson",
+"home": false,
+"time": 45
+},
+{
+"in": "Jack Grealish",
+"out": "Merlin Röhl",
+"home": false,
+"time": 45
+},
+{
+"in": "Michael Keane",
+"out": "Jarrad Branthwaite",
+"home": false,
+"time": 57
+},
+{
+"in": "Tyrique George",
+"out": "Kiernan Dewsbury-Hall",
+"home": false,
+"time": 78
+}
+],
+"bcc": {
+"home": [],
+"away": []
+}
 }
 }
