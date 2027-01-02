@@ -7346,6 +7346,19 @@ def team_strength(df: pd.DataFrame, res: pd.DataFrame, web: dict | None = None) 
         st = st_of.get(t, {cur_season})
         g = tm[(tm["team"] == t) & tm["in_stint"]]
         att, dfn = rating(g, "x", "g"), rating(g, "xa", "ga")
+        # user, 3 Jan 2027: defence from its real matches (latest TEAM_HISTORY, or all since it came up), then 19 made-up
+        # matches at b x the league's average (goals, xG, npxG conceded), 10 minutes each, half-life HL_TEAM over the
+        # whole chain, no other padding; b = 0.7 and 1.3 both shown
+        r_ = g.sort_values("t").tail(TEAM_HISTORY)
+        wr = d_t ** np.arange(len(r_))[::-1]
+        wv = (d_t ** (len(r_) + np.arange(19))) * (10 / 90)
+        vch = {}
+        for b_ in (0.7, 1.3):
+            rx_ = (float(wr @ r_["xa"].to_numpy(float)) + float(wv.sum()) * b_ * lx) / (float(wr.sum()) + float(wv.sum())) / lx
+            rg_ = (float(wr @ r_["ga"].to_numpy(float)) + float(wv.sum()) * b_ * lg) / (float(wr.sum()) + float(wv.sum())) / lg
+            vch[str(b_)] = {"x": round(rx_, 4), "g": round(rg_, 4), "mix": round(float(np.exp(TS_GOAL_W * np.log(rg_) + (1 - TS_GOAL_W) * np.log(rx_))), 4)}
+        vch["share"] = round(float(wv.sum()) / (float(wr.sum()) + float(wv.sum())), 4)
+        vch["n"] = int(len(r_))
         win = g.sort_values("t").tail(TEAM_HISTORY)
         age = {(s, f): i for i, (s, f) in enumerate(zip(win["season"][::-1], win["fixture"][::-1]))}
         club_x = win["x"].to_numpy(float)[::-1][:CHAIN_CLUB] / 11
@@ -7405,7 +7418,7 @@ def team_strength(df: pd.DataFrame, res: pd.DataFrame, web: dict | None = None) 
             "name": t, "promoted": len(st) < len(seasons) and seasons[0] not in st, "seasons": sorted(st),
             "normalised": int(min(TS_NORM_UNTIL, int(((tm["team"] == t) & (tm["season"] == cur_season)).sum()))),
             "att": {k: round(v, 4) if isinstance(v, float) else v for k, v in att.items()},
-            "def": {k: round(v, 4) if isinstance(v, float) else v for k, v in dfn.items()},
+            "def": {k: round(v, 4) if isinstance(v, float) else v for k, v in dfn.items()}, "defVirtual": vch,
             "next": [{"opp": str(r["opp_short"]) if "opp_short" in r else str(r["opp"]), "home": bool(r["was_home"])} for _, r in nx.iterrows()],
             "players": players}
     return out
