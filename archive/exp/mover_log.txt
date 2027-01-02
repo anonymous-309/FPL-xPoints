@@ -1,60 +1,31 @@
-    mover     n 680 (50 players)  RMSE 2.9218  bias +0.156  goals [111.3, 113]  assists [97.6, 99]  goal LL 0.26637
-    promoted  n 1113 (57 players)  RMSE 2.5291  bias +0.200  goals [105.9, 109]  assists [101.7, 120]  goal LL 0.19811
-    mover     n 417 (27 players)  RMSE 2.4318  bias +0.863  goals [62.7, 50]  assists [53.5, 47]  goal LL 0.20875
-    promoted  n 1098 (59 players)  RMSE 2.1733  bias +0.655  goals [107.8, 89]  assists [112.2, 79]  goal LL 0.16903
-beta 0.75            2025-26: all 1.8859  regulars 2.8776  owned 2.9240  goal LL 0.23003  assist LL 0.25196
-    clean sheets, players' sum : n 760  CS RMSE 0.4258  CS log loss 0.5440  goals conceded RMSE 1.0990  mean conceded 1.347 (real 1.375)  adj 10-90% 0.982-1.013
-    mover     n 680 (50 players)  RMSE 2.9219  bias +0.157  goals [111.3, 113]  assists [97.6, 99]  goal LL 0.26639
-    promoted  n 1113 (57 players)  RMSE 2.5288  bias +0.199  goals [105.9, 109]  assists [101.7, 120]  goal LL 0.19815
-    mover     n 417 (27 players)  RMSE 2.4329  bias +0.865  goals [62.6, 50]  assists [53.4, 47]  goal LL 0.20872
-    promoted  n 1098 (59 players)  RMSE 2.1729  bias +0.653  goals [107.6, 89]  assists [112.0, 79]  goal LL 0.16903
-beta 1.0             2025-26: all 1.8860  regulars 2.8778  owned 2.9241  goal LL 0.23006  assist LL 0.25197
-    clean sheets, players' sum : n 760  CS RMSE 0.4259  CS log loss 0.5441  goals conceded RMSE 1.0995  mean conceded 1.347 (real 1.375)  adj 10-90% 0.977-1.017
-    mover     n 680 (50 players)  RMSE 2.9222  bias +0.158  goals [111.4, 113]  assists [97.6, 99]  goal LL 0.26642
-    promoted  n 1113 (57 players)  RMSE 2.5286  bias +0.197  goals [105.9, 109]  assists [101.7, 120]  goal LL 0.19819
-xPoints RMSE, walk-forward (refit every 4 GWs); movers = 30%+ of record at another club; promoted = club not in the league the season before
-group lines: regulars (45+ usual min) RMSE, bias = mean xPts - real; goals / assists predicted on real minutes vs real
-beta 0               2024-25: all 1.8916  regulars 2.8667  owned 2.8135  goal LL 0.23672  assist LL 0.24760
-    clean sheets, players' sum : n 760  CS RMSE 0.4105  CS log loss 0.5124  goals conceded RMSE 1.1604  mean conceded 1.557 (real 1.467)
     mover     n 417 (27 players)  RMSE 2.4284  bias +0.857  goals [62.9, 50]  assists [53.7, 47]  goal LL 0.20887
     promoted  n 1098 (59 players)  RMSE 2.1751  bias +0.659  goals [108.2, 89]  assists [112.7, 79]  goal LL 0.16907
-beta 0               2025-26: all 1.8856  regulars 2.8770  owned 2.9237  goal LL 0.22997  assist LL 0.25192
+today                2025-26: all 1.8856  regulars 2.8770  owned 2.9237  goal LL 0.22997  assist LL 0.25192
     clean sheets, players' sum : n 760  CS RMSE 0.4257  CS log loss 0.5436  goals conceded RMSE 1.0977  mean conceded 1.347 (real 1.375)
     mover     n 680 (50 players)  RMSE 2.9214  bias +0.155  goals [111.3, 113]  assists [97.5, 99]  goal LL 0.26634
     promoted  n 1113 (57 players)  RMSE 2.5296  bias +0.203  goals [105.9, 109]  assists [101.7, 120]  goal LL 0.19804
-  [beta 0.25] Line-up defence: 2254 side-matches, ratio median 0.999, 10-90% 0.978-1.015
-beta 0.25            2024-25: all 1.8916  regulars 2.8667  owned 2.8135  goal LL 0.23671  assist LL 0.24759
-    clean sheets, players' sum : n 760  CS RMSE 0.4104  CS log loss 0.5123  goals conceded RMSE 1.1602  mean conceded 1.555 (real 1.467)  adj 10-90% 0.993-1.003
-    mover     n 417 (27 players)  RMSE 2.4295  bias +0.859  goals [62.9, 50]  assists [53.6, 47]  goal LL 0.20883
-    promoted  n 1098 (59 players)  RMSE 2.1744  bias +0.657  goals [108.1, 89]  assists [112.5, 79]  goal LL 0.16905
-beta 0.25            2025-26: all 1.8857  regulars 2.8772  owned 2.9238  goal LL 0.22999  assist LL 0.25193
-    clean sheets, players' sum : n 760  CS RMSE 0.4257  CS log loss 0.5437  goals conceded RMSE 1.0981  mean conceded 1.347 (real 1.375)  adj 10-90% 0.994-1.004
-    mover     n 680 (50 players)  RMSE 2.9215  bias +0.156  goals [111.3, 113]  assists [97.6, 99]  goal LL 0.26635
-    promoted  n 1113 (57 players)  RMSE 2.5293  bias +0.201  goals [105.9, 109]  assists [101.7, 120]  goal LL 0.19808
-  [beta 0.5] Line-up defence: 2254 side-matches, ratio median 0.999, 10-90% 0.978-1.015
-beta 0.5             2024-25: all 1.8916  regulars 2.8666  owned 2.8135  goal LL 0.23670  assist LL 0.24759
-    clean sheets, players' sum : n 760  CS RMSE 0.4104  CS log loss 0.5122  goals conceded RMSE 1.1600  mean conceded 1.553 (real 1.467)  adj 10-90% 0.986-1.007
-    mover     n 417 (27 players)  RMSE 2.4306  bias +0.861  goals [62.8, 50]  assists [53.5, 47]  goal LL 0.20879
-    promoted  n 1098 (59 players)  RMSE 2.1738  bias +0.656  goals [107.9, 89]  assists [112.4, 79]  goal LL 0.16904
-beta 0.5             2025-26: all 1.8858  regulars 2.8774  owned 2.9239  goal LL 0.23001  assist LL 0.25194
-    clean sheets, players' sum : n 760  CS RMSE 0.4258  CS log loss 0.5439  goals conceded RMSE 1.0985  mean conceded 1.347 (real 1.375)  adj 10-90% 0.988-1.008
-    mover     n 680 (50 players)  RMSE 2.9218  bias +0.156  goals [111.3, 113]  assists [97.6, 99]  goal LL 0.26637
-    promoted  n 1113 (57 players)  RMSE 2.5291  bias +0.200  goals [105.9, 109]  assists [101.7, 120]  goal LL 0.19811
-  [beta 0.75] Line-up defence: 2254 side-matches, ratio median 0.999, 10-90% 0.978-1.015
-beta 0.75            2024-25: all 1.8916  regulars 2.8666  owned 2.8135  goal LL 0.23669  assist LL 0.24758
-    clean sheets, players' sum : n 760  CS RMSE 0.4103  CS log loss 0.5121  goals conceded RMSE 1.1599  mean conceded 1.551 (real 1.467)  adj 10-90% 0.980-1.010
-    mover     n 417 (27 players)  RMSE 2.4318  bias +0.863  goals [62.7, 50]  assists [53.5, 47]  goal LL 0.20875
-    promoted  n 1098 (59 players)  RMSE 2.1733  bias +0.655  goals [107.8, 89]  assists [112.2, 79]  goal LL 0.16903
-beta 0.75            2025-26: all 1.8859  regulars 2.8776  owned 2.9240  goal LL 0.23003  assist LL 0.25196
-    clean sheets, players' sum : n 760  CS RMSE 0.4258  CS log loss 0.5440  goals conceded RMSE 1.0990  mean conceded 1.347 (real 1.375)  adj 10-90% 0.982-1.013
-    mover     n 680 (50 players)  RMSE 2.9219  bias +0.157  goals [111.3, 113]  assists [97.6, 99]  goal LL 0.26639
-    promoted  n 1113 (57 players)  RMSE 2.5288  bias +0.199  goals [105.9, 109]  assists [101.7, 120]  goal LL 0.19815
-  [beta 1.0] Line-up defence: 2254 side-matches, ratio median 0.999, 10-90% 0.978-1.015
-beta 1.0             2024-25: all 1.8916  regulars 2.8666  owned 2.8135  goal LL 0.23669  assist LL 0.24758
-    clean sheets, players' sum : n 760  CS RMSE 0.4103  CS log loss 0.5121  goals conceded RMSE 1.1598  mean conceded 1.548 (real 1.467)  adj 10-90% 0.973-1.014
-    mover     n 417 (27 players)  RMSE 2.4329  bias +0.865  goals [62.6, 50]  assists [53.4, 47]  goal LL 0.20872
-    promoted  n 1098 (59 players)  RMSE 2.1729  bias +0.653  goals [107.6, 89]  assists [112.0, 79]  goal LL 0.16903
-beta 1.0             2025-26: all 1.8860  regulars 2.8778  owned 2.9241  goal LL 0.23006  assist LL 0.25197
-    clean sheets, players' sum : n 760  CS RMSE 0.4259  CS log loss 0.5441  goals conceded RMSE 1.0995  mean conceded 1.347 (real 1.375)  adj 10-90% 0.977-1.017
-    mover     n 680 (50 players)  RMSE 2.9222  bias +0.158  goals [111.4, 113]  assists [97.6, 99]  goal LL 0.26642
-    promoted  n 1113 (57 players)  RMSE 2.5286  bias +0.197  goals [105.9, 109]  assists [101.7, 120]  goal LL 0.19819
+    mover     n 417 (27 players)  RMSE 2.4304  bias +0.863  goals [63.2, 50]  assists [53.5, 47]  goal LL 0.20982
+    promoted  n 1098 (59 players)  RMSE 2.2133  bias +0.748  goals [114.6, 89]  assists [117.3, 79]  goal LL 0.16995
+Team strength ratings 2025-26: all 1.8856  regulars 2.8774  owned 2.9244  goal LL 0.22995  assist LL 0.25195
+    clean sheets, players' sum : n 760  CS RMSE 0.4256  CS log loss 0.5440  goals conceded RMSE 1.0999  mean conceded 1.337 (real 1.375)
+    mover     n 680 (50 players)  RMSE 2.9224  bias +0.156  goals [110.4, 113]  assists [97.5, 99]  goal LL 0.26623
+    promoted  n 1113 (57 players)  RMSE 2.5419  bias +0.279  goals [110.8, 109]  assists [107.4, 120]  goal LL 0.19804
+xPoints RMSE, walk-forward (refit every 4 GWs); movers = 30%+ of record at another club; promoted = club not in the league the season before
+group lines: regulars (45+ usual min) RMSE, bias = mean xPts - real; goals / assists predicted on real minutes vs real
+today                2024-25: all 1.8916  regulars 2.8667  owned 2.8135  goal LL 0.23672  assist LL 0.24760
+    clean sheets, players' sum : n 760  CS RMSE 0.4105  CS log loss 0.5124  goals conceded RMSE 1.1604  mean conceded 1.557 (real 1.467)
+    mover     n 417 (27 players)  RMSE 2.4284  bias +0.857  goals [62.9, 50]  assists [53.7, 47]  goal LL 0.20887
+    promoted  n 1098 (59 players)  RMSE 2.1751  bias +0.659  goals [108.2, 89]  assists [112.7, 79]  goal LL 0.16907
+today                2025-26: all 1.8856  regulars 2.8770  owned 2.9237  goal LL 0.22997  assist LL 0.25192
+    clean sheets, players' sum : n 760  CS RMSE 0.4257  CS log loss 0.5436  goals conceded RMSE 1.0977  mean conceded 1.347 (real 1.375)
+    mover     n 680 (50 players)  RMSE 2.9214  bias +0.155  goals [111.3, 113]  assists [97.5, 99]  goal LL 0.26634
+    promoted  n 1113 (57 players)  RMSE 2.5296  bias +0.203  goals [105.9, 109]  assists [101.7, 120]  goal LL 0.19804
+  [Team strength ratings] Team strength ratings by match: 2280 side-matches, attack 10-90% 0.76-1.25, defence 0.78-1.18
+Team strength ratings 2024-25: all 1.8920  regulars 2.8684  owned 2.8152  goal LL 0.23692  assist LL 0.24752
+    clean sheets, players' sum : n 760  CS RMSE 0.4116  CS log loss 0.5156  goals conceded RMSE 1.1619  mean conceded 1.541 (real 1.467)
+    mover     n 417 (27 players)  RMSE 2.4304  bias +0.863  goals [63.2, 50]  assists [53.5, 47]  goal LL 0.20982
+    promoted  n 1098 (59 players)  RMSE 2.2133  bias +0.748  goals [114.6, 89]  assists [117.3, 79]  goal LL 0.16995
+Team strength ratings 2025-26: all 1.8856  regulars 2.8774  owned 2.9244  goal LL 0.22995  assist LL 0.25195
+    clean sheets, players' sum : n 760  CS RMSE 0.4256  CS log loss 0.5440  goals conceded RMSE 1.0999  mean conceded 1.337 (real 1.375)
+    mover     n 680 (50 players)  RMSE 2.9224  bias +0.156  goals [110.4, 113]  assists [97.5, 99]  goal LL 0.26623
+    promoted  n 1113 (57 players)  RMSE 2.5419  bias +0.279  goals [110.8, 109]  assists [107.4, 120]  goal LL 0.19804
