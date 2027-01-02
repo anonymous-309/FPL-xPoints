@@ -33924,5 +33924,195 @@
 "home": [],
 "away": []
 }
+},
+"pl2645378": {
+"round": 19,
+"home": "Brighton and Hove Albion",
+"away": "Manchester United",
+"src": "pl",
+"injured": [
+{
+"name": "Youri Tielemans",
+"home": false,
+"time": 81
+}
+],
+"starters": {
+"home": [
+[
+"Bart Verbruggen",
+11,
+0.5
+],
+[
+"Ferdi Kadıoğlu",
+32,
+0.125
+],
+[
+"Luka Vuskovic",
+34,
+0.375
+],
+[
+"Pascal Struijk",
+36,
+0.625
+],
+[
+"Olivier Boscagli",
+38,
+0.875
+],
+[
+"Pascal Groß",
+64,
+0.25
+],
+[
+"Chema Andrés",
+66,
+0.75
+],
+[
+"Diego Gómez",
+83,
+0.167
+],
+[
+"Jack Hinshelwood",
+85,
+0.5
+],
+[
+"Maxim De Cuyper",
+87,
+0.833
+],
+[
+"Charalampos Kostoulas",
+115,
+0.5
+]
+],
+"away": [
+[
+"Senne Lammens",
+11,
+0.5
+],
+[
+"Noussair Mazraoui",
+32,
+0.125
+],
+[
+"Harry Maguire",
+34,
+0.375
+],
+[
+"Lisandro Martínez",
+36,
+0.625
+],
+[
+"Patrick Dorgu",
+38,
+0.875
+],
+[
+"Diogo Dalot",
+72,
+0.125
+],
+[
+"Youri Tielemans",
+74,
+0.375
+],
+[
+"Kobbie Mainoo",
+76,
+0.625
+],
+[
+"Bruno Fernandes",
+78,
+0.875
+],
+[
+"Bryan Mbeumo",
+104,
+0.25
+],
+[
+"Marcus Rashford",
+106,
+0.75
+]
+]
+},
+"reds": [],
+"subs": [
+{
+"in": "Mats Wieffer",
+"out": "Chema Andrés",
+"home": true,
+"time": 66
+},
+{
+"in": "Georginio Rutter",
+"out": "Charalampos Kostoulas",
+"home": true,
+"time": 66
+},
+{
+"in": "Jaouen Hadjam",
+"out": "Olivier Boscagli",
+"home": true,
+"time": 78
+},
+{
+"in": "Yasin Ayari",
+"out": "Jack Hinshelwood",
+"home": true,
+"time": 78
+},
+{
+"in": "Costinha",
+"out": "Diego Gómez",
+"home": true,
+"time": 89
+},
+{
+"in": "Amad Diallo",
+"out": "Noussair Mazraoui",
+"home": false,
+"time": 78
+},
+{
+"in": "Joshua Zirkzee",
+"out": "Youri Tielemans",
+"home": false,
+"time": 81
+},
+{
+"in": "Daniel Armer",
+"out": "Lisandro Martínez",
+"home": false,
+"time": 93
+},
+{
+"in": "Shea Lacey",
+"out": "Bryan Mbeumo",
+"home": false,
+"time": 93
+}
+],
+"bcc": {
+"home": [],
+"away": []
+}
 }
 }

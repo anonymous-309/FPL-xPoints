@@ -27,7 +27,7 @@
   "chance": 0,
   "expectedReturnGw": 21,
   "expectedReturnDate": "2027-01-16",
-  "lastSeen": "2027-01-02T06:58Z"
+  "lastSeen": "2027-01-02T16:50Z"
  },
  {
   "id": "c480455-2026-27-GW19",
@@ -57,7 +57,7 @@
   "chance": 75,
   "expectedReturnGw": null,
   "expectedReturnDate": null,
-  "lastSeen": "2027-01-02T06:58Z"
+  "lastSeen": "2027-01-02T16:50Z"
  },
  {
   "id": "c244860-2026-27-GW19",
@@ -87,7 +87,37 @@
   "chance": 75,
   "expectedReturnGw": null,
   "expectedReturnDate": null,
-  "lastSeen": "2027-01-02T06:58Z"
+  "lastSeen": "2027-01-02T16:50Z"
+ },
+ {
+  "id": "c448104-2026-27-GW19",
+  "season": "2026-27",
+  "pid": "c448104",
+  "name": "Hincapie",
+  "team": "ARS",
+  "position": "DEF",
+  "startGw": 19,
+  "startFrom": "news",
+  "firstSeen": "2027-01-02T16:50Z",
+  "status": "out",
+  "returnedGw": null,
+  "updates": [
+   {
+    "gw": 20,
+    "at": "2027-01-02T16:50Z",
+    "type": "Doubtful",
+    "news": "Foot injury - 75% chance of playing",
+    "chance": 75,
+    "expectedReturnGw": null,
+    "expectedReturnDate": null
+   }
+  ],
+  "type": "Doubtful",
+  "news": "Foot injury - 75% chance of playing",
+  "chance": 75,
+  "expectedReturnGw": null,
+  "expectedReturnDate": null,
+  "lastSeen": "2027-01-02T16:50Z"
  },
  {
   "id": "c224967-2026-27-GW19",
@@ -117,24 +147,24 @@
   "chance": 0,
   "expectedReturnGw": 21,
   "expectedReturnDate": "2027-01-16",
-  "lastSeen": "2027-01-02T06:58Z"
+  "lastSeen": "2027-01-02T16:50Z"
  },
  {
-  "id": "c489888-2026-27-GW18",
+  "id": "c106760-2026-27-GW19",
   "season": "2026-27",
-  "pid": "c489888",
-  "name": "Adli",
-  "team": "BOU",
-  "position": "MID",
-  "startGw": 18,
+  "pid": "c106760",
+  "name": "Shaw",
+  "team": "MUN",
+  "position": "DEF",
+  "startGw": 19,
   "startFrom": "matches",
-  "firstSeen": "2027-01-01T16:45Z",
+  "firstSeen": "2027-01-02T16:50Z",
   "status": "out",
   "returnedGw": null,
   "updates": [
    {
-    "gw": 19,
-    "at": "2027-01-01T16:45Z",
+    "gw": 20,
+    "at": "2027-01-02T16:50Z",
     "type": "Doubtful",
     "news": "Illness - 75% chance of playing",
     "chance": 75,
@@ -147,37 +177,37 @@
   "chance": 75,
   "expectedReturnGw": null,
   "expectedReturnDate": null,
-  "lastSeen": "2027-01-02T06:58Z"
+  "lastSeen": "2027-01-02T16:50Z"
  },
  {
-  "id": "c532605-2026-27-GW18",
+  "id": "c166989-2026-27-GW19",
   "season": "2026-27",
-  "pid": "c532605",
-  "name": "Andrey Santos",
+  "pid": "c166989",
+  "name": "Tielemans",
   "team": "MUN",
   "position": "MID",
-  "startGw": 18,
+  "startGw": 19,
   "startFrom": "news",
-  "firstSeen": "2026-12-31T01:30Z",
+  "firstSeen": "2027-01-02T16:50Z",
   "status": "out",
   "returnedGw": null,
   "updates": [
    {
-    "gw": 19,
-    "at": "2026-12-31T01:30Z",
-    "type": "Suspended",
-    "news": "Suspended until 7 Jan",
-    "chance": 0,
-    "expectedReturnGw": 20,
-    "expectedReturnDate": "2027-01-07"
+    "gw": 20,
+    "at": "2027-01-02T16:50Z",
+    "type": "Doubtful",
+    "news": "Knee injury - 75% chance of playing",
+    "chance": 75,
+    "expectedReturnGw": null,
+    "expectedReturnDate": null
    }
   ],
-  "type": "Suspended",
-  "news": "Suspended until 7 Jan",
-  "chance": 0,
-  "expectedReturnGw": 20,
-  "expectedReturnDate": "2027-01-07",
-  "lastSeen": "2027-01-02T06:58Z"
+  "type": "Doubtful",
+  "news": "Knee injury - 75% chance of playing",
+  "chance": 75,
+  "expectedReturnGw": null,
+  "expectedReturnDate": null,
+  "lastSeen": "2027-01-02T16:50Z"
  },
  {
   "id": "c78916-2026-27-GW18",
@@ -207,7 +237,7 @@
   "chance": 0,
   "expectedReturnGw": 21,
   "expectedReturnDate": "2027-01-16",
-  "lastSeen": "2027-01-02T06:58Z"
+  "lastSeen": "2027-01-02T16:50Z"
  },
  {
   "id": "c158499-2026-27-GW18",
@@ -237,7 +267,7 @@
   "chance": 0,
   "expectedReturnGw": 20,
   "expectedReturnDate": "2027-01-05",
-  "lastSeen": "2027-01-02T06:58Z"
+  "lastSeen": "2027-01-02T16:50Z"
  },
  {
   "id": "c547027-2026-27-GW18",
@@ -276,24 +306,24 @@
   "chance": 0,
   "expectedReturnGw": null,
   "expectedReturnDate": null,
-  "lastSeen": "2027-01-02T06:58Z"
+  "lastSeen": "2027-01-02T16:50Z"
  },
  {
-  "id": "c568420-2026-27-GW18",
+  "id": "c606745-2026-27-GW18",
   "season": "2026-27",
-  "pid": "c568420",
-  "name": "Diomande",
-  "team": "NFO",
+  "pid": "c606745",
+  "name": "Heaven",
+  "team": "MUN",
   "position": "DEF",
   "startGw": 18,
   "startFrom": "matches",
-  "firstSeen": "2026-12-31T01:30Z",
+  "firstSeen": "2027-01-02T16:50Z",
   "status": "out",
   "returnedGw": null,
   "updates": [
    {
-    "gw": 19,
-    "at": "2026-12-31T01:30Z",
+    "gw": 20,
+    "at": "2027-01-02T16:50Z",
     "type": "Doubtful",
     "news": "Illness - 75% chance of playing",
     "chance": 75,
@@ -306,37 +336,7 @@
   "chance": 75,
   "expectedReturnGw": null,
   "expectedReturnDate": null,
-  "lastSeen": "2027-01-02T06:58Z"
- },
- {
-  "id": "c463981-2026-27-GW18",
-  "season": "2026-27",
-  "pid": "c463981",
-  "name": "Hill",
-  "team": "BOU",
-  "position": "DEF",
-  "startGw": 18,
-  "startFrom": "news",
-  "firstSeen": "2026-12-31T01:30Z",
-  "status": "out",
-  "returnedGw": null,
-  "updates": [
-   {
-    "gw": 19,
-    "at": "2026-12-31T01:30Z",
-    "type": "Doubtful",
-    "news": "Head injury - 75% chance of playing",
-    "chance": 75,
-    "expectedReturnGw": null,
-    "expectedReturnDate": null
-   }
-  ],
-  "type": "Doubtful",
-  "news": "Head injury - 75% chance of playing",
-  "chance": 75,
-  "expectedReturnGw": null,
-  "expectedReturnDate": null,
-  "lastSeen": "2027-01-02T06:58Z"
+  "lastSeen": "2027-01-02T16:50Z"
  },
  {
   "id": "c209400-2026-27-GW18",
@@ -366,37 +366,7 @@
   "chance": 0,
   "expectedReturnGw": 20,
   "expectedReturnDate": "2027-01-06",
-  "lastSeen": "2027-01-02T06:58Z"
- },
- {
-  "id": "c544877-2026-27-GW18",
-  "season": "2026-27",
-  "pid": "c544877",
-  "name": "Kerkez",
-  "team": "LIV",
-  "position": "DEF",
-  "startGw": 18,
-  "startFrom": "matches",
-  "firstSeen": "2027-01-01T16:45Z",
-  "status": "out",
-  "returnedGw": null,
-  "updates": [
-   {
-    "gw": 19,
-    "at": "2027-01-01T16:45Z",
-    "type": "Doubtful",
-    "news": "Illness - 75% chance of playing",
-    "chance": 75,
-    "expectedReturnGw": null,
-    "expectedReturnDate": null
-   }
-  ],
-  "type": "Doubtful",
-  "news": "Illness - 75% chance of playing",
-  "chance": 75,
-  "expectedReturnGw": null,
-  "expectedReturnDate": null,
-  "lastSeen": "2027-01-02T06:58Z"
+  "lastSeen": "2027-01-02T16:50Z"
  },
  {
   "id": "c460842-2026-27-GW18",
@@ -426,7 +396,7 @@
   "chance": 75,
   "expectedReturnGw": null,
   "expectedReturnDate": null,
-  "lastSeen": "2027-01-02T06:58Z"
+  "lastSeen": "2027-01-02T16:50Z"
  },
  {
   "id": "c212314-2026-27-GW18",
@@ -465,7 +435,7 @@
   "chance": 50,
   "expectedReturnGw": null,
   "expectedReturnDate": null,
-  "lastSeen": "2027-01-02T06:58Z"
+  "lastSeen": "2027-01-02T16:50Z"
  },
  {
   "id": "c438234-2026-27-GW18",
@@ -495,7 +465,7 @@
   "chance": 0,
   "expectedReturnGw": 20,
   "expectedReturnDate": "2027-01-06",
-  "lastSeen": "2027-01-02T06:58Z"
+  "lastSeen": "2027-01-02T16:50Z"
  },
  {
   "id": "c227444-2026-27-GW18",
@@ -525,7 +495,7 @@
   "chance": 75,
   "expectedReturnGw": null,
   "expectedReturnDate": null,
-  "lastSeen": "2027-01-02T06:58Z"
+  "lastSeen": "2027-01-02T16:50Z"
  },
  {
   "id": "c149484-2026-27-GW18",
@@ -555,37 +525,7 @@
   "chance": 0,
   "expectedReturnGw": 21,
   "expectedReturnDate": "2027-01-16",
-  "lastSeen": "2027-01-02T06:58Z"
- },
- {
-  "id": "c551499-2026-27-GW18",
-  "season": "2026-27",
-  "pid": "c551499",
-  "name": "Munoz",
-  "team": "LIV",
-  "position": "MID",
-  "startGw": 18,
-  "startFrom": "matches",
-  "firstSeen": "2026-12-31T01:30Z",
-  "status": "out",
-  "returnedGw": null,
-  "updates": [
-   {
-    "gw": 19,
-    "at": "2026-12-31T01:30Z",
-    "type": "Doubtful",
-    "news": "Illness - 75% chance of playing",
-    "chance": 75,
-    "expectedReturnGw": null,
-    "expectedReturnDate": null
-   }
-  ],
-  "type": "Doubtful",
-  "news": "Illness - 75% chance of playing",
-  "chance": 75,
-  "expectedReturnGw": null,
-  "expectedReturnDate": null,
-  "lastSeen": "2027-01-02T06:58Z"
+  "lastSeen": "2027-01-02T16:50Z"
  },
  {
   "id": "c456512-2026-27-GW18",
@@ -633,7 +573,7 @@
   "chance": 25,
   "expectedReturnGw": null,
   "expectedReturnDate": null,
-  "lastSeen": "2027-01-02T06:58Z"
+  "lastSeen": "2027-01-02T16:50Z"
  },
  {
   "id": "c428580-2026-27-GW18",
@@ -663,7 +603,7 @@
   "chance": 0,
   "expectedReturnGw": 20,
   "expectedReturnDate": "2027-01-06",
-  "lastSeen": "2027-01-02T06:58Z"
+  "lastSeen": "2027-01-02T16:50Z"
  },
  {
   "id": "c432422-2026-27-GW18",
@@ -693,7 +633,7 @@
   "chance": 75,
   "expectedReturnGw": null,
   "expectedReturnDate": null,
-  "lastSeen": "2027-01-02T06:58Z"
+  "lastSeen": "2027-01-02T16:50Z"
  },
  {
   "id": "c50175-2026-27-GW18",
@@ -723,46 +663,7 @@
   "chance": 75,
   "expectedReturnGw": null,
   "expectedReturnDate": null,
-  "lastSeen": "2027-01-02T06:58Z"
- },
- {
-  "id": "c482616-2026-27-GW17",
-  "season": "2026-27",
-  "pid": "c482616",
-  "name": "Barcola",
-  "team": "LIV",
-  "position": "MID",
-  "startGw": 17,
-  "startFrom": "matches",
-  "firstSeen": "2026-12-27T01:48Z",
-  "status": "out",
-  "returnedGw": null,
-  "updates": [
-   {
-    "gw": 18,
-    "at": "2026-12-27T01:48Z",
-    "type": "Doubtful",
-    "news": "Unspecified injury - 75% chance of playing",
-    "chance": 75,
-    "expectedReturnGw": null,
-    "expectedReturnDate": null
-   },
-   {
-    "gw": 19,
-    "at": "2026-12-31T01:30Z",
-    "type": "Doubtful",
-    "news": "Leg injury - 75% chance of playing",
-    "chance": 75,
-    "expectedReturnGw": null,
-    "expectedReturnDate": null
-   }
-  ],
-  "type": "Doubtful",
-  "news": "Leg injury - 75% chance of playing",
-  "chance": 75,
-  "expectedReturnGw": null,
-  "expectedReturnDate": null,
-  "lastSeen": "2027-01-02T06:58Z"
+  "lastSeen": "2027-01-02T16:50Z"
  },
  {
   "id": "c430871-2026-27-GW17",
@@ -801,7 +702,7 @@
   "chance": 50,
   "expectedReturnGw": null,
   "expectedReturnDate": null,
-  "lastSeen": "2027-01-02T06:58Z"
+  "lastSeen": "2027-01-02T16:50Z"
  },
  {
   "id": "c243298-2026-27-GW17",
@@ -831,7 +732,7 @@
   "chance": 75,
   "expectedReturnGw": null,
   "expectedReturnDate": null,
-  "lastSeen": "2027-01-02T06:58Z"
+  "lastSeen": "2027-01-02T16:50Z"
  },
  {
   "id": "c207283-2026-27-GW17",
@@ -861,7 +762,7 @@
   "chance": 0,
   "expectedReturnGw": null,
   "expectedReturnDate": null,
-  "lastSeen": "2027-01-02T06:58Z"
+  "lastSeen": "2027-01-02T16:50Z"
  },
  {
   "id": "c606930-2026-27-GW17",
@@ -900,46 +801,7 @@
   "chance": 0,
   "expectedReturnGw": 23,
   "expectedReturnDate": "2027-01-31",
-  "lastSeen": "2027-01-02T06:58Z"
- },
- {
-  "id": "c93605-2026-27-GW17",
-  "season": "2026-27",
-  "pid": "c93605",
-  "name": "Meunier",
-  "team": "SUN",
-  "position": "DEF",
-  "startGw": 17,
-  "startFrom": "matches",
-  "firstSeen": "2026-12-27T01:48Z",
-  "status": "out",
-  "returnedGw": null,
-  "updates": [
-   {
-    "gw": 18,
-    "at": "2026-12-27T01:48Z",
-    "type": "Doubtful",
-    "news": "Muscular injury - 25% chance of playing",
-    "chance": 25,
-    "expectedReturnGw": null,
-    "expectedReturnDate": null
-   },
-   {
-    "gw": 19,
-    "at": "2027-01-01T15:59Z",
-    "type": "Doubtful",
-    "news": "Muscular injury - 50% chance of playing",
-    "chance": 50,
-    "expectedReturnGw": null,
-    "expectedReturnDate": null
-   }
-  ],
-  "type": "Doubtful",
-  "news": "Muscular injury - 50% chance of playing",
-  "chance": 50,
-  "expectedReturnGw": null,
-  "expectedReturnDate": null,
-  "lastSeen": "2027-01-02T06:58Z"
+  "lastSeen": "2027-01-02T16:50Z"
  },
  {
   "id": "c184341-2026-27-GW17",
@@ -978,37 +840,7 @@
   "chance": 0,
   "expectedReturnGw": null,
   "expectedReturnDate": null,
-  "lastSeen": "2027-01-02T06:58Z"
- },
- {
-  "id": "c247348-2026-27-GW17",
-  "season": "2026-27",
-  "pid": "c247348",
-  "name": "Muñoz",
-  "team": "NFO",
-  "position": "DEF",
-  "startGw": 17,
-  "startFrom": "news",
-  "firstSeen": "2026-12-28T20:41Z",
-  "status": "out",
-  "returnedGw": null,
-  "updates": [
-   {
-    "gw": 18,
-    "at": "2026-12-28T20:41Z",
-    "type": "Doubtful",
-    "news": "Knee injury - 75% chance of playing",
-    "chance": 75,
-    "expectedReturnGw": null,
-    "expectedReturnDate": null
-   }
-  ],
-  "type": "Doubtful",
-  "news": "Knee injury - 75% chance of playing",
-  "chance": 75,
-  "expectedReturnGw": null,
-  "expectedReturnDate": null,
-  "lastSeen": "2027-01-02T06:58Z"
+  "lastSeen": "2027-01-02T16:50Z"
  },
  {
   "id": "c441264-2026-27-GW16",
@@ -1047,7 +879,7 @@
   "chance": 0,
   "expectedReturnGw": null,
   "expectedReturnDate": null,
-  "lastSeen": "2027-01-02T06:58Z"
+  "lastSeen": "2027-01-02T16:50Z"
  },
  {
   "id": "c172850-2026-27-GW16",
@@ -1104,7 +936,7 @@
   "chance": 0,
   "expectedReturnGw": 22,
   "expectedReturnDate": "2027-01-24",
-  "lastSeen": "2027-01-02T06:58Z"
+  "lastSeen": "2027-01-02T16:50Z"
  },
  {
   "id": "c496208-2026-27-GW16",
@@ -1134,7 +966,37 @@
   "chance": 0,
   "expectedReturnGw": 20,
   "expectedReturnDate": "2027-01-05",
-  "lastSeen": "2027-01-02T06:58Z"
+  "lastSeen": "2027-01-02T16:50Z"
+ },
+ {
+  "id": "c499169-2026-27-GW16",
+  "season": "2026-27",
+  "pid": "c499169",
+  "name": "Lewis-Skelly",
+  "team": "ARS",
+  "position": "MID",
+  "startGw": 16,
+  "startFrom": "matches",
+  "firstSeen": "2027-01-02T16:50Z",
+  "status": "out",
+  "returnedGw": null,
+  "updates": [
+   {
+    "gw": 20,
+    "at": "2027-01-02T16:50Z",
+    "type": "Doubtful",
+    "news": "Unspecified injury - 75% chance of playing",
+    "chance": 75,
+    "expectedReturnGw": null,
+    "expectedReturnDate": null
+   }
+  ],
+  "type": "Doubtful",
+  "news": "Unspecified injury - 75% chance of playing",
+  "chance": 75,
+  "expectedReturnGw": null,
+  "expectedReturnDate": null,
+  "lastSeen": "2027-01-02T16:50Z"
  },
  {
   "id": "c231747-2026-27-GW16",
@@ -1173,7 +1035,7 @@
   "chance": 0,
   "expectedReturnGw": null,
   "expectedReturnDate": null,
-  "lastSeen": "2027-01-02T06:58Z"
+  "lastSeen": "2027-01-02T16:50Z"
  },
  {
   "id": "c620109-2026-27-GW16",
@@ -1203,7 +1065,7 @@
   "chance": 0,
   "expectedReturnGw": null,
   "expectedReturnDate": null,
-  "lastSeen": "2027-01-02T06:58Z"
+  "lastSeen": "2027-01-02T16:50Z"
  },
  {
   "id": "c209365-2026-27-GW15",
@@ -1242,7 +1104,7 @@
   "chance": 25,
   "expectedReturnGw": null,
   "expectedReturnDate": null,
-  "lastSeen": "2027-01-02T06:58Z"
+  "lastSeen": "2027-01-02T16:50Z"
  },
  {
   "id": "c503037-2026-27-GW15",
@@ -1281,7 +1143,7 @@
   "chance": 0,
   "expectedReturnGw": null,
   "expectedReturnDate": null,
-  "lastSeen": "2027-01-02T06:58Z"
+  "lastSeen": "2027-01-02T16:50Z"
  },
  {
   "id": "c119090-2026-27-GW15",
@@ -1320,55 +1182,7 @@
   "chance": 0,
   "expectedReturnGw": 21,
   "expectedReturnDate": "2027-01-16",
-  "lastSeen": "2027-01-02T06:58Z"
- },
- {
-  "id": "c184667-2026-27-GW15",
-  "season": "2026-27",
-  "pid": "c184667",
-  "name": "Lindelöf",
-  "team": "AVL",
-  "position": "DEF",
-  "startGw": 15,
-  "startFrom": "news",
-  "firstSeen": "2026-12-14T01:40Z",
-  "status": "out",
-  "returnedGw": null,
-  "updates": [
-   {
-    "gw": 16,
-    "at": "2026-12-14T01:40Z",
-    "type": "Doubtful",
-    "news": "Hamstring injury - 75% chance of playing",
-    "chance": 75,
-    "expectedReturnGw": null,
-    "expectedReturnDate": null
-   },
-   {
-    "gw": 16,
-    "at": "2026-12-18T16:09Z",
-    "type": "Injury",
-    "news": "Hamstring injury - Expected back 2 Jan",
-    "chance": 0,
-    "expectedReturnGw": 19,
-    "expectedReturnDate": "2027-01-02"
-   },
-   {
-    "gw": 18,
-    "at": "2026-12-29T16:41Z",
-    "type": "Doubtful",
-    "news": "Hamstring injury - 50% chance of playing",
-    "chance": 50,
-    "expectedReturnGw": null,
-    "expectedReturnDate": null
-   }
-  ],
-  "type": "Doubtful",
-  "news": "Hamstring injury - 50% chance of playing",
-  "chance": 50,
-  "expectedReturnGw": null,
-  "expectedReturnDate": null,
-  "lastSeen": "2027-01-02T06:58Z"
+  "lastSeen": "2027-01-02T16:50Z"
  },
  {
   "id": "c169432-2026-27-GW15",
@@ -1407,55 +1221,7 @@
   "chance": 0,
   "expectedReturnGw": null,
   "expectedReturnDate": null,
-  "lastSeen": "2027-01-02T06:58Z"
- },
- {
-  "id": "c554197-2026-27-GW15",
-  "season": "2026-27",
-  "pid": "c554197",
-  "name": "Rigg",
-  "team": "SUN",
-  "position": "MID",
-  "startGw": 15,
-  "startFrom": "news",
-  "firstSeen": "2026-12-17T06:22Z",
-  "status": "out",
-  "returnedGw": null,
-  "updates": [
-   {
-    "gw": 16,
-    "at": "2026-12-17T06:22Z",
-    "type": "Doubtful",
-    "news": "Unspecified injury - 75% chance of playing",
-    "chance": 75,
-    "expectedReturnGw": null,
-    "expectedReturnDate": null
-   },
-   {
-    "gw": 18,
-    "at": "2026-12-29T12:57Z",
-    "type": "Doubtful",
-    "news": "Unspecified injury - 50% chance of playing",
-    "chance": 50,
-    "expectedReturnGw": null,
-    "expectedReturnDate": null
-   },
-   {
-    "gw": 19,
-    "at": "2027-01-01T15:59Z",
-    "type": "Doubtful",
-    "news": "Unspecified injury - 75% chance of playing",
-    "chance": 75,
-    "expectedReturnGw": null,
-    "expectedReturnDate": null
-   }
-  ],
-  "type": "Doubtful",
-  "news": "Unspecified injury - 75% chance of playing",
-  "chance": 75,
-  "expectedReturnGw": null,
-  "expectedReturnDate": null,
-  "lastSeen": "2027-01-02T06:58Z"
+  "lastSeen": "2027-01-02T16:50Z"
  },
  {
   "id": "c549912-2026-27-GW15",
@@ -1503,7 +1269,7 @@
   "chance": 0,
   "expectedReturnGw": 21,
   "expectedReturnDate": "2027-01-16",
-  "lastSeen": "2027-01-02T06:58Z"
+  "lastSeen": "2027-01-02T16:50Z"
  },
  {
   "id": "c450063-2026-27-GW15",
@@ -1542,7 +1308,7 @@
   "chance": 50,
   "expectedReturnGw": null,
   "expectedReturnDate": null,
-  "lastSeen": "2027-01-02T06:58Z"
+  "lastSeen": "2027-01-02T16:50Z"
  },
  {
   "id": "c109646-2026-27-GW15",
@@ -1599,7 +1365,7 @@
   "chance": 0,
   "expectedReturnGw": 20,
   "expectedReturnDate": "2027-01-06",
-  "lastSeen": "2027-01-02T06:58Z"
+  "lastSeen": "2027-01-02T16:50Z"
  },
  {
   "id": "c427637-2026-27-GW14",
@@ -1629,7 +1395,7 @@
   "chance": 0,
   "expectedReturnGw": null,
   "expectedReturnDate": null,
-  "lastSeen": "2027-01-02T06:58Z"
+  "lastSeen": "2027-01-02T16:50Z"
  },
  {
   "id": "c577725-2026-27-GW14",
@@ -1668,7 +1434,7 @@
   "chance": 0,
   "expectedReturnGw": 21,
   "expectedReturnDate": "2027-01-16",
-  "lastSeen": "2027-01-02T06:58Z"
+  "lastSeen": "2027-01-02T16:50Z"
  },
  {
   "id": "c91651-2026-27-GW14",
@@ -1707,7 +1473,7 @@
   "chance": 0,
   "expectedReturnGw": null,
   "expectedReturnDate": null,
-  "lastSeen": "2027-01-02T06:58Z"
+  "lastSeen": "2027-01-02T16:50Z"
  },
  {
   "id": "c441191-2026-27-GW14",
@@ -1746,64 +1512,7 @@
   "chance": 0,
   "expectedReturnGw": null,
   "expectedReturnDate": null,
-  "lastSeen": "2027-01-02T06:58Z"
- },
- {
-  "id": "c221820-2026-27-GW14",
-  "season": "2026-27",
-  "pid": "c221820",
-  "name": "Martinez",
-  "team": "MUN",
-  "position": "DEF",
-  "startGw": 14,
-  "startFrom": "matches",
-  "firstSeen": "2026-12-08T01:51Z",
-  "status": "out",
-  "returnedGw": null,
-  "updates": [
-   {
-    "gw": 15,
-    "at": "2026-12-08T01:51Z",
-    "type": "Doubtful",
-    "news": "Unspecified injury - 75% chance of playing",
-    "chance": 75,
-    "expectedReturnGw": null,
-    "expectedReturnDate": null
-   },
-   {
-    "gw": 15,
-    "at": "2026-12-11T15:35Z",
-    "type": "Doubtful",
-    "news": "Unspecified injury - 25% chance of playing",
-    "chance": 25,
-    "expectedReturnGw": null,
-    "expectedReturnDate": null
-   },
-   {
-    "gw": 16,
-    "at": "2026-12-18T11:40Z",
-    "type": "Doubtful",
-    "news": "Unspecified injury - 50% chance of playing",
-    "chance": 50,
-    "expectedReturnGw": null,
-    "expectedReturnDate": null
-   },
-   {
-    "gw": 18,
-    "at": "2026-12-29T16:41Z",
-    "type": "Doubtful",
-    "news": "Unspecified injury - 75% chance of playing",
-    "chance": 75,
-    "expectedReturnGw": null,
-    "expectedReturnDate": null
-   }
-  ],
-  "type": "Doubtful",
-  "news": "Unspecified injury - 75% chance of playing",
-  "chance": 75,
-  "expectedReturnGw": null,
-  "expectedReturnDate": null,
-  "lastSeen": "2027-01-02T06:58Z"
+  "lastSeen": "2027-01-02T16:50Z"
  },
  {
   "id": "c638411-2026-27-GW14",
@@ -1833,7 +1542,7 @@
   "chance": 50,
   "expectedReturnGw": null,
   "expectedReturnDate": null,
-  "lastSeen": "2027-01-02T06:58Z"
+  "lastSeen": "2027-01-02T16:50Z"
  },
  {
   "id": "c184349-2026-27-GW14",
@@ -1872,7 +1581,7 @@
   "chance": 0,
   "expectedReturnGw": null,
   "expectedReturnDate": null,
-  "lastSeen": "2027-01-02T06:58Z"
+  "lastSeen": "2027-01-02T16:50Z"
  },
  {
   "id": "c97032-2026-27-GW14",
@@ -1938,7 +1647,7 @@
   "chance": 25,
   "expectedReturnGw": null,
   "expectedReturnDate": null,
-  "lastSeen": "2027-01-02T06:58Z"
+  "lastSeen": "2027-01-02T16:50Z"
  },
  {
   "id": "c550864-2026-27-GW14",
@@ -1977,7 +1686,7 @@
   "chance": 0,
   "expectedReturnGw": null,
   "expectedReturnDate": null,
-  "lastSeen": "2027-01-02T06:58Z"
+  "lastSeen": "2027-01-02T16:50Z"
  },
  {
   "id": "c218543-2026-27-GW13",
@@ -2007,7 +1716,7 @@
   "chance": 0,
   "expectedReturnGw": null,
   "expectedReturnDate": null,
-  "lastSeen": "2027-01-02T06:58Z"
+  "lastSeen": "2027-01-02T16:50Z"
  },
  {
   "id": "c608227-2026-27-GW13",
@@ -2055,7 +1764,7 @@
   "chance": 50,
   "expectedReturnGw": null,
   "expectedReturnDate": null,
-  "lastSeen": "2027-01-02T06:58Z"
+  "lastSeen": "2027-01-02T16:50Z"
  },
  {
   "id": "c477555-2026-27-GW12",
@@ -2103,7 +1812,7 @@
   "chance": 0,
   "expectedReturnGw": 21,
   "expectedReturnDate": "2027-01-16",
-  "lastSeen": "2027-01-02T06:58Z"
+  "lastSeen": "2027-01-02T16:50Z"
  },
  {
   "id": "c83299-2026-27-GW12",
@@ -2151,7 +1860,7 @@
   "chance": 0,
   "expectedReturnGw": null,
   "expectedReturnDate": null,
-  "lastSeen": "2027-01-02T06:58Z"
+  "lastSeen": "2027-01-02T16:50Z"
  },
  {
   "id": "c176420-2026-27-GW12",
@@ -2190,7 +1899,7 @@
   "chance": 0,
   "expectedReturnGw": null,
   "expectedReturnDate": null,
-  "lastSeen": "2027-01-02T06:58Z"
+  "lastSeen": "2027-01-02T16:50Z"
  },
  {
   "id": "c128295-2026-27-GW12",
@@ -2220,7 +1929,7 @@
   "chance": 0,
   "expectedReturnGw": null,
   "expectedReturnDate": null,
-  "lastSeen": "2027-01-02T06:58Z"
+  "lastSeen": "2027-01-02T16:50Z"
  },
  {
   "id": "c75115-2026-27-GW12",
@@ -2295,7 +2004,7 @@
   "chance": 0,
   "expectedReturnGw": null,
   "expectedReturnDate": null,
-  "lastSeen": "2027-01-02T06:58Z"
+  "lastSeen": "2027-01-02T16:50Z"
  },
  {
   "id": "c210156-2026-27-GW11",
@@ -2343,7 +2052,7 @@
   "chance": 0,
   "expectedReturnGw": null,
   "expectedReturnDate": null,
-  "lastSeen": "2027-01-02T06:58Z"
+  "lastSeen": "2027-01-02T16:50Z"
  },
  {
   "id": "c171422-2026-27-GW11",
@@ -2373,7 +2082,7 @@
   "chance": 0,
   "expectedReturnGw": null,
   "expectedReturnDate": null,
-  "lastSeen": "2027-01-02T06:58Z"
+  "lastSeen": "2027-01-02T16:50Z"
  },
  {
   "id": "c490094-2026-27-GW11",
@@ -2412,7 +2121,7 @@
   "chance": 0,
   "expectedReturnGw": null,
   "expectedReturnDate": null,
-  "lastSeen": "2027-01-02T06:58Z"
+  "lastSeen": "2027-01-02T16:50Z"
  },
  {
   "id": "c510281-2026-27-GW11",
@@ -2460,7 +2169,7 @@
   "chance": 0,
   "expectedReturnGw": null,
   "expectedReturnDate": null,
-  "lastSeen": "2027-01-02T06:58Z"
+  "lastSeen": "2027-01-02T16:50Z"
  },
  {
   "id": "c611695-2026-27-GW11",
@@ -2499,7 +2208,7 @@
   "chance": 0,
   "expectedReturnGw": null,
   "expectedReturnDate": null,
-  "lastSeen": "2027-01-02T06:58Z"
+  "lastSeen": "2027-01-02T16:50Z"
  },
  {
   "id": "c201895-2026-27-GW10",
@@ -2529,7 +2238,7 @@
   "chance": 75,
   "expectedReturnGw": null,
   "expectedReturnDate": null,
-  "lastSeen": "2027-01-02T06:58Z"
+  "lastSeen": "2027-01-02T16:50Z"
  },
  {
   "id": "c535301-2026-27-GW10",
@@ -2568,7 +2277,7 @@
   "chance": 0,
   "expectedReturnGw": 23,
   "expectedReturnDate": "2027-02-01",
-  "lastSeen": "2027-01-02T06:58Z"
+  "lastSeen": "2027-01-02T16:50Z"
  },
  {
   "id": "c432830-2026-27-GW10",
@@ -2670,7 +2379,7 @@
   "chance": 0,
   "expectedReturnGw": null,
   "expectedReturnDate": null,
-  "lastSeen": "2027-01-02T06:58Z"
+  "lastSeen": "2027-01-02T16:50Z"
  },
  {
   "id": "c472713-2026-27-GW10",
@@ -2763,7 +2472,7 @@
   "chance": 0,
   "expectedReturnGw": null,
   "expectedReturnDate": null,
-  "lastSeen": "2027-01-02T06:58Z"
+  "lastSeen": "2027-01-02T16:50Z"
  },
  {
   "id": "c445028-2026-27-GW10",
@@ -2793,7 +2502,7 @@
   "chance": 0,
   "expectedReturnGw": null,
   "expectedReturnDate": null,
-  "lastSeen": "2027-01-02T06:58Z"
+  "lastSeen": "2027-01-02T16:50Z"
  },
  {
   "id": "c84450-2026-27-GW10",
@@ -2832,7 +2541,7 @@
   "chance": 0,
   "expectedReturnGw": null,
   "expectedReturnDate": null,
-  "lastSeen": "2027-01-02T06:58Z"
+  "lastSeen": "2027-01-02T16:50Z"
  },
  {
   "id": "c441266-2026-27-GW9",
@@ -2898,7 +2607,7 @@
   "chance": 50,
   "expectedReturnGw": null,
   "expectedReturnDate": null,
-  "lastSeen": "2027-01-02T06:58Z"
+  "lastSeen": "2027-01-02T16:50Z"
  },
  {
   "id": "c551210-2026-27-GW9",
@@ -2937,7 +2646,7 @@
   "chance": 0,
   "expectedReturnGw": null,
   "expectedReturnDate": null,
-  "lastSeen": "2027-01-02T06:58Z"
+  "lastSeen": "2027-01-02T16:50Z"
  },
  {
   "id": "c605972-2026-27-GW8",
@@ -2967,82 +2676,7 @@
   "chance": 0,
   "expectedReturnGw": 20,
   "expectedReturnDate": "2027-01-06",
-  "lastSeen": "2027-01-02T06:58Z"
- },
- {
-  "id": "c223340-2026-27-GW8",
-  "season": "2026-27",
-  "pid": "c223340",
-  "name": "Saka",
-  "team": "ARS",
-  "position": "MID",
-  "startGw": 8,
-  "startFrom": "matches",
-  "firstSeen": "2026-11-11T03:52Z",
-  "status": "out",
-  "returnedGw": null,
-  "updates": [
-   {
-    "gw": 11,
-    "at": "2026-11-11T03:52Z",
-    "type": "Injury",
-    "news": "Thigh injury - Unknown return date",
-    "chance": 0,
-    "expectedReturnGw": null,
-    "expectedReturnDate": null
-   },
-   {
-    "gw": 11,
-    "at": "2026-11-20T10:33Z",
-    "type": "Injury",
-    "news": "Thigh injury - Expected back 20 Dec",
-    "chance": 0,
-    "expectedReturnGw": 16,
-    "expectedReturnDate": "2026-12-20"
-   },
-   {
-    "gw": 15,
-    "at": "2026-12-11T15:35Z",
-    "type": "Injury",
-    "news": "Thigh injury - Expected back 27 Dec",
-    "chance": 0,
-    "expectedReturnGw": 17,
-    "expectedReturnDate": "2026-12-27"
-   },
-   {
-    "gw": 17,
-    "at": "2026-12-23T15:49Z",
-    "type": "Injury",
-    "news": "Thigh injury - Expected back 30 Dec",
-    "chance": 0,
-    "expectedReturnGw": 18,
-    "expectedReturnDate": "2026-12-30"
-   },
-   {
-    "gw": 18,
-    "at": "2026-12-28T20:41Z",
-    "type": "Injury",
-    "news": "Thigh injury - Expected back 2 Jan",
-    "chance": 0,
-    "expectedReturnGw": 19,
-    "expectedReturnDate": "2027-01-02"
-   },
-   {
-    "gw": 20,
-    "at": "2027-01-02T01:02Z",
-    "type": "Doubtful",
-    "news": "Thigh injury - 50% chance of playing",
-    "chance": 50,
-    "expectedReturnGw": null,
-    "expectedReturnDate": null
-   }
-  ],
-  "type": "Doubtful",
-  "news": "Thigh injury - 50% chance of playing",
-  "chance": 50,
-  "expectedReturnGw": null,
-  "expectedReturnDate": null,
-  "lastSeen": "2027-01-02T06:58Z"
+  "lastSeen": "2027-01-02T16:50Z"
  },
  {
   "id": "c494928-2026-27-GW7",
@@ -3072,7 +2706,7 @@
   "chance": 0,
   "expectedReturnGw": null,
   "expectedReturnDate": null,
-  "lastSeen": "2027-01-02T06:58Z"
+  "lastSeen": "2027-01-02T16:50Z"
  },
  {
   "id": "c232185-2026-27-GW7",
@@ -3183,7 +2817,7 @@
   "chance": 0,
   "expectedReturnGw": null,
   "expectedReturnDate": null,
-  "lastSeen": "2027-01-02T06:58Z"
+  "lastSeen": "2027-01-02T16:50Z"
  },
  {
   "id": "c513086-2026-27-GW7",
@@ -3222,7 +2856,7 @@
   "chance": 0,
   "expectedReturnGw": null,
   "expectedReturnDate": null,
-  "lastSeen": "2027-01-02T06:58Z"
+  "lastSeen": "2027-01-02T16:50Z"
  },
  {
   "id": "c614574-2026-27-GW6",
@@ -3252,7 +2886,7 @@
   "chance": 0,
   "expectedReturnGw": null,
   "expectedReturnDate": null,
-  "lastSeen": "2027-01-02T06:58Z"
+  "lastSeen": "2027-01-02T16:50Z"
  },
  {
   "id": "c225796-2026-27-GW5",
@@ -3282,7 +2916,7 @@
   "chance": 0,
   "expectedReturnGw": null,
   "expectedReturnDate": null,
-  "lastSeen": "2027-01-02T06:58Z"
+  "lastSeen": "2027-01-02T16:50Z"
  },
  {
   "id": "c485711-2026-27-GW5",
@@ -3312,7 +2946,7 @@
   "chance": 0,
   "expectedReturnGw": null,
   "expectedReturnDate": null,
-  "lastSeen": "2027-01-02T06:58Z"
+  "lastSeen": "2027-01-02T16:50Z"
  },
  {
   "id": "c465920-2026-27-GW4",
@@ -3342,7 +2976,7 @@
   "chance": 0,
   "expectedReturnGw": null,
   "expectedReturnDate": null,
-  "lastSeen": "2027-01-02T06:58Z"
+  "lastSeen": "2027-01-02T16:50Z"
  },
  {
   "id": "c194010-2026-27-GW3",
@@ -3372,55 +3006,7 @@
   "chance": 0,
   "expectedReturnGw": null,
   "expectedReturnDate": null,
-  "lastSeen": "2027-01-02T06:58Z"
- },
- {
-  "id": "c461199-2026-27-GW3",
-  "season": "2026-27",
-  "pid": "c461199",
-  "name": "Mundle",
-  "team": "SUN",
-  "position": "MID",
-  "startGw": 3,
-  "startFrom": "matches",
-  "firstSeen": "2026-11-11T03:52Z",
-  "status": "out",
-  "returnedGw": null,
-  "updates": [
-   {
-    "gw": 11,
-    "at": "2026-11-11T03:52Z",
-    "type": "Injury",
-    "news": "Knee injury - Unknown return date",
-    "chance": 0,
-    "expectedReturnGw": null,
-    "expectedReturnDate": null
-   },
-   {
-    "gw": 16,
-    "at": "2026-12-15T19:49Z",
-    "type": "Injury",
-    "news": "Knee injury - Expected back 2 Jan",
-    "chance": 0,
-    "expectedReturnGw": 19,
-    "expectedReturnDate": "2027-01-02"
-   },
-   {
-    "gw": 19,
-    "at": "2027-01-01T15:59Z",
-    "type": "Doubtful",
-    "news": "Knee injury - 50% chance of playing",
-    "chance": 50,
-    "expectedReturnGw": null,
-    "expectedReturnDate": null
-   }
-  ],
-  "type": "Doubtful",
-  "news": "Knee injury - 50% chance of playing",
-  "chance": 50,
-  "expectedReturnGw": null,
-  "expectedReturnDate": null,
-  "lastSeen": "2027-01-02T06:58Z"
+  "lastSeen": "2027-01-02T16:50Z"
  },
  {
   "id": "c515621-2026-27-GW2",
@@ -3450,7 +3036,7 @@
   "chance": 0,
   "expectedReturnGw": null,
   "expectedReturnDate": null,
-  "lastSeen": "2027-01-02T06:58Z"
+  "lastSeen": "2027-01-02T16:50Z"
  },
  {
   "id": "c169359-2026-27-GW2",
@@ -3480,7 +3066,7 @@
   "chance": 0,
   "expectedReturnGw": null,
   "expectedReturnDate": null,
-  "lastSeen": "2027-01-02T06:58Z"
+  "lastSeen": "2027-01-02T16:50Z"
  },
  {
   "id": "c700308-2026-27-GW2",
@@ -3519,7 +3105,7 @@
   "chance": 0,
   "expectedReturnGw": null,
   "expectedReturnDate": null,
-  "lastSeen": "2027-01-02T06:58Z"
+  "lastSeen": "2027-01-02T16:50Z"
  },
  {
   "id": "c622758-2026-27-GW1",
@@ -3558,7 +3144,7 @@
   "chance": 0,
   "expectedReturnGw": null,
   "expectedReturnDate": null,
-  "lastSeen": "2027-01-02T06:58Z"
+  "lastSeen": "2027-01-02T16:50Z"
  },
  {
   "id": "c214572-2026-27-GW1",
@@ -3588,7 +3174,7 @@
   "chance": 0,
   "expectedReturnGw": null,
   "expectedReturnDate": null,
-  "lastSeen": "2027-01-02T06:58Z"
+  "lastSeen": "2027-01-02T16:50Z"
  },
  {
   "id": "c492777-2026-27-GW1",
@@ -3636,7 +3222,7 @@
   "chance": 0,
   "expectedReturnGw": null,
   "expectedReturnDate": null,
-  "lastSeen": "2027-01-02T06:58Z"
+  "lastSeen": "2027-01-02T16:50Z"
  },
  {
   "id": "c438464-2026-27-GW1",
@@ -3666,7 +3252,7 @@
   "chance": 75,
   "expectedReturnGw": null,
   "expectedReturnDate": null,
-  "lastSeen": "2027-01-02T06:58Z"
+  "lastSeen": "2027-01-02T16:50Z"
  },
  {
   "id": "c67089-2026-27-GW1",
@@ -3714,7 +3300,7 @@
   "chance": 0,
   "expectedReturnGw": 20,
   "expectedReturnDate": "2027-01-03",
-  "lastSeen": "2027-01-02T06:58Z"
+  "lastSeen": "2027-01-02T16:50Z"
  },
  {
   "id": "c439668-2026-27-GW1",
@@ -3744,7 +3330,7 @@
   "chance": 0,
   "expectedReturnGw": null,
   "expectedReturnDate": null,
-  "lastSeen": "2027-01-02T06:58Z"
+  "lastSeen": "2027-01-02T16:50Z"
  },
  {
   "id": "c510663-2026-27-GW1",
@@ -3774,7 +3360,7 @@
   "chance": 0,
   "expectedReturnGw": null,
   "expectedReturnDate": null,
-  "lastSeen": "2027-01-02T06:58Z"
+  "lastSeen": "2027-01-02T16:50Z"
  },
  {
   "id": "c158983-2026-27-GW1",
@@ -3804,7 +3390,7 @@
   "chance": 0,
   "expectedReturnGw": 23,
   "expectedReturnDate": "2027-01-30",
-  "lastSeen": "2027-01-02T06:58Z"
+  "lastSeen": "2027-01-02T16:50Z"
  },
  {
   "id": "c487117-2026-27-GW1",
@@ -3834,37 +3420,7 @@
   "chance": 0,
   "expectedReturnGw": null,
   "expectedReturnDate": null,
-  "lastSeen": "2027-01-02T06:58Z"
- },
- {
-  "id": "c470294-2026-27-GW1",
-  "season": "2026-27",
-  "pid": "c470294",
-  "name": "Gyabi",
-  "team": "HUL",
-  "position": "MID",
-  "startGw": 1,
-  "startFrom": "matches",
-  "firstSeen": "2026-11-11T03:52Z",
-  "status": "out",
-  "returnedGw": null,
-  "updates": [
-   {
-    "gw": 11,
-    "at": "2026-11-11T03:52Z",
-    "type": "Doubtful",
-    "news": "Thigh injury - 75% chance of playing",
-    "chance": 75,
-    "expectedReturnGw": null,
-    "expectedReturnDate": null
-   }
-  ],
-  "type": "Doubtful",
-  "news": "Thigh injury - 75% chance of playing",
-  "chance": 75,
-  "expectedReturnGw": null,
-  "expectedReturnDate": null,
-  "lastSeen": "2027-01-02T06:58Z"
+  "lastSeen": "2027-01-02T16:50Z"
  },
  {
   "id": "c432987-2026-27-GW1",
@@ -3894,7 +3450,7 @@
   "chance": 0,
   "expectedReturnGw": null,
   "expectedReturnDate": null,
-  "lastSeen": "2027-01-02T06:58Z"
+  "lastSeen": "2027-01-02T16:50Z"
  },
  {
   "id": "c86873-2026-27-GW1",
@@ -3924,7 +3480,7 @@
   "chance": 0,
   "expectedReturnGw": null,
   "expectedReturnDate": null,
-  "lastSeen": "2027-01-02T06:58Z"
+  "lastSeen": "2027-01-02T16:50Z"
  },
  {
   "id": "c465525-2026-27-GW1",
@@ -3954,7 +3510,7 @@
   "chance": 0,
   "expectedReturnGw": null,
   "expectedReturnDate": null,
-  "lastSeen": "2027-01-02T06:58Z"
+  "lastSeen": "2027-01-02T16:50Z"
  },
  {
   "id": "c565297-2026-27-GW1",
@@ -3984,7 +3540,7 @@
   "chance": 0,
   "expectedReturnGw": null,
   "expectedReturnDate": null,
-  "lastSeen": "2027-01-02T06:58Z"
+  "lastSeen": "2027-01-02T16:50Z"
  },
  {
   "id": "c451340-2026-27-GW1",
@@ -4050,7 +3606,7 @@
   "chance": 0,
   "expectedReturnGw": null,
   "expectedReturnDate": null,
-  "lastSeen": "2027-01-02T06:58Z"
+  "lastSeen": "2027-01-02T16:50Z"
  },
  {
   "id": "c550839-2026-27-GW1",
@@ -4080,7 +3636,7 @@
   "chance": 0,
   "expectedReturnGw": null,
   "expectedReturnDate": null,
-  "lastSeen": "2027-01-02T06:58Z"
+  "lastSeen": "2027-01-02T16:50Z"
  },
  {
   "id": "c449871-2026-27-GW1",
@@ -4110,7 +3666,7 @@
   "chance": 0,
   "expectedReturnGw": null,
   "expectedReturnDate": null,
-  "lastSeen": "2027-01-02T06:58Z"
+  "lastSeen": "2027-01-02T16:50Z"
  },
  {
   "id": "c500151-2026-27-GW1",
@@ -4140,7 +3696,7 @@
   "chance": 0,
   "expectedReturnGw": null,
   "expectedReturnDate": null,
-  "lastSeen": "2027-01-02T06:58Z"
+  "lastSeen": "2027-01-02T16:50Z"
  },
  {
   "id": "c608181-2026-27-GW1",
@@ -4197,7 +3753,7 @@
   "chance": 0,
   "expectedReturnGw": 20,
   "expectedReturnDate": "2027-01-05",
-  "lastSeen": "2027-01-02T06:58Z"
+  "lastSeen": "2027-01-02T16:50Z"
  },
  {
   "id": "c232112-2026-27-GW1",
@@ -4227,7 +3783,7 @@
   "chance": 0,
   "expectedReturnGw": null,
   "expectedReturnDate": null,
-  "lastSeen": "2027-01-02T06:58Z"
+  "lastSeen": "2027-01-02T16:50Z"
  },
  {
   "id": "c220583-2026-27-GW1",
@@ -4257,46 +3813,7 @@
   "chance": 0,
   "expectedReturnGw": null,
   "expectedReturnDate": null,
-  "lastSeen": "2027-01-02T06:58Z"
- },
- {
-  "id": "c176412-2026-27-GW1",
-  "season": "2026-27",
-  "pid": "c176412",
-  "name": "Wright",
-  "team": "COV",
-  "position": "FWD",
-  "startGw": 1,
-  "startFrom": "matches",
-  "firstSeen": "2026-11-11T03:52Z",
-  "status": "out",
-  "returnedGw": null,
-  "updates": [
-   {
-    "gw": 11,
-    "at": "2026-11-11T03:52Z",
-    "type": "Injury",
-    "news": "Thigh injury - Unknown return date",
-    "chance": 0,
-    "expectedReturnGw": null,
-    "expectedReturnDate": null
-   },
-   {
-    "gw": 11,
-    "at": "2026-11-19T16:24Z",
-    "type": "Injury",
-    "news": "Lack of match fitness - Unknown return date",
-    "chance": 0,
-    "expectedReturnGw": null,
-    "expectedReturnDate": null
-   }
-  ],
-  "type": "Injury",
-  "news": "Lack of match fitness - Unknown return date",
-  "chance": 0,
-  "expectedReturnGw": null,
-  "expectedReturnDate": null,
-  "lastSeen": "2027-01-02T06:58Z"
+  "lastSeen": "2027-01-02T16:50Z"
  },
  {
   "id": "c493362-2026-27-GW1",
@@ -4326,7 +3843,69 @@
   "chance": 0,
   "expectedReturnGw": null,
   "expectedReturnDate": null,
-  "lastSeen": "2027-01-02T06:58Z"
+  "lastSeen": "2027-01-02T16:50Z"
+ },
+ {
+  "id": "c489888-2026-27-GW18",
+  "season": "2026-27",
+  "pid": "c489888",
+  "name": "Adli",
+  "team": "BOU",
+  "position": "MID",
+  "startGw": 18,
+  "startFrom": "matches",
+  "firstSeen": "2027-01-01T16:45Z",
+  "status": "back",
+  "returnedGw": 20,
+  "updates": [
+   {
+    "gw": 19,
+    "at": "2027-01-01T16:45Z",
+    "type": "Doubtful",
+    "news": "Illness - 75% chance of playing",
+    "chance": 75,
+    "expectedReturnGw": null,
+    "expectedReturnDate": null
+   }
+  ],
+  "type": "Doubtful",
+  "news": "Illness - 75% chance of playing",
+  "chance": 75,
+  "expectedReturnGw": null,
+  "expectedReturnDate": null,
+  "lastSeen": "2027-01-02T06:58Z",
+  "closedAt": "2027-01-02T16:50Z"
+ },
+ {
+  "id": "c532605-2026-27-GW18",
+  "season": "2026-27",
+  "pid": "c532605",
+  "name": "Andrey Santos",
+  "team": "MUN",
+  "position": "MID",
+  "startGw": 18,
+  "startFrom": "news",
+  "firstSeen": "2026-12-31T01:30Z",
+  "status": "back",
+  "returnedGw": 18,
+  "updates": [
+   {
+    "gw": 19,
+    "at": "2026-12-31T01:30Z",
+    "type": "Suspended",
+    "news": "Suspended until 7 Jan",
+    "chance": 0,
+    "expectedReturnGw": 20,
+    "expectedReturnDate": "2027-01-07"
+   }
+  ],
+  "type": "Suspended",
+  "news": "Suspended until 7 Jan",
+  "chance": 0,
+  "expectedReturnGw": 20,
+  "expectedReturnDate": "2027-01-07",
+  "lastSeen": "2027-01-02T06:58Z",
+  "closedAt": "2027-01-02T16:50Z"
  },
  {
   "id": "c204120-2026-27-GW18",
@@ -4360,6 +3939,130 @@
   "closedAt": "2026-12-30T16:44Z"
  },
  {
+  "id": "c568420-2026-27-GW18",
+  "season": "2026-27",
+  "pid": "c568420",
+  "name": "Diomande",
+  "team": "NFO",
+  "position": "DEF",
+  "startGw": 18,
+  "startFrom": "matches",
+  "firstSeen": "2026-12-31T01:30Z",
+  "status": "back",
+  "returnedGw": 20,
+  "updates": [
+   {
+    "gw": 19,
+    "at": "2026-12-31T01:30Z",
+    "type": "Doubtful",
+    "news": "Illness - 75% chance of playing",
+    "chance": 75,
+    "expectedReturnGw": null,
+    "expectedReturnDate": null
+   }
+  ],
+  "type": "Doubtful",
+  "news": "Illness - 75% chance of playing",
+  "chance": 75,
+  "expectedReturnGw": null,
+  "expectedReturnDate": null,
+  "lastSeen": "2027-01-02T06:58Z",
+  "closedAt": "2027-01-02T16:50Z"
+ },
+ {
+  "id": "c463981-2026-27-GW18",
+  "season": "2026-27",
+  "pid": "c463981",
+  "name": "Hill",
+  "team": "BOU",
+  "position": "DEF",
+  "startGw": 18,
+  "startFrom": "news",
+  "firstSeen": "2026-12-31T01:30Z",
+  "status": "back",
+  "returnedGw": 18,
+  "updates": [
+   {
+    "gw": 19,
+    "at": "2026-12-31T01:30Z",
+    "type": "Doubtful",
+    "news": "Head injury - 75% chance of playing",
+    "chance": 75,
+    "expectedReturnGw": null,
+    "expectedReturnDate": null
+   }
+  ],
+  "type": "Doubtful",
+  "news": "Head injury - 75% chance of playing",
+  "chance": 75,
+  "expectedReturnGw": null,
+  "expectedReturnDate": null,
+  "lastSeen": "2027-01-02T06:58Z",
+  "closedAt": "2027-01-02T16:50Z"
+ },
+ {
+  "id": "c544877-2026-27-GW18",
+  "season": "2026-27",
+  "pid": "c544877",
+  "name": "Kerkez",
+  "team": "LIV",
+  "position": "DEF",
+  "startGw": 18,
+  "startFrom": "matches",
+  "firstSeen": "2027-01-01T16:45Z",
+  "status": "back",
+  "returnedGw": 20,
+  "updates": [
+   {
+    "gw": 19,
+    "at": "2027-01-01T16:45Z",
+    "type": "Doubtful",
+    "news": "Illness - 75% chance of playing",
+    "chance": 75,
+    "expectedReturnGw": null,
+    "expectedReturnDate": null
+   }
+  ],
+  "type": "Doubtful",
+  "news": "Illness - 75% chance of playing",
+  "chance": 75,
+  "expectedReturnGw": null,
+  "expectedReturnDate": null,
+  "lastSeen": "2027-01-02T06:58Z",
+  "closedAt": "2027-01-02T16:50Z"
+ },
+ {
+  "id": "c551499-2026-27-GW18",
+  "season": "2026-27",
+  "pid": "c551499",
+  "name": "Munoz",
+  "team": "LIV",
+  "position": "MID",
+  "startGw": 18,
+  "startFrom": "matches",
+  "firstSeen": "2026-12-31T01:30Z",
+  "status": "back",
+  "returnedGw": 20,
+  "updates": [
+   {
+    "gw": 19,
+    "at": "2026-12-31T01:30Z",
+    "type": "Doubtful",
+    "news": "Illness - 75% chance of playing",
+    "chance": 75,
+    "expectedReturnGw": null,
+    "expectedReturnDate": null
+   }
+  ],
+  "type": "Doubtful",
+  "news": "Illness - 75% chance of playing",
+  "chance": 75,
+  "expectedReturnGw": null,
+  "expectedReturnDate": null,
+  "lastSeen": "2027-01-02T06:58Z",
+  "closedAt": "2027-01-02T16:50Z"
+ },
+ {
   "id": "c653481-2026-27-GW17",
   "season": "2026-27",
   "pid": "c653481",
@@ -4389,6 +4092,46 @@
   "expectedReturnDate": null,
   "lastSeen": "2026-12-30T18:48Z",
   "closedAt": "2026-12-31T01:30Z"
+ },
+ {
+  "id": "c482616-2026-27-GW17",
+  "season": "2026-27",
+  "pid": "c482616",
+  "name": "Barcola",
+  "team": "LIV",
+  "position": "MID",
+  "startGw": 17,
+  "startFrom": "matches",
+  "firstSeen": "2026-12-27T01:48Z",
+  "status": "back",
+  "returnedGw": 18,
+  "updates": [
+   {
+    "gw": 18,
+    "at": "2026-12-27T01:48Z",
+    "type": "Doubtful",
+    "news": "Unspecified injury - 75% chance of playing",
+    "chance": 75,
+    "expectedReturnGw": null,
+    "expectedReturnDate": null
+   },
+   {
+    "gw": 19,
+    "at": "2026-12-31T01:30Z",
+    "type": "Doubtful",
+    "news": "Leg injury - 75% chance of playing",
+    "chance": 75,
+    "expectedReturnGw": null,
+    "expectedReturnDate": null
+   }
+  ],
+  "type": "Doubtful",
+  "news": "Leg injury - 75% chance of playing",
+  "chance": 75,
+  "expectedReturnGw": null,
+  "expectedReturnDate": null,
+  "lastSeen": "2027-01-02T06:58Z",
+  "closedAt": "2027-01-02T16:50Z"
  },
  {
   "id": "c596777-2026-27-GW17",
@@ -4584,6 +4327,77 @@
   "expectedReturnDate": "2027-01-02",
   "lastSeen": "2026-12-30T18:48Z",
   "closedAt": "2026-12-31T01:30Z"
+ },
+ {
+  "id": "c93605-2026-27-GW17",
+  "season": "2026-27",
+  "pid": "c93605",
+  "name": "Meunier",
+  "team": "SUN",
+  "position": "DEF",
+  "startGw": 17,
+  "startFrom": "matches",
+  "firstSeen": "2026-12-27T01:48Z",
+  "status": "back",
+  "returnedGw": 20,
+  "updates": [
+   {
+    "gw": 18,
+    "at": "2026-12-27T01:48Z",
+    "type": "Doubtful",
+    "news": "Muscular injury - 25% chance of playing",
+    "chance": 25,
+    "expectedReturnGw": null,
+    "expectedReturnDate": null
+   },
+   {
+    "gw": 19,
+    "at": "2027-01-01T15:59Z",
+    "type": "Doubtful",
+    "news": "Muscular injury - 50% chance of playing",
+    "chance": 50,
+    "expectedReturnGw": null,
+    "expectedReturnDate": null
+   }
+  ],
+  "type": "Doubtful",
+  "news": "Muscular injury - 50% chance of playing",
+  "chance": 50,
+  "expectedReturnGw": null,
+  "expectedReturnDate": null,
+  "lastSeen": "2027-01-02T06:58Z",
+  "closedAt": "2027-01-02T16:50Z"
+ },
+ {
+  "id": "c247348-2026-27-GW17",
+  "season": "2026-27",
+  "pid": "c247348",
+  "name": "Muñoz",
+  "team": "NFO",
+  "position": "DEF",
+  "startGw": 17,
+  "startFrom": "news",
+  "firstSeen": "2026-12-28T20:41Z",
+  "status": "back",
+  "returnedGw": 17,
+  "updates": [
+   {
+    "gw": 18,
+    "at": "2026-12-28T20:41Z",
+    "type": "Doubtful",
+    "news": "Knee injury - 75% chance of playing",
+    "chance": 75,
+    "expectedReturnGw": null,
+    "expectedReturnDate": null
+   }
+  ],
+  "type": "Doubtful",
+  "news": "Knee injury - 75% chance of playing",
+  "chance": 75,
+  "expectedReturnGw": null,
+  "expectedReturnDate": null,
+  "lastSeen": "2027-01-02T06:58Z",
+  "closedAt": "2027-01-02T16:50Z"
  },
  {
   "id": "c536661-2026-27-GW17",
@@ -5836,6 +5650,55 @@
   "closedAt": "2026-12-19T15:26Z"
  },
  {
+  "id": "c184667-2026-27-GW15",
+  "season": "2026-27",
+  "pid": "c184667",
+  "name": "Lindelöf",
+  "team": "AVL",
+  "position": "DEF",
+  "startGw": 15,
+  "startFrom": "news",
+  "firstSeen": "2026-12-14T01:40Z",
+  "status": "back",
+  "returnedGw": 15,
+  "updates": [
+   {
+    "gw": 16,
+    "at": "2026-12-14T01:40Z",
+    "type": "Doubtful",
+    "news": "Hamstring injury - 75% chance of playing",
+    "chance": 75,
+    "expectedReturnGw": null,
+    "expectedReturnDate": null
+   },
+   {
+    "gw": 16,
+    "at": "2026-12-18T16:09Z",
+    "type": "Injury",
+    "news": "Hamstring injury - Expected back 2 Jan",
+    "chance": 0,
+    "expectedReturnGw": 19,
+    "expectedReturnDate": "2027-01-02"
+   },
+   {
+    "gw": 18,
+    "at": "2026-12-29T16:41Z",
+    "type": "Doubtful",
+    "news": "Hamstring injury - 50% chance of playing",
+    "chance": 50,
+    "expectedReturnGw": null,
+    "expectedReturnDate": null
+   }
+  ],
+  "type": "Doubtful",
+  "news": "Hamstring injury - 50% chance of playing",
+  "chance": 50,
+  "expectedReturnGw": null,
+  "expectedReturnDate": null,
+  "lastSeen": "2027-01-02T06:58Z",
+  "closedAt": "2027-01-02T16:50Z"
+ },
+ {
   "id": "c242313-2026-27-GW15",
   "season": "2026-27",
   "pid": "c242313",
@@ -5896,6 +5759,55 @@
   "expectedReturnDate": "2026-12-27",
   "lastSeen": "2026-12-20T15:38Z",
   "closedAt": "2026-12-21T01:29Z"
+ },
+ {
+  "id": "c554197-2026-27-GW15",
+  "season": "2026-27",
+  "pid": "c554197",
+  "name": "Rigg",
+  "team": "SUN",
+  "position": "MID",
+  "startGw": 15,
+  "startFrom": "news",
+  "firstSeen": "2026-12-17T06:22Z",
+  "status": "back",
+  "returnedGw": 15,
+  "updates": [
+   {
+    "gw": 16,
+    "at": "2026-12-17T06:22Z",
+    "type": "Doubtful",
+    "news": "Unspecified injury - 75% chance of playing",
+    "chance": 75,
+    "expectedReturnGw": null,
+    "expectedReturnDate": null
+   },
+   {
+    "gw": 18,
+    "at": "2026-12-29T12:57Z",
+    "type": "Doubtful",
+    "news": "Unspecified injury - 50% chance of playing",
+    "chance": 50,
+    "expectedReturnGw": null,
+    "expectedReturnDate": null
+   },
+   {
+    "gw": 19,
+    "at": "2027-01-01T15:59Z",
+    "type": "Doubtful",
+    "news": "Unspecified injury - 75% chance of playing",
+    "chance": 75,
+    "expectedReturnGw": null,
+    "expectedReturnDate": null
+   }
+  ],
+  "type": "Doubtful",
+  "news": "Unspecified injury - 75% chance of playing",
+  "chance": 75,
+  "expectedReturnGw": null,
+  "expectedReturnDate": null,
+  "lastSeen": "2027-01-02T06:58Z",
+  "closedAt": "2027-01-02T16:50Z"
  },
  {
   "id": "c247412-2026-27-GW15",
@@ -6503,6 +6415,64 @@
   "expectedReturnDate": null,
   "lastSeen": "2026-12-13T15:53Z",
   "closedAt": "2026-12-14T01:40Z"
+ },
+ {
+  "id": "c221820-2026-27-GW14",
+  "season": "2026-27",
+  "pid": "c221820",
+  "name": "Martinez",
+  "team": "MUN",
+  "position": "DEF",
+  "startGw": 14,
+  "startFrom": "matches",
+  "firstSeen": "2026-12-08T01:51Z",
+  "status": "back",
+  "returnedGw": 19,
+  "updates": [
+   {
+    "gw": 15,
+    "at": "2026-12-08T01:51Z",
+    "type": "Doubtful",
+    "news": "Unspecified injury - 75% chance of playing",
+    "chance": 75,
+    "expectedReturnGw": null,
+    "expectedReturnDate": null
+   },
+   {
+    "gw": 15,
+    "at": "2026-12-11T15:35Z",
+    "type": "Doubtful",
+    "news": "Unspecified injury - 25% chance of playing",
+    "chance": 25,
+    "expectedReturnGw": null,
+    "expectedReturnDate": null
+   },
+   {
+    "gw": 16,
+    "at": "2026-12-18T11:40Z",
+    "type": "Doubtful",
+    "news": "Unspecified injury - 50% chance of playing",
+    "chance": 50,
+    "expectedReturnGw": null,
+    "expectedReturnDate": null
+   },
+   {
+    "gw": 18,
+    "at": "2026-12-29T16:41Z",
+    "type": "Doubtful",
+    "news": "Unspecified injury - 75% chance of playing",
+    "chance": 75,
+    "expectedReturnGw": null,
+    "expectedReturnDate": null
+   }
+  ],
+  "type": "Doubtful",
+  "news": "Unspecified injury - 75% chance of playing",
+  "chance": 75,
+  "expectedReturnGw": null,
+  "expectedReturnDate": null,
+  "lastSeen": "2027-01-02T06:58Z",
+  "closedAt": "2027-01-02T16:50Z"
  },
  {
   "id": "c174594-2026-27-GW14",
@@ -10892,6 +10862,82 @@
   "closedAt": "2026-10-31T02:39Z"
  },
  {
+  "id": "c223340-2026-27-GW8",
+  "season": "2026-27",
+  "pid": "c223340",
+  "name": "Saka",
+  "team": "ARS",
+  "position": "MID",
+  "startGw": 8,
+  "startFrom": "matches",
+  "firstSeen": "2026-11-11T03:52Z",
+  "status": "back",
+  "returnedGw": 20,
+  "updates": [
+   {
+    "gw": 11,
+    "at": "2026-11-11T03:52Z",
+    "type": "Injury",
+    "news": "Thigh injury - Unknown return date",
+    "chance": 0,
+    "expectedReturnGw": null,
+    "expectedReturnDate": null
+   },
+   {
+    "gw": 11,
+    "at": "2026-11-20T10:33Z",
+    "type": "Injury",
+    "news": "Thigh injury - Expected back 20 Dec",
+    "chance": 0,
+    "expectedReturnGw": 16,
+    "expectedReturnDate": "2026-12-20"
+   },
+   {
+    "gw": 15,
+    "at": "2026-12-11T15:35Z",
+    "type": "Injury",
+    "news": "Thigh injury - Expected back 27 Dec",
+    "chance": 0,
+    "expectedReturnGw": 17,
+    "expectedReturnDate": "2026-12-27"
+   },
+   {
+    "gw": 17,
+    "at": "2026-12-23T15:49Z",
+    "type": "Injury",
+    "news": "Thigh injury - Expected back 30 Dec",
+    "chance": 0,
+    "expectedReturnGw": 18,
+    "expectedReturnDate": "2026-12-30"
+   },
+   {
+    "gw": 18,
+    "at": "2026-12-28T20:41Z",
+    "type": "Injury",
+    "news": "Thigh injury - Expected back 2 Jan",
+    "chance": 0,
+    "expectedReturnGw": 19,
+    "expectedReturnDate": "2027-01-02"
+   },
+   {
+    "gw": 20,
+    "at": "2027-01-02T01:02Z",
+    "type": "Doubtful",
+    "news": "Thigh injury - 50% chance of playing",
+    "chance": 50,
+    "expectedReturnGw": null,
+    "expectedReturnDate": null
+   }
+  ],
+  "type": "Doubtful",
+  "news": "Thigh injury - 50% chance of playing",
+  "chance": 50,
+  "expectedReturnGw": null,
+  "expectedReturnDate": null,
+  "lastSeen": "2027-01-02T06:58Z",
+  "closedAt": "2027-01-02T16:50Z"
+ },
+ {
   "id": "c437730-2026-27-GW8",
   "season": "2026-27",
   "pid": "c437730",
@@ -14741,6 +14787,55 @@
   "closedAt": "2026-09-18T12:19Z"
  },
  {
+  "id": "c461199-2026-27-GW3",
+  "season": "2026-27",
+  "pid": "c461199",
+  "name": "Mundle",
+  "team": "SUN",
+  "position": "MID",
+  "startGw": 3,
+  "startFrom": "matches",
+  "firstSeen": "2026-11-11T03:52Z",
+  "status": "back",
+  "returnedGw": 20,
+  "updates": [
+   {
+    "gw": 11,
+    "at": "2026-11-11T03:52Z",
+    "type": "Injury",
+    "news": "Knee injury - Unknown return date",
+    "chance": 0,
+    "expectedReturnGw": null,
+    "expectedReturnDate": null
+   },
+   {
+    "gw": 16,
+    "at": "2026-12-15T19:49Z",
+    "type": "Injury",
+    "news": "Knee injury - Expected back 2 Jan",
+    "chance": 0,
+    "expectedReturnGw": 19,
+    "expectedReturnDate": "2027-01-02"
+   },
+   {
+    "gw": 19,
+    "at": "2027-01-01T15:59Z",
+    "type": "Doubtful",
+    "news": "Knee injury - 50% chance of playing",
+    "chance": 50,
+    "expectedReturnGw": null,
+    "expectedReturnDate": null
+   }
+  ],
+  "type": "Doubtful",
+  "news": "Knee injury - 50% chance of playing",
+  "chance": 50,
+  "expectedReturnGw": null,
+  "expectedReturnDate": null,
+  "lastSeen": "2027-01-02T06:58Z",
+  "closedAt": "2027-01-02T16:50Z"
+ },
+ {
   "id": "c214225-2026-27-GW3",
   "season": "2026-27",
   "pid": "c214225",
@@ -16706,6 +16801,37 @@
   "closedAt": "2026-09-04T12:13Z"
  },
  {
+  "id": "c470294-2026-27-GW1",
+  "season": "2026-27",
+  "pid": "c470294",
+  "name": "Gyabi",
+  "team": "HUL",
+  "position": "MID",
+  "startGw": 1,
+  "startFrom": "matches",
+  "firstSeen": "2026-11-11T03:52Z",
+  "status": "back",
+  "returnedGw": 20,
+  "updates": [
+   {
+    "gw": 11,
+    "at": "2026-11-11T03:52Z",
+    "type": "Doubtful",
+    "news": "Thigh injury - 75% chance of playing",
+    "chance": 75,
+    "expectedReturnGw": null,
+    "expectedReturnDate": null
+   }
+  ],
+  "type": "Doubtful",
+  "news": "Thigh injury - 75% chance of playing",
+  "chance": 75,
+  "expectedReturnGw": null,
+  "expectedReturnDate": null,
+  "lastSeen": "2027-01-02T06:58Z",
+  "closedAt": "2027-01-02T16:50Z"
+ },
+ {
   "id": "c21205-2026-27-GW1",
   "season": "2026-27",
   "pid": "c21205",
@@ -18120,6 +18246,46 @@
   "expectedReturnDate": null,
   "lastSeen": "2026-08-21T15:58Z",
   "closedAt": "2026-08-28T07:01Z"
+ },
+ {
+  "id": "c176412-2026-27-GW1",
+  "season": "2026-27",
+  "pid": "c176412",
+  "name": "Wright",
+  "team": "COV",
+  "position": "FWD",
+  "startGw": 1,
+  "startFrom": "matches",
+  "firstSeen": "2026-11-11T03:52Z",
+  "status": "back",
+  "returnedGw": 20,
+  "updates": [
+   {
+    "gw": 11,
+    "at": "2026-11-11T03:52Z",
+    "type": "Injury",
+    "news": "Thigh injury - Unknown return date",
+    "chance": 0,
+    "expectedReturnGw": null,
+    "expectedReturnDate": null
+   },
+   {
+    "gw": 11,
+    "at": "2026-11-19T16:24Z",
+    "type": "Injury",
+    "news": "Lack of match fitness - Unknown return date",
+    "chance": 0,
+    "expectedReturnGw": null,
+    "expectedReturnDate": null
+   }
+  ],
+  "type": "Injury",
+  "news": "Lack of match fitness - Unknown return date",
+  "chance": 0,
+  "expectedReturnGw": null,
+  "expectedReturnDate": null,
+  "lastSeen": "2027-01-02T06:58Z",
+  "closedAt": "2027-01-02T16:50Z"
  },
  {
   "id": "c204968-2026-27-GW1",
