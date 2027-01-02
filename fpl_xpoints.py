@@ -7355,16 +7355,19 @@ def team_strength(df: pd.DataFrame, res: pd.DataFrame, web: dict | None = None) 
         wr = d_t ** np.arange(len(r_))[::-1]
         wv = (d_t ** (len(r_) + np.arange(38))) * (10 / 90)   # 38 made-up matches (user, 3 Jan 2027; was 19)
         vch = {}
+        # then padded (user, 3 Jan 2027): goals conceded with TS_K_G (8) league-average matches, the xG parts with TS_K_X (4)
         WW = float(wr.sum()) + float(wv.sum())
-        chain_ = lambda col, avg: (float(wr @ r_[col].to_numpy(float)) + float(wv.sum()) * 1.3 * avg) / WW / avg
+        chain_ = lambda col, avg, k=TS_K_X: (float(wr @ r_[col].to_numpy(float)) + float(wv.sum()) * 1.3 * avg + k * avg) / (WW + k) / avg
         lxf, lxn = float(tm["xf"].mean()), float(tm["xn"].mean())
-        rx_, rg_, rf_, rn_ = chain_("xa", lx), chain_("ga", lg), chain_("xfa", lxf), chain_("xna", lxn)
+        rx_, rg_, rf_, rn_ = chain_("xa", lx), chain_("ga", lg, TS_K_G), chain_("xfa", lxf), chain_("xna", lxn)
         vch["1.3"] = {"x": round(rx_, 4), "g": round(rg_, 4), "xg": round(rf_, 4), "npxg": round(rn_, 4),
                       "mix": round(float(np.exp(TS_GOAL_W * np.log(rg_) + (1 - TS_GOAL_W) * np.log(rx_))), 4),
                       "mixLog": round(float(np.exp(TS_GOAL_W * np.log(rg_) + (1 - TS_GOAL_W) / 2 * (np.log(rf_) + np.log(rn_)))), 4),
                       "per90": {"g": round(rg_ * lg, 3), "xg": round(rf_ * lxf, 3), "npxg": round(rn_ * lxn, 3)},
                       "league": {"g": round(lg, 3), "xg": round(lxf, 3), "npxg": round(lxn, 3)}}
         vch["share"] = round(float(wv.sum()) / (float(wr.sum()) + float(wv.sum())), 4)
+        vch["shareX"] = {"real": round(float(wr.sum()) / (WW + TS_K_X), 4), "madeUp": round(float(wv.sum()) / (WW + TS_K_X), 4), "league": round(TS_K_X / (WW + TS_K_X), 4)}
+        vch["shareG"] = {"real": round(float(wr.sum()) / (WW + TS_K_G), 4), "madeUp": round(float(wv.sum()) / (WW + TS_K_G), 4), "league": round(TS_K_G / (WW + TS_K_G), 4)}
         vch["n"] = int(len(r_))
         win = g.sort_values("t").tail(TEAM_HISTORY)
         age = {(s, f): i for i, (s, f) in enumerate(zip(win["season"][::-1], win["fixture"][::-1]))}
