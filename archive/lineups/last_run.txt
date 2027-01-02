@@ -1,4 +1,4 @@
-2027-01-02T01:18Z
+2027-01-02T01:48Z
 ffscout: 0 teams for GW20, skipped (another match) ARS,AVL,BOU,BRE,BHA,CHE,COV,CRY,EVE,FUL,HUL,IPS,LEE,LIV,MCI,MUN,NEW,NFO,SUN,TOT
 rotowire: 0 teams for GW20, skipped (another match) BHA,MUN,SUN,HUL,NFO,FUL,LIV,COV,BRE,CRY,ARS,IPS,BOU,AVL,CHE,NEW,MCI,TOT
 copilot: 20 teams for GW20
