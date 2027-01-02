@@ -13,10 +13,11 @@ from pathlib import Path
 
 # first run (archive/exp/mover.txt): today, old club x0.5, attack ratio ^0.5 and ^1, x0.5 + ratio ^1
 # second run (mover_30.txt): old club x1/3. Third (finish_pad.txt): finishing padded with 15 (today) vs 10 xG, goals and Real assists
-# 2 Jan 2027 (user): the opponent's defence x (expected line-up / usual line-up)^beta, players' defence 30% goals conceded,
-# 70% xGC (half np); clean sheets (in xPoints too) from the other side's players' goals x xMin, as the site does
-VARIANTS = {f"beta {b}": {"FPL_CS_PLAYERS_BT": "1", "FPL_OPPDEF_LINEUP_BETA": str(b) if b else "0"} for b in (0, 0.25, 0.5, 0.75, 1.0)}
-OUT = "archive/exp/lineup_beta.txt"
+# 2 Jan 2027 (user): goals and assists take the Team strength tab's ratings (his team's attack, the opponent's defence:
+# 30% goals, 35% xG, 35% npxG, promoted clubs since they came up, the season's first 19 matches normalised); clean sheets
+# (in xPoints too) from the other side's players' goals x xMin, as the site does
+VARIANTS = {"today": {"FPL_CS_PLAYERS_BT": "1"}, "Team strength ratings": {"FPL_CS_PLAYERS_BT": "1", "FPL_TS_RATINGS": "1"}}
+OUT = "archive/exp/ts_ratings.txt"
 
 CHILD = r'''
 import json, sys, numpy as np
@@ -90,7 +91,7 @@ def main():
     for name, env in VARIANTS.items():
         r = subprocess.run([sys.executable, "-c", CHILD], env={**os.environ, "PYTHONWARNINGS": "ignore", **env}, capture_output=True, text=True)
         res = next((json.loads(l[7:]) for l in r.stdout.splitlines() if l.startswith("RESULT ")), None)
-        lines += [f"  [{name}] " + l for l in r.stdout.splitlines() if l.startswith(("xGC defence", "Line-up defence"))][:2]
+        lines += [f"  [{name}] " + l for l in r.stdout.splitlines() if l.startswith(("xGC defence", "Line-up defence", "Team strength ratings"))][:2]
         if res is None:
             lines.append(f"{name}: failed\n{r.stdout[-1500:]}\n{r.stderr[-2500:]}")
             continue

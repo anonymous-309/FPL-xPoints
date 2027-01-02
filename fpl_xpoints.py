@@ -3390,6 +3390,17 @@ def build_features(df: pd.DataFrame, fm_oop: dict | None = None) -> pd.DataFrame
         w_ = float(os.environ.get(env, "0.3" if c == "opp_def" else "0"))
         if w_ > 0:
             df[f"l_{c}"] = w_ * ln(df[f"{c}_g"].fillna(1.0)) + (1 - w_) * df[f"l_{c}"]
+    if TS_RATINGS:   # experiment: goals and assists take the Team strength tab's ratings (before each match)
+        try:
+            tr_ = ts_match_ratings(df)
+            ks_ = df["season"].astype(str)
+            a_ = pd.Series(pd.MultiIndex.from_arrays([ks_, df["fixture"], df["team"].astype(str)]).map(lambda k: tr_.get(k, (np.nan, np.nan))[0]), index=df.index, dtype=float)
+            d_ = pd.Series(pd.MultiIndex.from_arrays([ks_, df["fixture"], df["opp"].astype(str)]).map(lambda k: tr_.get(k, (np.nan, np.nan))[1]), index=df.index, dtype=float)
+            df["ts_team_att"] = np.log(a_.where(a_ > 0)).fillna(df["l_team_att"])
+            df["ts_opp_def"] = np.log(d_.where(d_ > 0)).fillna(df["l_opp_def"])
+        except Exception as e:
+            print(f"Team strength ratings not built ({e})")
+            df["ts_team_att"], df["ts_opp_def"] = df["l_team_att"], df["l_opp_def"]
     if LINEUP_BETA > 0:   # experiment: the opponent's defence x (its expected line-up / its usual line-up)^beta
         lr_ = lineup_def_ratio(df)
         if lr_:
@@ -3459,6 +3470,11 @@ _gb = os.environ.get("FPL_GOAL_BLEND", "")  # goal blend (GOAL_MODES), experimen
 GLMS["goals"] = (GLMS["goals"][0], [(f"blend_{_gb}" if (f == "blend_g50" and _gb) else f) for f in GLMS["goals"][1] if f not in _gd])
 if os.environ.get("FPL_GOAL_POS_SLOPE", "0") != "0":  # experiments: the baseline's weight learnt apart for FWD and DEF
     GLMS["goals"] = (GLMS["goals"][0], GLMS["goals"][1] + ["blend_g50_x_fwd", "blend_g50_x_def"])
+if os.environ.get("FPL_TS_RATINGS", "0") != "0":   # experiment: Team strength ratings in goals and assists
+    _sw = {"l_team_att": "ts_team_att", "l_opp_def": "ts_opp_def"}
+    for _k in ("goals", "assists"):
+        GLMS[_k] = (GLMS[_k][0], [_sw.get(f_, f_) for f_ in GLMS[_k][1]])
+    REAL_FEATS = [_sw.get(f_, f_) for f_ in REAL_FEATS]
 TEAM_FEATS_LEARNED = ["l_team_def", "gap_team_def", "l_opp_att", "gap_opp_att", "was_home"]
 # Clean sheets and goals conceded: real goals weighted 70%, xG 30%, with one home/away factor for all teams.
 _csm = os.environ.get("FPL_CS_MODE", "mix30")  # 30% real goals, 70% xG (Dec 2026; was mix70): better on 2024-25 and 2025-26
@@ -7092,6 +7108,102 @@ TS_GOAL_W = 0.3            # user, 2 Jan 2027: 30% real goals, 35% xG, 35% npxG 
 TS_K_X, TS_K_G = 4.0, 8.0  # padding: league-average matches for the xG part and for real goals
 TS_NORM_UNTIL = 19         # this season's first 19 matches of each club: against the opponent and the venue
 TS_DEF_ROLES = {"GK", "RB", "LB", "CB", "RWB", "LWB", "DM", "CM"}
+
+
+TS_RATINGS = os.environ.get("FPL_TS_RATINGS", "0") != "0"  # experiment (user, 2 Jan 2027): Team strength ratings in goals and assists
+
+
+def ts_match_ratings(df: pd.DataFrame) -> dict:
+    """Experiment (user, 2 Jan 2027): the Team strength tab's ratings as known before each match, for every (season,
+    fixture, team): (attack, defence) against the league, 30% real goals, 35% xG, 35% npxG (log scale), the club's latest
+    TEAM_HISTORY matches (half-life HL_TEAM) of its current run in the league, padded with TS_K_X / TS_K_G matches at the
+    league's average so far; in a season's first TS_NORM_UNTIL matches of each club (while that season is the one being
+    predicted) each match divided by the opponent's plain rating then and the venue."""
+    h = df[~df["future"].astype(bool)]
+    key = ["season", "fixture", "team"]
+    pk = (h["core_pen_scored"].fillna(0) + h["core_pen_missed"].fillna(0)) if "core_pen_scored" in h else pd.Series(0.0, index=h.index)
+    has = h["has_core"].astype(bool) if "has_core" in h else pd.Series(False, index=h.index)
+    tm = pd.DataFrame({"season": h["season"].astype(str), "fixture": h["fixture"], "team": h["team"].astype(str), "opp": h["opp"].astype(str),
+                       "t": h["t"], "home": h["was_home"].astype(int), "xg": pd.to_numeric(h["expected_goals"], errors="coerce").fillna(0),
+                       "pk": pk.where(has, np.nan), "gf": pd.to_numeric(h["gf"], errors="coerce")})
+    tm = tm.groupby(key, as_index=False).agg(opp=("opp", "first"), t=("t", "first"), home=("home", "first"), xg=("xg", "sum"),
+                                             pk=("pk", lambda x: x.sum(min_count=1)), gf=("gf", "first"))
+    rate_pk = float(tm["pk"].mean()) if tm["pk"].notna().sum() > 100 else 0.12
+    tm["x"] = (tm["xg"] - 0.5 * PEN_XG * tm["pk"].fillna(rate_pk)).clip(lower=0)
+    tm = tm.dropna(subset=["gf"]).rename(columns={"gf": "g"})
+    ag = tm[["season", "fixture", "team", "x", "g"]].rename(columns={"team": "opp", "x": "xa", "g": "ga"})
+    tm = tm.merge(ag, on=["season", "fixture", "opp"], how="left").dropna(subset=["xa", "ga"]).sort_values(["t", "fixture"]).reset_index(drop=True)
+    seasons = sorted(df["season"].astype(str).unique())
+    sidx = {s: i for i, s in enumerate(seasons)}
+    teams_in = {s: set(df.loc[df["season"].astype(str) == s, "team"].astype(str)) for s in seasons}
+    def run_start(team, s):   # first season of its current run in the league, as of season s
+        i = sidx[s]
+        while i > 0 and team in teams_in[seasons[i - 1]]:
+            i -= 1
+        return i
+    # the league's averages before each gameweek (all matches since the data start)
+    tv = tm["t"].to_numpy()
+    cx, cg = np.cumsum(tm["x"].to_numpy(float)), np.cumsum(tm["g"].to_numpy(float))
+    def league(t):
+        k = np.searchsorted(tv, t, side="left")
+        return (cx[k - 1] / k, cg[k - 1] / k) if k > 0 else (1.35, 1.40)
+    d = 0.5 ** (1 / HL_TEAM)
+    hm = tm["home"] == 1
+    v_for = {1: float(tm.loc[hm, "x"].mean() / tm["x"].mean()), 0: float(tm.loc[~hm, "x"].mean() / tm["x"].mean())}
+    v_ag = {1: float(tm.loc[hm, "xa"].mean() / tm["xa"].mean()), 0: float(tm.loc[~hm, "xa"].mean() / tm["xa"].mean())}
+    by_team = {t_: g_.reset_index(drop=True) for t_, g_ in tm.groupby("team")}
+    # every fixture to rate: the played ones and the coming ones
+    allk = df.drop_duplicates(key)[["season", "fixture", "team", "opp", "t"]].assign(season=lambda x: x["season"].astype(str), team=lambda x: x["team"].astype(str), opp=lambda x: x["opp"].astype(str))
+    allk["future"] = df.drop_duplicates(key)["future"].astype(bool).to_numpy()
+
+    def rate(team, s, t, opp_plain=None):
+        g = by_team.get(team)
+        lx, lg = league(t)
+        if g is None:
+            return 1.0, 1.0
+        rs = run_start(team, s)
+        m = g[(g["t"] < t) & g["season"].map(sidx).ge(rs)].tail(TEAM_HISTORY)
+        if not len(m):
+            return 1.0, 1.0
+        w = d ** np.arange(len(m))[::-1]
+        vals = {c: m[c].to_numpy(float).copy() for c in ("x", "g", "xa", "ga")}
+        if opp_plain is not None:   # the season being predicted: its first matches against the opponent and the venue
+            kk = m.groupby("season").cumcount().to_numpy()
+            early = (m["season"].to_numpy() == s) & (kk < TS_NORM_UNTIL)
+            if early.any():
+                od = np.array([opp_plain.get((s_, f_, o_), (1.0, 1.0))[1] for s_, f_, o_ in zip(m["season"], m["fixture"], m["opp"])])
+                oa = np.array([opp_plain.get((s_, f_, o_), (1.0, 1.0))[0] for s_, f_, o_ in zip(m["season"], m["fixture"], m["opp"])])
+                vf = np.array([v_for[int(h_)] for h_ in m["home"]])
+                va = np.array([v_ag[int(h_)] for h_ in m["home"]])
+                for c, fct in (("x", od * vf), ("g", od * vf), ("xa", oa * va), ("ga", oa * va)):
+                    raw = vals[c][early]
+                    nv = raw / fct[early]
+                    vals[c][early] = nv * (raw.sum() / nv.sum() if nv.sum() > 0 else 1.0)
+        W = float(w.sum())
+        out = []
+        for cx_, cg_ in (("x", "g"), ("xa", "ga")):
+            rx = (float(w @ vals[cx_]) + TS_K_X * lx) / (W + TS_K_X) / lx
+            rg = (float(w @ vals[cg_]) + TS_K_G * lg) / (W + TS_K_G) / lg
+            out.append(float(np.exp(TS_GOAL_W * np.log(rg) + (1 - TS_GOAL_W) * np.log(rx))))
+        return tuple(out)
+
+    tfix = {}
+    for s_, f_, t_, tt in zip(allk["season"], allk["fixture"], allk["team"], allk["t"]):
+        tfix[(s_, f_, t_)] = tt
+    # plain ratings (no normalising) of each side before each of its matches, for the normalising
+    plain = {}
+    for (s_, f_, t_), tt in tfix.items():
+        plain[(s_, f_, t_)] = rate(t_, s_, tt)
+    # the opponent's plain rating at each played match, keyed by the match and the side rated
+    opp_plain = {}
+    for s_, f_, t_, o_ in zip(tm["season"], tm["fixture"], tm["team"], tm["opp"]):
+        opp_plain[(s_, f_, o_)] = plain.get((s_, f_, o_), (1.0, 1.0))
+    out = {}
+    for (s_, f_, t_), tt in tfix.items():
+        out[(s_, f_, t_)] = rate(t_, s_, tt, opp_plain)
+    v = np.array(list(out.values()))
+    print(f"Team strength ratings by match: {len(out)} side-matches, attack 10-90% {np.percentile(v[:, 0], 10):.2f}-{np.percentile(v[:, 0], 90):.2f}, defence {np.percentile(v[:, 1], 10):.2f}-{np.percentile(v[:, 1], 90):.2f}")
+    return out
 
 
 def team_strength(df: pd.DataFrame, res: pd.DataFrame, web: dict | None = None) -> dict:
