@@ -911,10 +911,21 @@ table.stats thead tr:nth-child(2) th:first-child { z-index: 5; }
 @media (max-width: 600px) { .bm th, .bm td { padding: 8px 8px; } .bm { font-size: 13.5px; } }
 /* xPoints > Team strength */
 .ts-box h3 { margin: 18px 0 6px; }
-.ts-table td, .ts-table th { white-space: nowrap; }
-.ts-table td.ts-reason { white-space: normal; min-width: 260px; max-width: 460px; font-size: 12.5px; }
+.ts-box .muted { color: var(--muted); font-size: 12.5px; }
+.ts-wrap { max-height: none; min-height: 0; }
+.ts-table th, .ts-table td { white-space: nowrap; }
+.ts-table thead th button, .ts-table .ts-th { display: block; padding: 8px 9px; font-size: 12.5px; }
+.ts-table .ts-first { position: sticky; left: 0; z-index: 1; text-align: left; background: var(--paper); }
+.ts-table thead .ts-first { z-index: 3; }
+.ts-table tbody th { padding: 7px 9px; font-weight: 650; border-bottom: 1px solid var(--line); }
+.ts-table td { height: auto; padding: 7px 9px; }
+.ts-table tr.ts-main th, .ts-table tr.ts-main td { border-bottom: 0; padding-bottom: 1px; }
+.ts-table tr.ts-sub td { padding: 0 9px 8px; text-align: left; white-space: normal; font-size: 12px; line-height: 1.35; color: var(--muted); }
+.ts-table tr.ts-sub td > span { position: sticky; left: 9px; display: block; max-width: min(92vw, 760px); }
+.ts-table .ts-name { max-width: 150px; overflow: hidden; text-overflow: ellipsis; }
+.ts-pro { margin-left: 4px; padding: 0 4px; border: 1px solid var(--muted); border-radius: 3px; color: var(--muted); font-size: 10px; font-weight: 650; }
 .ts-good { color: var(--turf); }
 .ts-bad { color: var(--warn); }
-.ts-gone { color: var(--muted); }
+.ts-sub .ts-good, .ts-sub .ts-bad { font-weight: 600; }
+.ts-gone, .ts-gone th { color: var(--muted); }
 .ts-team { padding: 0; background: none; border: 0; color: var(--turf); font: inherit; font-weight: 650; text-decoration: underline; cursor: pointer; }
-.ts-box .muted { color: var(--muted); font-size: 12.5px; }

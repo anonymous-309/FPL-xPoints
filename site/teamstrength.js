@@ -38,44 +38,65 @@
       !up.length && !dn.length ? 'About the usual line-up' : null);
   }
 
+  // sortable table: cols = [[label, key or null, first-click direction]], rows carry the keys; rowFn(o) -> [tr, ...]
+  const SORT = {};
+  function sortable(id, cols, rows, rowFn, def) {
+    const st = SORT[id] || (SORT[id] = { ...def });
+    const k = st.key, dir = st.dir;
+    const val = (o) => (typeof o[k] === 'string' ? o[k] : (isFinite(o[k]) ? o[k] : -1e9));
+    rows = rows.slice().sort((a, b) => { const x = val(a), y = val(b); return (x < y ? -1 : x > y ? 1 : 0) * (dir === 'asc' ? 1 : -1); });
+    const head = el('tr', {}, ...cols.map(([label, key, first], i) => {
+      const th = el('th', { scope: 'col', className: i === 0 ? 'ts-first' : '' });
+      if (!key) { th.append(el('span', { className: 'ts-th', textContent: label })); return th; }
+      if (key === k) th.setAttribute('aria-sort', dir === 'asc' ? 'ascending' : 'descending');
+      th.append(el('button', { type: 'button', textContent: label, onclick: () => {
+        SORT[id] = key === k ? { key, dir: dir === 'asc' ? 'desc' : 'asc' } : { key, dir: first || 'desc' }; draw();
+      } }));
+      return th;
+    }));
+    return el('div', { className: 'wrap ts-wrap', tabIndex: 0 }, el('table', { className: 'ts-table' },
+      el('thead', {}, head), el('tbody', {}, ...rows.flatMap(rowFn))));
+  }
+
   function table(kind) {
-    const rows = Object.entries(TS.teams).map(([short, t]) => ({ short, t, r: t[kind], s: side(t, kind) }));
-    rows.forEach((o) => { o.adj = o.r.mix * o.s.ratio; });
-    rows.sort((a, b) => (kind === 'att' ? b.adj - a.adj : a.adj - b.adj));
-    const head = ['Team', 'Next', 'Goals', 'xG (½ np)', 'Rating', 'Line-up: next', 'usual', 'Adjustment', 'Adjusted', 'Reason'];
-    const body = rows.map((o) => el('tr', {},
-      el('th', { scope: 'row' }, el('button', { type: 'button', className: 'ts-team', textContent: o.short, onclick: () => { pick = o.short; draw(); $('tsPlayers').scrollIntoView({ behavior: 'smooth' }); } }),
-        o.t.promoted ? el('small', { textContent: ' promoted' }) : null),
-      el('td', { textContent: (o.t.next || []).map((n) => (n.home ? n.opp.toUpperCase() : n.opp.toLowerCase())).join(', ') || '–' }),
-      el('td', { textContent: f(o.r.g) }), el('td', { textContent: f(o.r.x) }), el('td', {}, el('b', { textContent: f(o.r.mix) })),
-      el('td', { textContent: f(o.s.Rn, 3) }), el('td', { textContent: f(o.s.Ra, 3) }),
-      el('td', { className: o.s.ratio > 1.005 ? (kind === 'att' ? 'ts-good' : 'ts-bad') : o.s.ratio < 0.995 ? (kind === 'att' ? 'ts-bad' : 'ts-good') : '', textContent: `×${f(o.s.ratio)}` }),
-      el('td', {}, el('b', { textContent: f(o.adj) })),
-      el('td', { className: 'ts-reason' }, reason(o.s, kind))));
-    return el('div', { className: 'wrap', tabIndex: 0 }, el('table', { className: 'ts-table' },
-      el('thead', {}, el('tr', {}, ...head.map((h) => el('th', { scope: 'col', textContent: h })))), el('tbody', {}, ...body)));
+    const rows = Object.entries(TS.teams).map(([short, t]) => {
+      const s = side(t, kind), r = t[kind];
+      return { short, t, s, g: r.g, x: r.x, mix: r.mix, Rn: s.Rn, Ra: s.Ra, ratio: s.ratio, adj: r.mix * s.ratio };
+    });
+    const good = (v) => (kind === 'att' ? v > 1.005 : v < 0.995), bad = (v) => (kind === 'att' ? v < 0.995 : v > 1.005);
+    const cols = [['Team', 'short', 'asc'], ['Goals', 'g'], ['xG', 'x'], ['Rating', 'mix'], ['XI next', 'Rn'], ['XI usual', 'Ra'], ['Adj.', 'ratio'], ['Adjusted', 'adj']];
+    return sortable(kind, cols, rows, (o) => [
+      el('tr', { className: 'ts-main' },
+        el('th', { scope: 'row', className: 'ts-first' }, el('button', { type: 'button', className: 'ts-team', textContent: o.short, onclick: () => { pick = o.short; draw(); $('tsPlayers').scrollIntoView({ behavior: 'smooth' }); } }),
+          o.t.promoted ? el('small', { className: 'ts-pro', textContent: 'P' , title: 'promoted' }) : null),
+        el('td', { textContent: f(o.g, 2) }), el('td', { textContent: f(o.x, 2) }), el('td', {}, el('b', { textContent: f(o.mix, 2) })),
+        el('td', { textContent: f(o.Rn, 3) }), el('td', { textContent: f(o.Ra, 3) }),
+        el('td', { className: good(o.ratio) ? 'ts-good' : bad(o.ratio) ? 'ts-bad' : '', textContent: `×${f(o.ratio, 3)}` }),
+        el('td', {}, el('b', { textContent: f(o.adj, 2) }))),
+      el('tr', { className: 'ts-sub' }, el('td', { colSpan: cols.length, className: 'ts-reason' }, reason(o.s, kind)))],
+      kind === 'att' ? { key: 'adj', dir: 'desc' } : { key: 'adj', dir: 'asc' });
   }
 
   function players() {
     const t = TS.teams[pick];
-    if (!t) return el('p', { textContent: 'Tap a club in either table to see its players.' });
+    if (!t) return el('p', { className: 'muted', textContent: 'Tap a club in either table to see its players.' });
     const a = side(t, 'att'), d = side(t, 'def');
     const all = new Map();
     a.rows.forEach((o) => all.set(o.p.id, { p: o.p, x: o.x, a: o }));
     d.rows.forEach((o) => { const v = all.get(o.p.id) || { p: o.p, x: o.x }; v.d = o; all.set(o.p.id, v); });
-    const list = [...all.values()].sort((u, v) => (v.x - u.x) || ((v.a ? v.a.sAvg : 0) - (u.a ? u.a.sAvg : 0)));
-    const head = ['Player', 'Pos', 'xMin 0B', 'Attack /90', 'Share: usual', 'next', 'Defence /90', 'Defensive starts', 'Share: usual', 'next'];
+    const rows = [...all.values()].map((v) => ({ v, name: v.p.name, pos: v.p.pos, xm: v.p.now ? v.x : NaN,
+      ra: v.a ? v.a.r : NaN, aU: v.a ? v.a.sAvg : NaN, aN: v.a ? v.a.sNext : NaN,
+      rd: v.d ? v.d.r : v.p.rd, ds: v.p.dshare, dU: v.d ? v.d.sAvg : NaN, dN: v.d ? v.d.sNext : NaN }));
+    const cols = [['Player', 'name', 'asc'], ['Pos', 'pos', 'asc'], ['xMin', 'xm'], ['Att /90', 'ra'], ['Usual', 'aU'], ['Next', 'aN'], ['Def /90', 'rd', 'asc'], ['Def starts', 'ds'], ['Usual', 'dU'], ['Next', 'dN']];
     return el('div', {},
       el('h3', { textContent: `${t.name}: attack ×${f(a.ratio)}, defence ×${f(d.ratio)}` }),
-      el('p', { className: 'muted', textContent: `Seasons counted: ${t.seasons.join(', ')}. This season's first ${t.normalised} matches divided by the opponent and the venue. Players who have left keep their usual share (${pc(a.gone)} of the attack minutes, ${pc(d.gone)} of the defence minutes) and none of the next.` }),
-      el('div', { className: 'wrap', tabIndex: 0 }, el('table', { className: 'ts-table' },
-        el('thead', {}, el('tr', {}, ...head.map((h) => el('th', { scope: 'col', textContent: h })))),
-        el('tbody', {}, ...list.map((v) => el('tr', { className: v.p.now ? '' : 'ts-gone' },
-          el('th', { scope: 'row', textContent: v.p.name + (v.p.now ? '' : ' (left)') }), el('td', { textContent: v.p.pos }),
-          el('td', { textContent: v.p.now ? f(v.x, 0) : '–' }),
-          el('td', { textContent: v.a ? f(v.a.r, 3) : '–' }), el('td', { textContent: v.a ? pc(v.a.sAvg) : '–' }), el('td', { textContent: v.a ? pc(v.a.sNext) : '–' }),
-          el('td', { textContent: v.d ? f(v.d.r, 3) : f(v.p.rd, 3) }), el('td', { textContent: pc(v.p.dshare) }),
-          el('td', { textContent: v.d ? pc(v.d.sAvg) : '–' }), el('td', { textContent: v.d ? pc(v.d.sNext) : '–' })))))));
+      el('p', { className: 'muted', textContent: `Seasons counted: ${t.seasons.join(', ')}. This season's first ${t.normalised} matches divided by the opponent and the venue. Usual / Next = his share of the side's minutes in the usual line-up and in the next one. Players who have left (grey) keep their usual share (${pc(a.gone)} of the attack minutes, ${pc(d.gone)} of the defence minutes) and none of the next.` }),
+      sortable('players', cols, rows, (o) => [el('tr', { className: o.v.p.now ? '' : 'ts-gone' },
+        el('th', { scope: 'row', className: 'ts-first ts-name', textContent: o.name }), el('td', { textContent: o.pos }),
+        el('td', { textContent: isFinite(o.xm) ? f(o.xm, 0) : '–' }),
+        el('td', { textContent: f(o.ra, 3) }), el('td', { textContent: pc(o.aU) }), el('td', { textContent: pc(o.aN) }),
+        el('td', { textContent: f(o.rd, 2) }), el('td', { textContent: pc(o.ds) }), el('td', { textContent: pc(o.dU) }), el('td', { textContent: pc(o.dN) }))],
+      { key: 'xm', dir: 'desc' }));
   }
 
   function draw() {
@@ -87,8 +108,8 @@
       el('p', {}, 'Each club\'s ', el('b', { textContent: 'rating' }), ` against the league average (1 = average): ${Math.round(S.goalW * 100)}% real goals, ${Math.round((1 - S.goalW) * 50)}% xG and ${Math.round((1 - S.goalW) * 50)}% non-penalty xG, mixed on the log scale, over its latest ${S.history} matches (a match ${S.halfLife} matches back counts half), padded with ${S.kX} league-average matches for the xG part and ${S.kG} for goals. A promoted club counts only its matches since it came up. This season's first ${S.normUntil} matches of each club are divided by the opponent's rating and home or away. `,
         el('b', { textContent: 'Attack' }), ': goals and xG it scores; a higher rating is better. ', el('b', { textContent: 'Defence' }), ': goals and xG it lets in; a lower rating is better.'),
       el('p', {}, el('b', { textContent: 'Line-up' }), `: each player's own figure per 90 on the same mix (attack: his goals and xG; defence: the goals and xG his side lets in while he is on the pitch), his latest ${S.playerHistory} matches at the club, then the club's latest ${S.club} and ${S.leagueM} league-average matches at ${S.padMin} minutes each (twice that for goals). `,
-        el('b', { textContent: 'next' }), ' = players\' figures weighted by their xMin 0B for the gameweek; ', el('b', { textContent: 'usual' }), ` = weighted by their minutes in the club's latest ${S.history} matches (half-life ${S.halfLife}). Defence counts only starts in goal, at the back or in holding or central midfield, as placed in the Premier League's line-ups (next: xMin 0B × his share of such starts in the club's latest 12 matches). `,
-        el('b', { textContent: 'Adjustment' }), ' = next ÷ usual; ', el('b', { textContent: 'Adjusted' }), ' = rating × adjustment. Reason: the players who move it most, with their figure per 90 and their share of the minutes, usual → next. For reference only: the xPoints model does not use the adjustment (tested on 2024-25 and 2025-26 without a gain).'),
+        el('b', { textContent: 'XI next' }), ' = players\' figures weighted by their xMin 0B for the gameweek; ', el('b', { textContent: 'XI usual' }), ` = weighted by their minutes in the club's latest ${S.history} matches (half-life ${S.halfLife}). Defence counts only starts in goal, at the back or in holding or central midfield, as placed in the Premier League's line-ups (XI next: xMin 0B × his share of such starts in the club's latest 12 matches). `,
+        el('b', { textContent: 'Adj.' }), ' = XI next ÷ XI usual; ', el('b', { textContent: 'Adjusted' }), ' = rating × adjustment. The line under each club: the players who move it most, with their figure per 90 and their share of the minutes, usual → next. P = promoted. Tap a column name to sort, again to reverse; tap a club for its players. For reference only: the xPoints model does not use the adjustment (tested on 2024-25 and 2025-26 without a gain).'),
       el('h3', { textContent: 'Attack' }), table('att'),
       el('h3', { textContent: 'Defence' }), table('def'),
       el('div', { id: 'tsPlayers' }, players()),
