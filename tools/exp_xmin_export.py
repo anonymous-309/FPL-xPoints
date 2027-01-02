@@ -18,3 +18,10 @@ print(len(out["players"]), "players", gws)
 # the team ratings' working (Team odds > Steps), for explaining them
 ts = urllib.request.urlopen(urllib.request.Request("https://anonymous-309.github.io/FPL-xPoints/team_steps.json", headers={"User-Agent": "FPL-xPoints export"}), timeout=60).read()
 Path("archive/exp/team_steps_live.json").write_bytes(ts)
+# Team strength (xPoints > Team strength), for checking it
+try:
+    tsj = urllib.request.urlopen(urllib.request.Request("https://anonymous-309.github.io/FPL-xPoints/team_strength.json", headers={"User-Agent": "FPL-xPoints export"}), timeout=60).read()
+    Path("archive/exp/team_strength_live.json").write_bytes(tsj)
+    print("team_strength.json", len(tsj))
+except Exception as e:
+    print("team_strength.json not there", e)
